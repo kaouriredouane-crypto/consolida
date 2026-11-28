@@ -14,7 +14,7 @@
     "test": "pnpm -r test",
     "test:e2e": "pnpm --filter @consolida/web test:e2e",
     "build": "pnpm -r build",
-    "licenses": "node scripts/check-licenses.mjs",
+    "check:licenses": "node scripts/check-licenses.mjs",
     "tauri": "tauri"
   },
   "devDependencies": {

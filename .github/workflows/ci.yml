@@ -86,7 +86,7 @@ jobs:
       - name: Tests unitaires (Vitest)
         run: pnpm test
       - name: Licences des dépendances JavaScript livrées
-        run: pnpm licenses
+        run: pnpm check:licenses
       - name: Construction de l'interface et du visualiseur
         run: pnpm build
       - name: Navigateur Playwright
