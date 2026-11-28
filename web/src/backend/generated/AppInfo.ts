@@ -3,17 +3,16 @@
 /**
  * Basic information about the running core.
  */
-export type AppInfo = {
-  /**
-   * Product name.
-   */
-  name: string;
-  /**
-   * Version of `consolida-core` (kept equal to the application version).
-   */
-  coreVersion: string;
-  /**
-   * Schema version of the project file this core understands.
-   */
-  schemaVersion: number;
-};
+export type AppInfo = { 
+/**
+ * Product name.
+ */
+name: string, 
+/**
+ * Version of `consolida-core` (kept equal to the application version).
+ */
+coreVersion: string, 
+/**
+ * Schema version of the project file this core understands.
+ */
+schemaVersion: number, };
