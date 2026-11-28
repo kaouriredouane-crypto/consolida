@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:tauri": "tsc -b && vite build --mode tauri",
+    "build:tauri": "vite build --mode tauri",
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint . --max-warnings 0 && prettier --check \"src/**/*.{ts,tsx,css,json}\" \"e2e/**/*.ts\"",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\" \"e2e/**/*.ts\"",

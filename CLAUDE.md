@@ -25,7 +25,7 @@ Consolida est une application de bureau **100 % locale et gratuite** (Windows, m
 
 | # | Règle |
 |---|---|
-| C1 | **Gratuité totale.** Aucune API payante, aucun SaaS, aucun abonnement, aucune clé d'API. Uniquement des dépendances sous licence permissive : MIT, Apache-2.0, BSD, ISC, MPL-2.0, Zlib, Unicode. **Interdit** : GPL/AGPL dans le binaire distribué, licences « commercial », Highcharts, AG Grid Enterprise, Handsontable, amCharts payant, etc. Vérifie la licence de **chaque** nouvelle dépendance (`cargo deny` et `license-checker` en CI). |
+| C1 | **Gratuité totale.** Aucune API payante, aucun SaaS, aucun abonnement, aucune clé d'API. Uniquement des dépendances sous licence permissive : MIT, Apache-2.0, BSD, ISC, MPL-2.0, Zlib, Unicode. **Interdit** : GPL/AGPL dans le binaire distribué, licences « commercial », Highcharts, AG Grid Enterprise, Handsontable, amCharts payant, etc. **Exception validée le 28/11/2026** : la licence SIL OFL-1.1 est autorisée pour les **polices embarquées uniquement** (Inter, Geist). Vérifie la licence de **chaque** nouvelle dépendance (`cargo deny` et `license-checker` en CI). |
 | C2 | **Local d'abord.** Aucune donnée ne quitte la machine, sauf les deux cas suivants, déclenchés explicitement par l'utilisateur : (a) le partage par tunnel, qui ne transmet qu'un instantané chiffré ; (b) l'ouverture du navigateur système sur une recherche web de KPI. Pas de télémétrie, pas de rapport de plantage distant, pas de police ni de script chargé depuis un CDN. Tout est embarqué. |
 | C3 | **Aucune donnée réelle dans le dépôt.** Seuls les fichiers de `fixtures/`, déjà anonymisés, et les données de démonstration générées sont autorisés. Ne demande jamais au propriétaire de déposer un fichier réel. Si un fichier non anonymisé apparaît, signale-le immédiatement et ne le committe pas. |
 | C4 | **Pile technique figée** (§4). Ne la change pas, n'ajoute pas de framework concurrent. Pour ajouter une bibliothèque, justifie-la dans le PR (rôle, licence, taille, alternative écartée). |
@@ -42,7 +42,7 @@ Consolida est une application de bureau **100 % locale et gratuite** (Windows, m
 
 1. Lis CLAUDE.md, puis la section « Journal d'avancement » de `docs/PLAN.md`, pour savoir où on en est.
 2. Annonce au propriétaire, en 3 à 5 lignes, ce que tu vas faire dans cette session (la phase et les tâches).
-3. Travaille sur une branche `claude/phase-<n>-<sujet>`. Fais des commits petits et explicites (§8).
+3. Travaille sur une branche `claude/phase-<n>-<sujet>` (si la session cloud impose un autre nom de branche, ce nom prévaut ; le titre de la PR indique alors la phase). Fais des commits petits et explicites (§8).
 4. Avant de conclure, lance la suite de tests disponible dans l'environnement cloud (au minimum `cargo test -p consolida-core`, `pnpm test`, et `pnpm test:e2e` si le navigateur est disponible).
 5. Ouvre ou mets à jour la **Pull Request**, avec un résumé en français, la liste de contrôle des critères d'acceptation de la phase, et les captures d'écran si l'interface a changé.
 6. Mets à jour `docs/PLAN.md` : coche les tâches faites, ajoute une entrée datée au Journal d'avancement (ce qui est fait, ce qui reste, risques, décisions prises).

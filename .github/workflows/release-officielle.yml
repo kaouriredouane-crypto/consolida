@@ -1,0 +1,132 @@
+# Version officielle : déclenchée d'un clic par le propriétaire
+# (onglet Actions → « Version officielle » → Run workflow).
+# Construit Windows, macOS (Apple Silicon et Intel) et Linux (AppImage, .deb)
+# et ajoute les fichiers à la Release v<version> (créée si besoin).
+name: Version officielle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  prepare:
+    name: Version
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: |
+          VERSION=$(jq -r .version src-tauri/tauri.conf.json)
+          test -f "release-notes/v${VERSION}.md" || { echo "::error::release-notes/v${VERSION}.md est absente."; exit 1; }
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.label }}
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+          - label: macOS Apple Silicon
+            os: macos-latest
+            target: aarch64-apple-darwin
+            bundles: dmg
+          - label: macOS Intel
+            os: macos-latest
+            target: x86_64-apple-darwin
+            bundles: dmg
+          - label: Linux x64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: appimage,deb
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bibliothèques système (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compilation Tauri
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - name: Collecte des fichiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          BUNDLE="target/${{ matrix.target }}/release/bundle"
+          case "${{ matrix.target }}" in
+            x86_64-pc-windows-msvc)
+              cp "$BUNDLE/nsis/"*.exe out/
+              mkdir -p portable/Consolida
+              cp "target/${{ matrix.target }}/release/consolida.exe" portable/Consolida/Consolida.exe
+              cp docs/pack/LISEZ-MOI_PORTABLE.txt portable/Consolida/LISEZ-MOI.txt
+              (cd portable && 7z a "../out/Consolida_${VERSION}_portable_win64.zip" Consolida >/dev/null)
+              ;;
+            aarch64-apple-darwin)
+              for f in "$BUNDLE/dmg/"*.dmg; do cp "$f" "out/Consolida_${VERSION}_macos_apple-silicon.dmg"; done ;;
+            x86_64-apple-darwin)
+              for f in "$BUNDLE/dmg/"*.dmg; do cp "$f" "out/Consolida_${VERSION}_macos_intel.dmg"; done ;;
+            x86_64-unknown-linux-gnu)
+              cp "$BUNDLE/appimage/"*.AppImage out/
+              cp "$BUNDLE/deb/"*.deb out/ ;;
+          esac
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.target }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publication
+    needs: [prepare, build]
+    runs-on: ubuntu-22.04
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip du code source
+        run: git archive --format=zip --prefix="consolida-${VERSION}/" -o "Consolida_${VERSION}_source.zip" HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Ajout à la Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: Consolida v${{ env.VERSION }}
+          body_path: release-notes/v${{ env.VERSION }}.md
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: |
+            artifacts/*
+            Consolida_${{ env.VERSION }}_source.zip

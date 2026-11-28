@@ -1,0 +1,22 @@
+CONSOLIDA — VERSION PORTABLE (Windows 10 et 11, 64 bits)
+=========================================================
+
+Utilisation
+-----------
+1. Dézippez ce dossier où vous voulez (Bureau, clé USB…).
+2. Double-cliquez sur Consolida.exe. Aucune installation n'est nécessaire.
+
+Premier lancement
+-----------------
+L'application n'est pas signée (elle est gratuite). Si Windows affiche
+« Windows a protégé votre ordinateur » :
+  → cliquez sur « Informations complémentaires »,
+  → puis sur « Exécuter quand même ».
+
+Prérequis
+---------
+Microsoft Edge WebView2, déjà présent sur Windows 10 et 11 à jour.
+
+Confidentialité
+---------------
+Consolida fonctionne 100 % en local : aucune donnée ne quitte votre ordinateur.

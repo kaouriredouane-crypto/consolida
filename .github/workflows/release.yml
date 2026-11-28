@@ -1,0 +1,152 @@
+# Release automatique (Windows) : à chaque push sur main.
+# Si le tag v<version> (lu dans src-tauri/tauri.conf.json) n'existe pas encore,
+# construit l'installeur NSIS et le zip portable, joint le zip du code source,
+# les captures Playwright et la note de version, puis crée la Release et le tag.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  prepare:
+    name: Version à publier
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.tag.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lecture de la version
+        id: version
+        run: echo "version=$(jq -r .version src-tauri/tauri.conf.json)" >> "$GITHUB_OUTPUT"
+      - name: Le tag existe-t-il déjà ?
+        id: tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" >/dev/null; then
+            echo "Le tag v${VERSION} existe déjà : rien à publier."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            test -f "release-notes/v${VERSION}.md" || {
+              echo "::error::La note de version release-notes/v${VERSION}.md est absente."
+              exit 1
+            }
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  screenshots:
+    name: Captures Playwright
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Version de wasm-bindgen (Cargo.lock)
+        id: wbg
+        run: echo "version=$(grep -A1 'name = "wasm-bindgen"' Cargo.lock | sed -n 's/version = "\(.*\)"/\1/p')" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wbg.outputs.version }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:wasm
+      - run: pnpm --filter @consolida/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: web/e2e/__screenshots__/current/
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Application Windows (installeur + portable)
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true'
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compilation Tauri (installeur NSIS)
+        run: pnpm tauri build --bundles nsis
+      - name: Zip portable
+        shell: pwsh
+        run: |
+          $dir = "portable/Consolida"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Copy-Item "target/release/consolida.exe" "$dir/Consolida.exe"
+          Copy-Item "docs/pack/LISEZ-MOI_PORTABLE.txt" "$dir/LISEZ-MOI.txt"
+          Compress-Archive -Path $dir -DestinationPath "Consolida_${env:VERSION}_portable_win64.zip"
+          Copy-Item "target/release/bundle/nsis/Consolida_${env:VERSION}_x64-setup.exe" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            Consolida_${{ env.VERSION }}_x64-setup.exe
+            Consolida_${{ env.VERSION }}_portable_win64.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publication de la Release
+    needs: [prepare, screenshots, windows]
+    runs-on: ubuntu-22.04
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip du code source
+        run: git archive --format=zip --prefix="consolida-${VERSION}/" -o "Consolida_${VERSION}_source.zip" HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Captures nommées
+        run: |
+          mkdir -p captures
+          for f in artifacts/screenshots/*.png; do cp "$f" "captures/capture-$(basename "$f")"; done
+          ls -la artifacts/windows captures
+      - name: Création de la Release et du tag
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: Consolida v${{ env.VERSION }}
+          body_path: release-notes/v${{ env.VERSION }}.md
+          prerelease: ${{ startsWith(env.VERSION, '0.') }}
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            artifacts/windows/Consolida_${{ env.VERSION }}_x64-setup.exe
+            artifacts/windows/Consolida_${{ env.VERSION }}_portable_win64.zip
+            Consolida_${{ env.VERSION }}_source.zip
+            captures/*.png
