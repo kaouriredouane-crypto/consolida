@@ -8,9 +8,12 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 #![deny(clippy::float_arithmetic)]
 
+pub mod api;
+pub mod error;
 pub mod info;
 pub mod money;
 
+pub use error::AppError;
 pub use info::{app_info, AppInfo};
 pub use money::{allocate_largest_remainder, split_evenly, AllocationError, Money, MoneyError};
 

@@ -1,0 +1,15 @@
+target/
+node_modules/
+dist/
+pnpm-lock.yaml
+web/src/wasm/pkg/
+web/src/backend/generated/
+src-tauri/gen/
+fixtures/
+docs/
+CLAUDE.md
+CHANGELOG.md
+release-notes/
+vendor/
+test-results/
+playwright-report/

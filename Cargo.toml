@@ -25,3 +25,8 @@ lto = true
 opt-level = "s"
 panic = "abort"
 strip = true
+
+# WebAssembly build of consolida-core: keep custom sections for wasm-bindgen.
+[profile.wasm]
+inherits = "release"
+strip = false

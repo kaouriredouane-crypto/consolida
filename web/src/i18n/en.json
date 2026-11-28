@@ -1,0 +1,77 @@
+{
+  "app": {
+    "name": "Consolida",
+    "tagline": "Budget consolidation"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "dashboards": "Dashboards",
+    "import": "Import",
+    "pedagogy": "Teaching budget",
+    "kpi": "KPIs",
+    "share": "Sharing",
+    "admin": "Administration",
+    "soon": "Soon"
+  },
+  "topbar": {
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "language": "Language"
+  },
+  "home": {
+    "breadcrumb": "Home",
+    "title": "Welcome to Consolida",
+    "subtitle": "Technical foundation v{{version}} · 100% local data · no connection required",
+    "status": {
+      "title": "Technical foundation",
+      "core": "Business core",
+      "coreValue": "consolida-core {{version}}",
+      "backend": "Computation engine",
+      "backendTauri": "Desktop application (native Rust)",
+      "backendMock": "Browser demo (Rust in WebAssembly)",
+      "schema": "Project file format",
+      "schemaValue": "schema #{{version}}",
+      "ready": "Operational"
+    },
+    "allocation": {
+      "title": "Allocation to the cent",
+      "subtitle": "Head-office costs split across 3 BUs by FTE, largest remainder method",
+      "bu": "BU",
+      "key": "FTE",
+      "amount": "Amount (MAD)",
+      "total": "Total",
+      "check": "Sum of parts = source amount: no cent created or lost",
+      "source": "Source: consolida-core, integer-cent computation",
+      "rows": {
+        "medicine": "Medicine",
+        "engineering": "Engineering",
+        "architecture": "Architecture"
+      }
+    },
+    "next": {
+      "title": "Next step",
+      "body": "Phase 0 bis: the full design system and the clickable mock-up of the 6 screens, to be approved before any functional work.",
+      "steps": {
+        "design": "Design system and clickable mock-up",
+        "setup": "Setup and security",
+        "import": "Import and mapping"
+      }
+    }
+  },
+  "states": {
+    "loading": "Loading…",
+    "errorTitle": "The computation engine did not respond",
+    "retry": "Retry"
+  },
+  "errors": {
+    "internal": "Internal error.",
+    "invalidInput": "Invalid input.",
+    "money": "Amount out of range.",
+    "allocation": "Allocation impossible.",
+    "core": "Computation engine error.",
+    "ipc": "Communication with the application was interrupted."
+  }
+}

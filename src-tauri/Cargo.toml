@@ -16,11 +16,5 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 consolida-core.workspace = true
-serde.workspace = true
-serde_json.workspace = true
-thiserror.workspace = true
 tauri = { version = "2", features = [] }
-ts-rs = { workspace = true, optional = true }
 
-[features]
-ts = ["dep:ts-rs", "consolida-core/ts"]

@@ -1,0 +1,24 @@
+{
+  "name": "consolida",
+  "private": true,
+  "version": "0.0.1",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:wasm": "bash scripts/build-wasm.sh",
+    "dev:web": "pnpm build:wasm && pnpm --filter @consolida/web dev",
+    "lint": "pnpm -r lint && prettier --check \"**/*.{json,yml,yaml}\" --ignore-path .prettierignore",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @consolida/web test:e2e",
+    "build": "pnpm -r build",
+    "licenses": "node scripts/check-licenses.mjs",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.6",
+    "prettier": "3.10.1"
+  }
+}
