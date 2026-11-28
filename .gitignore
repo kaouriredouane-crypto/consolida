@@ -1,0 +1,28 @@
+# Build outputs
+/target/
+node_modules/
+dist/
+web/src/wasm/pkg/
+src-tauri/gen/
+src-tauri/binaries/
+test-results/
+playwright-report/
+web/e2e/__screenshots__/current/
+*.tsbuildinfo
+coverage/
+
+# Never commit project files, backups or secrets (CLAUDE.md §10)
+*.cbh
+*.cbh.bak
+*.bak
+.env
+.env.*
+*.pem
+*.key
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

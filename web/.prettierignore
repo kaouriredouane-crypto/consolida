@@ -1,0 +1,5 @@
+dist/
+src/wasm/pkg/
+src/backend/generated/
+test-results/
+playwright-report/

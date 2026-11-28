@@ -1,0 +1,120 @@
+# Intégration continue : à chaque Pull Request, et à chaque push sur main.
+# Lint, tests Rust (dont proptest), WASM, tests web, Playwright (captures en
+# artefact), licences et intégrité des dépendances embarquées.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, tests, cargo deny)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bibliothèques système de Tauri (Linux)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Interface factice pour la compilation de la coquille Tauri
+        run: mkdir -p web/dist && echo '<!doctype html><title>ci</title>' > web/dist/index.html
+      - name: Formatage
+        run: cargo fmt --all --check
+      - name: Clippy (natif)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Clippy (WASM)
+        run: cargo clippy -p consolida-core --target wasm32-unknown-unknown -- -D warnings
+      - name: Tests (invariants comptables, proptest)
+        run: cargo test --workspace
+      - name: Types TypeScript générés à jour
+        run: |
+          cargo test -p consolida-core --features ts
+          git diff --exit-code -- web/src/backend/generated || {
+            echo "::error::Les types TypeScript générés depuis Rust ne sont pas à jour (cargo test -p consolida-core --features ts)."
+            exit 1
+          }
+      - name: cargo deny (licences, failles connues, sources)
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+
+  web:
+    name: Interface (lint, tests, Playwright, licences)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Version de wasm-bindgen (Cargo.lock)
+        id: wbg
+        run: echo "version=$(grep -A1 'name = "wasm-bindgen"' Cargo.lock | sed -n 's/version = "\(.*\)"/\1/p')" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wbg.outputs.version }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Cœur Rust compilé en WASM
+        run: pnpm build:wasm
+      - name: Lint (ESLint, Prettier)
+        run: pnpm lint
+      - name: Vérification des types (tsc strict)
+        run: pnpm typecheck
+      - name: Tests unitaires (Vitest)
+        run: pnpm test
+      - name: Licences des dépendances JavaScript livrées
+        run: pnpm check:licenses
+      - name: Construction de l'interface et du visualiseur
+        run: pnpm build
+      - name: Navigateur Playwright
+        run: pnpm --filter @consolida/web exec playwright install --with-deps chromium
+      - name: Tests de bout en bout et captures (Playwright)
+        run: pnpm test:e2e
+      - name: Captures d'écran
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-playwright
+          path: web/e2e/__screenshots__/current/
+          if-no-files-found: warn
+          retention-days: 14
+
+  vendor-integrity:
+    name: Intégrité de SheetJS embarqué
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comparaison avec l'archive officielle de SheetJS
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/official /tmp/vendored
+          curl -fsSL --retry 3 https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz -o /tmp/official.tgz
+          tar xzf /tmp/official.tgz -C /tmp/official
+          tar xzf vendor/sheetjs/xlsx-0.20.3.tgz -C /tmp/vendored
+          for f in xlsx.mjs xlsx.js; do
+            cmp "/tmp/official/package/$f" "/tmp/vendored/package/$f"
+            echo "$f identique à la version officielle"
+          done

@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f7f8fa;
+  --text: #0b1220;
+  --text-2: #475467;
+  font-family: system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0d14;
+    --text: #e7eaf0;
+    --text-2: #a3acbd;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.banner {
+  color: var(--text-2);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

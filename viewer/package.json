@@ -1,0 +1,18 @@
+{
+  "name": "@consolida/viewer",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Visualiseur de partage en lecture seule (page unique). Squelette en phase 0, implémenté en phase 8.",
+  "scripts": {
+    "build": "vite build",
+    "lint": "prettier --check \"src/**/*.{ts,css}\" index.html",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"viewer: no tests before phase 8\""
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "8.4.0",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

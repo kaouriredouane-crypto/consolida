@@ -27,19 +27,19 @@
 **Objectif** : un dépôt structuré (ARCHITECTURE §2), une CI qui fonctionne, et une première Release Windows qui s'installe.
 
 Tâches
-- [ ] Espace de travail : `crates/consolida-core` (bibliothèque + cible wasm32), `src-tauri` (Tauri 2), `web` (React, TypeScript, Vite, Tailwind, shadcn), `viewer`, et l'espace de travail pnpm.
-- [ ] `Money`, arrondi par le plus grand reste, avec tests et proptest (premier invariant).
-- [ ] `Backend` (interface TypeScript) + `MockBackend` (WASM) + `TauriBackend` (une commande `app_info`).
-- [ ] Écran « Hello Consolida » qui respecte déjà les jetons de DESIGN.md (thème clair et sombre).
-- [ ] i18n `fr` et `en` en place, sans aucun texte en dur.
-- [ ] `ci.yml`, `release.yml`, `release-officielle.yml` (ARCHITECTURE §10), avec les caches.
-- [ ] Étape CI de vérification des licences ; `cargo deny`.
-- [ ] Premier test Playwright (mode navigateur) et captures en artefact.
-- [ ] `CHANGELOG.md`, `release-notes/v0.0.1.md` (comprenant la procédure de premier lancement Windows et Mac).
-- [ ] Vérification que les fichiers de `fixtures/pedagogique/` s'ouvrent (test de lecture avec SheetJS).
+- [x] Espace de travail : `crates/consolida-core` (bibliothèque + cible wasm32), `src-tauri` (Tauri 2), `web` (React, TypeScript, Vite, Tailwind, shadcn), `viewer`, et l'espace de travail pnpm.
+- [x] `Money`, arrondi par le plus grand reste, avec tests et proptest (premier invariant).
+- [x] `Backend` (interface TypeScript) + `MockBackend` (WASM) + `TauriBackend` (une commande `app_info`).
+- [x] Écran « Hello Consolida » qui respecte déjà les jetons de DESIGN.md (thème clair et sombre).
+- [x] i18n `fr` et `en` en place, sans aucun texte en dur.
+- [x] `ci.yml`, `release.yml`, `release-officielle.yml` (ARCHITECTURE §10), avec les caches.
+- [x] Étape CI de vérification des licences ; `cargo deny`.
+- [x] Premier test Playwright (mode navigateur) et captures en artefact.
+- [x] `CHANGELOG.md`, `release-notes/v0.0.1.md` (comprenant la procédure de premier lancement Windows et Mac).
+- [x] Vérification que les fichiers de `fixtures/pedagogique/` s'ouvrent (test de lecture avec SheetJS).
 
 Critères d'acceptation
-- [ ] La CI est au vert sur la PR.
+- [ ] La CI est au vert sur la PR. *(à confirmer sur la PR)*
 - [ ] Après la fusion, une Release v0.0.1 contient : un `.exe` (NSIS), `Consolida_0.0.1_portable_win64.zip`, `Consolida_0.0.1_source.zip`, des captures PNG et la note de version.
 - [ ] L'application s'installe et s'ouvre sur Windows (test manuel du propriétaire) ; la bascule clair / sombre fonctionne.
 
@@ -281,3 +281,4 @@ J'ai testé la Release vX.Y.Z. Voici mes retours : [décrire, avec des captures 
 > Claude Code ajoute une entrée datée **à chaque session**. Format : date · phase · fait · reste à faire · décisions et questions pour le propriétaire · risques.
 
 - 27/11/2026 · Préparation · Cahier des charges validé par le propriétaire (PRD, ARCHITECTURE, DESIGN, PLAN). Fichiers de référence pédagogiques anonymisés déposés dans `fixtures/pedagogique/`. · Prochaine étape : Phase 0.
+- 28/11/2026 · Phase 0 (v0.0.1) · **Fait** : dépôt remis en ordre (cahier des charges à la racine, guides dans `docs/pack/`) ; espace de travail Rust + pnpm ; `consolida-core` (`Money` en centimes vérifiés, répartition au plus grand reste exacte en `i128`, 21 tests dont 5 proptest) ; cœur compilé en WASM ; Tauri 2 (commandes `app_info` et `money_allocate`, CSP stricte, capacités minimales) ; interface React avec jetons DESIGN §2, thèmes clair/sombre/système, i18n fr/en ; `Backend` (`TauriBackend`, `MockBackend`) avec types générés par `ts-rs` ; 20 tests Vitest (dont lecture des 2 fixtures avec SheetJS, contrastes, parité i18n) ; 21 tests Playwright (3 tailles × 2 thèmes, aucune requête externe, clavier) ; `ci.yml`, `release.yml`, `release-officielle.yml` ; `cargo deny` et contrôle des licences JavaScript ; compilation Tauri Linux validée dans le cloud. · **Reste** : CI verte sur la PR, Release v0.0.1 après fusion, test manuel sous Windows par le propriétaire. · **Décisions du propriétaire (28/11)** : (1) licence OFL-1.1 autorisée pour les polices embarquées uniquement ; (2) les salaires et taux du fichier Architecture seront remplacés par des **chiffres fictifs** en phase 5 (valeurs attendues recalculées) ; (3) recommandations appliquées : branche imposée par la session cloud, régénération des valeurs mal extraites de `expected_results.json` (Santé, ~20 indicateurs décalés) en phase 5 avec validation, calcul pédagogique en `Decimal` arrondi une seule fois, SheetJS 0.20.3 embarqué dans `vendor/` avec contrôle d'intégrité en CI, `ts-rs` plutôt que `specta`, CI limitée aux PR et à `main`. · **Question ouverte** : le vert « favorable » validé `#0E8A5F` n'atteint que 4,36:1 sur fond blanc (AA petit texte = 4,5:1) ; en attendant la décision, il n'est utilisé que pour les icônes et graphiques (seuil 3:1). · **Risques** : première compilation Windows uniquement en CI ; quota GitHub Actions (≈ 30 à 50 min par Release Windows).

@@ -1,0 +1,77 @@
+{
+  "app": {
+    "name": "Consolida",
+    "tagline": "Consolidation budgétaire"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "home": "Accueil",
+    "dashboards": "Tableaux de bord",
+    "import": "Import",
+    "pedagogy": "Budget pédagogique",
+    "kpi": "KPI",
+    "share": "Partage",
+    "admin": "Administration",
+    "soon": "Bientôt"
+  },
+  "topbar": {
+    "theme": "Thème",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "themeSystem": "Système",
+    "language": "Langue"
+  },
+  "home": {
+    "breadcrumb": "Accueil",
+    "title": "Bienvenue dans Consolida",
+    "subtitle": "Socle technique v{{version}} · données 100 % locales · aucune connexion requise",
+    "status": {
+      "title": "Socle technique",
+      "core": "Cœur métier",
+      "coreValue": "consolida-core {{version}}",
+      "backend": "Moteur de calcul",
+      "backendTauri": "Application de bureau (Rust natif)",
+      "backendMock": "Démonstration navigateur (Rust en WebAssembly)",
+      "schema": "Format du fichier projet",
+      "schemaValue": "schéma n° {{version}}",
+      "ready": "Opérationnel"
+    },
+    "allocation": {
+      "title": "Répartition au centime près",
+      "subtitle": "Frais de siège répartis entre 3 BU au prorata des ETP, méthode du plus grand reste",
+      "bu": "BU",
+      "key": "ETP",
+      "amount": "Montant (MAD)",
+      "total": "Total",
+      "check": "Somme des parts = montant source : aucun centime créé ni perdu",
+      "source": "Source : consolida-core, calcul en centimes entiers",
+      "rows": {
+        "medicine": "Médecine",
+        "engineering": "Ingénierie",
+        "architecture": "Architecture"
+      }
+    },
+    "next": {
+      "title": "Prochaine étape",
+      "body": "Phase 0 bis : la charte complète et la maquette cliquable des 6 écrans, à valider avant tout développement fonctionnel.",
+      "steps": {
+        "design": "Charte et maquette cliquable",
+        "setup": "Paramétrage et sécurité",
+        "import": "Import et correspondance"
+      }
+    }
+  },
+  "states": {
+    "loading": "Chargement…",
+    "errorTitle": "Le moteur de calcul n’a pas répondu",
+    "retry": "Réessayer"
+  },
+  "errors": {
+    "internal": "Erreur interne.",
+    "invalidInput": "Donnée saisie invalide.",
+    "money": "Montant hors limites.",
+    "allocation": "Répartition impossible.",
+    "core": "Erreur du moteur de calcul.",
+    "ipc": "Communication interrompue avec l’application."
+  }
+}
