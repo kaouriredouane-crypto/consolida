@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capacités minimales de la fenêtre principale (phase 0 : aucune permission de plugin).",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

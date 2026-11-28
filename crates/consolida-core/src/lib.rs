@@ -1,0 +1,18 @@
+//! `consolida-core` — the single source of truth for Consolida's business
+//! computations (CLAUDE.md C6).
+//!
+//! This crate is pure: it performs no I/O. It is compiled natively (Tauri)
+//! and to WebAssembly (browser demo mode, UI tests, share viewer).
+
+#![forbid(unsafe_code)]
+#![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
+#![deny(clippy::float_arithmetic)]
+
+pub mod info;
+pub mod money;
+
+pub use info::{app_info, AppInfo};
+pub use money::{allocate_largest_remainder, split_evenly, AllocationError, Money, MoneyError};
+
+#[cfg(target_arch = "wasm32")]
+mod wasm;
