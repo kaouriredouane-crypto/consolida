@@ -1,0 +1,283 @@
+# PLAN — Consolida : phases, critères d'acceptation et journal d'avancement
+
+## Mode d'emploi
+- Une phase se termine par une **Pull Request** vers `main`. Quand le propriétaire la fusionne, une **Release** est publiée automatiquement (CLAUDE.md §5). Elle contient l'installeur Windows, un zip portable, le zip du code source, les captures et la note de version en français.
+- Une phase n'est **terminée** que lorsque **tous** ses critères d'acceptation sont cochés et que la CI est au vert.
+- Une phase trop longue pour une session se découpe en sous-PR (`v0.X.1`, `v0.X.2`…). Chaque sous-PR laisse l'application compilable et testée.
+- Pour démarrer une phase, le propriétaire colle dans Claude Code le **prompt de lancement** de la phase. Pour reprendre une phase interrompue, il colle le **prompt de reprise** (en bas de ce fichier).
+- Claude Code met à jour la section **Journal d'avancement** à chaque session.
+
+| Phase | Version | Contenu | Livrable pour le propriétaire |
+|---|---|---|---|
+| 0 | v0.0.1 | Socle, CI, Release Windows | Une application vide qui s'installe et s'ouvre |
+| 0 bis | v0.1.0 | Charte et maquette cliquable | Une maquette HTML à ouvrir en double-cliquant, et des captures **à valider** |
+| 1 | v0.2.0 | Paramétrage et sécurité | Créer un projet chiffré, des utilisateurs, la structure, et les sauvegardes |
+| 2 | v0.3.0 | Import et correspondance | Importer budget, réalisé et inducteurs depuis Excel, CSV ou ODS |
+| 3 | v0.4.0 | Moteur de consolidation | Agrégation, éliminations, répartitions, versions et validation |
+| 4 | v0.5.0 | Tableaux de bord — **version minimale utilisable** | Les 9 pages, la remontée vers la source, le constructeur de vues |
+| 5 | v0.6.0 | Mode Budget pédagogique | Concordance avec les 2 fichiers Excel, scénarios, passerelle |
+| 6 | v0.7.0 | Exports | PDF, PowerPoint et Excel au style cabinet |
+| 7 | v0.8.0 | Bibliothèque de KPI | KPI sectoriels, éditeur de formules, recherche assistée |
+| 8 | v0.9.0 | Partage | Wi-Fi local, tunnel, fichier figé |
+| 9 | v1.0.0 | Finition et version officielle | Anglais, Windows, Mac et Linux, guide utilisateur |
+
+---
+
+## Phase 0 — Socle technique (v0.0.1)
+**Objectif** : un dépôt structuré (ARCHITECTURE §2), une CI qui fonctionne, et une première Release Windows qui s'installe.
+
+Tâches
+- [ ] Espace de travail : `crates/consolida-core` (bibliothèque + cible wasm32), `src-tauri` (Tauri 2), `web` (React, TypeScript, Vite, Tailwind, shadcn), `viewer`, et l'espace de travail pnpm.
+- [ ] `Money`, arrondi par le plus grand reste, avec tests et proptest (premier invariant).
+- [ ] `Backend` (interface TypeScript) + `MockBackend` (WASM) + `TauriBackend` (une commande `app_info`).
+- [ ] Écran « Hello Consolida » qui respecte déjà les jetons de DESIGN.md (thème clair et sombre).
+- [ ] i18n `fr` et `en` en place, sans aucun texte en dur.
+- [ ] `ci.yml`, `release.yml`, `release-officielle.yml` (ARCHITECTURE §10), avec les caches.
+- [ ] Étape CI de vérification des licences ; `cargo deny`.
+- [ ] Premier test Playwright (mode navigateur) et captures en artefact.
+- [ ] `CHANGELOG.md`, `release-notes/v0.0.1.md` (comprenant la procédure de premier lancement Windows et Mac).
+- [ ] Vérification que les fichiers de `fixtures/pedagogique/` s'ouvrent (test de lecture avec SheetJS).
+
+Critères d'acceptation
+- [ ] La CI est au vert sur la PR.
+- [ ] Après la fusion, une Release v0.0.1 contient : un `.exe` (NSIS), `Consolida_0.0.1_portable_win64.zip`, `Consolida_0.0.1_source.zip`, des captures PNG et la note de version.
+- [ ] L'application s'installe et s'ouvre sur Windows (test manuel du propriétaire) ; la bascule clair / sombre fonctionne.
+
+**Prompt de lancement**
+```
+Phase 0. Lis CLAUDE.md, puis docs/ARCHITECTURE.md et docs/PLAN.md (Phase 0). Mets en place le socle technique complet décrit dans la Phase 0 : espace de travail, cœur Rust avec Money et ses tests, interface minimale conforme aux jetons de DESIGN.md, i18n, les trois workflows GitHub Actions et la vérification des licences. Je n'ai pas de terminal : tout doit se compiler dans le cloud ou dans GitHub Actions. Termine par une PR, et dis-moi exactement sur quoi cliquer.
+```
+
+---
+
+## Phase 0 bis — Charte et maquette cliquable (v0.1.0) ⛔ point de validation
+**Objectif** : obtenir **l'accord du propriétaire sur le rendu** avant tout développement fonctionnel.
+
+Tâches
+- [ ] Jetons complets (DESIGN §2) dans `web/src/styles`, configuration Tailwind, thèmes clair et sombre, police Inter embarquée.
+- [ ] Composants personnalisés : boutons, champs, carte de KPI, tableau financier, puces de statut, état vide, squelette, notification, panneau latéral, assistant, palette de commandes.
+- [ ] Enveloppes ECharts : cascade, carte de chaleur, tendance, mini-courbe, barres triées, avec les thèmes.
+- [ ] Générateur des **données de démonstration** (ARCHITECTURE §11), même si les calculs sont encore partiellement simulés.
+- [ ] Les **6 écrans** de DESIGN §7, en clair et en sombre, navigables.
+- [ ] Construction de la maquette en **fichier HTML unique** (`prototype.html`) jointe à la Release, avec les captures PNG (6 écrans × 2 thèmes, plus le mobile).
+- [ ] Page « Charte » interne (`/styleguide`) qui présente tous les jetons et composants.
+
+Critères d'acceptation
+- [ ] `prototype.html` s'ouvre par un double-clic sous Windows, sans Internet.
+- [ ] La checklist de DESIGN §9 est cochée pour les 6 écrans.
+- [ ] **Le propriétaire écrit « Maquette validée »** (ou demande des ajustements, à intégrer dans des versions v0.1.x). **Ne pas démarrer la phase 1 sans cette validation.**
+- [ ] Les captures validées sont enregistrées comme **références** Playwright (`web/e2e/__screenshots__/reference/`).
+
+**Prompt de lancement**
+```
+Phase 0 bis. Lis CLAUDE.md et docs/DESIGN.md en entier. Construis la charte (jetons, composants, thèmes clair et sombre) et la maquette cliquable des 6 écrans de DESIGN §7, avec les données de démonstration. Le rendu doit être premium et moderne : registre « logiciel épuré » pour l'application, registre « cabinet » pour les tableaux de bord. Livre prototype.html (fichier unique) et les captures dans la Release, puis attends ma validation avant toute autre phase.
+```
+
+---
+
+## Phase 1 — Paramétrage et sécurité (v0.2.0)
+Tâches
+- [ ] Format `.cbh`, SQLCipher, enveloppes de clés (mot de passe et récupération), migrations (ARCHITECTURE §3.1 à §3.2, §6).
+- [ ] Création et ouverture d'un projet, écran de connexion, clé de récupération (affichage unique, impression, confirmation), verrouillage après inactivité, délai exponentiel après des échecs.
+- [ ] Utilisateurs, rôles et périmètres ; la matrice du PRD §13.1 dans `permissions.rs`, avec des tests table par table.
+- [ ] Journal d'audit chaîné et `audit_verify`.
+- [ ] Sauvegardes toutes les 3 minutes (si modification), rotation, sauvegardes manuelles nommées, restauration (PRD §13.2).
+- [ ] Paramétrage : holding (logo, couleur d'accent → thème dérivé), entités, BU (type budgétaire, rôle), axes (matrice), regroupements, plan de postes (modèles + éditeur en arbre), règles de correspondance, devises et taux, unités d'inducteurs, seuils, clés de répartition, règles de flux internes.
+- [ ] Assistant de premier paramétrage (EX-F04) ; ouverture des données de démonstration (EX-F05).
+
+Critères d'acceptation
+- [ ] Un fichier `.cbh` est illisible sans le mot de passe (test : ouverture par SQLite sans clé → échec).
+- [ ] La récupération par la clé fonctionne ; un mauvais mot de passe 5 fois de suite provoque un délai croissant.
+- [ ] Test e2e : un contrôleur d'entité ne voit que son périmètre ; la direction ne peut rien modifier.
+- [ ] Une altération manuelle du journal est détectée par `audit_verify`.
+- [ ] La rotation des sauvegardes est testée avec une horloge simulée (1 heure, 24 heures, 30 jours, 12 mois).
+- [ ] Captures conformes aux références de la maquette.
+
+**Prompt de lancement**
+```
+Phase 1. Relis CLAUDE.md (§7 Sécurité), puis ARCHITECTURE §3 et §6, et PRD §2, §3 et §13. Implémente le fichier projet chiffré, l'authentification, les rôles et les périmètres, le journal chaîné, les sauvegardes avec rotation, et tout le paramétrage, en respectant la maquette validée. Écris les tests de sécurité et de permissions. PR + Release v0.2.0.
+```
+
+---
+
+## Phase 2 — Import et correspondance (v0.3.0)
+Tâches
+- [ ] Lecture xlsx, xls, xlsm, csv et ods (SheetJS dans un Web Worker), avec les limites de sécurité (ARCHITECTURE §4).
+- [ ] Assistant en 9 étapes (PRD §4.3) : détection de l'en-tête, de l'orientation et des intitulés de mois fr et en, correspondance des colonnes, contexte, correspondance des postes avec suggestions, contrôles, aperçu, validation Ajouter ou Remplacer.
+- [ ] Formats de nombre marocains (EX-I10) ; profils d'import mémorisés (EX-I11) ; annulation d'un lot (EX-I12) ; modèles Excel standard téléchargeables (EX-I13) ; traçabilité de chaque ligne (EX-I14).
+- [ ] Import des inducteurs, des taux de change et de la structure.
+- [ ] Revalidation complète côté Rust ; journalisation.
+
+Critères d'acceptation
+- [ ] Jeu de tests de fichiers « difficiles » (en-têtes décalés, cellules fusionnées, mois en lignes, nombres « 1 234,50 », « (12 000) », « 5 000 DH », CSV Windows-1252) importés sans erreur.
+- [ ] 100 000 lignes importées en moins de 30 secondes (test de performance en CI, mode natif).
+- [ ] Le réimport d'un fichier identique est signalé ; une ligne non reliée bloque la validation ou va dans « À classer », selon le paramétrage.
+- [ ] Test d'injection : un CSV contenant `=cmd|…` est stocké comme texte et jamais évalué.
+
+**Prompt de lancement**
+```
+Phase 2. Relis PRD §4 et ARCHITECTURE §4. Implémente l'import complet avec l'assistant en 9 étapes, la correspondance mémorisée, les profils, l'annulation de lot et la traçabilité ligne à ligne. Crée un jeu de fichiers de test difficiles, fictifs, dans fixtures/import/. PR + Release v0.3.0.
+```
+
+---
+
+## Phase 3 — Moteur de consolidation, versions et validation (v0.4.0)
+Tâches
+- [ ] `consolidate_query` (ARCHITECTURE §5.2) : périmètres, conversion, agrégation, éliminations et tableau de réciprocité, répartitions en cascade, couverture, références de remontée.
+- [ ] Écarts (sens favorable), volume, prix et mix, atterrissage (3 méthodes).
+- [ ] Versions, statuts par entité, verrouillage et duplication ; commentaires et messages clés ; seuils qui imposent un commentaire.
+- [ ] Cache des requêtes et invalidation.
+
+Critères d'acceptation
+- [ ] Tous les invariants de CLAUDE.md §6 sont testés (proptest sur des structures aléatoires).
+- [ ] Sur les données de démonstration : l'écart de réciprocité volontaire apparaît sur la ligne dédiée ; la BU qui n'a que des charges est exclue de la marge et signalée par la couverture.
+- [ ] Une requête « holding entier, 12 mois, 3 versions » sur 1 million de faits répond en moins de 1,5 seconde (test de performance).
+- [ ] Une écriture sur une version verrouillée échoue et est journalisée.
+
+**Prompt de lancement**
+```
+Phase 3. Relis ARCHITECTURE §5 et PRD §5 à §7. Implémente le moteur de consolidation dans consolida-core, avec les éliminations, les répartitions, la couverture, les écarts, le volume, le prix et le mix, et l'atterrissage, ainsi que les versions et le circuit de validation. Teste tous les invariants avec proptest. PR + Release v0.4.0.
+```
+
+---
+
+## Phase 4 — Tableaux de bord (v0.5.0) ★ version minimale utilisable
+Tâches
+- [ ] Barre de filtres commune (EX-D00), synchronisée avec l'URL.
+- [ ] Pages D01 à D09 (PRD §8), avec les règles éditoriales de DESIGN §6 (titres-messages générés automatiquement et modifiables, sous-titres, sources).
+- [ ] Remontée vers la source (EX-D10) dans un panneau latéral, jusqu'à la ligne importée ; fil d'Ariane.
+- [ ] Constructeur de vues (EX-D11) et vues enregistrées ; reporting par poste (EX-D12).
+- [ ] Version mobile (EX-D13), testée à 390 × 844.
+- [ ] Palette de commandes complète.
+
+Critères d'acceptation
+- [ ] Chaque page s'affiche en moins de 2 secondes sur le jeu de performance.
+- [ ] Le total de chaque tableau est égal au total renvoyé par le cœur (test e2e).
+- [ ] La remontée depuis une carte de KPI mène à la ligne importée (test e2e).
+- [ ] Captures conformes aux références (écart visuel inférieur au seuil Playwright).
+- [ ] La checklist de DESIGN §9 est cochée pour chaque page.
+
+**Prompt de lancement**
+```
+Phase 4. Relis PRD §8 et DESIGN.md en entier (surtout §6). Construis les 9 pages de tableau de bord, la barre de filtres commune, la remontée vers la source, le constructeur de vues et la version mobile, fidèles à la maquette validée et au registre « cabinet ». C'est la version minimale utilisable : la qualité visuelle est prioritaire. PR + Release v0.5.0.
+```
+
+---
+
+## Phase 5 — Mode Budget pédagogique (v0.6.0)
+Tâches
+- [ ] **Rétro-analyse** des formules des 2 fichiers de `fixtures/pedagogique/`, documentée dans `crates/consolida-core/src/pedagogy/RULES.md` (règle, onglet!cellule d'origine, exemple chiffré). **À présenter au propriétaire avant de coder le moteur.**
+- [ ] Tables `ped_*` (ARCHITECTURE §3.4) ; moteurs statistique et nominatif (ARCHITECTURE §5.5) ; calendrier mensuel ; scénarios.
+- [ ] Import des onglets de saisie et **contrôle de concordance** avec les valeurs calculées par Excel (EX-PE70).
+- [ ] Écrans : filières et promotions, descriptifs (versionnés, affectation, comparateur), natures de séance, grille des taux, référentiel des enseignants (noms masquables), affectations nominatives (éditeur en grille), calendrier, paramètres (retenue à la source, stages, surveillance, chiffre d'affaires), scénarios côte à côte, page D08.
+- [ ] Synthèses par enseignant (permanents et vacataires), avec les droits sur les salaires.
+- [ ] Export Excel du budget pédagogique (EX-PE72).
+- [ ] Passerelle vers le budget complet (EX-PE80 et EX-PE81).
+
+Critères d'acceptation
+- [ ] **Test `pedagogy_matches_excel_fixtures` au vert** : toutes les valeurs de `expected_results.json` sont retrouvées à 1 MAD, 0,1 h et 1e-4 près.
+- [ ] Bascule d'une filière du statistique au nominatif, avec génération des lignes d'affectation.
+- [ ] Un scénario « vacataires remplacés par des semi-permanents à 300 MAD de l'heure » reproduit le résultat de l'onglet `COÛT PÉDAGOGIQUE` du fichier Architecture.
+- [ ] Une publication par la passerelle crée un lot traçable dans le budget complet, et son annulation le retire.
+
+**Prompt de lancement**
+```
+Phase 5. Relis PRD §10 et ARCHITECTURE §3.4 et §5.5. Commence par rétro-analyser les formules des deux fichiers de fixtures/pedagogique/ et rédige RULES.md ; présente-le-moi avant de coder le moteur. Ensuite, implémente les moteurs statistique et nominatif, le calendrier, les scénarios, l'import avec le contrôle de concordance, les écrans et la passerelle. Le test de concordance avec expected_results.json doit être au vert. PR + Release v0.6.0.
+```
+
+---
+
+## Phase 6 — Exports (v0.7.0)
+Tâches
+- [ ] PDF (EX-E01) : route d'impression, page de garde, sommaire, pagination, notes et sources.
+- [ ] PowerPoint (EX-E02) : pptxgenjs, graphes natifs (barres, courbes, cascade simulée par des barres empilées), titres-messages, gabarit aux couleurs du holding.
+- [ ] Excel (EX-E03) : un onglet par vue, formats, volets figés, neutralisation des injections.
+- [ ] Respect des droits et du masquage des noms (EX-E04).
+
+Critères d'acceptation
+- [ ] Les exports des 9 pages sont produits, et des captures des PDF et des diapositives sont jointes à la Release.
+- [ ] Le fichier PowerPoint s'ouvre et se modifie dans PowerPoint, LibreOffice et Google Slides (graphes modifiables).
+- [ ] Le test des droits passe : un export par un contrôleur d'entité ne contient aucun salaire.
+
+**Prompt de lancement**
+```
+Phase 6. Relis PRD §14 et DESIGN §6. Implémente les exports PDF, PowerPoint (graphes natifs modifiables) et Excel, au style rapport de cabinet, en respectant les droits et le masquage des noms. PR + Release v0.7.0.
+```
+
+---
+
+## Phase 7 — Bibliothèque de KPI (v0.8.0)
+Tâches
+- [ ] Langage de formules (ARCHITECTURE §5.4) : analyse lexicale et syntaxique, validation, évaluation, tests.
+- [ ] Bibliothèque intégrée (EX-K02) : fiches complètes (formule, interprétation, sens, référence). **Liste des fiches à soumettre au propriétaire pour validation.**
+- [ ] Éditeur de KPI personnalisés, cibles et références par entité, page D07 enrichie.
+- [ ] Recherche assistée (EX-K04) : consentement, ouverture du navigateur système (liste blanche d'URL), import et export d'un fichier de KPI au format JSON (schéma documenté + modèle vierge).
+
+Critères d'acceptation
+- [ ] Au moins 15 KPI transversaux, 12 pour l'enseignement supérieur, 10 pour la santé, et 6 pour chacun des autres secteurs.
+- [ ] Une formule invalide est refusée avec un message clair ; une division par zéro affiche « n.d. ».
+- [ ] Aucun appel réseau émis par l'application elle-même pendant la recherche assistée (test).
+
+**Prompt de lancement**
+```
+Phase 7. Relis PRD §11 et ARCHITECTURE §5.4. Implémente le langage de formules, la bibliothèque de KPI par secteur (soumets-moi la liste des fiches pour validation), l'éditeur et la recherche assistée par le navigateur système avec import JSON. PR + Release v0.8.0.
+```
+
+---
+
+## Phase 8 — Partage (v0.9.0)
+Tâches
+- [ ] Instantanés chiffrés (ARCHITECTURE §8) ; visualiseur `viewer/` en fichier unique, adapté au mobile, conforme à DESIGN §8.
+- [ ] Canal Wi-Fi : serveur axum, QR code, PIN, expiration, révocation, journal des accès.
+- [ ] Canal tunnel : sidecar `cloudflared` (empreinte vérifiée en CI), activation explicite avec un avertissement, extraction de l'URL, arrêt automatique.
+- [ ] Canal fichier : HTML autonome chiffré par un code.
+- [ ] Écran « Partages actifs ».
+
+Critères d'acceptation
+- [ ] Test : la clé n'apparaît jamais dans les requêtes reçues par le serveur ; sans PIN, aucun contenu n'est servi ; après 5 PIN faux, l'accès est bloqué ; un lien expiré ou révoqué renvoie une page « Lien expiré ».
+- [ ] Le visualiseur s'affiche correctement à 390 × 844 (captures).
+- [ ] Le fichier HTML figé s'ouvre hors ligne, et seulement avec le bon code.
+
+**Prompt de lancement**
+```
+Phase 8. Relis PRD §12 et ARCHITECTURE §8. Implémente le partage en lecture seule par Wi-Fi local, par tunnel Cloudflare rapide et par fichier HTML chiffré, avec les instantanés chiffrés, le PIN, l'expiration, la révocation et le journal des accès. PR + Release v0.9.0.
+```
+
+---
+
+## Phase 9 — Finition et version officielle (v1.0.0)
+Tâches
+- [ ] Traduction anglaise complète, revue des débordements de texte ; préparation de l'arabe (propriétés CSS logiques vérifiées, tests de mise en page de droite à gauche sur 2 écrans).
+- [ ] Audit d'accessibilité (axe-core dans Playwright) et de performance (le jeu de 1 million de faits).
+- [ ] Audit de sécurité : relecture des capacités Tauri, de la CSP, des commandes IPC, des dépendances (`cargo audit`, `pnpm audit`).
+- [ ] `docs/GUIDE_UTILISATEUR.md`, en français, avec captures : installation (premier lancement Windows et Mac), création d'un projet, import, consolidation, tableaux de bord, pédagogie, exports, partage, sauvegardes et restauration, clé de récupération.
+- [ ] Version officielle : `release-officielle.yml` → Windows, macOS et Linux.
+
+Critères d'acceptation
+- [ ] Aucune violation axe-core de niveau « serious » ou « critical ».
+- [ ] Aucune vulnérabilité « high » non traitée.
+- [ ] La Release v1.0.0 contient les installeurs des 3 systèmes, le zip portable Windows, le zip du code source, le guide et la note de version.
+
+**Prompt de lancement**
+```
+Phase 9. Finalise : traduction anglaise, préparation de l'arabe, audits d'accessibilité, de performance et de sécurité, guide utilisateur illustré en français. Ensuite, dis-moi de lancer le workflow « Version officielle » pour produire la v1.0.0 pour Windows, macOS et Linux.
+```
+
+---
+
+## Prompt de reprise (à coller au début de toute nouvelle session)
+```
+Reprise du projet Consolida. Lis CLAUDE.md, puis le Journal d'avancement de docs/PLAN.md. Dis-moi en 5 lignes où nous en sommes et ce que tu vas faire dans cette session, puis continue la phase en cours en respectant les critères d'acceptation. Rappel : je n'ai pas de terminal.
+```
+
+## Prompt de correction (après un test de la Release)
+```
+J'ai testé la Release vX.Y.Z. Voici mes retours : [décrire, avec des captures si possible]. Corrige-les dans une version vX.Y.(Z+1), en respectant CLAUDE.md, et ajoute un test qui empêche chaque problème de revenir.
+```
+
+---
+
+## Journal d'avancement
+> Claude Code ajoute une entrée datée **à chaque session**. Format : date · phase · fait · reste à faire · décisions et questions pour le propriétaire · risques.
+
+- 27/11/2026 · Préparation · Cahier des charges validé par le propriétaire (PRD, ARCHITECTURE, DESIGN, PLAN). Fichiers de référence pédagogiques anonymisés déposés dans `fixtures/pedagogique/`. · Prochaine étape : Phase 0.

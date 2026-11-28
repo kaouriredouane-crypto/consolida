@@ -1,0 +1,24 @@
+# fixtures/ — données de référence (anonymisées)
+
+## pedagogique/
+| Fichier | Rôle |
+|---|---|
+| `Budget_Pedagogique_PoleSante_ANONYMISE.xlsx` | Référence de la **méthode statistique** (Médecine, Dentaire, Pharmacie ; ancien et nouveau descriptif ; grille de taux par grade ; stages en séances ; retenue à la source par majoration). Onglets de saisie : `01_Paramètres`, `02_Hypothèses`, `03_Maquettes`, `04_Effectifs`. Onglets de calcul : `05_Moteur`, `06_Synthèse`, `07_Tableau_de_bord`, `08_Coût_pédagogique`. |
+| `Budget_Pedagogique_PoleArchitecture_ANONYMISE.xlsx` | Référence de la **méthode nominative** (une ligne par élément × intervenant × plage de groupes ; référentiel des enseignants ; service contractuel des permanents ; calendrier mensuel ; scénarios de statut). Onglets de saisie : `PARAMETRES`, `MAQUETTE`. Onglets de calcul : `GROUPES`, `VOLUME`, `VALEUR`, `PERMANENTS`, `VACATAIRES`, `DASHBOARD`, `COÛT PÉDAGOGIQUE`. |
+| `expected_results.json` | Valeurs **calculées par Excel** (copiées des valeurs mises en cache dans les fichiers), à reproduire par `consolida-core` : Santé, scénario central, onglet `06_Synthèse` ; Architecture, onglet `DASHBOARD`, filtres « Tous ». Tolérances : 1 MAD, 0,1 h, 1e-4 pour les ratios. |
+
+### Anonymisation
+- Les noms des intervenants ont été remplacés par des codes `ENS-001`… `ENS-023`, partout : cellules, valeurs en cache et textes des hypothèses. Le remplacement est **injectif**, donc toutes les recherches (INDEX, MATCH, SUMIFS) donnent exactement les mêmes résultats qu'avant.
+- Les métadonnées d'auteur ont été effacées. Les formules, les mises en forme, les graphes et les valeurs en cache sont conservés.
+
+### Points d'attention pour la rétro-analyse (phase 5)
+- Dans le fichier Architecture, les intervenants de l'onglet `MAQUETTE` et ceux du référentiel de `PARAMETRES` (lignes 51 et suivantes) **ne portent pas les mêmes codes**, ce qui est hérité de l'exemple d'origine. C'est probablement pour cela que le « coût permanents valorisé » vaut 0 dans `DASHBOARD`. Pour la concordance, reproduis le comportement d'Excel. À l'import, l'application doit cependant **signaler en avertissement** chaque intervenant affecté qui est absent du référentiel, et proposer de le relier.
+- Les hypothèses H1 à H12 (onglet `PARAMETRES`, section 6) documentent les conventions métier du fichier Architecture. Lis-les avant de coder.
+
+## demo/
+Générateur déterministe du holding fictif « Groupe Atlas Éducation & Santé » (ARCHITECTURE §11). Tous les noms sont inventés.
+
+## import/
+Fichiers d'import « difficiles », fictifs, créés en phase 2.
+
+> ⚠️ Règle C3 de CLAUDE.md : aucune donnée réelle dans ce dossier, ni ailleurs dans le dépôt.
