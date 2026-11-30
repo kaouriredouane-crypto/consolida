@@ -66,6 +66,8 @@ impl Family {
 pub struct EntityDef {
     pub code: &'static str,
     pub name: &'static str,
+    /// Short name used in generated messages (90 characters at most).
+    pub short_name: &'static str,
     pub sector: Sector,
     pub fy_start_month: u8,
     pub ownership_bps: i64,
@@ -94,6 +96,7 @@ pub const ENTITIES: [EntityDef; 4] = [
     EntityDef {
         code: "UA",
         name: "Université Atlas des Sciences de la Santé",
+        short_name: "Université Atlas Santé",
         sector: Sector::HigherEducation,
         fy_start_month: 9,
         ownership_bps: 10_000,
@@ -102,6 +105,7 @@ pub const ENTITIES: [EntityDef; 4] = [
     EntityDef {
         code: "UB",
         name: "École Atlas d'Architecture et de Commerce",
+        short_name: "École Atlas",
         sector: Sector::HigherEducation,
         fy_start_month: 9,
         ownership_bps: 8_500,
@@ -110,6 +114,7 @@ pub const ENTITIES: [EntityDef; 4] = [
     EntityDef {
         code: "CC",
         name: "Clinique Atlas Anfa",
+        short_name: "Clinique Anfa",
         sector: Sector::Health,
         fy_start_month: 1,
         ownership_bps: 10_000,
@@ -118,6 +123,7 @@ pub const ENTITIES: [EntityDef; 4] = [
     EntityDef {
         code: "HO",
         name: "Atlas Holding",
+        short_name: "Atlas Holding",
         sector: Sector::Holding,
         fy_start_month: 1,
         ownership_bps: 10_000,

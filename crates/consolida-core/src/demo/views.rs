@@ -308,6 +308,7 @@ pub struct BuView {
 pub struct EntityView {
     pub code: String,
     pub name: String,
+    pub short_name: String,
     pub sector: Sector,
     pub currency: String,
     pub fy_start_month: u32,
@@ -868,6 +869,19 @@ impl<'a> Views<'a> {
             .sum(Mode::Consolidated, Version::Actual, CURRENT_FY, YTD, |_| true);
         let mut deltas: Vec<(String, i64)> = deltas.into_iter().filter(|(_, v)| *v != 0).collect();
         deltas.sort_by_key(|(_, v)| std::cmp::Reverse(v.abs()));
+        // Items below 5 % of the largest effect are grouped in « Autres ».
+        let largest = deltas.first().map(|(_, v)| v.abs()).unwrap_or(0);
+        let significant = deltas
+            .iter()
+            .take_while(|(_, v)| v.abs() * 20 >= largest)
+            .count()
+            .max(1);
+        let limit = max_items.min(significant + 1);
+        if deltas.len() > limit {
+            let others: i64 = deltas[limit - 1..].iter().map(|(_, v)| v).sum();
+            deltas.truncate(limit - 1);
+            deltas.push(("OTHERS".to_owned(), others));
+        }
         if deltas.len() > max_items {
             let others: i64 = deltas[max_items - 1..].iter().map(|(_, v)| v).sum();
             deltas.truncate(max_items - 1);
@@ -1063,6 +1077,7 @@ impl<'a> Views<'a> {
             .map(|(e, def)| EntityView {
                 code: def.code.to_owned(),
                 name: def.name.to_owned(),
+                short_name: def.short_name.to_owned(),
                 sector: def.sector,
                 currency: "MAD".into(),
                 fy_start_month: u32::from(def.fy_start_month),

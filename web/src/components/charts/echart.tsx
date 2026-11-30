@@ -1,0 +1,98 @@
+import { BarChart, HeatmapChart, LineChart } from 'echarts/charts';
+import {
+  AriaComponent,
+  GridComponent,
+  LegendComponent,
+  MarkLineComponent,
+  TooltipComponent,
+  VisualMapComponent,
+} from 'echarts/components';
+import * as echarts from 'echarts/core';
+import { CanvasRenderer } from 'echarts/renderers';
+import { useEffect, useRef } from 'react';
+import { cn } from '@/lib/cn';
+import { FONT, useChartTheme, type ChartTheme } from './theme';
+
+echarts.use([
+  BarChart,
+  LineChart,
+  HeatmapChart,
+  GridComponent,
+  LegendComponent,
+  TooltipComponent,
+  VisualMapComponent,
+  MarkLineComponent,
+  AriaComponent,
+  CanvasRenderer,
+]);
+
+export type EChartsOption = echarts.EChartsCoreOption;
+
+interface EChartProps {
+  /** Builds the option from the current theme colours. */
+  option: (theme: ChartTheme) => EChartsOption;
+  /** Accessible description of the chart (its message). */
+  label: string;
+  className?: string | undefined;
+  onClick?: ((params: { dataIndex: number }) => void) | undefined;
+}
+
+/** Thin wrapper over Apache ECharts (canvas), themed by the design tokens. */
+export function EChart({ option, label, className, onClick }: EChartProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const chart = useRef<echarts.ECharts | null>(null);
+  const theme = useChartTheme();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const instance = echarts.init(el, undefined, { renderer: 'canvas' });
+    chart.current = instance;
+    const observer = new ResizeObserver(() => instance.resize());
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      instance.dispose();
+      chart.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const instance = chart.current;
+    if (!instance) return;
+    instance.setOption(
+      {
+        animation: !theme.reducedMotion,
+        animationDuration: 200,
+        textStyle: { fontFamily: FONT, color: theme.text2 },
+        aria: { enabled: true, label: { description: label } },
+        ...option(theme),
+      },
+      { notMerge: true },
+    );
+  }, [option, theme, label]);
+
+  useEffect(() => {
+    const instance = chart.current;
+    if (!instance || !onClick) return;
+    const handler = (p: unknown) => onClick(p as { dataIndex: number });
+    instance.on('click', handler);
+    return () => {
+      instance.off('click', handler);
+    };
+  }, [onClick]);
+
+  return <div ref={ref} role="img" aria-label={label} className={cn('h-60 w-full', className)} />;
+}
+
+/** Common tooltip look. */
+export function tooltipStyle(theme: ChartTheme) {
+  return {
+    backgroundColor: theme.surface,
+    borderColor: theme.border,
+    borderWidth: 1,
+    padding: [8, 12],
+    textStyle: { color: theme.text, fontFamily: FONT, fontSize: 12 },
+    extraCssText: 'box-shadow: var(--shadow-float); border-radius: 10px;',
+  };
+}

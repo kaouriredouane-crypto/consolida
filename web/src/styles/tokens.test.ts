@@ -47,10 +47,13 @@ describe('design tokens (DESIGN §2)', () => {
     for (const fg of ['text', 'text-2', 'accent', 'negative']) {
       expect(contrast(t[fg] ?? '', t.surface ?? ''), fg).toBeGreaterThanOrEqual(4.5);
     }
-    // --positive: AA for graphics and large text (3:1). The validated light
-    // value #0E8A5F reaches 4.36:1 only, so it is not used for small text
-    // until the owner decides (question raised in the phase 0 PR).
+    // --positive (#0E8A5F) reaches 4.36:1: charts, icons and large figures
+    // only (3:1). Small text uses --positive-text (owner decision 30/11).
     expect(contrast(t.positive ?? '', t.surface ?? '')).toBeGreaterThanOrEqual(3);
+    for (const fg of ['positive-text', 'warning-text']) {
+      expect(contrast(t[fg] ?? '', t.surface ?? ''), fg).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t[fg] ?? '', t.bg ?? ''), `${fg} on bg`).toBeGreaterThanOrEqual(4.5);
+    }
     expect(contrast(t['accent-contrast'] ?? '', t.accent ?? '')).toBeGreaterThanOrEqual(4.5);
   });
 });

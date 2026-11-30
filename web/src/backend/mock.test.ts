@@ -25,6 +25,13 @@ describe('MockBackend (consolida-core in WASM)', () => {
     expect(parts.reduce((a, b) => a + b, 0)).toBe(100_000_000);
   });
 
+  it('returns the demo snapshot computed by the core', async () => {
+    const snapshot = await backend.demoSnapshot();
+    expect(snapshot.structure.entities.map((e) => e.code)).toEqual(['UA', 'UB', 'CC', 'HO']);
+    expect(snapshot.summary.kpis).toHaveLength(6);
+    expect(snapshot.pnl.consolidated.some((r) => r.code === 'IC_DIFF')).toBe(true);
+  });
+
   it('turns core errors into typed BackendErrors', async () => {
     await expect(backend.allocate(100, ['abc'])).rejects.toMatchObject({
       code: 'INVALID_INPUT',

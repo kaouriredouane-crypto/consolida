@@ -79,6 +79,14 @@ jobs:
           path: web/e2e/__screenshots__/current/
           if-no-files-found: error
           retention-days: 7
+      - name: Maquette cliquable en fichier unique (prototype.html)
+        run: pnpm --filter @consolida/web build:prototype
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prototype
+          path: web/dist-prototype/prototype.html
+          if-no-files-found: error
+          retention-days: 7
 
   windows:
     name: Application Windows (installeur + portable)
@@ -149,4 +157,5 @@ jobs:
             artifacts/windows/Consolida_${{ env.VERSION }}_x64-setup.exe
             artifacts/windows/Consolida_${{ env.VERSION }}_portable_win64.zip
             Consolida_${{ env.VERSION }}_source.zip
+            artifacts/prototype/prototype.html
             captures/*.png

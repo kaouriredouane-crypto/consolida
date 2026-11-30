@@ -42,7 +42,7 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={label}
       data-testid={testId}
-      className="inline-flex h-8 items-center gap-0.5 rounded-md border border-border bg-surface-2 p-0.5"
+      className="inline-flex h-8 shrink-0 items-center gap-0.5 rounded-md border border-border bg-surface-2 p-0.5"
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
           event.preventDefault();
@@ -69,7 +69,7 @@ export function SegmentedControl<T extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.value)}
             className={cn(
-              'inline-flex h-7 items-center justify-center gap-1.5 rounded-sm px-2.5 text-small font-medium',
+              'inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-small font-medium',
               'transition-colors duration-150 ease-standard [&_svg]:size-4',
               selected ? 'bg-surface text-text shadow-card' : 'text-text-2 hover:text-text',
             )}

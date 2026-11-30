@@ -89,6 +89,8 @@ jobs:
         run: pnpm check:licenses
       - name: Construction de l'interface et du visualiseur
         run: pnpm build
+      - name: Maquette en fichier unique (prototype.html, autonome)
+        run: pnpm --filter @consolida/web build:prototype
       - name: Navigateur Playwright
         run: pnpm --filter @consolida/web exec playwright install --with-deps chromium
       - name: Tests de bout en bout et captures (Playwright)
@@ -98,7 +100,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: captures-playwright
-          path: web/e2e/__screenshots__/current/
+          path: |
+            web/e2e/__screenshots__/current/
+            web/dist-prototype/prototype.html
           if-no-files-found: warn
           retention-days: 14
 

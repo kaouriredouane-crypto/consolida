@@ -409,7 +409,7 @@ dependencies = [
 
 [[package]]
 name = "consolida"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "consolida-core",
  "tauri",
@@ -418,7 +418,7 @@ dependencies = [
 
 [[package]]
 name = "consolida-core"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "proptest",
  "rust_decimal",

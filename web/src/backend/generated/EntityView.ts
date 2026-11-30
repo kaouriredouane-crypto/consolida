@@ -3,4 +3,4 @@ import type { BuView } from "./BuView";
 import type { Money } from "./Money";
 import type { Sector } from "./Sector";
 
-export type EntityView = { code: string, name: string, sector: Sector, currency: string, fyStartMonth: number, ownershipBps: number, city: string, budgetRevenue: Money, budgetCharges: Money, bus: Array<BuView>, };
+export type EntityView = { code: string, name: string, shortName: string, sector: Sector, currency: string, fyStartMonth: number, ownershipBps: number, city: string, budgetRevenue: Money, budgetCharges: Money, bus: Array<BuView>, };

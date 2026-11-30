@@ -16,7 +16,7 @@
 - Les hypothèses H1 à H12 (onglet `PARAMETRES`, section 6) documentent les conventions métier du fichier Architecture. Lis-les avant de coder.
 
 ## demo/
-Générateur déterministe du holding fictif « Groupe Atlas Éducation & Santé » (ARCHITECTURE §11). Tous les noms sont inventés.
+Le générateur déterministe du holding fictif « Groupe Atlas Éducation & Santé » (ARCHITECTURE §11) est écrit en Rust dans `crates/consolida-core/src/demo/` (phase 0 bis). Tous les noms sont inventés.
 
 ## import/
 Fichiers d'import « difficiles », fictifs, créés en phase 2.

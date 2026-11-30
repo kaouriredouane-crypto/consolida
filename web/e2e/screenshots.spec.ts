@@ -1,0 +1,64 @@
+import { test } from '@playwright/test';
+import { open, settle } from './helpers';
+
+/**
+ * Captures of the 6 mock-up screens (DESIGN §7), light and dark, attached
+ * to the Release. After the owner's validation they become the Playwright
+ * references (web/e2e/__screenshots__/reference/).
+ */
+const DIR = 'e2e/__screenshots__/current';
+
+const desktopScreens = [
+  { name: '1-synthese', path: '/' },
+  { name: '3-compte-de-resultat', path: '/pnl', drill: true },
+  { name: '4-budget-pedagogique', path: '/pedagogy' },
+  { name: '5-structure', path: '/structure' },
+  { name: '7-charte', path: '/styleguide' },
+];
+
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`captures — ${theme}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+    });
+
+    for (const screen of desktopScreens) {
+      test(screen.name, async ({ page, isMobile }, info) => {
+        test.skip(isMobile, 'desktop screens');
+        await open(page, screen.path, theme);
+        if (screen.drill) await page.locator('tr[data-row="A:6172"] td').nth(1).click();
+        await settle(page);
+        await page.screenshot({
+          path: `${DIR}/${screen.name}-${info.project.name}-${theme}.png`,
+          fullPage: !screen.drill,
+        });
+      });
+    }
+
+    test('2-import', async ({ page, isMobile }, info) => {
+      test.skip(isMobile, 'desktop screens');
+      await open(page, '/import', theme);
+      await settle(page);
+      await page.screenshot({
+        path: `${DIR}/2-import-etape3-${info.project.name}-${theme}.png`,
+        fullPage: true,
+      });
+      for (let i = 0; i < 3; i += 1) await page.getByTestId('import-next').click();
+      await settle(page);
+      await page.screenshot({
+        path: `${DIR}/2-import-etape6-${info.project.name}-${theme}.png`,
+        fullPage: true,
+      });
+    });
+
+    test('6-mobile', async ({ page, isMobile }, info) => {
+      test.skip(!isMobile, 'mobile screen');
+      await open(page, '/', theme);
+      await settle(page);
+      await page.screenshot({ path: `${DIR}/6-mobile-synthese-${info.project.name}-${theme}.png` });
+      await page.locator('#waterfall').scrollIntoViewIfNeeded();
+      await settle(page);
+      await page.screenshot({ path: `${DIR}/6-mobile-cascade-${info.project.name}-${theme}.png` });
+    });
+  });
+}

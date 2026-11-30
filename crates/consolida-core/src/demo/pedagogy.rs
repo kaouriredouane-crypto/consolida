@@ -166,6 +166,8 @@ pub struct PedagogyView {
     pub program_bu_code: String,
     pub entity_code: String,
     pub cohorts: Vec<CohortView>,
+    /// Sum of the cohorts' net cost (before withholding and permanents).
+    pub cohorts_net_cost: Money,
     pub by_type: Vec<TypeView>,
     pub totals: PedagogyTotals,
     pub scenarios: Vec<ScenarioView>,
@@ -378,9 +380,11 @@ pub fn view() -> PedagogyView {
             }
         })
         .collect();
+    let cohorts_net_cost = Money::from_cents(central.cohorts.iter().map(|c| c.cost.cents()).sum());
     PedagogyView {
         program_bu_code: "MED".into(),
         entity_code: "UA".into(),
+        cohorts_net_cost,
         cohorts: central.cohorts,
         by_type: central.by_type,
         totals: central.totals,

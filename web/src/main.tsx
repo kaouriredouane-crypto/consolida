@@ -6,10 +6,15 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { router } from './app/router';
 import i18n, { applyDocumentLanguage, isLanguage } from './i18n';
-import { watchSystemTheme } from './stores/preferences';
+import { TooltipProvider } from './components/ui/tooltip';
+import { applyAccent } from './lib/color';
+import { readPreference } from './lib/preferences';
+import { applyDensity, usePreferences, watchSystemTheme } from './stores/preferences';
 
 applyDocumentLanguage(isLanguage(i18n.language) ? i18n.language : 'fr');
 watchSystemTheme();
+applyDensity(usePreferences.getState().density);
+applyAccent(readPreference('accent'));
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: Infinity, retry: 1, refetchOnWindowFocus: false } },
@@ -20,7 +25,9 @@ if (container) {
   createRoot(container).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <TooltipProvider>
+          <RouterProvider router={router} />
+        </TooltipProvider>
       </QueryClientProvider>
     </StrictMode>,
   );

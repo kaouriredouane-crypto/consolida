@@ -17,11 +17,27 @@
   --accent-contrast: #ffffff;
   --accent-soft: color-mix(in oklab, var(--accent) 10%, transparent);
   --positive: #0e8a5f;
+  /* Owner decision (30/11/2026): darker green for small text (AA 5.3:1);
+     #0E8A5F stays for charts, icons and large figures. */
+  --positive-text: #0b7a54;
   --negative: #c2362b;
   --warning: #b7791f;
+  --warning-text: #8a5a14;
+  --graphite: #344054;
+  --overlay: rgba(11, 18, 32, 0.32);
   --focus: color-mix(in oklab, var(--accent) 40%, transparent);
   --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05);
   --shadow-float: 0 12px 32px rgba(16, 24, 40, 0.12);
+  /* Chart categorical palette (DESIGN §2.3) */
+  --chart-1: #1f4fd8;
+  --chart-2: #19a7ce;
+  --chart-3: #7a5af8;
+  --chart-4: #e07a2f;
+  --chart-5: #2bae66;
+  --chart-6: #d6409f;
+  --chart-7: #8a94a6;
+  --chart-8: #c9a227;
+  --grid-line: #eef0f3;
 }
 
 /* Dark theme: designed on its own, not an inversion (DESIGN §2.2). */
@@ -40,10 +56,23 @@
   --accent-hover: #97b1ff;
   --accent-contrast: #0a0d14;
   --positive: #34c38f;
+  --positive-text: #34c38f;
   --negative: #f0645a;
   --warning: #e3a43a;
+  --warning-text: #e3a43a;
+  --graphite: #c8cdd6;
+  --overlay: rgba(0, 0, 0, 0.5);
   --shadow-card: none;
-  --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --chart-1: #7b9cff;
+  --chart-2: #4cc3e3;
+  --chart-3: #a28bff;
+  --chart-4: #f0965a;
+  --chart-5: #4cc98a;
+  --chart-6: #e86bb8;
+  --chart-7: #8a94a6;
+  --chart-8: #ddb944;
+  --grid-line: rgba(255, 255, 255, 0.06);
 }
 
 :root {
@@ -55,6 +84,12 @@
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sidebar-width: 248px;
   --topbar-height: 56px;
+  --panel-width: 480px;
+  --row-height: 40px;
+}
+
+[data-density='compact'] {
+  --row-height: 32px;
 }
 
 @media (prefers-reduced-motion: reduce) {

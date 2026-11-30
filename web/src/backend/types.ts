@@ -1,7 +1,8 @@
 import type { AppInfo } from './generated/AppInfo';
+import type { DemoSnapshot } from './generated/DemoSnapshot';
 import type { Money } from './generated/Money';
 
-export type { AppInfo, Money };
+export type { AppInfo, DemoSnapshot, Money };
 
 /** Where the business core runs. */
 export type BackendKind = 'tauri' | 'mock';
@@ -20,6 +21,8 @@ export interface Backend {
    * largest remainder method. The parts always sum to the total.
    */
   allocate(totalCents: Money, weights: readonly string[]): Promise<Money[]>;
+  /** Demo data of the fictitious holding, computed by the core. */
+  demoSnapshot(): Promise<DemoSnapshot>;
 }
 
 /** Error raised by a backend, translated by the interface (i18n key). */

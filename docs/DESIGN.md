@@ -28,7 +28,8 @@
 | `--text-3` | `#98A2B3` | indications, désactivé |
 | `--accent` | `#1F4FD8` (cobalt, **remplaçable par la couleur du holding**) | action principale, sélection, série principale |
 | `--accent-soft` | accent à 10 % | fonds de sélection |
-| `--positive` | `#0E8A5F` | écart favorable |
+| `--positive` | `#0E8A5F` | écart favorable (graphes, icônes, grands chiffres) |
+| `--positive-text` | `#0B7A54` | écart favorable en **petit texte** (contraste AA 5,3:1) — décision du propriétaire du 30/11/2026 |
 | `--negative` | `#C2362B` | écart défavorable (rouge **sobre**) |
 | `--warning` | `#B7791F` | alerte de seuil |
 | `--focus` | accent à 40 %, anneau de 2 px | focus clavier |
