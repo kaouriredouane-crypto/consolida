@@ -1,12 +1,19 @@
 //! IPC commands (allow-list). One command per use case; inputs are
 //! validated by `consolida_core::api` before any computation.
 
+use consolida_core::demo::DemoSnapshot;
 use consolida_core::{AppError, AppInfo, Money};
 
 /// Returns the identity of the application core.
 #[tauri::command]
 pub fn app_info() -> Result<AppInfo, AppError> {
     Ok(consolida_core::app_info())
+}
+
+/// Demo data of the fictitious holding (mock-up, EX-F05).
+#[tauri::command]
+pub fn demo_snapshot() -> Result<DemoSnapshot, AppError> {
+    Ok(consolida_core::api::demo_snapshot())
 }
 
 /// Splits an amount proportionally to decimal weights (largest remainder).

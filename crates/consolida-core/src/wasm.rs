@@ -26,6 +26,12 @@ pub fn app_info_json() -> Result<String, JsError> {
     to_json(&crate::app_info())
 }
 
+/// Returns the demo snapshot (mock-up data) serialized as JSON.
+#[wasm_bindgen(js_name = demoSnapshot)]
+pub fn demo_snapshot_json() -> Result<String, JsError> {
+    to_json(&crate::api::demo_snapshot())
+}
+
 /// Allocates `total_cents` proportionally to `weights` (decimal strings).
 /// Returns the parts, in cents, as a JSON array.
 #[wasm_bindgen(js_name = allocateLargestRemainder)]
