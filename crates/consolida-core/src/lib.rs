@@ -9,6 +9,7 @@
 #![deny(clippy::float_arithmetic)]
 
 pub mod api;
+pub mod demo;
 pub mod error;
 pub mod info;
 pub mod money;

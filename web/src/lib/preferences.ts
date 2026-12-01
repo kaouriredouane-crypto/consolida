@@ -1,5 +1,5 @@
 /** Per-user interface preferences, kept on this computer only. */
-type PreferenceKey = 'theme' | 'language';
+type PreferenceKey = 'theme' | 'language' | 'density' | 'sidebar' | 'accent';
 
 const PREFIX = 'consolida.';
 

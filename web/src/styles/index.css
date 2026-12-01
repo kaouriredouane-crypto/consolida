@@ -16,6 +16,10 @@
   --color-accent-contrast: var(--accent-contrast);
   --color-accent-soft: var(--accent-soft);
   --color-positive: var(--positive);
+  --color-positive-text: var(--positive-text);
+  --color-warning-text: var(--warning-text);
+  --color-graphite: var(--graphite);
+  --color-overlay: var(--overlay);
   --color-negative: var(--negative);
   --color-warning: var(--warning);
   --color-focus: var(--focus);
@@ -87,4 +91,24 @@
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+@keyframes panel-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
 }

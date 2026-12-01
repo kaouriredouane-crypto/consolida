@@ -1,59 +1,115 @@
-import {
-  Building2,
-  ChartColumn,
-  GraduationCap,
-  House,
-  Share2,
-  Target,
-  Upload,
-  type LucideIcon,
-} from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { ChevronsLeft, ChevronsRight, Database } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { NAV } from '@/app/nav';
 import { cn } from '@/lib/cn';
+import { usePreferences } from '@/stores/preferences';
 import { BrandMark } from './brand-mark';
 
-type NavKey = 'home' | 'dashboards' | 'import' | 'pedagogy' | 'kpi' | 'share' | 'admin';
-
-const items: { key: NavKey; icon: LucideIcon; enabled: boolean }[] = [
-  { key: 'home', icon: House, enabled: true },
-  { key: 'dashboards', icon: ChartColumn, enabled: false },
-  { key: 'import', icon: Upload, enabled: false },
-  { key: 'pedagogy', icon: GraduationCap, enabled: false },
-  { key: 'kpi', icon: Target, enabled: false },
-  { key: 'share', icon: Share2, enabled: false },
-  { key: 'admin', icon: Building2, enabled: false },
-];
-
+/** Collapsible sidebar, 248 px / 64 px (DESIGN §3). */
 export function Sidebar() {
   const { t } = useTranslation();
+  const { sidebarCollapsed: collapsed, setSidebarCollapsed } = usePreferences();
   return (
-    <aside className="hidden w-[var(--sidebar-width)] shrink-0 flex-col border-e border-border bg-surface md:flex">
-      <div className="flex h-[var(--topbar-height)] items-center gap-3 border-b border-border px-5">
-        <BrandMark className="size-7" />
-        <div className="min-w-0">
-          <p className="text-h3 font-semibold text-text">{t('app.name')}</p>
-          <p className="truncate text-caption text-text-3">{t('app.tagline')}</p>
+    <aside
+      className={cn(
+        'hidden shrink-0 border-e border-border bg-surface transition-[width] duration-200 ease-standard md:block',
+        collapsed ? 'w-16' : 'w-[var(--sidebar-width)]',
+      )}
+    >
+      <div className="sticky top-0 flex h-dvh flex-col">
+        <div className="flex h-[var(--topbar-height)] items-center gap-3 border-b border-border px-4">
+          <BrandMark className="size-8 shrink-0" />
+          {collapsed ? null : (
+            <div className="min-w-0">
+              <p className="text-h3 font-semibold text-text">{t('app.name')}</p>
+              <p className="truncate text-caption text-text-3">Groupe Atlas Éducation &amp; Santé</p>
+            </div>
+          )}
         </div>
-      </div>
-      <nav aria-label={t('nav.label')} className="flex flex-1 flex-col gap-0.5 p-3">
-        {items.map(({ key, icon: Icon, enabled }) => (
-          <a
-            key={key}
-            href={enabled ? '#/' : undefined}
-            aria-current={key === 'home' ? 'page' : undefined}
-            aria-disabled={enabled ? undefined : true}
+        <nav aria-label={t('nav.label')} className="flex flex-1 flex-col gap-5 overflow-y-auto p-3">
+          {NAV.map((group) => (
+            <div key={group.key}>
+              {collapsed ? null : (
+                <p className="caption-label px-3 pb-1.5 text-text-3">{t(`nav.groups.${group.key}`)}</p>
+              )}
+              <ul className="flex flex-col gap-0.5">
+                {group.items.map(({ key, to, icon: Icon }) => {
+                  const label = t(`nav.${key}`);
+                  const inner = (
+                    <>
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      {collapsed ? (
+                        <span className="sr-only">{label}</span>
+                      ) : (
+                        <span className="flex-1 truncate">{label}</span>
+                      )}
+                      {!to && !collapsed ? (
+                        <span className="text-caption text-text-3">{t('nav.soon')}</span>
+                      ) : null}
+                    </>
+                  );
+                  const base =
+                    'flex h-9 items-center gap-3 rounded-sm px-3 text-body transition-colors duration-150';
+                  return (
+                    <li key={key}>
+                      {to ? (
+                        <Link
+                          to={to}
+                          title={collapsed ? label : undefined}
+                          className={cn(base, 'text-text-2 hover:bg-surface-2 hover:text-text')}
+                          activeProps={{
+                            className:
+                              'bg-accent-soft font-medium text-accent hover:bg-accent-soft hover:text-accent',
+                            'aria-current': 'page',
+                          }}
+                          activeOptions={{ exact: to === '/' }}
+                        >
+                          {inner}
+                        </Link>
+                      ) : (
+                        <span aria-disabled="true" className={cn(base, 'cursor-default text-text-3')}>
+                          {inner}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div className="border-t border-border p-3">
+          <div
             className={cn(
-              'flex h-9 items-center gap-3 rounded-sm px-3 text-body',
-              key === 'home' ? 'bg-accent-soft font-medium text-accent' : 'text-text-3',
-              enabled ? 'hover:bg-surface-2' : 'cursor-default',
+              'flex items-center gap-3 rounded-sm bg-surface-2 p-2.5',
+              collapsed && 'justify-center',
             )}
           >
-            <Icon className="size-4" aria-hidden="true" />
-            <span className="flex-1 truncate">{t(`nav.${key}`)}</span>
-            {enabled ? null : <span className="text-caption text-text-3">{t('nav.soon')}</span>}
-          </a>
-        ))}
-      </nav>
+            <Database className="size-4 shrink-0 text-text-2" aria-hidden="true" />
+            {collapsed ? null : (
+              <div className="min-w-0">
+                <p className="truncate text-small font-medium text-text">{t('app.demoFile')}</p>
+                <p className="truncate text-caption text-text-3">{t('app.demoData')}</p>
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed(!collapsed)}
+            className="mt-2 flex h-8 w-full items-center justify-center gap-2 rounded-sm text-small text-text-3 hover:bg-surface-2 hover:text-text"
+          >
+            {collapsed ? (
+              <ChevronsRight className="size-4" aria-hidden="true" />
+            ) : (
+              <ChevronsLeft className="size-4" aria-hidden="true" />
+            )}
+            <span className={collapsed ? 'sr-only' : ''}>
+              {collapsed ? t('nav.expand') : t('nav.collapse')}
+            </span>
+          </button>
+        </div>
+      </div>
     </aside>
   );
 }

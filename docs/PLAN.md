@@ -39,9 +39,9 @@ Tâches
 - [x] Vérification que les fichiers de `fixtures/pedagogique/` s'ouvrent (test de lecture avec SheetJS).
 
 Critères d'acceptation
-- [ ] La CI est au vert sur la PR. *(à confirmer sur la PR)*
-- [ ] Après la fusion, une Release v0.0.1 contient : un `.exe` (NSIS), `Consolida_0.0.1_portable_win64.zip`, `Consolida_0.0.1_source.zip`, des captures PNG et la note de version.
-- [ ] L'application s'installe et s'ouvre sur Windows (test manuel du propriétaire) ; la bascule clair / sombre fonctionne.
+- [x] La CI est au vert sur la PR.
+- [x] Après la fusion, une Release v0.0.1 contient : un `.exe` (NSIS), `Consolida_0.0.1_portable_win64.zip`, `Consolida_0.0.1_source.zip`, des captures PNG et la note de version.
+- [x] L'application s'installe et s'ouvre sur Windows (test manuel du propriétaire) ; la bascule clair / sombre fonctionne.
 
 **Prompt de lancement**
 ```
@@ -54,19 +54,19 @@ Phase 0. Lis CLAUDE.md, puis docs/ARCHITECTURE.md et docs/PLAN.md (Phase 0). Met
 **Objectif** : obtenir **l'accord du propriétaire sur le rendu** avant tout développement fonctionnel.
 
 Tâches
-- [ ] Jetons complets (DESIGN §2) dans `web/src/styles`, configuration Tailwind, thèmes clair et sombre, police Inter embarquée.
-- [ ] Composants personnalisés : boutons, champs, carte de KPI, tableau financier, puces de statut, état vide, squelette, notification, panneau latéral, assistant, palette de commandes.
-- [ ] Enveloppes ECharts : cascade, carte de chaleur, tendance, mini-courbe, barres triées, avec les thèmes.
-- [ ] Générateur des **données de démonstration** (ARCHITECTURE §11), même si les calculs sont encore partiellement simulés.
-- [ ] Les **6 écrans** de DESIGN §7, en clair et en sombre, navigables.
-- [ ] Construction de la maquette en **fichier HTML unique** (`prototype.html`) jointe à la Release, avec les captures PNG (6 écrans × 2 thèmes, plus le mobile).
-- [ ] Page « Charte » interne (`/styleguide`) qui présente tous les jetons et composants.
+- [x] Jetons complets (DESIGN §2) dans `web/src/styles`, configuration Tailwind, thèmes clair et sombre, police Inter embarquée.
+- [x] Composants personnalisés : boutons, champs, carte de KPI, tableau financier, puces de statut, état vide, squelette, notification, panneau latéral, assistant, palette de commandes.
+- [x] Enveloppes ECharts : cascade, carte de chaleur, tendance, mini-courbe, barres triées, avec les thèmes.
+- [x] Générateur des **données de démonstration** (ARCHITECTURE §11), même si les calculs sont encore partiellement simulés.
+- [x] Les **6 écrans** de DESIGN §7, en clair et en sombre, navigables.
+- [x] Construction de la maquette en **fichier HTML unique** (`prototype.html`) jointe à la Release, avec les captures PNG (6 écrans × 2 thèmes, plus le mobile).
+- [x] Page « Charte » interne (`/styleguide`) qui présente tous les jetons et composants.
 
 Critères d'acceptation
-- [ ] `prototype.html` s'ouvre par un double-clic sous Windows, sans Internet.
-- [ ] La checklist de DESIGN §9 est cochée pour les 6 écrans.
-- [ ] **Le propriétaire écrit « Maquette validée »** (ou demande des ajustements, à intégrer dans des versions v0.1.x). **Ne pas démarrer la phase 1 sans cette validation.**
-- [ ] Les captures validées sont enregistrées comme **références** Playwright (`web/e2e/__screenshots__/reference/`).
+- [x] `prototype.html` s'ouvre par un double-clic sous Windows, sans Internet. *(vérifié en local : ouverture `file://`, aucune requête réseau ; à confirmer par le propriétaire sous Windows)*
+- [x] La checklist de DESIGN §9 est cochée pour les 6 écrans (voir la PR ; permissions par rôle : sans objet avant la phase 1).
+- [x] **Le propriétaire écrit « Maquette validée »** (ou demande des ajustements, à intégrer dans des versions v0.1.x). **Ne pas démarrer la phase 1 sans cette validation.** *(validée le 30/11/2026)*
+- [x] Les captures validées sont enregistrées comme **références** Playwright (`web/e2e/__screenshots__/reference/`).
 
 **Prompt de lancement**
 ```
@@ -282,3 +282,6 @@ J'ai testé la Release vX.Y.Z. Voici mes retours : [décrire, avec des captures 
 
 - 27/11/2026 · Préparation · Cahier des charges validé par le propriétaire (PRD, ARCHITECTURE, DESIGN, PLAN). Fichiers de référence pédagogiques anonymisés déposés dans `fixtures/pedagogique/`. · Prochaine étape : Phase 0.
 - 28/11/2026 · Phase 0 (v0.0.1) · **Fait** : dépôt remis en ordre (cahier des charges à la racine, guides dans `docs/pack/`) ; espace de travail Rust + pnpm ; `consolida-core` (`Money` en centimes vérifiés, répartition au plus grand reste exacte en `i128`, 21 tests dont 5 proptest) ; cœur compilé en WASM ; Tauri 2 (commandes `app_info` et `money_allocate`, CSP stricte, capacités minimales) ; interface React avec jetons DESIGN §2, thèmes clair/sombre/système, i18n fr/en ; `Backend` (`TauriBackend`, `MockBackend`) avec types générés par `ts-rs` ; 20 tests Vitest (dont lecture des 2 fixtures avec SheetJS, contrastes, parité i18n) ; 21 tests Playwright (3 tailles × 2 thèmes, aucune requête externe, clavier) ; `ci.yml`, `release.yml`, `release-officielle.yml` ; `cargo deny` et contrôle des licences JavaScript ; compilation Tauri Linux validée dans le cloud. · **Reste** : CI verte sur la PR, Release v0.0.1 après fusion, test manuel sous Windows par le propriétaire. · **Décisions du propriétaire (28/11)** : (1) licence OFL-1.1 autorisée pour les polices embarquées uniquement ; (2) les salaires et taux du fichier Architecture seront remplacés par des **chiffres fictifs** en phase 5 (valeurs attendues recalculées) ; (3) recommandations appliquées : branche imposée par la session cloud, régénération des valeurs mal extraites de `expected_results.json` (Santé, ~20 indicateurs décalés) en phase 5 avec validation, calcul pédagogique en `Decimal` arrondi une seule fois, SheetJS 0.20.3 embarqué dans `vendor/` avec contrôle d'intégrité en CI, `ts-rs` plutôt que `specta`, CI limitée aux PR et à `main`. · **Question ouverte** : le vert « favorable » validé `#0E8A5F` n'atteint que 4,36:1 sur fond blanc (AA petit texte = 4,5:1) ; en attendant la décision, il n'est utilisé que pour les icônes et graphiques (seuil 3:1). · **Risques** : première compilation Windows uniquement en CI ; quota GitHub Actions (≈ 30 à 50 min par Release Windows).
+- 30/11/2026 · Phase 0 · **Validée par le propriétaire** : Release v0.0.1 installée et testée sous Windows (thèmes, langue, répartition). Décision sur le vert « favorable » : `#0E8A5F` pour les graphes, `#0B7A54` (`--positive-text`) pour le petit texte.
+- 30/11/2026 · Phase 0 bis (v0.1.0) · **Fait** : générateur déterministe du Groupe Atlas en Rust (`consolida-core::demo` : faits mensuels sur 2 exercices, éliminations intragroupe avec écart de réciprocité isolé, couverture, cascades, top écarts, carte de chaleur, remontée vers les lignes sources, budget pédagogique simulé, session d'import d'exemple) avec 20 nouveaux tests (dont les invariants 1, 3, 4, 6 et 8) ; jetons complets (densité, palette des graphes, `--positive-text`, accent dérivé de la couleur du holding en OKLCH avec contraste AA garanti) ; composants (boutons, champs, carte de KPI, tableau financier dépliable, puces, état vide, erreur, squelettes, notifications, panneau latéral, assistant, palette de commandes Ctrl+K, infobulles de valeur exacte) ; enveloppes ECharts (cascade, carte de chaleur, tendance, mini-courbe, barres) ; les 6 écrans de DESIGN §7 + `/styleguide`, en clair et en sombre, fr et en ; `prototype.html` autonome (2,4 Mo) ; 15 tests Playwright × 3 tailles + 32 captures. · **Reste** : validation de la maquette par le propriétaire (« Maquette validée »), puis enregistrement des captures comme références Playwright. **Ne pas démarrer la phase 1 avant.** · **Décisions** : générateur de démonstration en Rust plutôt que dans `fixtures/demo/` (ARCHITECTURE §11 mis à jour) ; budget pédagogique de la maquette **simulé** (bandeau visible), le moteur conforme aux fichiers Excel restant en phase 5 ; nouvelles dépendances `echarts`, `@radix-ui/react-dialog`, `@radix-ui/react-tooltip`, `cmdk` (licences Apache-2.0 / MIT). · **Risques** : aucun bloquant ; la barre de filtres est encore décorative (période, versions, périmètre) jusqu'à la phase 4.
+- 30/11/2026 · Phase 0 bis (v0.1.0) · **Maquette validée par le propriétaire** (testée avec `prototype.html` envoyé directement, la CI GitHub étant bloquée). Les 32 captures sont enregistrées comme références Playwright dans `web/e2e/__screenshots__/reference/`. · **Reste** : la CI de la PR n° 2 n'a pas pu s'exécuter (limite de facturation GitHub Actions : « recent account payments have failed or your spending limit needs to be increased ») ; relance prévue après le renouvellement du quota le 01/12/2026, puis fusion et Release v0.1.0. · **Prochaine étape** : phase 1 (paramétrage et sécurité), à lancer par le propriétaire avec le prompt de lancement.

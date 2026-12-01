@@ -1,0 +1,76 @@
+import { ArrowUpRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Sparkline } from '@/components/charts/sparkline';
+import { cn } from '@/lib/cn';
+import { VarianceChip } from './variance';
+
+interface KpiCardProps {
+  label: string;
+  value: string;
+  exact?: string | undefined;
+  variance: string;
+  variancePct?: string | undefined;
+  favorable: boolean;
+  up: boolean;
+  budget: string;
+  sparkActual: number[];
+  sparkBudget: number[];
+  onDetails?: (() => void) | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * KPI card (DESIGN §5): uppercase caption, 28 px tabular value, variance
+ * chip, 12-month mini curve and a « Détail » link.
+ */
+export function KpiCard(props: KpiCardProps) {
+  const { t } = useTranslation();
+  const {
+    label,
+    value,
+    exact,
+    variance,
+    variancePct,
+    favorable,
+    up,
+    budget,
+    sparkActual,
+    sparkBudget,
+    onDetails,
+    className,
+  } = props;
+  return (
+    <article
+      className={cn(
+        'flex min-w-0 flex-col rounded-md border border-border bg-surface p-5 shadow-card',
+        className,
+      )}
+      aria-label={label}
+    >
+      <h3 className="caption-label truncate text-text-2">{label}</h3>
+      <p className="mt-2 text-kpi font-semibold tracking-tight text-text tabular" title={exact}>
+        {value}
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <VarianceChip favorable={favorable} up={up}>
+          {variance}
+          {variancePct ? <span className="font-medium opacity-80">· {variancePct}</span> : null}
+        </VarianceChip>
+        <span className="text-caption text-text-3 tabular">{t('kpis.vsBudget', { value: budget })}</span>
+      </div>
+      <div className="mt-3 mb-1">
+        <Sparkline actual={sparkActual} budget={sparkBudget} label={`${label} — ${t('kpis.trend')}`} />
+      </div>
+      {onDetails ? (
+        <button
+          type="button"
+          onClick={onDetails}
+          className="mt-auto inline-flex pt-2 items-center gap-1 self-start rounded-sm text-small font-medium text-accent hover:underline"
+        >
+          {t('common.details')}
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </button>
+      ) : null}
+    </article>
+  );
+}

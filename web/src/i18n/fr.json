@@ -1,70 +1,455 @@
 {
   "app": {
     "name": "Consolida",
-    "tagline": "Consolidation budgétaire"
+    "tagline": "Consolidation budgétaire",
+    "demoFile": "Atlas_Demo.cbh",
+    "demoData": "Données de démonstration",
+    "skip": "Aller au contenu"
   },
   "nav": {
     "label": "Navigation principale",
-    "home": "Accueil",
-    "dashboards": "Tableaux de bord",
+    "groups": {
+      "steering": "Pilotage",
+      "data": "Données",
+      "business": "Métiers",
+      "settings": "Paramétrage"
+    },
+    "home": "Synthèse",
+    "pnl": "Compte de résultat",
     "import": "Import",
     "pedagogy": "Budget pédagogique",
+    "structure": "Structure",
+    "styleguide": "Charte",
     "kpi": "KPI",
     "share": "Partage",
-    "admin": "Administration",
-    "soon": "Bientôt"
+    "soon": "Bientôt",
+    "collapse": "Replier le menu",
+    "expand": "Déplier le menu",
+    "mobile": {
+      "summary": "Synthèse",
+      "pnl": "Résultat",
+      "variances": "Écarts",
+      "pedagogy": "Pédago",
+      "more": "Plus"
+    }
   },
   "topbar": {
     "theme": "Thème",
     "themeLight": "Clair",
     "themeDark": "Sombre",
     "themeSystem": "Système",
-    "language": "Langue"
+    "language": "Langue",
+    "lock": "Verrouiller",
+    "user": "Contrôle de gestion groupe"
   },
-  "home": {
-    "breadcrumb": "Accueil",
-    "title": "Bienvenue dans Consolida",
-    "subtitle": "Socle technique v{{version}} · données 100 % locales · aucune connexion requise",
-    "status": {
-      "title": "Socle technique",
-      "core": "Cœur métier",
-      "coreValue": "consolida-core {{version}}",
-      "backend": "Moteur de calcul",
-      "backendTauri": "Application de bureau (Rust natif)",
-      "backendMock": "Démonstration navigateur (Rust en WebAssembly)",
-      "schema": "Format du fichier projet",
-      "schemaValue": "schéma n° {{version}}",
-      "ready": "Opérationnel"
+  "filters": {
+    "label": "Filtres communs",
+    "period": "Période",
+    "periodValue": "Cumul sept. 2026 – mars 2027",
+    "versions": "Versions",
+    "versionsValue": "Réalisé vs Budget initial",
+    "scope": "Périmètre",
+    "scopeValue": "Groupe",
+    "mode": "Mode",
+    "aggregated": "Agrégation",
+    "consolidated": "Consolidation",
+    "allocation": "Répartition",
+    "before": "Avant",
+    "after": "Après",
+    "unit": "Unité",
+    "search": "Rechercher ou aller à…"
+  },
+  "units": {
+    "MAD": "MAD",
+    "kMAD": "k MAD",
+    "MMAD": "M MAD"
+  },
+  "common": {
+    "budget": "Budget",
+    "actual": "Réalisé",
+    "variance": "Écart",
+    "variancePct": "Écart %",
+    "prior": "N-1",
+    "landing": "Atterrissage",
+    "favorable": "Favorable",
+    "unfavorable": "Défavorable",
+    "details": "Détail",
+    "close": "Fermer",
+    "total": "Total",
+    "notAvailable": "n.d.",
+    "exactValue": "Valeur exacte : {{value}}",
+    "entity": "Entité",
+    "bu": "BU",
+    "account": "Poste",
+    "month": "Mois",
+    "simulated": "Calcul simulé",
+    "expandAll": "Tout déplier",
+    "collapseAll": "Tout replier",
+    "expandRow": "Déplier {{label}}",
+    "collapseRow": "Replier {{label}}",
+    "source": "Source : Consolida, versions Budget initial et Réalisé, lots n° 12 à 15, extraction du 08/04/2027",
+    "sourceDemo": "Source : Consolida, données de démonstration (Groupe Atlas, fictif)",
+    "scopeLine": "{{measure}}, {{unit}}, {{period}}, {{scope}}, {{mode}}",
+    "ytd": "cumul à fin mars 2027",
+    "group": "Groupe"
+  },
+  "accounts": {
+    "7111": "Frais de scolarité",
+    "7112": "Frais d'inscription",
+    "7121": "Prestations hospitalières",
+    "7122": "Consultations et actes",
+    "7127": "Prestations intragroupe",
+    "7180": "Autres produits d'exploitation",
+    "6121": "Consommables médicaux",
+    "6125": "Fournitures pédagogiques",
+    "6131": "Loyers",
+    "6136": "Honoraires vacataires",
+    "6137": "Frais de gestion holding",
+    "6142": "Maintenance et énergie",
+    "6161": "Impôts et taxes",
+    "6171": "Rémunérations enseignants",
+    "6172": "Rémunérations soignants",
+    "6174": "Rémunérations administratives",
+    "6176": "Charges sociales",
+    "6193": "Dotations aux amortissements",
+    "6311": "Charges d'intérêts",
+    "6701": "Impôt sur les sociétés"
+  },
+  "families": {
+    "REVENUE": "Chiffre d'affaires",
+    "OTHER_INCOME": "Autres produits",
+    "PURCHASES": "Achats consommés",
+    "EXTERNAL": "Charges externes",
+    "TAXES": "Impôts et taxes",
+    "PERSONNEL": "Charges de personnel",
+    "DEPRECIATION": "Dotations",
+    "FINANCIAL": "Charges financières",
+    "INCOME_TAX": "Impôt sur les résultats"
+  },
+  "subtotals": {
+    "VALUE_ADDED": "Valeur ajoutée",
+    "EBITDA": "Excédent brut d'exploitation (EBITDA)",
+    "OPERATING_RESULT": "Résultat d'exploitation",
+    "CURRENT_RESULT": "Résultat courant",
+    "NET_RESULT": "Résultat net"
+  },
+  "system": {
+    "IC_DIFF": "Écart de réciprocité intragroupe"
+  },
+  "steps": {
+    "BUDGET": "Budget",
+    "ACTUAL": "Réalisé",
+    "OTHERS": "Autres",
+    "IC_DIFF": "Écart intragroupe"
+  },
+  "kpis": {
+    "REVENUE": "Chiffre d'affaires",
+    "EBITDA": "EBITDA",
+    "PERSONNEL": "Charges de personnel",
+    "NET_RESULT": "Résultat net",
+    "REVENUE_PER_STUDENT": "CA scolarité par étudiant",
+    "BED_OCCUPANCY": "Taux d'occupation des lits",
+    "vsBudget": "vs budget {{value}}",
+    "trend": "12 mois : réalisé (trait plein) et budget (pointillés)"
+  },
+  "summary": {
+    "title": "Synthèse pour la direction",
+    "subtitle": "Groupe Atlas Éducation & Santé · consolidé · cumul septembre 2026 – mars 2027 · Réalisé vs Budget initial",
+    "headline": {
+      "above": "Le résultat net dépasse le budget de {{amount}} ({{pct}}), porté par {{entity}}",
+      "below": "Le résultat net est inférieur au budget de {{amount}} ({{pct}}), malgré {{entity}}"
     },
-    "allocation": {
-      "title": "Répartition au centime près",
-      "subtitle": "Frais de siège répartis entre 3 BU au prorata des ETP, méthode du plus grand reste",
+    "keyMessages": "Messages clés",
+    "keyMessagesHint": "Commentaires marqués « message clé »",
+    "waterfallTitle": "Les charges de personnel absorbent l'essentiel du surplus de chiffre d'affaires",
+    "waterfallSubtitle": "Du budget au réalisé, résultat net, M MAD, cumul à fin mars 2027, Groupe, consolidé (axe tronqué)",
+    "byFamily": "Par poste",
+    "byEntity": "Par entité",
+    "topUnfavorable": "Écarts défavorables les plus significatifs",
+    "topFavorable": "Écarts favorables les plus significatifs",
+    "topSubtitle": "Top 5 poste × entité, k MAD, cumul à fin mars 2027",
+    "openPnl": "Ouvrir le compte de résultat"
+  },
+  "messages": {
+    "medicineStudents": "{{bu}} : {{students}} étudiants au-delà du budget, soit {{amount}} de frais de scolarité supplémentaires",
+    "nursingPayroll": "{{entity}} : la masse salariale soignante dépasse le budget de {{amount}} ({{pct}}), renforts non budgétés",
+    "intragroupGap": "Frais de gestion {{seller}} → {{buyer}} : écart de réciprocité de {{amount}}, facture de mars non comptabilisée"
+  },
+  "pnl": {
+    "title": "Compte de résultat consolidé",
+    "subtitle": "Soldes intermédiaires de gestion · cumul septembre 2026 – mars 2027 · {{mode}} · {{unit}}",
+    "headline": {
+      "above": "Le résultat net atteint {{actual}}, {{variance}} au-dessus du budget ({{pct}})",
+      "below": "Le résultat net atteint {{actual}}, {{variance}} en dessous du budget ({{pct}})"
+    },
+    "label": "Libellé",
+    "coverage": "Marge calculée sur {{complete}} BU sur {{total}} ; {{charges}} de coûts non affectés ({{chargesBus}}) et {{products}} de produits non appariés ({{productsBus}})",
+    "coverageTitle": "Couverture",
+    "marginComplete": "Marge sur périmètre complet : {{value}}",
+    "icHint": "Visible en consolidation : jamais absorbé en silence",
+    "modeHint": "Agrégation : somme simple. Consolidation : flux internes éliminés.",
+    "clickHint": "Cliquez sur un montant pour remonter jusqu'à sa source",
+    "table": "Compte de résultat"
+  },
+  "drill": {
+    "title": "Remontée jusqu'à la source",
+    "breadcrumb": "Fil de la remontée",
+    "byBu": "Décomposition par entité et BU",
+    "monthly": "Évolution mensuelle",
+    "sources": "Lignes importées",
+    "sourceLine": "Lot n° {{batch}} · {{file}} · {{sheet}}!L{{row}}",
+    "importedBy": "Importé par {{user}} le {{date}}",
+    "eliminated": "Montant éliminé en consolidation : {{value}}",
+    "comments": "Commentaires",
+    "noComment": "Aucun commentaire sur cette cellule.",
+    "addComment": "Commenter",
+    "back": "Retour"
+  },
+  "import": {
+    "title": "Import des données",
+    "subtitle": "Assistant d'import · Budget 2027 de la Clinique Anfa",
+    "steps": {
+      "1": "Fichier",
+      "2": "Onglet et zone",
+      "3": "Orientation",
+      "4": "Colonnes",
+      "5": "Contexte",
+      "6": "Correspondance des postes",
+      "7": "Contrôles",
+      "8": "Aperçu",
+      "9": "Validation"
+    },
+    "stepOf": "Étape {{current}} sur {{total}}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "orientation": {
+      "title": "Comment les mois sont-ils disposés ?",
+      "detected": "Détecté automatiquement",
+      "MONTHS_IN_COLUMNS": "Mois en colonnes",
+      "MONTHS_IN_ROWS": "Mois en lignes",
+      "PERIOD_COLUMN": "Colonne de période",
+      "MONTHS_IN_COLUMNS_hint": "Une colonne par mois : Janv, Févr, Mars…",
+      "MONTHS_IN_ROWS_hint": "Une ligne par mois, les postes en colonnes",
+      "PERIOD_COLUMN_hint": "Une colonne contient la période (01/2027, T1…)",
+      "header": "Ligne d'en-tête : {{row}} · données des lignes {{first}} à {{last}}",
+      "months": "12 intitulés de mois reconnus (français)"
+    },
+    "columns": {
+      "title": "À quoi correspond chaque colonne ?",
+      "source": "Colonne du fichier",
+      "target": "Champ Consolida",
+      "confidence": "Confiance",
+      "period": "Période",
+      "fields": {
+        "ACCOUNT_CODE": "Code poste",
+        "ACCOUNT_LABEL": "Libellé",
+        "AMOUNT": "Montant",
+        "BU": "BU",
+        "PARTNER_ENTITY": "Entité partenaire",
+        "IGNORE": "Ignorer"
+      }
+    },
+    "context": {
+      "title": "À quoi se rapportent ces données ?",
+      "entity": "Entité",
       "bu": "BU",
-      "key": "ETP",
-      "amount": "Montant (MAD)",
-      "total": "Total",
-      "check": "Somme des parts = montant source : aucun centime créé ni perdu",
-      "source": "Source : consolida-core, calcul en centimes entiers",
-      "rows": {
-        "medicine": "Médecine",
-        "engineering": "Ingénierie",
-        "architecture": "Architecture"
-      }
+      "buFromColumn": "Lue dans la colonne « Service »",
+      "version": "Version",
+      "versionValue": "Budget initial 2027",
+      "year": "Exercice",
+      "yearValue": "Année civile 2027 (janvier – décembre)",
+      "fixed": "Fixé pour tout le fichier",
+      "partner": "Flux internes repérés par règle : 6137 → Atlas Holding"
     },
-    "next": {
-      "title": "Prochaine étape",
-      "body": "Phase 0 bis : la charte complète et la maquette cliquable des 6 écrans, à valider avant tout développement fonctionnel.",
-      "steps": {
-        "design": "Charte et maquette cliquable",
-        "setup": "Paramétrage et sécurité",
-        "import": "Import et correspondance"
-      }
+    "mapping": {
+      "title": "Relier les postes du fichier au plan du groupe",
+      "progress": "{{done}} postes reliés sur {{total}}",
+      "REMEMBERED": "Mémorisée",
+      "SUGGESTED": "Suggestion",
+      "UNMAPPED": "Non reliée",
+      "MAPPED": "Reliée",
+      "accept": "Relier",
+      "rows": "{{count}} lignes",
+      "score": "Similarité {{value}}",
+      "toast": "{{source}} relié à {{target}}",
+      "undo": "Annuler",
+      "blocking": "1 poste non relié bloque la validation (ou sera classé dans « À classer » selon le paramétrage)"
+    },
+    "file": {
+      "title": "Fichier",
+      "sheet": "Onglet",
+      "fingerprint": "Empreinte SHA-256",
+      "rows": "Lignes de données",
+      "formats": "Formats reconnus : « 1 234,50 », « (12 000) », « 5 000 DH »",
+      "preview": "Aperçu du fichier"
     }
+  },
+  "pedagogy": {
+    "title": "Budget pédagogique",
+    "subtitle": "Université Atlas Santé · filière Médecine · année universitaire 2026-2027 · méthode statistique",
+    "simulatedHint": "Chiffres simulés pour la maquette : le moteur conforme à vos fichiers Excel arrive en phase 5",
+    "headline": "La filière Médecine coûte {{perStudent}} par étudiant, pour {{hours}} d'enseignement à dispenser",
+    "kpi": {
+      "headcount": "Effectif",
+      "hours": "Heures à dispenser",
+      "hoursPerStudent": "Heures par étudiant",
+      "totalCost": "Coût pédagogique",
+      "costPerStudent": "Coût par étudiant",
+      "vacataireShare": "Part vacataires"
+    },
+    "volumesTitle": "Les travaux en petits groupes (TP, APP) concentrent les heures à dispenser",
+    "volumesSubtitle": "Heures par nature de séance et par statut, h, année 2026-2027",
+    "sessionTypes": {
+      "CM": "Cours magistral",
+      "TD": "Travaux dirigés",
+      "TP": "Travaux pratiques",
+      "APP": "Apprentissage par problèmes",
+      "STAGE": "Stage (séances)"
+    },
+    "sessionType": "Nature de séance",
+    "groups": "Groupes",
+    "hours": "Heures",
+    "vacataires": "Vacataires",
+    "permanents": "Permanents",
+    "cost": "Coût",
+    "cohortsTitle": "Promotions",
+    "cohort": "Promotion",
+    "headcount": "Effectif",
+    "curriculum": "Descriptif",
+    "curricula": {
+      "NEW": "Nouveau 2026",
+      "OLD": "Ancien"
+    },
+    "scenariosTitle": "Remplacer les vacataires par des semi-permanents réduirait le coût de {{amount}}",
+    "scenariosSubtitle": "Coût pédagogique par scénario, M MAD, écart au scénario central",
+    "scenarios": {
+      "LOW": "Bas (−6 % d'effectifs)",
+      "CENTRAL": "Central",
+      "HIGH": "Haut (+5 % d'effectifs)",
+      "SEMI_PERMANENT_300": "Semi-permanents à 300 MAD/h"
+    },
+    "curriculumTitle": "Le nouveau descriptif ajoute {{hours}} d'APP à effectif identique",
+    "curriculumSubtitle": "Heures par nature, nouveau et ancien descriptif appliqués aux 1 400 étudiants, h",
+    "perStudent": "par étudiant",
+    "delta": "Écart au central"
+  },
+  "structure": {
+    "title": "Structure du groupe",
+    "subtitle": "Holding, entités, business units et axes transverses",
+    "tree": "Arborescence",
+    "entityCard": "Fiche de l'entité",
+    "axes": "Axes transverses",
+    "axesHint": "Rattachez chaque BU à une valeur par axe pour comparer des BU d'entités différentes",
+    "bulkEdit": "Édition en masse",
+    "addEntity": "Ajouter une entité",
+    "fields": {
+      "code": "Code",
+      "name": "Raison sociale",
+      "sector": "Secteur",
+      "currency": "Devise",
+      "fyStart": "Début d'exercice",
+      "ownership": "Détention",
+      "city": "Ville",
+      "budgetRevenue": "Produits budgétés",
+      "budgetCharges": "Charges budgétées",
+      "bus": "Business units",
+      "type": "Type budgétaire",
+      "role": "Rôle",
+      "owner": "Responsable"
+    },
+    "axisActivity": "Activité groupe",
+    "axisCampus": "Campus",
+    "activities": {
+      "HEALTH_TRAINING": "Formation santé",
+      "ENGINEERING_BUSINESS": "Ingénierie et business",
+      "CARE": "Soins",
+      "SUPPORT": "Support"
+    },
+    "sectors": {
+      "HIGHER_EDUCATION": "Enseignement supérieur",
+      "HEALTH": "Santé / Clinique",
+      "HOLDING": "Holding"
+    },
+    "budgetTypes": {
+      "CHARGES": "Charges seules",
+      "PRODUITS": "Produits seuls",
+      "MIXTE": "Mixte"
+    },
+    "roles": {
+      "PRODUCTIVE": "Productive",
+      "SUPPORT": "Support"
+    },
+    "months": {
+      "1": "Janvier",
+      "9": "Septembre"
+    }
+  },
+  "palette": {
+    "title": "Palette de commandes",
+    "placeholder": "Rechercher une page, une entité, une BU, un poste…",
+    "empty": "Aucun résultat",
+    "pages": "Navigation",
+    "entities": "Entités et BU",
+    "accounts": "Postes",
+    "actions": "Actions",
+    "toggleTheme": "Basculer le thème clair / sombre",
+    "switchLanguage": "Passer en anglais",
+    "toggleMode": "Basculer agrégation / consolidation",
+    "toggleDensity": "Basculer la densité compacte",
+    "startImport": "Lancer un import",
+    "hint": "Ctrl K pour ouvrir · Entrée pour valider · Échap pour fermer"
+  },
+  "styleguide": {
+    "title": "Charte de l'interface",
+    "subtitle": "Jetons, composants et graphes de Consolida (DESIGN.md)",
+    "colors": "Couleurs",
+    "typography": "Typographie",
+    "spacing": "Espacements, rayons et ombres",
+    "components": "Composants",
+    "charts": "Graphes",
+    "accent": "Couleur du holding",
+    "accentHint": "L'accent et ses variantes sont dérivés automatiquement ; le contraste AA est garanti.",
+    "density": "Densité",
+    "reset": "Rétablir",
+    "comfortable": "Confortable",
+    "compact": "Compacte",
+    "buttons": "Boutons",
+    "primary": "Principal",
+    "secondary": "Secondaire",
+    "ghost": "Fantôme",
+    "destructive": "Supprimer",
+    "fields": "Champs",
+    "fieldLabel": "Montant du seuil",
+    "fieldHelp": "Au-delà, un commentaire devient obligatoire.",
+    "fieldError": "Saisissez un montant positif.",
+    "chips": "Statuts",
+    "status": {
+      "draft": "Brouillon",
+      "submitted": "Soumis",
+      "validated": "Validé",
+      "locked": "Verrouillé"
+    },
+    "feedback": "États et retours",
+    "showToast": "Afficher une notification",
+    "toastText": "Sauvegarde effectuée",
+    "openPanel": "Ouvrir le panneau latéral",
+    "panelText": "Le détail s'ouvre ici, sans masquer la page.",
+    "openPalette": "Ouvrir la palette (Ctrl K)",
+    "heatmapTitle": "La Clinique concentre les écarts défavorables sur le personnel et les achats",
+    "heatmapSubtitle": "Écart au budget en %, entités × familles, cumul à fin mars 2027",
+    "trendTitle": "Le chiffre d'affaires suit le budget, au-dessus de l'an dernier",
+    "trendSubtitle": "Chiffre d'affaires mensuel, M MAD, 12 mois glissants, Groupe, consolidé",
+    "barsTitle": "Médecine et Hospitalisation portent les deux tiers du chiffre d'affaires",
+    "barsSubtitle": "Produits budgétés par BU, M MAD, exercice 2026-2027"
   },
   "states": {
     "loading": "Chargement…",
-    "errorTitle": "Le moteur de calcul n’a pas répondu",
-    "retry": "Réessayer"
+    "errorTitle": "Le moteur de calcul n'a pas répondu",
+    "errorBody": "Vos données ne sont pas touchées. Réessayez ; si le problème persiste, redémarrez l'application.",
+    "retry": "Réessayer",
+    "emptyTitle": "Aucun commentaire pour l'instant",
+    "emptyBody": "Les commentaires des contrôleurs apparaîtront ici, avec les messages clés.",
+    "emptyAction": "Ajouter un commentaire"
   },
   "errors": {
     "internal": "Erreur interne.",
@@ -72,6 +457,6 @@
     "money": "Montant hors limites.",
     "allocation": "Répartition impossible.",
     "core": "Erreur du moteur de calcul.",
-    "ipc": "Communication interrompue avec l’application."
+    "ipc": "Communication interrompue avec l'application."
   }
 }

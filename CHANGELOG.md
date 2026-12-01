@@ -2,6 +2,24 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.1.0] — Phase 0 bis : charte et maquette cliquable
+
+### Ajouté
+- **Maquette cliquable** des 6 écrans de DESIGN §7, en thèmes clair et sombre, en français et en anglais : synthèse
+  pour la direction, assistant d'import (étapes 3 à 6), compte de résultat consolidé avec remontée jusqu'à la
+  source, budget pédagogique, paramétrage de la structure, version mobile. Livrée en **fichier unique**
+  `prototype.html`, qui s'ouvre d'un double-clic, sans Internet.
+- **Données de démonstration** du holding fictif « Groupe Atlas Éducation & Santé », générées et agrégées par le
+  cœur Rust : éliminations des flux internes avec écart de réciprocité visible, couverture des BU incomplètes,
+  graphe en cascade, top des écarts, lignes sources de chaque chiffre.
+- **Charte complète** (page `/styleguide`) : jetons, densité confortable ou compacte, couleur du holding avec
+  accent dérivé automatiquement (contraste AA garanti), composants et graphes ECharts.
+- **Palette de commandes** (Ctrl+K) : navigation, entités, BU, postes, thème, langue, mode, densité.
+- Vert « favorable » : `#0E8A5F` pour les graphes et `#0B7A54` pour le petit texte (décision du 30/11/2026).
+
+### Modifié
+- Menu latéral repliable, barre de filtres commune et onglets en bas d'écran sur mobile.
+
 ## [0.0.1] — Phase 0 : socle technique
 
 ### Ajouté

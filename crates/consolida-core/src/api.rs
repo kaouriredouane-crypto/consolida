@@ -14,6 +14,11 @@ pub const MAX_ALLOCATION_TARGETS: usize = 10_000;
 /// Maximum length of a weight written as text.
 const MAX_WEIGHT_LEN: usize = 40;
 
+/// Demo snapshot shown by the mock-up and the browser demo mode.
+pub fn demo_snapshot() -> crate::demo::DemoSnapshot {
+    crate::demo::snapshot()
+}
+
 /// Validates the request then allocates `total_cents` proportionally to
 /// `weights` (decimal strings, `.` as separator).
 pub fn allocate(total_cents: i64, weights: &[String]) -> Result<Vec<Money>, AppError> {

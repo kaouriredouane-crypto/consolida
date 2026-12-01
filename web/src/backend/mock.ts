@@ -1,7 +1,7 @@
-import init, { appInfo, allocateLargestRemainder } from '@/wasm/pkg/consolida_core';
+import init, { appInfo, allocateLargestRemainder, demoSnapshot } from '@/wasm/pkg/consolida_core';
 import wasmUrl from '@/wasm/pkg/consolida_core_bg.wasm?url';
 import type { AppError } from './generated/AppError';
-import type { AppInfo, Backend, Money } from './types';
+import type { AppInfo, Backend, DemoSnapshot, Money } from './types';
 import { BackendError } from './types';
 
 /**
@@ -20,6 +20,10 @@ export class MockBackend implements Backend {
 
   allocate(totalCents: Money, weights: readonly string[]): Promise<Money[]> {
     return call(() => JSON.parse(allocateLargestRemainder(totalCents, [...weights])) as Money[]);
+  }
+
+  demoSnapshot(): Promise<DemoSnapshot> {
+    return call(() => JSON.parse(demoSnapshot()) as DemoSnapshot);
   }
 }
 

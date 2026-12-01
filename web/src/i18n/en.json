@@ -1,70 +1,455 @@
 {
   "app": {
     "name": "Consolida",
-    "tagline": "Budget consolidation"
+    "tagline": "Budget consolidation",
+    "demoFile": "Atlas_Demo.cbh",
+    "demoData": "Demo data",
+    "skip": "Skip to content"
   },
   "nav": {
     "label": "Main navigation",
-    "home": "Home",
-    "dashboards": "Dashboards",
+    "groups": {
+      "steering": "Steering",
+      "data": "Data",
+      "business": "Business",
+      "settings": "Settings"
+    },
+    "home": "Summary",
+    "pnl": "Income statement",
     "import": "Import",
     "pedagogy": "Teaching budget",
+    "structure": "Structure",
+    "styleguide": "Design system",
     "kpi": "KPIs",
     "share": "Sharing",
-    "admin": "Administration",
-    "soon": "Soon"
+    "soon": "Soon",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
+    "mobile": {
+      "summary": "Summary",
+      "pnl": "P&L",
+      "variances": "Variances",
+      "pedagogy": "Teaching",
+      "more": "More"
+    }
   },
   "topbar": {
     "theme": "Theme",
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "System",
-    "language": "Language"
+    "language": "Language",
+    "lock": "Lock",
+    "user": "Group controlling"
   },
-  "home": {
-    "breadcrumb": "Home",
-    "title": "Welcome to Consolida",
-    "subtitle": "Technical foundation v{{version}} · 100% local data · no connection required",
-    "status": {
-      "title": "Technical foundation",
-      "core": "Business core",
-      "coreValue": "consolida-core {{version}}",
-      "backend": "Computation engine",
-      "backendTauri": "Desktop application (native Rust)",
-      "backendMock": "Browser demo (Rust in WebAssembly)",
-      "schema": "Project file format",
-      "schemaValue": "schema #{{version}}",
-      "ready": "Operational"
+  "filters": {
+    "label": "Common filters",
+    "period": "Period",
+    "periodValue": "YTD Sep 2026 – Mar 2027",
+    "versions": "Versions",
+    "versionsValue": "Actual vs Initial budget",
+    "scope": "Scope",
+    "scopeValue": "Group",
+    "mode": "Mode",
+    "aggregated": "Aggregation",
+    "consolidated": "Consolidation",
+    "allocation": "Allocation",
+    "before": "Before",
+    "after": "After",
+    "unit": "Unit",
+    "search": "Search or jump to…"
+  },
+  "units": {
+    "MAD": "MAD",
+    "kMAD": "k MAD",
+    "MMAD": "M MAD"
+  },
+  "common": {
+    "budget": "Budget",
+    "actual": "Actual",
+    "variance": "Variance",
+    "variancePct": "Var. %",
+    "prior": "PY",
+    "landing": "Landing",
+    "favorable": "Favourable",
+    "unfavorable": "Unfavourable",
+    "details": "Details",
+    "close": "Close",
+    "total": "Total",
+    "notAvailable": "n/a",
+    "exactValue": "Exact value: {{value}}",
+    "entity": "Entity",
+    "bu": "BU",
+    "account": "Account",
+    "month": "Month",
+    "simulated": "Simulated figures",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "expandRow": "Expand {{label}}",
+    "collapseRow": "Collapse {{label}}",
+    "source": "Source: Consolida, Initial budget and Actual versions, batches #12 to #15, extracted on 08/04/2027",
+    "sourceDemo": "Source: Consolida, demo data (Atlas Group, fictitious)",
+    "scopeLine": "{{measure}}, {{unit}}, {{period}}, {{scope}}, {{mode}}",
+    "ytd": "year-to-date March 2027",
+    "group": "Group"
+  },
+  "accounts": {
+    "7111": "Tuition fees",
+    "7112": "Registration fees",
+    "7121": "Hospital services",
+    "7122": "Consultations and procedures",
+    "7127": "Intragroup services",
+    "7180": "Other operating income",
+    "6121": "Medical supplies",
+    "6125": "Teaching supplies",
+    "6131": "Rent",
+    "6136": "Visiting lecturer fees",
+    "6137": "Holding management fees",
+    "6142": "Maintenance and energy",
+    "6161": "Taxes and duties",
+    "6171": "Teaching staff salaries",
+    "6172": "Nursing staff salaries",
+    "6174": "Administrative salaries",
+    "6176": "Social charges",
+    "6193": "Depreciation",
+    "6311": "Interest expense",
+    "6701": "Corporate income tax"
+  },
+  "families": {
+    "REVENUE": "Revenue",
+    "OTHER_INCOME": "Other income",
+    "PURCHASES": "Purchases",
+    "EXTERNAL": "External charges",
+    "TAXES": "Taxes",
+    "PERSONNEL": "Personnel costs",
+    "DEPRECIATION": "Depreciation",
+    "FINANCIAL": "Financial costs",
+    "INCOME_TAX": "Income tax"
+  },
+  "subtotals": {
+    "VALUE_ADDED": "Value added",
+    "EBITDA": "EBITDA",
+    "OPERATING_RESULT": "Operating result",
+    "CURRENT_RESULT": "Current result",
+    "NET_RESULT": "Net result"
+  },
+  "system": {
+    "IC_DIFF": "Intragroup reciprocity gap"
+  },
+  "steps": {
+    "BUDGET": "Budget",
+    "ACTUAL": "Actual",
+    "OTHERS": "Others",
+    "IC_DIFF": "Intragroup gap"
+  },
+  "kpis": {
+    "REVENUE": "Revenue",
+    "EBITDA": "EBITDA",
+    "PERSONNEL": "Personnel costs",
+    "NET_RESULT": "Net result",
+    "REVENUE_PER_STUDENT": "Tuition per student",
+    "BED_OCCUPANCY": "Bed occupancy",
+    "vsBudget": "vs budget {{value}}",
+    "trend": "12 months: actual (solid) and budget (dashed)"
+  },
+  "summary": {
+    "title": "Executive summary",
+    "subtitle": "Atlas Education & Health Group · consolidated · YTD September 2026 – March 2027 · Actual vs Initial budget",
+    "headline": {
+      "above": "Net result is {{amount}} ({{pct}}) above budget, driven by {{entity}}",
+      "below": "Net result is {{amount}} ({{pct}}) below budget, despite {{entity}}"
     },
-    "allocation": {
-      "title": "Allocation to the cent",
-      "subtitle": "Head-office costs split across 3 BUs by FTE, largest remainder method",
+    "keyMessages": "Key messages",
+    "keyMessagesHint": "Comments flagged as key messages",
+    "waterfallTitle": "Personnel costs absorb most of the revenue surplus",
+    "waterfallSubtitle": "Budget to actual bridge, net result, M MAD, YTD March 2027, Group, consolidated (truncated axis)",
+    "byFamily": "By account",
+    "byEntity": "By entity",
+    "topUnfavorable": "Largest unfavourable variances",
+    "topFavorable": "Largest favourable variances",
+    "topSubtitle": "Top 5 account × entity, k MAD, YTD March 2027",
+    "openPnl": "Open the income statement"
+  },
+  "messages": {
+    "medicineStudents": "{{bu}}: {{students}} students above budget, i.e. {{amount}} of additional tuition",
+    "nursingPayroll": "{{entity}}: nursing payroll exceeds budget by {{amount}} ({{pct}}), unbudgeted reinforcements",
+    "intragroupGap": "{{seller}} → {{buyer}} management fees: reciprocity gap of {{amount}}, March invoice not booked"
+  },
+  "pnl": {
+    "title": "Consolidated income statement",
+    "subtitle": "Management balances · YTD September 2026 – March 2027 · {{mode}} · {{unit}}",
+    "headline": {
+      "above": "Net result reaches {{actual}}, {{variance}} above budget ({{pct}})",
+      "below": "Net result reaches {{actual}}, {{variance}} below budget ({{pct}})"
+    },
+    "label": "Line",
+    "coverage": "Margin computed on {{complete}} of {{total}} BUs; {{charges}} of unallocated costs ({{chargesBus}}) and {{products}} of unmatched revenue ({{productsBus}})",
+    "coverageTitle": "Coverage",
+    "marginComplete": "Margin on complete scope: {{value}}",
+    "icHint": "Visible in consolidation: never silently absorbed",
+    "modeHint": "Aggregation: plain sum. Consolidation: intragroup flows eliminated.",
+    "clickHint": "Click any amount to trace it back to its source",
+    "table": "Income statement"
+  },
+  "drill": {
+    "title": "Trace to source",
+    "breadcrumb": "Drill-down path",
+    "byBu": "Breakdown by entity and BU",
+    "monthly": "Monthly trend",
+    "sources": "Imported lines",
+    "sourceLine": "Batch #{{batch}} · {{file}} · {{sheet}}!R{{row}}",
+    "importedBy": "Imported by {{user}} on {{date}}",
+    "eliminated": "Amount eliminated in consolidation: {{value}}",
+    "comments": "Comments",
+    "noComment": "No comment on this cell.",
+    "addComment": "Comment",
+    "back": "Back"
+  },
+  "import": {
+    "title": "Data import",
+    "subtitle": "Import wizard · 2027 budget of Clinique Anfa",
+    "steps": {
+      "1": "File",
+      "2": "Sheet and range",
+      "3": "Layout",
+      "4": "Columns",
+      "5": "Context",
+      "6": "Account mapping",
+      "7": "Checks",
+      "8": "Preview",
+      "9": "Commit"
+    },
+    "stepOf": "Step {{current}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "orientation": {
+      "title": "How are the months laid out?",
+      "detected": "Detected automatically",
+      "MONTHS_IN_COLUMNS": "Months in columns",
+      "MONTHS_IN_ROWS": "Months in rows",
+      "PERIOD_COLUMN": "Period column",
+      "MONTHS_IN_COLUMNS_hint": "One column per month: Jan, Feb, Mar…",
+      "MONTHS_IN_ROWS_hint": "One row per month, accounts in columns",
+      "PERIOD_COLUMN_hint": "One column holds the period (01/2027, Q1…)",
+      "header": "Header row: {{row}} · data rows {{first}} to {{last}}",
+      "months": "12 month labels recognised (French)"
+    },
+    "columns": {
+      "title": "What does each column contain?",
+      "source": "File column",
+      "target": "Consolida field",
+      "confidence": "Confidence",
+      "period": "Period",
+      "fields": {
+        "ACCOUNT_CODE": "Account code",
+        "ACCOUNT_LABEL": "Label",
+        "AMOUNT": "Amount",
+        "BU": "BU",
+        "PARTNER_ENTITY": "Partner entity",
+        "IGNORE": "Ignore"
+      }
+    },
+    "context": {
+      "title": "What do these figures relate to?",
+      "entity": "Entity",
       "bu": "BU",
-      "key": "FTE",
-      "amount": "Amount (MAD)",
-      "total": "Total",
-      "check": "Sum of parts = source amount: no cent created or lost",
-      "source": "Source: consolida-core, integer-cent computation",
-      "rows": {
-        "medicine": "Medicine",
-        "engineering": "Engineering",
-        "architecture": "Architecture"
-      }
+      "buFromColumn": "Read from the “Service” column",
+      "version": "Version",
+      "versionValue": "Initial budget 2027",
+      "year": "Fiscal year",
+      "yearValue": "Calendar year 2027 (January – December)",
+      "fixed": "Fixed for the whole file",
+      "partner": "Intragroup flows detected by rule: 6137 → Atlas Holding"
     },
-    "next": {
-      "title": "Next step",
-      "body": "Phase 0 bis: the full design system and the clickable mock-up of the 6 screens, to be approved before any functional work.",
-      "steps": {
-        "design": "Design system and clickable mock-up",
-        "setup": "Setup and security",
-        "import": "Import and mapping"
-      }
+    "mapping": {
+      "title": "Map the file accounts to the group chart",
+      "progress": "{{done}} of {{total}} accounts mapped",
+      "REMEMBERED": "Remembered",
+      "SUGGESTED": "Suggestion",
+      "UNMAPPED": "Unmapped",
+      "MAPPED": "Mapped",
+      "accept": "Map",
+      "rows": "{{count}} rows",
+      "score": "Similarity {{value}}",
+      "toast": "{{source}} mapped to {{target}}",
+      "undo": "Undo",
+      "blocking": "1 unmapped account blocks the commit (or goes to “To classify”, depending on settings)"
+    },
+    "file": {
+      "title": "File",
+      "sheet": "Sheet",
+      "fingerprint": "SHA-256 fingerprint",
+      "rows": "Data rows",
+      "formats": "Formats recognised: “1 234,50”, “(12 000)”, “5 000 DH”",
+      "preview": "File preview"
     }
+  },
+  "pedagogy": {
+    "title": "Teaching budget",
+    "subtitle": "Université Atlas Santé · Medicine programme · academic year 2026-2027 · statistical method",
+    "simulatedHint": "Simulated figures for the mock-up: the engine matching your Excel files arrives in phase 5",
+    "headline": "The Medicine programme costs {{perStudent}} per student, for {{hours}} of teaching to deliver",
+    "kpi": {
+      "headcount": "Headcount",
+      "hours": "Hours to deliver",
+      "hoursPerStudent": "Hours per student",
+      "totalCost": "Teaching cost",
+      "costPerStudent": "Cost per student",
+      "vacataireShare": "Visiting lecturer share"
+    },
+    "volumesTitle": "Small-group teaching (practicals, PBL) concentrates the hours to deliver",
+    "volumesSubtitle": "Hours by session type and status, h, year 2026-2027",
+    "sessionTypes": {
+      "CM": "Lecture",
+      "TD": "Tutorials",
+      "TP": "Practicals",
+      "APP": "Problem-based learning",
+      "STAGE": "Internship (sessions)"
+    },
+    "sessionType": "Session type",
+    "groups": "Groups",
+    "hours": "Hours",
+    "vacataires": "Visiting",
+    "permanents": "Permanent",
+    "cost": "Cost",
+    "cohortsTitle": "Cohorts",
+    "cohort": "Cohort",
+    "headcount": "Headcount",
+    "curriculum": "Curriculum",
+    "curricula": {
+      "NEW": "New 2026",
+      "OLD": "Former"
+    },
+    "scenariosTitle": "Replacing visiting lecturers with semi-permanent staff would cut costs by {{amount}}",
+    "scenariosSubtitle": "Teaching cost by scenario, M MAD, variance vs central scenario",
+    "scenarios": {
+      "LOW": "Low (−6% headcount)",
+      "CENTRAL": "Central",
+      "HIGH": "High (+5% headcount)",
+      "SEMI_PERMANENT_300": "Semi-permanent at 300 MAD/h"
+    },
+    "curriculumTitle": "The new curriculum adds {{hours}} of PBL at identical headcount",
+    "curriculumSubtitle": "Hours by type, new and former curriculum applied to the 1,400 students, h",
+    "perStudent": "per student",
+    "delta": "vs central"
+  },
+  "structure": {
+    "title": "Group structure",
+    "subtitle": "Holding, entities, business units and transverse axes",
+    "tree": "Tree",
+    "entityCard": "Entity record",
+    "axes": "Transverse axes",
+    "axesHint": "Link each BU to one value per axis to compare BUs across entities",
+    "bulkEdit": "Bulk edit",
+    "addEntity": "Add entity",
+    "fields": {
+      "code": "Code",
+      "name": "Legal name",
+      "sector": "Sector",
+      "currency": "Currency",
+      "fyStart": "Fiscal year start",
+      "ownership": "Ownership",
+      "city": "City",
+      "budgetRevenue": "Budgeted revenue",
+      "budgetCharges": "Budgeted costs",
+      "bus": "Business units",
+      "type": "Budget type",
+      "role": "Role",
+      "owner": "Owner"
+    },
+    "axisActivity": "Group activity",
+    "axisCampus": "Campus",
+    "activities": {
+      "HEALTH_TRAINING": "Health training",
+      "ENGINEERING_BUSINESS": "Engineering & business",
+      "CARE": "Care",
+      "SUPPORT": "Support"
+    },
+    "sectors": {
+      "HIGHER_EDUCATION": "Higher education",
+      "HEALTH": "Health / Clinic",
+      "HOLDING": "Holding"
+    },
+    "budgetTypes": {
+      "CHARGES": "Costs only",
+      "PRODUITS": "Revenue only",
+      "MIXTE": "Mixed"
+    },
+    "roles": {
+      "PRODUCTIVE": "Productive",
+      "SUPPORT": "Support"
+    },
+    "months": {
+      "1": "January",
+      "9": "September"
+    }
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Search a page, entity, BU, account…",
+    "empty": "No results",
+    "pages": "Navigation",
+    "entities": "Entities and BUs",
+    "accounts": "Accounts",
+    "actions": "Actions",
+    "toggleTheme": "Toggle light / dark theme",
+    "switchLanguage": "Switch to French",
+    "toggleMode": "Toggle aggregation / consolidation",
+    "toggleDensity": "Toggle compact density",
+    "startImport": "Start an import",
+    "hint": "Ctrl K to open · Enter to select · Esc to close"
+  },
+  "styleguide": {
+    "title": "Design system",
+    "subtitle": "Consolida tokens, components and charts (DESIGN.md)",
+    "colors": "Colours",
+    "typography": "Typography",
+    "spacing": "Spacing, radii and shadows",
+    "components": "Components",
+    "charts": "Charts",
+    "accent": "Holding colour",
+    "accentHint": "Accent and variants are derived automatically; AA contrast is guaranteed.",
+    "density": "Density",
+    "reset": "Reset",
+    "comfortable": "Comfortable",
+    "compact": "Compact",
+    "buttons": "Buttons",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "ghost": "Ghost",
+    "destructive": "Delete",
+    "fields": "Fields",
+    "fieldLabel": "Threshold amount",
+    "fieldHelp": "Above it, a comment becomes mandatory.",
+    "fieldError": "Enter a positive amount.",
+    "chips": "Statuses",
+    "status": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "validated": "Validated",
+      "locked": "Locked"
+    },
+    "feedback": "States and feedback",
+    "showToast": "Show a notification",
+    "toastText": "Backup completed",
+    "openPanel": "Open side panel",
+    "panelText": "Details open here without hiding the page.",
+    "openPalette": "Open palette (Ctrl K)",
+    "heatmapTitle": "The clinic concentrates unfavourable variances on personnel and purchases",
+    "heatmapSubtitle": "Variance to budget in %, entities × families, YTD March 2027",
+    "trendTitle": "Revenue tracks budget, above last year",
+    "trendSubtitle": "Monthly revenue, M MAD, rolling 12 months, Group, consolidated",
+    "barsTitle": "Medicine and Hospitalisation carry two thirds of revenue",
+    "barsSubtitle": "Budgeted revenue by BU, M MAD, fiscal year 2026-2027"
   },
   "states": {
     "loading": "Loading…",
     "errorTitle": "The computation engine did not respond",
-    "retry": "Retry"
+    "errorBody": "Your data is untouched. Try again; if it persists, restart the application.",
+    "retry": "Retry",
+    "emptyTitle": "No comments yet",
+    "emptyBody": "Controllers' comments will appear here, with the key messages.",
+    "emptyAction": "Add a comment"
   },
   "errors": {
     "internal": "Internal error.",
