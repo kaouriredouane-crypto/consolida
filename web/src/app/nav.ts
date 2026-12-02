@@ -1,5 +1,9 @@
+import type { Permission } from '@/backend/generated/Permission';
 import {
+  Archive,
   Blocks,
+  ScrollText,
+  Users,
   ChartColumn,
   FileSpreadsheet,
   GraduationCap,
@@ -11,16 +15,38 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-export type RoutePath = '/' | '/pnl' | '/import' | '/pedagogy' | '/structure' | '/styleguide';
+export type RoutePath =
+  | '/'
+  | '/pnl'
+  | '/import'
+  | '/pedagogy'
+  | '/structure'
+  | '/styleguide'
+  | '/admin/users'
+  | '/admin/audit'
+  | '/admin/backups';
 
 export interface NavItem {
-  key: 'home' | 'pnl' | 'import' | 'pedagogy' | 'structure' | 'styleguide' | 'kpi' | 'share';
+  key:
+    | 'home'
+    | 'pnl'
+    | 'import'
+    | 'pedagogy'
+    | 'structure'
+    | 'styleguide'
+    | 'kpi'
+    | 'share'
+    | 'users'
+    | 'audit'
+    | 'backups';
   to?: RoutePath;
   icon: LucideIcon;
+  /** Hidden (not just disabled) without this permission (DESIGN §9). */
+  requires?: Permission;
 }
 
 export interface NavGroup {
-  key: 'steering' | 'data' | 'business' | 'settings';
+  key: 'steering' | 'data' | 'business' | 'settings' | 'admin';
   items: NavItem[];
 }
 
@@ -47,6 +73,14 @@ export const NAV: NavGroup[] = [
     items: [
       { key: 'structure', to: '/structure', icon: Network },
       { key: 'styleguide', to: '/styleguide', icon: Palette },
+    ],
+  },
+  {
+    key: 'admin',
+    items: [
+      { key: 'users', to: '/admin/users', icon: Users, requires: 'MANAGE_USERS' },
+      { key: 'audit', to: '/admin/audit', icon: ScrollText, requires: 'VIEW_AUDIT' },
+      { key: 'backups', to: '/admin/backups', icon: Archive, requires: 'MANAGE_STRUCTURE' },
     ],
   },
 ];

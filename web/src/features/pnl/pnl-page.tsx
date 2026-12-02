@@ -2,6 +2,7 @@ import { Info, ListCollapse, ListTree } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import type { DemoSnapshot } from '@/backend';
 import type { PnlRow } from '@/backend/generated/PnlRow';
+import { DemoDataBanner } from '@/components/demo-data-banner';
 import { DemoGate } from '@/components/demo-gate';
 import { FinancialTable, type Column } from '@/components/financial-table/financial-table';
 import { Button } from '@/components/ui/button';
@@ -77,6 +78,7 @@ function PnlView({ data, lookup }: { data: DemoSnapshot; lookup: Lookup }) {
         title={t('pnl.title')}
         subtitle={t('pnl.subtitle', { mode: modeLabel.toLowerCase(), unit: unitLabel })}
       />
+      <DemoDataBanner />
       {net ? (
         <p
           data-testid="pnl-headline"

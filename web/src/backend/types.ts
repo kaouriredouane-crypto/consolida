@@ -1,8 +1,31 @@
 import type { AppInfo } from './generated/AppInfo';
 import type { DemoSnapshot } from './generated/DemoSnapshot';
 import type { Money } from './generated/Money';
+import type { ProjectStatus } from './generated/ProjectStatus';
+import type { Request } from './generated/Request';
 
-export type { AppInfo, DemoSnapshot, Money };
+export type { AppInfo, DemoSnapshot, Money, ProjectStatus, Request };
+
+export interface RecentProject {
+  index: number;
+  name: string;
+  folder: string;
+}
+
+export interface BackupFile {
+  id: string;
+  name: string;
+  /** Unix time, seconds. */
+  createdAt: number;
+  manual: boolean;
+  size: number;
+}
+
+export interface BackupState {
+  folder: string;
+  folderAvailable: boolean;
+  backups: BackupFile[];
+}
 
 /** Where the business core runs. */
 export type BackendKind = 'tauri' | 'mock';
@@ -23,6 +46,18 @@ export interface Backend {
   allocate(totalCents: Money, weights: readonly string[]): Promise<Money[]>;
   /** Demo data of the fictitious holding, computed by the core. */
   demoSnapshot(): Promise<DemoSnapshot>;
+  /** Project operations (typed allow-list shared with the desktop). */
+  rpc<T>(request: Request): Promise<T>;
+  /** True in the desktop application (project files, backups). */
+  readonly hasFiles: boolean;
+  chooseNewProject(): Promise<string | null>;
+  chooseOpenProject(): Promise<ProjectStatus | null>;
+  recentProjects(): Promise<RecentProject[]>;
+  openRecent(index: number): Promise<ProjectStatus>;
+  backupList(): Promise<BackupState>;
+  backupNow(name: string): Promise<BackupFile>;
+  backupRestore(id: string): Promise<ProjectStatus>;
+  chooseBackupFolder(): Promise<string | null>;
 }
 
 /** Error raised by a backend, translated by the interface (i18n key). */
