@@ -42,7 +42,7 @@ Un holding marocain de l'enseignement supérieur privé détient plusieurs entit
 
 - **EX-F01** Un fichier projet `.cbh` contient tout : paramétrage, données, utilisateurs et journal. On peut en ouvrir un seul à la fois, et la liste des fichiers récents est conservée.
 - **EX-F02** À la création, on choisit le **mode** : `Budget complet` ou `Budget pédagogique`. On choisit aussi le nom du holding, la devise de consolidation (MAD par défaut) et la langue.
-- **EX-F03** À la création, on définit le compte administrateur (identifiant et mot de passe d'au moins 12 caractères, avec une jauge de robustesse). Une **clé de récupération** est générée (24 mots ou 32 caractères en groupes) et affichée **une seule fois**, avec un bouton « Imprimer » et une case « J'ai conservé ma clé » obligatoire.
+- **EX-F03** À la création, on définit le compte administrateur (identifiant et mot de passe d'au moins 12 caractères, avec une jauge de robustesse). Une **clé de récupération** est générée (24 mots ou 32 caractères en groupes ; *réalisé en phase 1 : 52 caractères en 13 groupes de 4, pour 256 bits d'entropie conformément à ARCHITECTURE §6.1*) et affichée **une seule fois**, avec un bouton « Imprimer » et une case « J'ai conservé ma clé » obligatoire.
 - **EX-F04** Un **assistant de premier paramétrage** (5 étapes, ignorable) : holding, entités, BU, plan de postes (modèle proposé), utilisateurs.
 - **EX-F05** Un bouton « Ouvrir les données de démonstration » charge le holding fictif : 2 universités, 1 clinique, 8 BU, 24 mois de budget, de réalisé et de N-1, des inducteurs, un budget pédagogique.
 - **EX-F06** Le mode `Budget pédagogique` peut activer la **passerelle** vers un fichier `Budget complet` (voir §10.9).
