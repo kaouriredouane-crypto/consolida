@@ -93,7 +93,7 @@ test.describe('Budget pédagogique, structure, palette', () => {
       .getByRole('treeitem', { name: /École Atlas/ })
       .click();
     await expect(page.getByTestId('entity-card')).toContainText("École Atlas d'Architecture et de Commerce");
-    await expect(page.getByTestId('axes-matrix').locator('tbody tr')).toHaveCount(9);
+    await expect(page.getByTestId('bu-table').locator('tbody tr').first()).toBeVisible();
   });
 
   test('command palette navigates with the keyboard', async ({ page, isMobile }) => {

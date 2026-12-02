@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { open, settle } from './helpers';
 
 /**
@@ -31,6 +31,35 @@ for (const theme of ['light', 'dark'] as const) {
         await page.screenshot({
           path: `${DIR}/${screen.name}-${info.project.name}-${theme}.png`,
           fullPage: !screen.drill,
+        });
+      });
+    }
+
+    test('8-acces', async ({ page, isMobile }, info) => {
+      test.skip(isMobile, 'desktop screens');
+      await page.addInitScript((t) => localStorage.setItem('consolida.theme', t), theme);
+      await page.goto('/');
+      await settle(page);
+      await page.screenshot({ path: `${DIR}/8-accueil-${info.project.name}-${theme}.png` });
+      await page.getByTestId('welcome-demo').click();
+      await page.getByTestId('topbar-lock').click();
+      await settle(page);
+      await page.screenshot({ path: `${DIR}/8-connexion-${info.project.name}-${theme}.png` });
+    });
+
+    for (const admin of [
+      { name: '9-utilisateurs', path: '/admin/users' },
+      { name: '9-journal', path: '/admin/audit' },
+    ]) {
+      test(admin.name, async ({ page, isMobile }, info) => {
+        test.skip(isMobile, 'desktop screens');
+        await open(page, '/', theme);
+        await page.goto(`/#${admin.path}`);
+        await expect(page.locator('main h1')).toBeVisible();
+        await settle(page);
+        await page.screenshot({
+          path: `${DIR}/${admin.name}-${info.project.name}-${theme}.png`,
+          fullPage: true,
         });
       });
     }

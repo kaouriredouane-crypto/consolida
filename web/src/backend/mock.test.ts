@@ -39,4 +39,16 @@ describe('MockBackend (consolida-core in WASM)', () => {
     });
     await expect(backend.allocate(0.5, ['1'])).rejects.toBeInstanceOf(BackendError);
   });
+
+  it('opens the demo project and enforces permissions through the core', async () => {
+    const status = await backend.rpc<{ state: string; session: { role: string } }>({ cmd: 'openDemo' });
+    expect(status.state).toBe('OPEN');
+    expect(status.session.role).toBe('GROUP_ADMIN');
+    await backend.rpc({ cmd: 'lock' });
+    await expect(backend.rpc({ cmd: 'structure' })).rejects.toMatchObject({ code: 'LOCKED' });
+    await backend.rpc({ cmd: 'login', args: { login: 'direction', password: 'Atlas-Demo-2026!' } });
+    await expect(backend.rpc({ cmd: 'listUsers' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const verify = await backend.rpc<{ ok: boolean }>({ cmd: 'auditVerify' }).catch((e: BackendError) => e);
+    expect(verify).toMatchObject({ code: 'FORBIDDEN' });
+  });
 });
