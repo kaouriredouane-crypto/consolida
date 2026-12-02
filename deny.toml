@@ -26,6 +26,12 @@ allow = [
   "CC0-1.0",
   "Unlicense",
 ]
+# SQLCipher (required by the frozen stack, CLAUDE.md §4) bundles the SQLite
+# sources (public-domain "blessing") and libtomcrypt (public domain / WTFPL).
+# Exception approved by the owner on 02/12/2026, scoped to this crate only.
+exceptions = [
+  { crate = "sqlcipher-src", allow = ["blessing", "WTFPL"] },
+]
 # Our own crates are not published (UNLICENSED in Cargo.toml).
 [licenses.private]
 ignore = true
