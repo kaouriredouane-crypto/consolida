@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  echarts@6.1.0:
+    hash: 5f296db7a4193df14e3c6316c34613e2d71d297d78dcf3763efe13001dbf582e
+    path: patches/echarts@6.1.0.patch
+
 importers:
 
   .:
@@ -61,7 +66,7 @@ importers:
         version: 1.1.1(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       echarts:
         specifier: 6.1.0
-        version: 6.1.0
+        version: 6.1.0(patch_hash=5f296db7a4193df14e3c6316c34613e2d71d297d78dcf3763efe13001dbf582e)
       i18next:
         specifier: 27.2.10
         version: 27.2.10(typescript@5.9.3)
@@ -2675,7 +2680,7 @@ snapshots:
 
   detect-node-es@1.1.0: {}
 
-  echarts@6.1.0:
+  echarts@6.1.0(patch_hash=5f296db7a4193df14e3c6316c34613e2d71d297d78dcf3763efe13001dbf582e):
     dependencies:
       tslib: 2.3.0
       zrender: 6.1.0

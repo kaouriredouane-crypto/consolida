@@ -1,5 +1,9 @@
 packages:
   - web
   - viewer
+
 onlyBuiltDependencies:
   - esbuild
+
+patchedDependencies:
+  echarts@6.1.0: patches/echarts@6.1.0.patch

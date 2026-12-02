@@ -2,6 +2,18 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.2.1] — Correctif : écran blanc au lancement de l'application Windows
+
+### Corrigé
+- L'application de bureau restait bloquée sur une page blanche. La protection « prototypes gelés » de Tauri
+  (qui empêche toute modification malveillante des objets de base du JavaScript) faisait échouer la
+  bibliothèque de graphiques ECharts dès son chargement. ECharts est corrigé localement (une ligne), la
+  protection reste active.
+- Les tests de l'interface tournent désormais avec la même protection que l'application de bureau : ce type de
+  panne est détecté avant toute livraison.
+- Les opérations longues (dérivation du mot de passe, ouverture de fichier, sauvegarde) ne figent plus la
+  fenêtre.
+
 ## [0.2.0] — Phase 1 (partie 1/2) : fichier projet chiffré et sécurité
 
 ### Ajouté

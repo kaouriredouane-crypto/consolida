@@ -1,0 +1,15 @@
+diff --git a/lib/core/Scheduler.js b/lib/core/Scheduler.js
+index 1b70d94393f48c8b27ac711d9afcf5a4b8931bea..4ad294c7e20584a972f81e44ed024d7f5cd34a1a 100644
+--- a/lib/core/Scheduler.js
++++ b/lib/core/Scheduler.js
+@@ -465,7 +465,9 @@ function mockMethods(target, Clz) {
+   /* eslint-disable */
+   for (var name_1 in Clz.prototype) {
+     // Do not use hasOwnProperty
+-    target[name_1] = noop;
++    // Consolida: defineProperty works when Object.prototype is frozen
++    // (Tauri freezePrototype); plain assignment of `constructor` throws.
++    Object.defineProperty(target, name_1, { value: noop, writable: true, configurable: true, enumerable: true });
+   }
+   /* eslint-enable */
+ }
