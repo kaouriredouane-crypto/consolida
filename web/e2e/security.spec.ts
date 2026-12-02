@@ -92,6 +92,11 @@ test.describe('Projet chiffré et sécurité', () => {
     await expect(page.getByTestId('structure-tree')).toContainText('Nouvelle école');
   });
 
+  test('Object.prototype is frozen, as in the desktop shell', async ({ page }) => {
+    await open(page, '/');
+    expect(await page.evaluate(() => Object.isFrozen(Object.prototype))).toBe(true);
+  });
+
   test('backups are a desktop feature', async ({ page }) => {
     await open(page, '/');
     await page.goto('/#/admin/backups');

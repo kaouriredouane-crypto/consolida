@@ -26,8 +26,9 @@ fn poisoned() -> AppError {
 }
 
 /// Every project operation (see `consolida_core::project::rpc::Request`).
+/// Async so that key derivation (Argon2id, ~1 s) never blocks the window.
 #[tauri::command]
-pub fn rpc(state: State<'_, AppState>, request: Request) -> Result<Value, AppError> {
+pub async fn rpc(state: State<'_, AppState>, request: Request) -> Result<Value, AppError> {
     let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
     let mut host = state.host.lock().map_err(|_| poisoned())?;
     ws.handle(request, now_ms(), &mut *host)
@@ -96,7 +97,7 @@ pub struct RecentProject {
 }
 
 #[tauri::command]
-pub fn project_recent(state: State<'_, AppState>) -> Result<Vec<RecentProject>, AppError> {
+pub async fn project_recent(state: State<'_, AppState>) -> Result<Vec<RecentProject>, AppError> {
     let host = state.host.lock().map_err(|_| poisoned())?;
     Ok(host
         .settings
@@ -116,7 +117,7 @@ pub fn project_recent(state: State<'_, AppState>) -> Result<Vec<RecentProject>, 
 }
 
 #[tauri::command]
-pub fn project_open_recent(state: State<'_, AppState>, index: usize) -> Result<Value, AppError> {
+pub async fn project_open_recent(state: State<'_, AppState>, index: usize) -> Result<Value, AppError> {
     let path = state
         .host
         .lock()
@@ -130,14 +131,14 @@ pub fn project_open_recent(state: State<'_, AppState>, index: usize) -> Result<V
 }
 
 #[tauri::command]
-pub fn backup_list(state: State<'_, AppState>) -> Result<BackupState, AppError> {
+pub async fn backup_list(state: State<'_, AppState>) -> Result<BackupState, AppError> {
     let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
     let host = state.host.lock().map_err(|_| poisoned())?;
     backup::state(&mut ws, &host)
 }
 
 #[tauri::command]
-pub fn backup_now(state: State<'_, AppState>, name: String) -> Result<BackupFile, AppError> {
+pub async fn backup_now(state: State<'_, AppState>, name: String) -> Result<BackupFile, AppError> {
     let name = name.trim();
     if name.is_empty() || name.chars().count() > 80 {
         return Err(AppError::invalid_input("backup name"));
@@ -148,7 +149,7 @@ pub fn backup_now(state: State<'_, AppState>, name: String) -> Result<BackupFile
 }
 
 #[tauri::command]
-pub fn backup_restore(state: State<'_, AppState>, id: String) -> Result<Value, AppError> {
+pub async fn backup_restore(state: State<'_, AppState>, id: String) -> Result<Value, AppError> {
     let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
     let mut host = state.host.lock().map_err(|_| poisoned())?;
     backup::restore(&mut ws, &mut host, &id)?;
