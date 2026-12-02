@@ -9,10 +9,14 @@
 #![deny(clippy::float_arithmetic)]
 
 pub mod api;
+pub mod audit;
+pub mod backup;
 pub mod demo;
 pub mod error;
 pub mod info;
 pub mod money;
+pub mod project;
+pub mod security;
 
 pub use error::AppError;
 pub use info::{app_info, AppInfo};
