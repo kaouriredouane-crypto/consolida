@@ -41,6 +41,10 @@ pub struct SqlRepository {
     key: Option<SecretKey>,
     dirty: u64,
     initialized: bool,
+    /// Where to copy the file before a schema conversion (EX-F07).
+    migration_backup: Option<PathBuf>,
+    /// Schema version the file had before the last conversion.
+    migrated_from: Option<u32>,
 }
 
 impl SqlRepository {
@@ -55,6 +59,8 @@ impl SqlRepository {
             key: None,
             dirty: 0,
             initialized: false,
+            migration_backup: None,
+            migrated_from: None,
         })
     }
 
@@ -71,7 +77,14 @@ impl SqlRepository {
             key: None,
             dirty: 0,
             initialized: true,
+            migration_backup: None,
+            migrated_from: None,
         })
+    }
+
+    /// Copy target used if opening the file requires a conversion.
+    pub fn set_migration_backup(&mut self, target: PathBuf) {
+        self.migration_backup = Some(target);
     }
 
     pub fn container_path(&self) -> &Path {
@@ -190,9 +203,20 @@ impl Repository for SqlRepository {
         // A wrong key only shows up on the first read.
         conn.query_row("SELECT count(*) FROM sqlite_master", [], |r| r.get::<_, i64>(0))
             .map_err(|_| StoreError::Locked)?;
+        let before = migrations::current_version(&conn).map_err(failure)?;
+        if before < migrations::LATEST {
+            // EX-F07: the file as it was is kept before any conversion.
+            if let Some(target) = &self.migration_backup {
+                fs::copy(&self.container, target).map_err(|e| StoreError::Io(e.to_string()))?;
+            }
+        }
         migrations::run(&conn).map_err(failure)?;
         self.conn = Some(conn);
         self.key = Some(key.clone());
+        if before < migrations::LATEST {
+            self.migrated_from = Some(before);
+            self.save()?;
+        }
         Ok(())
     }
 
@@ -334,6 +358,40 @@ impl Repository for SqlRepository {
         self.changed()
     }
 
+    fn take_migration(&mut self) -> Option<u32> {
+        self.migrated_from.take()
+    }
+
+    fn catalog(&self, kind: &str) -> StoreResult<Vec<String>> {
+        let conn = self.conn()?;
+        let mut stmt = conn
+            .prepare("SELECT data FROM catalog WHERE kind = ?1 ORDER BY sort, key")
+            .map_err(sql)?;
+        let rows = stmt.query_map([kind], |r| r.get(0)).map_err(sql)?;
+        rows.collect::<Result<_, _>>().map_err(sql)
+    }
+
+    fn put_catalog(&mut self, kind: &str, key: &str, sort: i64, json: &str) -> StoreResult<()> {
+        self.conn()?
+            .execute(
+                "INSERT INTO catalog(kind, key, sort, data) VALUES(?1, ?2, ?3, ?4)
+                 ON CONFLICT(kind, key) DO UPDATE SET sort = ?3, data = ?4",
+                params![kind, key, sort, json],
+            )
+            .map_err(sql)?;
+        self.changed()
+    }
+
+    fn delete_catalog(&mut self, kind: &str, key: &str) -> StoreResult<()> {
+        self.conn()?
+            .execute(
+                "DELETE FROM catalog WHERE kind = ?1 AND key = ?2",
+                params![kind, key],
+            )
+            .map_err(sql)?;
+        self.changed()
+    }
+
     fn audit_entries(&self, offset: u32, limit: u32) -> StoreResult<Vec<AuditEntry>> {
         let conn = self.conn()?;
         let mut stmt = conn
@@ -408,4 +466,49 @@ fn audit_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<AuditEntry> {
         prev_hash: r.get(8)?,
         hash: r.get(9)?,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use consolida_core::project::repository::Repository;
+
+    #[test]
+    fn an_older_file_is_backed_up_before_conversion() {
+        let dir = std::env::temp_dir().join(format!("consolida-migration-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("Ancien.cbh");
+        let key: SecretKey = zeroize::Zeroizing::new([7u8; 32]);
+        let mut repo = SqlRepository::create(&file, &dir.join("w1")).unwrap();
+        repo.initialize(&key).unwrap();
+        // Simulate a file written by v0.2.1 (schema 1).
+        repo.conn()
+            .unwrap()
+            .execute_batch("DROP TABLE catalog; DELETE FROM schema_migration WHERE version = 2;")
+            .unwrap();
+        repo.save().unwrap();
+        repo.lock();
+        drop(repo);
+
+        let backup = dir.join("avant.cbh.bak");
+        let mut reopened = SqlRepository::open(&file, &dir.join("w2")).unwrap();
+        reopened.set_migration_backup(backup.clone());
+        reopened.unlock(&key).unwrap();
+        assert!(backup.is_file(), "the old file is kept before conversion");
+        assert_eq!(reopened.take_migration(), Some(1));
+        assert_eq!(reopened.take_migration(), None);
+        reopened.put_catalog("driver_unit", "FTE", 0, "{}").unwrap();
+        assert_eq!(reopened.catalog("driver_unit").unwrap().len(), 1);
+
+        // A current file is not copied again.
+        reopened.lock();
+        drop(reopened);
+        fs::remove_file(&backup).unwrap();
+        let mut current = SqlRepository::open(&file, &dir.join("w3")).unwrap();
+        current.set_migration_backup(backup.clone());
+        current.unlock(&key).unwrap();
+        assert!(!backup.exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

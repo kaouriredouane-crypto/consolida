@@ -8,9 +8,10 @@ use rusqlite::Connection;
 use crate::StoreFailure;
 
 /// (version, SQL). Never edit a published migration: add a new one.
-const MIGRATIONS: &[(u32, &str)] = &[(
-    1,
-    "
+const MIGRATIONS: &[(u32, &str)] = &[
+    (
+        1,
+        "
     CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     CREATE TABLE app_user (
         login TEXT PRIMARY KEY,
@@ -63,9 +64,24 @@ const MIGRATIONS: &[(u32, &str)] = &[(
     );
     CREATE INDEX business_unit_entity ON business_unit(entity_code);
     ",
-)];
+    ),
+    (
+        2,
+        // Reference data (phase 1, part 2): small, read in full by the
+        // core, stored as validated JSON records (ARCHITECTURE §3.2).
+        "
+    CREATE TABLE catalog (
+        kind TEXT NOT NULL,
+        key TEXT NOT NULL,
+        sort INTEGER NOT NULL DEFAULT 0,
+        data TEXT NOT NULL,
+        PRIMARY KEY (kind, key)
+    );
+    ",
+    ),
+];
 
-pub const LATEST: u32 = 1;
+pub const LATEST: u32 = 2;
 
 pub fn current_version(conn: &Connection) -> Result<u32, StoreFailure> {
     conn.execute_batch("CREATE TABLE IF NOT EXISTS schema_migration (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)")

@@ -143,6 +143,13 @@ pub fn resolve(dir: &Path, id: &str) -> Option<PathBuf> {
     valid.then(|| dir.join(sub).join(file)).filter(|p| p.is_file())
 }
 
+/// Path of a manual backup named `name` (the folder is created).
+pub fn manual_path(dir: &Path, now_s: i64, name: &str) -> Result<PathBuf, StoreFailure> {
+    let folder = dir.join("manuel");
+    fs::create_dir_all(&folder).map_err(io)?;
+    Ok(folder.join(format!("{} - {}{EXTENSION}", stamp(now_s), sanitize(name))))
+}
+
 /// Writes a backup (manual when `name` is given), then rotates the
 /// automatic ones (EX-B02).
 pub fn create(

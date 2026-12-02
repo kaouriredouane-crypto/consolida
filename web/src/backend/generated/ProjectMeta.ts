@@ -9,4 +9,16 @@ idleMinutes: number,
 /**
  * True for the demo project (known passwords, light KDF).
  */
-demo: boolean, };
+demo: boolean, 
+/**
+ * Accent colour of the holding (`#RRGGBB`), EX-P01.
+ */
+accent: string | null, 
+/**
+ * What an unmapped import line does: `BLOCK` or `TO_CLASSIFY` (EX-P13).
+ */
+unmappedPolicy: string, 
+/**
+ * The first-setup assistant (EX-F04) was completed or skipped.
+ */
+setupDone: boolean, };

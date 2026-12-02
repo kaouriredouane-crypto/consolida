@@ -9,6 +9,8 @@ use super::demo_project;
 use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{NewProject, NewUser, ProjectService, ProjectState, ProjectStatus, UserUpdate};
+use super::settings::templates::ChartTemplate;
+use super::settings::{HoldingSettings, SettingKind, SettingRecord};
 use crate::error::AppError;
 use crate::security::crypto::KdfParams;
 use crate::security::password;
@@ -58,6 +60,27 @@ pub enum Request {
     Structure,
     SaveEntity(Entity),
     SaveBusinessUnit(BusinessUnit),
+    Settings,
+    SaveSetting(SettingRecord),
+    DeleteSetting {
+        kind: SettingKind,
+        key: String,
+    },
+    ApplyChartTemplate {
+        template: ChartTemplate,
+    },
+    ApplyDriverTemplate {
+        sector: Option<String>,
+    },
+    MappingPreview {
+        entity: String,
+        text: String,
+    },
+    ImportRates {
+        text: String,
+    },
+    SaveHolding(HoldingSettings),
+    CompleteSetup,
 }
 
 /// Host-specific services (the desktop provides files; the browser keeps
@@ -165,6 +188,30 @@ impl Workspace {
             Request::Structure => to_value(self.service()?.structure(now_ms)?),
             Request::SaveEntity(e) => to_value(self.service()?.save_entity(e, now_ms)?),
             Request::SaveBusinessUnit(b) => to_value(self.service()?.save_business_unit(b, now_ms)?),
+            Request::Settings => to_value(self.service()?.settings(now_ms)?),
+            Request::SaveSetting(r) => to_value(self.service()?.save_setting(r, now_ms)?),
+            Request::DeleteSetting { kind, key } => {
+                self.service()?.delete_setting(kind, &key, now_ms)?;
+                to_value(())
+            }
+            Request::ApplyChartTemplate { template } => {
+                to_value(self.service()?.apply_chart_template(template, now_ms)?)
+            }
+            Request::ApplyDriverTemplate { sector } => {
+                to_value(self.service()?.apply_driver_template(sector, now_ms)?)
+            }
+            Request::MappingPreview { entity, text } => {
+                to_value(self.service()?.mapping_preview(&entity, &text, now_ms)?)
+            }
+            Request::ImportRates { text } => to_value(self.service()?.import_rates(&text, now_ms)?),
+            Request::SaveHolding(h) => {
+                let saved = self.service()?.save_holding(h, now_ms)?;
+                Ok(json!({ "holding": saved, "status": self.status() }))
+            }
+            Request::CompleteSetup => {
+                self.service()?.complete_setup(now_ms)?;
+                to_value(self.status())
+            }
         }
     }
 

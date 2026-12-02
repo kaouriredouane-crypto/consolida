@@ -6,7 +6,11 @@ pub mod model;
 pub mod repository;
 pub mod rpc;
 pub mod service;
+pub mod settings;
 pub mod time;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod settings_tests;
