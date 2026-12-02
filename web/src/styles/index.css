@@ -112,3 +112,32 @@
     transition-duration: 0ms !important;
   }
 }
+
+/* Recovery key sheet: only the key is printed (EX-F03). */
+.print-only {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+
+  .print-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: none;
+    background: #fff;
+    color: #000;
+  }
+
+  .print-only {
+    display: block;
+  }
+}

@@ -2,6 +2,7 @@ import { FlaskConical } from 'lucide-react';
 import { useCallback } from 'react';
 import type { PedagogyView } from '@/backend/generated/PedagogyView';
 import { BarChart } from '@/components/charts/bar-chart';
+import { DemoDataBanner } from '@/components/demo-data-banner';
 import { DemoGate } from '@/components/demo-gate';
 import { ChartFrame } from '@/components/ui/chart-frame';
 import { PageHeader } from '@/components/ui/page-header';
@@ -49,6 +50,7 @@ function PedagogyContent({ view, programName }: { view: PedagogyView; programNam
         subtitle={t('pedagogy.subtitle')}
         badge={<StatusChip tone="warning">{t('common.simulated')}</StatusChip>}
       />
+      <DemoDataBanner />
       <p className="flex items-center gap-2 rounded-sm bg-warning/10 px-4 py-2.5 text-small text-warning-text">
         <FlaskConical className="size-4 shrink-0" aria-hidden="true" />
         {t('pedagogy.simulatedHint')}

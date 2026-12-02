@@ -3,6 +3,7 @@ import { ChevronsLeft, ChevronsRight, Database } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NAV } from '@/app/nav';
 import { cn } from '@/lib/cn';
+import { useProjectStatus } from '@/project/use-project';
 import { usePreferences } from '@/stores/preferences';
 import { BrandMark } from './brand-mark';
 
@@ -10,6 +11,12 @@ import { BrandMark } from './brand-mark';
 export function Sidebar() {
   const { t } = useTranslation();
   const { sidebarCollapsed: collapsed, setSidebarCollapsed } = usePreferences();
+  const status = useProjectStatus().data;
+  const grants = status?.session?.grants ?? [];
+  const allowed = (p?: string) => !p || grants.some((g) => g.permission === p && g.access !== 'DENIED');
+  const groups = NAV.map((g) => ({ ...g, items: g.items.filter((i) => allowed(i.requires)) })).filter(
+    (g) => g.items.length > 0,
+  );
   return (
     <aside
       className={cn(
@@ -23,12 +30,12 @@ export function Sidebar() {
           {collapsed ? null : (
             <div className="min-w-0">
               <p className="text-h3 font-semibold text-text">{t('app.name')}</p>
-              <p className="truncate text-caption text-text-3">Groupe Atlas Éducation &amp; Santé</p>
+              <p className="truncate text-caption text-text-3">{status?.meta?.holdingName ?? ''}</p>
             </div>
           )}
         </div>
         <nav aria-label={t('nav.label')} className="flex flex-1 flex-col gap-5 overflow-y-auto p-3">
-          {NAV.map((group) => (
+          {groups.map((group) => (
             <div key={group.key}>
               {collapsed ? null : (
                 <p className="caption-label px-3 pb-1.5 text-text-3">{t(`nav.groups.${group.key}`)}</p>

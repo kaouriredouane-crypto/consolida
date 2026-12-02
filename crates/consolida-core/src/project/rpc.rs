@@ -1,0 +1,232 @@
+//! Typed request/response layer shared by the Tauri shell and the WASM
+//! demo backend. The `Request` enum is the allow-list of operations
+//! (ARCHITECTURE §4): anything else is rejected at deserialisation.
+
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+use super::demo_project;
+use super::model::{BusinessUnit, Entity};
+use super::repository::Repository;
+use super::service::{NewProject, NewUser, ProjectService, ProjectState, ProjectStatus, UserUpdate};
+use crate::error::AppError;
+use crate::security::crypto::KdfParams;
+use crate::security::password;
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(tag = "cmd", content = "args", rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub enum Request {
+    Status,
+    PasswordStrength {
+        password: String,
+    },
+    OpenDemo,
+    CreateProject(NewProject),
+    #[serde(rename_all = "camelCase")]
+    Login {
+        login: String,
+        password: String,
+    },
+    #[serde(rename_all = "camelCase")]
+    Recover {
+        login: String,
+        recovery_key: String,
+        new_password: String,
+    },
+    Touch,
+    Lock,
+    Close,
+    #[serde(rename_all = "camelCase")]
+    ChangePassword {
+        current: String,
+        new_password: String,
+    },
+    ListUsers,
+    CreateUser(NewUser),
+    UpdateUser(UserUpdate),
+    #[serde(rename_all = "camelCase")]
+    ResetPassword {
+        login: String,
+        temporary_password: String,
+    },
+    AuditPage {
+        offset: u32,
+        limit: u32,
+    },
+    AuditVerify,
+    Structure,
+    SaveEntity(Entity),
+    SaveBusinessUnit(BusinessUnit),
+}
+
+/// Host-specific services (the desktop provides files; the browser keeps
+/// everything in memory).
+pub trait Host {
+    /// Repository for a new project (desktop: the file chosen by the user).
+    fn new_repository(&mut self) -> Result<Box<dyn Repository>, AppError>;
+    /// Key derivation parameters for real projects.
+    fn kdf(&self) -> KdfParams {
+        KdfParams::PRODUCTION
+    }
+    /// Called after a project is closed (desktop: forget the working copy).
+    fn closed(&mut self) {}
+}
+
+#[derive(Default)]
+pub struct Workspace {
+    pub service: Option<ProjectService>,
+}
+
+fn to_value<T: Serialize>(value: T) -> Result<Value, AppError> {
+    serde_json::to_value(value).map_err(|e| AppError::new("INTERNAL", "errors.internal", Some(e.to_string())))
+}
+
+impl Workspace {
+    pub fn status(&self) -> ProjectStatus {
+        match &self.service {
+            Some(s) => s.status(),
+            None => ProjectStatus {
+                state: ProjectState::None,
+                label: String::new(),
+                meta: None,
+                session: None,
+            },
+        }
+    }
+
+    fn service(&mut self) -> Result<&mut ProjectService, AppError> {
+        self.service
+            .as_mut()
+            .ok_or_else(|| AppError::new("NO_PROJECT", "errors.noProject", None))
+    }
+
+    pub fn handle(&mut self, request: Request, now_ms: i64, host: &mut dyn Host) -> Result<Value, AppError> {
+        match request {
+            Request::Status => to_value(self.status()),
+            Request::PasswordStrength { password } => to_value(password::strength(&password)),
+            Request::OpenDemo => {
+                self.close(now_ms, host);
+                self.service = Some(demo_project::open_demo(now_ms)?);
+                to_value(self.status())
+            }
+            Request::CreateProject(p) => {
+                let repo = host.new_repository()?;
+                let (service, recovery) = ProjectService::create(repo, p, host.kdf(), now_ms)?;
+                self.service = Some(service);
+                Ok(json!({ "status": self.status(), "recoveryKey": recovery.as_str() }))
+            }
+            Request::Login { login, password } => {
+                self.service()?.login(&login, &password, now_ms)?;
+                to_value(self.status())
+            }
+            Request::Recover {
+                login,
+                recovery_key,
+                new_password,
+            } => {
+                self.service()?
+                    .recover(&login, &recovery_key, &new_password, now_ms)?;
+                to_value(self.status())
+            }
+            Request::Touch => {
+                self.service()?.touch(now_ms)?;
+                to_value(self.status())
+            }
+            Request::Lock => {
+                self.service()?.lock(now_ms);
+                to_value(self.status())
+            }
+            Request::Close => {
+                self.close(now_ms, host);
+                to_value(self.status())
+            }
+            Request::ChangePassword {
+                current,
+                new_password,
+            } => {
+                self.service()?.change_password(&current, &new_password, now_ms)?;
+                to_value(self.status())
+            }
+            Request::ListUsers => to_value(self.service()?.list_users(now_ms)?),
+            Request::CreateUser(u) => to_value(self.service()?.create_user(u, now_ms)?),
+            Request::UpdateUser(u) => to_value(self.service()?.update_user(u, now_ms)?),
+            Request::ResetPassword {
+                login,
+                temporary_password,
+            } => to_value(
+                self.service()?
+                    .reset_password(&login, &temporary_password, now_ms)?,
+            ),
+            Request::AuditPage { offset, limit } => {
+                to_value(self.service()?.audit_page(offset, limit, now_ms)?)
+            }
+            Request::AuditVerify => to_value(self.service()?.audit_verify(now_ms)?),
+            Request::Structure => to_value(self.service()?.structure(now_ms)?),
+            Request::SaveEntity(e) => to_value(self.service()?.save_entity(e, now_ms)?),
+            Request::SaveBusinessUnit(b) => to_value(self.service()?.save_business_unit(b, now_ms)?),
+        }
+    }
+
+    pub fn close(&mut self, now_ms: i64, host: &mut dyn Host) {
+        if let Some(mut s) = self.service.take() {
+            s.lock(now_ms);
+            host.closed();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::project::memory::MemoryRepository;
+
+    struct TestHost;
+    impl Host for TestHost {
+        fn new_repository(&mut self) -> Result<Box<dyn Repository>, AppError> {
+            Ok(Box::new(MemoryRepository::new()))
+        }
+        fn kdf(&self) -> KdfParams {
+            KdfParams::TEST
+        }
+    }
+
+    fn call(ws: &mut Workspace, json: &str) -> Result<Value, AppError> {
+        let request: Request =
+            serde_json::from_str(json).map_err(|e| AppError::invalid_input(e.to_string()))?;
+        ws.handle(request, 1_798_761_600_000, &mut TestHost)
+    }
+
+    #[test]
+    fn unknown_commands_are_rejected() {
+        let mut ws = Workspace::default();
+        assert_eq!(
+            call(&mut ws, r#"{"cmd":"dropDatabase"}"#).unwrap_err().code,
+            "INVALID_INPUT"
+        );
+        assert_eq!(
+            call(&mut ws, r#"{"cmd":"structure"}"#).unwrap_err().code,
+            "NO_PROJECT"
+        );
+    }
+
+    #[test]
+    fn create_then_lock_then_login_over_json() {
+        let mut ws = Workspace::default();
+        let created = call(
+            &mut ws,
+            r#"{"cmd":"createProject","args":{"holdingName":"H","mode":"FULL","currency":"MAD","language":"fr",
+                "adminLogin":"admin","adminName":"Admin","password":"Budget-Atlas-2027!"}}"#,
+        )
+        .unwrap();
+        assert_eq!(created["status"]["state"], "OPEN");
+        assert_eq!(created["recoveryKey"].as_str().unwrap().split('-').count(), 13);
+        assert_eq!(call(&mut ws, r#"{"cmd":"lock"}"#).unwrap()["state"], "LOCKED");
+        let status = call(
+            &mut ws,
+            r#"{"cmd":"login","args":{"login":"admin","password":"Budget-Atlas-2027!"}}"#,
+        )
+        .unwrap();
+        assert_eq!(status["session"]["role"], "GROUP_ADMIN");
+    }
+}

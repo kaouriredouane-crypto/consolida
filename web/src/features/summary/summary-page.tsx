@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { DemoDataBanner } from '@/components/demo-data-banner';
 import { DemoGate } from '@/components/demo-gate';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
@@ -31,6 +32,7 @@ export function SummaryPage() {
               </Button>
             }
           />
+          <DemoDataBanner />
           <p
             data-testid="headline"
             className="flex items-start gap-3 rounded-md border border-border bg-surface px-5 py-4 text-h2 font-semibold text-balance text-text shadow-card"

@@ -138,7 +138,7 @@ Index obligatoires : `fact_amount(version_id, period, entity_id, bu_id, account_
 
 ## 4. Interface ↔ Rust (IPC)
 
-- Une commande par cas d'usage (`project_create`, `project_open`, `auth_login`, `import_preview`, `import_commit`, `consolidate_query`, `pedagogy_compute`, `share_start`…).
+- Une commande par cas d'usage, regroupées derrière **une seule commande Tauri `rpc`** (choix de la phase 1) : la requête est l'énumération Rust `Request` (`#[serde(tag = "cmd")]`), qui est la **liste blanche** ; toute autre commande est refusée à la désérialisation. Le même `Workspace` sert le bureau (fichier SQLCipher) et le mode navigateur (WASM, mémoire). Les opérations sur fichiers (`project_choose_new`, `project_choose_open`, `backup_*`) sont des commandes Tauri à part : les **dialogues sont ouverts côté Rust**, la WebView ne transmet jamais de chemin.
 - Types générés vers TypeScript avec **`ts-rs`** (choix de la phase 0 ; `cargo test -p consolida-core --features ts` écrit `web/src/backend/generated/`, vérifié en CI) ; erreurs typées `AppError { code, message_key, details }`, avec un `message_key` traduit par l'interface.
 - **Chaque commande vérifie la session et la permission** avant d'agir (fonction `require(perm, scope)`), puis journalise si elle écrit.
 - **Import** : la lecture du fichier (SheetJS) se fait **dans l'interface**, dans un Web Worker, pour bénéficier de la richesse de SheetJS. L'interface envoie au Rust une structure normalisée `ImportPayload { rows: Vec<RawRow>, context, mapping }`, que Rust **revalide entièrement** (types, bornes, droits) avant d'écrire. Limites : taille du fichier ≤ 100 Mo, lignes ≤ 2 millions, cellule ≤ 32 Ko.
@@ -208,18 +208,20 @@ Test obligatoire `pedagogy_matches_excel_fixtures` : on importe les onglets de s
 
 ### 6.1 Format du fichier `.cbh`
 - Il s'agit d'une base **SQLCipher** (AES-256, avec les paramètres par défaut de SQLCipher 4).
-- Une **clé de données** aléatoire de 256 bits ouvre la base. Elle est stockée deux fois, **enveloppée**, dans un en-tête placé à côté (`.cbh` = conteneur zip non compressé contenant `header.json` et `db.sqlcipher`, **ou** une table SQLite claire séparée ; choix à documenter en phase 1) :
+- Une **clé de données** aléatoire de 256 bits ouvre la base. Elle est stockée **enveloppée** dans un en-tête placé à côté. **Choix de la phase 1** : `.cbh` = conteneur zip non compressé contenant `header.json` (format, version, enveloppes) et `db.sqlcipher`. À l'ouverture, la base est extraite dans une **copie de travail chiffrée** (dossier local de l'application, purgé au démarrage) ; après chaque modification, le conteneur est réécrit de façon atomique (fichier temporaire puis renommage). Limites anti-bombe zip à la lecture.
   - enveloppe MOT DE PASSE : clé dérivée par Argon2id (m = 64 Mio, t = 3, p = 1, paramètres stockés), puis XChaCha20-Poly1305 ;
-  - enveloppe RÉCUPÉRATION : même principe, à partir de la clé de récupération (256 bits d'entropie, encodée en groupes lisibles).
+  - enveloppe RÉCUPÉRATION : même principe, à partir de la clé de récupération (256 bits d'entropie, encodée en base32 : 52 caractères en 13 groupes de 4).
+  - Les données additionnelles authentifiées (AAD) de chaque enveloppe lient son type et son propriétaire : une enveloppe ne peut pas être déplacée vers un autre compte.
+  - Le mode démonstration du navigateur utilise des paramètres Argon2id allégés (aucune donnée réelle).
 - Les comptes des utilisateurs secondaires : chaque utilisateur a sa propre enveloppe (dérivée de son mot de passe). La création ou la suppression d'un utilisateur ajoute ou supprime son enveloppe. Une réinitialisation par l'administrateur crée une nouvelle enveloppe, avec un mot de passe temporaire à changer.
 - La clé reste en mémoire dans un `Zeroizing<[u8;32]>`, et est effacée au verrouillage.
 
 ### 6.2 Authentification et session
-- Connexion = déverrouillage de l'enveloppe de l'utilisateur ; échecs → délai exponentiel (1 s, 2 s, 4 s… plafonné à 5 minutes).
+- Connexion = déverrouillage de l'enveloppe de l'utilisateur ; échecs → délai exponentiel (1 s, 2 s, 4 s… plafonné à 5 minutes), tenu en mémoire par identifiant (la copie du fichier n'est freinée que par Argon2id).
 - Verrouillage après inactivité : la clé est effacée, l'écran de verrouillage s'affiche, et le mot de passe est redemandé.
 
 ### 6.3 Permissions
-- `Permission` (énumération) × portée (`Scope::{All, Entities(..), Bus(..)}`) ; matrice du PRD §13.1 codée **en un seul endroit** (`security/permissions.rs`) et testée table par table.
+- `Permission` (énumération) × portée (`Scope::{All, Entities(..), Bus(..)}`) ; matrice du PRD §13.1 codée **en un seul endroit** (`consolida-core/src/security/permissions.rs`) et testée table par table. L'interface reçoit la liste des droits de la session pour **masquer** ce qui est interdit ; le cœur refuse et journalise toute tentative.
 - Les données sensibles (salaires et taux individuels, noms) sont filtrées **dans Rust** avant l'envoi à l'interface.
 
 ### 6.4 Journal d'audit chaîné

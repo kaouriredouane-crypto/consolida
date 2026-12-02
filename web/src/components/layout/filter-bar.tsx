@@ -9,6 +9,10 @@ import { useFilters, type ConsolidationMode } from '@/stores/filters';
 import { usePreferences } from '@/stores/preferences';
 import { usePalette } from '../command-palette';
 import { BrandMark } from './brand-mark';
+import { UserMenu } from './user-menu';
+import { rpc, useProjectStatus, useStatusMutation } from '@/project/use-project';
+import { useSessionMemo } from '@/features/auth/session-memo';
+import type { ProjectStatus } from '@/backend';
 
 function FilterChip({
   icon,
@@ -40,6 +44,9 @@ export function FilterBar() {
   const { mode, setMode, unit, setUnit } = useFilters();
   const { themeMode, setThemeMode, language, setLanguage } = usePreferences();
   const openPalette = usePalette((s) => s.setOpen);
+  const login = useProjectStatus().data?.session?.login;
+  const setLastLogin = useSessionMemo((s) => s.setLastLogin);
+  const lock = useStatusMutation(() => rpc<ProjectStatus>({ cmd: 'lock' }));
 
   return (
     <header
@@ -129,16 +136,16 @@ export function FilterBar() {
             { value: 'system', label: t('topbar.themeSystem'), icon: <Monitor aria-hidden="true" /> },
           ]}
         />
-        <span
-          title={t('topbar.user')}
-          className="hidden size-8 place-items-center rounded-full bg-accent-soft text-caption font-semibold text-accent lg:grid"
-        >
-          CG
-        </span>
+        <UserMenu />
         <button
           type="button"
           aria-label={t('topbar.lock')}
           title={t('topbar.lock')}
+          data-testid="topbar-lock"
+          onClick={() => {
+            if (login) setLastLogin(login);
+            lock.mutate(undefined);
+          }}
           className="hidden size-8 place-items-center rounded-sm text-text-2 hover:bg-surface-2 hover:text-text lg:grid"
         >
           <Lock className="size-4" aria-hidden="true" />

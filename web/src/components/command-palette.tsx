@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from 'react';
 import { create } from 'zustand';
 import { NAV } from '@/app/nav';
 import { useDemo } from '@/demo/use-demo';
+import { useProjectStatus } from '@/project/use-project';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { usePreferences } from '@/stores/preferences';
@@ -49,6 +50,8 @@ export function CommandPalette() {
   const demo = useDemo();
   const prefs = usePreferences();
   const filters = useFilters();
+  const grants = useProjectStatus().data?.session?.grants ?? [];
+  const allowed = (p?: string) => !p || grants.some((g) => g.permission === p && g.access !== 'DENIED');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -86,7 +89,7 @@ export function CommandPalette() {
               </Command.Empty>
               <Command.Group heading={t('palette.pages')} className={groupClass}>
                 {NAV.flatMap((g) => g.items)
-                  .filter((i) => i.to)
+                  .filter((i) => i.to && allowed(i.requires))
                   .map(({ key, to, icon: Icon }) => (
                     <Item
                       key={key}

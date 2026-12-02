@@ -8,6 +8,11 @@ export async function open(page: Page, path: string, theme: 'light' | 'dark' = '
     if (!localStorage.getItem('consolida.theme')) localStorage.setItem('consolida.theme', t);
   }, theme);
   await page.goto(`/#${path}`);
+  // The browser keeps the project in memory: start from the demo project.
+  // A hash-only navigation keeps the open project; otherwise open the demo.
+  const welcome = page.getByTestId('welcome-demo');
+  await expect(welcome.or(page.locator('main h1')).first()).toBeVisible();
+  if (await welcome.isVisible()) await welcome.click();
   await expect(page.getByTestId('page-skeleton')).toHaveCount(0);
   await expect(page.locator('main h1')).toBeVisible();
 }
@@ -15,4 +20,15 @@ export async function open(page: Page, path: string, theme: 'light' | 'dark' = '
 export async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(400); // ECharts first paint
+}
+
+export const DEMO_PASSWORD = 'Atlas-Demo-2026!';
+
+/** Locks the project and signs in as another demo account. */
+export async function signInAs(page: Page, login: string) {
+  await page.getByTestId('topbar-lock').click();
+  await page.getByTestId('login-user').fill(login);
+  await page.getByTestId('login-password').fill(DEMO_PASSWORD);
+  await page.getByTestId('login-submit').click();
+  await expect(page.locator('main h1')).toBeVisible();
 }

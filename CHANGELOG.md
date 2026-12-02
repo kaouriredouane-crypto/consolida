@@ -2,6 +2,33 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.2.0] — Phase 1 (partie 1/2) : fichier projet chiffré et sécurité
+
+### Ajouté
+- **Fichier projet `.cbh` chiffré** (SQLCipher) : illisible sans mot de passe ni clé de récupération ; aucun nom
+  d'entité ou d'utilisateur n'apparaît en clair dans le fichier. Mots de passe protégés par Argon2id.
+- **Création de projet** en 3 étapes : holding, compte administrateur (12 caractères minimum, jauge de robustesse,
+  générateur), puis **clé de récupération** affichée une seule fois, à imprimer, avec case « J'ai conservé ma
+  clé » obligatoire.
+- **Connexion** : délai croissant après chaque erreur (1 s, 2 s, 4 s… jusqu'à 5 minutes), **verrouillage
+  automatique après 10 minutes** d'inactivité (paramétrable), récupération par la clé, changement de mot de
+  passe obligatoire après une réinitialisation.
+- **Utilisateurs, rôles et périmètres** : 6 rôles du cahier des charges, périmètre par entité ou par BU ; les
+  menus et boutons interdits sont masqués, et le cœur refuse (et journalise) toute tentative.
+- **Journal d'audit infalsifiable** (chaque entrée contient l'empreinte de la précédente) avec bouton
+  « Vérifier l'intégrité ».
+- **Sauvegardes** automatiques toutes les 3 minutes en cas de modification, rotation (toutes celles de la
+  dernière heure, une par heure sur 24 h, une par jour sur 30 jours, une par mois sur 12 mois), sauvegardes
+  nommées, restauration (avec une sauvegarde de l'état courant avant), choix du dossier.
+- **Structure modifiable** : ajout et modification des entités et des BU (codes validés, modifications
+  journalisées).
+- **Données de démonstration** ouvertes d'un clic, avec 5 comptes (un par rôle) pour tester les droits.
+
+### Modifié
+- Au lancement, un écran d'accueil propose : créer un projet, ouvrir un projet (ou un projet récent), ouvrir
+  les données de démonstration.
+- Bibliothèque `zip` mise à jour (version 9), qui corrige 6 failles connues des versions précédentes.
+
 ## [0.1.0] — Phase 0 bis : charte et maquette cliquable
 
 ### Ajouté

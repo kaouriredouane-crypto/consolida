@@ -1,7 +1,17 @@
-import init, { appInfo, allocateLargestRemainder, demoSnapshot } from '@/wasm/pkg/consolida_core';
+import init, { appInfo, allocateLargestRemainder, demoSnapshot, rpc } from '@/wasm/pkg/consolida_core';
 import wasmUrl from '@/wasm/pkg/consolida_core_bg.wasm?url';
 import type { AppError } from './generated/AppError';
-import type { AppInfo, Backend, DemoSnapshot, Money } from './types';
+import type {
+  AppInfo,
+  Backend,
+  BackupFile,
+  BackupState,
+  DemoSnapshot,
+  Money,
+  ProjectStatus,
+  RecentProject,
+  Request,
+} from './types';
 import { BackendError } from './types';
 
 /**
@@ -25,6 +35,49 @@ export class MockBackend implements Backend {
   demoSnapshot(): Promise<DemoSnapshot> {
     return call(() => JSON.parse(demoSnapshot()) as DemoSnapshot);
   }
+
+  readonly hasFiles = false;
+
+  rpc<T>(request: Request): Promise<T> {
+    // Argon2id runs synchronously in WASM: yield first so that the
+    // interface can show its busy state.
+    return new Promise((resolve) => setTimeout(resolve, 0)).then(() =>
+      call(() => JSON.parse(rpc(JSON.stringify(request), Date.now())) as T),
+    );
+  }
+
+  /** In the browser, a new project lives in memory only. */
+  chooseNewProject(): Promise<string | null> {
+    return Promise.resolve(null);
+  }
+
+  chooseOpenProject(): Promise<ProjectStatus | null> {
+    return desktopOnly();
+  }
+
+  recentProjects(): Promise<RecentProject[]> {
+    return Promise.resolve([]);
+  }
+
+  openRecent(): Promise<ProjectStatus> {
+    return desktopOnly();
+  }
+
+  backupList(): Promise<BackupState> {
+    return desktopOnly();
+  }
+
+  backupNow(): Promise<BackupFile> {
+    return desktopOnly();
+  }
+
+  backupRestore(): Promise<ProjectStatus> {
+    return desktopOnly();
+  }
+
+  chooseBackupFolder(): Promise<string | null> {
+    return desktopOnly();
+  }
 }
 
 function call<T>(fn: () => T): Promise<T> {
@@ -47,6 +100,10 @@ function toBackendError(error: unknown): BackendError {
     // Not a serialized AppError: fall through.
   }
   return new BackendError('CORE', 'errors.core', message);
+}
+
+function desktopOnly<T>(): Promise<T> {
+  return Promise.reject(new BackendError('DESKTOP_ONLY', 'errors.desktopOnly'));
 }
 
 /** Loads the WASM core (served locally by Vite, never from a CDN). */

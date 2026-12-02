@@ -1,6 +1,16 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { AppError } from './generated/AppError';
-import type { AppInfo, Backend, DemoSnapshot, Money } from './types';
+import type {
+  AppInfo,
+  Backend,
+  BackupFile,
+  BackupState,
+  DemoSnapshot,
+  Money,
+  ProjectStatus,
+  RecentProject,
+  Request,
+} from './types';
 import { BackendError } from './types';
 
 /** Production backend: typed IPC calls to the Rust shell (allow-listed commands). */
@@ -17,6 +27,44 @@ export class TauriBackend implements Backend {
 
   demoSnapshot(): Promise<DemoSnapshot> {
     return command<DemoSnapshot>('demo_snapshot');
+  }
+
+  readonly hasFiles = true;
+
+  rpc<T>(request: Request): Promise<T> {
+    return command<T>('rpc', { request });
+  }
+
+  chooseNewProject(): Promise<string | null> {
+    return command<string | null>('project_choose_new');
+  }
+
+  chooseOpenProject(): Promise<ProjectStatus | null> {
+    return command<ProjectStatus | null>('project_choose_open');
+  }
+
+  recentProjects(): Promise<RecentProject[]> {
+    return command<RecentProject[]>('project_recent');
+  }
+
+  openRecent(index: number): Promise<ProjectStatus> {
+    return command<ProjectStatus>('project_open_recent', { index });
+  }
+
+  backupList(): Promise<BackupState> {
+    return command<BackupState>('backup_list');
+  }
+
+  backupNow(name: string): Promise<BackupFile> {
+    return command<BackupFile>('backup_now', { name });
+  }
+
+  backupRestore(id: string): Promise<ProjectStatus> {
+    return command<ProjectStatus>('backup_restore', { id });
+  }
+
+  chooseBackupFolder(): Promise<string | null> {
+    return command<string | null>('backup_choose_folder');
   }
 }
 
