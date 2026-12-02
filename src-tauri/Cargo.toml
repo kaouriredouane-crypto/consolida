@@ -16,5 +16,11 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 consolida-core.workspace = true
+consolida-store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+getrandom.workspace = true
+data-encoding.workspace = true
+tauri-plugin-dialog = "2.9"
 tauri = { version = "2", features = [] }
 

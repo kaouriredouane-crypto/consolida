@@ -1,5 +1,7 @@
-//! IPC commands (allow-list). One command per use case; inputs are
-//! validated by `consolida_core::api` before any computation.
+//! IPC commands (allow-list). Inputs are validated in `consolida_core`
+//! before any computation.
+
+pub mod project;
 
 use consolida_core::demo::DemoSnapshot;
 use consolida_core::{AppError, AppInfo, Money};

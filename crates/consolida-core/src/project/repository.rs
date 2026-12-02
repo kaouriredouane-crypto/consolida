@@ -21,7 +21,7 @@ pub type StoreResult<T> = Result<T, StoreError>;
 
 /// Persistence of a project. Envelopes live in the clear header and are
 /// readable while the store is locked; everything else needs the key.
-pub trait Repository {
+pub trait Repository: Send {
     // --- header (readable while locked) ---
     fn envelopes(&self) -> Vec<Envelope>;
     fn put_envelope(&mut self, envelope: Envelope) -> StoreResult<()>;

@@ -1,0 +1,173 @@
+//! Project commands: the typed `rpc` allow-list (shared with the browser
+//! demo) and the desktop-only file and backup operations.
+
+use std::sync::Mutex;
+
+use consolida_core::project::rpc::{Request, Workspace};
+use consolida_core::project::service::ProjectService;
+use consolida_core::security::crypto::KdfParams;
+use consolida_core::AppError;
+use consolida_store::backups::BackupFile;
+use serde::Serialize;
+use serde_json::Value;
+use tauri::{AppHandle, State};
+use tauri_plugin_dialog::DialogExt;
+
+use crate::desktop::backup::{self, now_ms, BackupState};
+use crate::desktop::host::DesktopHost;
+
+pub struct AppState {
+    pub workspace: Mutex<Workspace>,
+    pub host: Mutex<DesktopHost>,
+}
+
+fn poisoned() -> AppError {
+    AppError::new("INTERNAL", "errors.internal", Some("state lock".into()))
+}
+
+/// Every project operation (see `consolida_core::project::rpc::Request`).
+#[tauri::command]
+pub fn rpc(state: State<'_, AppState>, request: Request) -> Result<Value, AppError> {
+    let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
+    let mut host = state.host.lock().map_err(|_| poisoned())?;
+    ws.handle(request, now_ms(), &mut *host)
+}
+
+/// Native « Save as » dialog for a new project. Returns the file name.
+#[tauri::command]
+pub async fn project_choose_new(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Option<String>, AppError> {
+    let default_dir = state.host.lock().map_err(|_| poisoned())?.documents.clone();
+    let picked = app
+        .dialog()
+        .file()
+        .add_filter("Consolida", &["cbh"])
+        .set_directory(default_dir)
+        .set_file_name("Mon groupe.cbh")
+        .blocking_save_file();
+    let Some(path) = picked.and_then(|p| p.into_path().ok()) else {
+        return Ok(None);
+    };
+    let path = if path.extension().is_some_and(|e| e == "cbh") {
+        path
+    } else {
+        path.with_extension("cbh")
+    };
+    let name = path.file_name().map(|n| n.to_string_lossy().into_owned());
+    state.host.lock().map_err(|_| poisoned())?.pending_new = Some(path);
+    Ok(name)
+}
+
+fn open_path(state: &State<'_, AppState>, path: &std::path::Path) -> Result<Value, AppError> {
+    let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
+    let mut host = state.host.lock().map_err(|_| poisoned())?;
+    ws.close(now_ms(), &mut *host);
+    let repo = host.open_file(path)?;
+    ws.service = Some(ProjectService::open(Box::new(repo), KdfParams::PRODUCTION));
+    serde_json::to_value(ws.status())
+        .map_err(|e| AppError::new("INTERNAL", "errors.internal", Some(e.to_string())))
+}
+
+/// Native « Open » dialog; the project opens locked.
+#[tauri::command]
+pub async fn project_choose_open(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Option<Value>, AppError> {
+    let picked = app
+        .dialog()
+        .file()
+        .add_filter("Consolida", &["cbh"])
+        .blocking_pick_file();
+    let Some(path) = picked.and_then(|p| p.into_path().ok()) else {
+        return Ok(None);
+    };
+    open_path(&state, &path).map(Some)
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecentProject {
+    pub index: usize,
+    pub name: String,
+    pub folder: String,
+}
+
+#[tauri::command]
+pub fn project_recent(state: State<'_, AppState>) -> Result<Vec<RecentProject>, AppError> {
+    let host = state.host.lock().map_err(|_| poisoned())?;
+    Ok(host
+        .settings
+        .recent
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.exists())
+        .map(|(index, p)| RecentProject {
+            index,
+            name: p
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default(),
+            folder: p.parent().map(|d| d.display().to_string()).unwrap_or_default(),
+        })
+        .collect())
+}
+
+#[tauri::command]
+pub fn project_open_recent(state: State<'_, AppState>, index: usize) -> Result<Value, AppError> {
+    let path = state
+        .host
+        .lock()
+        .map_err(|_| poisoned())?
+        .settings
+        .recent
+        .get(index)
+        .cloned()
+        .ok_or_else(|| AppError::new("NOT_FOUND", "errors.notFound", None))?;
+    open_path(&state, &path)
+}
+
+#[tauri::command]
+pub fn backup_list(state: State<'_, AppState>) -> Result<BackupState, AppError> {
+    let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
+    let host = state.host.lock().map_err(|_| poisoned())?;
+    backup::state(&mut ws, &host)
+}
+
+#[tauri::command]
+pub fn backup_now(state: State<'_, AppState>, name: String) -> Result<BackupFile, AppError> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 80 {
+        return Err(AppError::invalid_input("backup name"));
+    }
+    let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
+    let host = state.host.lock().map_err(|_| poisoned())?;
+    backup::create(&mut ws, &host, Some(name))
+}
+
+#[tauri::command]
+pub fn backup_restore(state: State<'_, AppState>, id: String) -> Result<Value, AppError> {
+    let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
+    let mut host = state.host.lock().map_err(|_| poisoned())?;
+    backup::restore(&mut ws, &mut host, &id)?;
+    serde_json::to_value(ws.status())
+        .map_err(|e| AppError::new("INTERNAL", "errors.internal", Some(e.to_string())))
+}
+
+/// Native folder picker for the backup destination (EX-B04).
+#[tauri::command]
+pub async fn backup_choose_folder(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Option<String>, AppError> {
+    let picked = app.dialog().file().blocking_pick_folder();
+    let Some(path) = picked.and_then(|p| p.into_path().ok()) else {
+        return Ok(None);
+    };
+    let mut host = state.host.lock().map_err(|_| poisoned())?;
+    host.settings.backup_folder = Some(path.clone());
+    host.save_settings();
+    Ok(Some(path.display().to_string()))
+}

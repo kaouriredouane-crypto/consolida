@@ -4,6 +4,7 @@ pub mod demo_project;
 pub mod memory;
 pub mod model;
 pub mod repository;
+pub mod rpc;
 pub mod service;
 pub mod time;
 
