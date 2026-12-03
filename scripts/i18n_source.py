@@ -407,6 +407,30 @@ tree["settings"] = {
    members=T("Entités membres","Member entities")),
 }
 
+tree["setup"] = {
+ "title": T("Premier paramétrage","First setup"),
+ "subtitle": T("Cinq étapes pour démarrer ; chacune peut être passée et tout reste modifiable ensuite.","Five steps to get started; each can be skipped and everything can be changed later."),
+ "skipAll": T("Ignorer l'assistant","Skip the assistant"), "back": T("Précédent","Back"), "next": T("Continuer","Continue"), "finish": T("Terminer","Finish"),
+ "stepOf": T("Étape {{current}} sur {{total}}","Step {{current}} of {{total}}"),
+ "steps": {"holding": T("Holding","Holding"), "entities": T("Entités","Entities"), "bus": T("Business units","Business units"),
+   "chart": T("Plan de postes","Chart of accounts"), "users": T("Utilisateurs","Users")},
+ "intro": {"holding": T("Le nom et la devise de consolidation du groupe.","The group's name and consolidation currency."),
+   "entities": T("Les sociétés du groupe : universités, cliniques, holding…","The group's companies: universities, clinics, holding…"),
+   "bus": T("Les business units de chaque entité : productives (avec des produits) ou support (siège, services centraux).","Each entity's business units: productive (with income) or support (head office, shared services)."),
+   "chart": T("Un modèle de plan de postes est proposé selon le secteur de la première entité.","A chart of accounts template is proposed from the first entity's sector."),
+   "users": T("Les personnes qui travailleront dans ce fichier, avec leur rôle et leur périmètre.","The people who will work in this file, with their role and scope.")},
+ "holdingHint": T("Le logo et la couleur se règlent dans Référentiels › Holding.","Logo and colour are set in Reference data › Holding."),
+ "entitiesHint": T("Exercice, détention et dates d'entrée se complètent ensuite dans Structure.","Fiscal year, ownership and scope dates are completed later in Structure."),
+ "busNeedEntity": T("Ajoutez d'abord une entité à l'étape précédente.","First add an entity in the previous step."),
+ "add": T("Ajouter","Add"), "added": T("Ajout enregistré et journalisé.","Addition saved and logged."), "none": T("Rien pour l'instant.","Nothing yet."),
+ "proposed": T("Proposé pour votre secteur","Proposed for your sector"),
+ "templateHint": {"CGNC_SIMPLIFIED": T("Classes du CGNC marocain","Moroccan CGNC classes"), "HIGHER_EDUCATION": T("Scolarité, vacations, pédagogie","Tuition, visiting staff, teaching"),
+   "CLINIC": T("Séjours, actes, consommables médicaux","Stays, procedures, medical supplies"), "GENERIC_INTERNATIONAL": T("Rubriques internationales génériques","Generic international headings")},
+ "chartCount": T("Plan de postes actuel : {{count}} postes.","Current chart of accounts: {{count}} accounts."),
+ "tempPassword": T("Mot de passe temporaire de {{login}}, à lui transmettre (il devra le changer) :","Temporary password for {{login}}, to pass on (they must change it):"),
+ "copy": T("Copier","Copy"), "usersCount": T("{{count}} utilisateurs dans ce fichier.","{{count}} users in this file."),
+}
+
 def split(node, i):
     if isinstance(node, tuple): return node[i]
     return {k: split(v, i) for k, v in node.items()}

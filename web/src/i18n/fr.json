@@ -1045,5 +1045,45 @@
       "emptyBody": "Regroupez des entités en pôles (santé, éducation…).",
       "members": "Entités membres"
     }
+  },
+  "setup": {
+    "title": "Premier paramétrage",
+    "subtitle": "Cinq étapes pour démarrer ; chacune peut être passée et tout reste modifiable ensuite.",
+    "skipAll": "Ignorer l'assistant",
+    "back": "Précédent",
+    "next": "Continuer",
+    "finish": "Terminer",
+    "stepOf": "Étape {{current}} sur {{total}}",
+    "steps": {
+      "holding": "Holding",
+      "entities": "Entités",
+      "bus": "Business units",
+      "chart": "Plan de postes",
+      "users": "Utilisateurs"
+    },
+    "intro": {
+      "holding": "Le nom et la devise de consolidation du groupe.",
+      "entities": "Les sociétés du groupe : universités, cliniques, holding…",
+      "bus": "Les business units de chaque entité : productives (avec des produits) ou support (siège, services centraux).",
+      "chart": "Un modèle de plan de postes est proposé selon le secteur de la première entité.",
+      "users": "Les personnes qui travailleront dans ce fichier, avec leur rôle et leur périmètre."
+    },
+    "holdingHint": "Le logo et la couleur se règlent dans Référentiels › Holding.",
+    "entitiesHint": "Exercice, détention et dates d'entrée se complètent ensuite dans Structure.",
+    "busNeedEntity": "Ajoutez d'abord une entité à l'étape précédente.",
+    "add": "Ajouter",
+    "added": "Ajout enregistré et journalisé.",
+    "none": "Rien pour l'instant.",
+    "proposed": "Proposé pour votre secteur",
+    "templateHint": {
+      "CGNC_SIMPLIFIED": "Classes du CGNC marocain",
+      "HIGHER_EDUCATION": "Scolarité, vacations, pédagogie",
+      "CLINIC": "Séjours, actes, consommables médicaux",
+      "GENERIC_INTERNATIONAL": "Rubriques internationales génériques"
+    },
+    "chartCount": "Plan de postes actuel : {{count}} postes.",
+    "tempPassword": "Mot de passe temporaire de {{login}}, à lui transmettre (il devra le changer) :",
+    "copy": "Copier",
+    "usersCount": "{{count}} utilisateurs dans ce fichier."
   }
 }

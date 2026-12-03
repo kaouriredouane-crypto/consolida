@@ -19,9 +19,9 @@ export type PanelState =
   | { mode: 'edit'; user: User }
   | { mode: 'reset'; login: string; temporaryPassword: string };
 
-const ROLES: Role[] = ['GROUP_ADMIN', 'GROUP_CONTROLLER', 'ENTITY_CONTROLLER', 'DIRECTION', 'AUDITOR'];
+export const ROLES: Role[] = ['GROUP_ADMIN', 'GROUP_CONTROLLER', 'ENTITY_CONTROLLER', 'DIRECTION', 'AUDITOR'];
 
-function ScopePicker({
+export function ScopePicker({
   scope,
   onChange,
   structure,

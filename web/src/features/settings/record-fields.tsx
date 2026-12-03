@@ -28,6 +28,19 @@ export type FieldSpec<T> = {
 
 type Values = Record<string, unknown>;
 
+/** Names of the fields holding a malformed number (save is disabled). */
+export function useValidity() {
+  const [invalid, setInvalid] = useState<Set<string>>(new Set());
+  const setValidity = (name: string, ok: boolean) =>
+    setInvalid((prev) => {
+      const next = new Set(prev);
+      if (ok) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  return { invalid, setValidity, resetValidity: () => setInvalid(new Set()) };
+}
+
 /** Text input holding a decimal typed by the user, stored as integer units. */
 function ScaledInput({
   id,

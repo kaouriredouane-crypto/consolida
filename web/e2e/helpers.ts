@@ -32,3 +32,18 @@ export async function signInAs(page: Page, login: string) {
   await page.getByTestId('login-submit').click();
   await expect(page.locator('main h1')).toBeVisible();
 }
+
+/** Creates a new in-memory project and leaves the setup assistant open. */
+export async function createProject(page: Page, holding = 'Holding Test') {
+  await page.goto('/');
+  await page.getByTestId('welcome-create').click();
+  await page.getByTestId('create-holding').fill(holding);
+  await page.getByTestId('create-next').click();
+  await page.getByTestId('create-name').fill('Admin Test');
+  await page.getByTestId('create-password').fill('Budget-Atlas-2027!');
+  await page.getByTestId('create-confirm').fill('Budget-Atlas-2027!');
+  await page.getByTestId('create-submit').click();
+  await page.getByTestId('recovery-kept').check({ timeout: 60_000 });
+  await page.getByTestId('create-finish').click();
+  await expect(page.getByTestId('setup-wizard')).toBeVisible();
+}

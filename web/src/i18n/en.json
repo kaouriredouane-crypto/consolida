@@ -1045,5 +1045,45 @@
       "emptyBody": "Group entities into poles (health, education…).",
       "members": "Member entities"
     }
+  },
+  "setup": {
+    "title": "First setup",
+    "subtitle": "Five steps to get started; each can be skipped and everything can be changed later.",
+    "skipAll": "Skip the assistant",
+    "back": "Back",
+    "next": "Continue",
+    "finish": "Finish",
+    "stepOf": "Step {{current}} of {{total}}",
+    "steps": {
+      "holding": "Holding",
+      "entities": "Entities",
+      "bus": "Business units",
+      "chart": "Chart of accounts",
+      "users": "Users"
+    },
+    "intro": {
+      "holding": "The group's name and consolidation currency.",
+      "entities": "The group's companies: universities, clinics, holding…",
+      "bus": "Each entity's business units: productive (with income) or support (head office, shared services).",
+      "chart": "A chart of accounts template is proposed from the first entity's sector.",
+      "users": "The people who will work in this file, with their role and scope."
+    },
+    "holdingHint": "Logo and colour are set in Reference data › Holding.",
+    "entitiesHint": "Fiscal year, ownership and scope dates are completed later in Structure.",
+    "busNeedEntity": "First add an entity in the previous step.",
+    "add": "Add",
+    "added": "Addition saved and logged.",
+    "none": "Nothing yet.",
+    "proposed": "Proposed for your sector",
+    "templateHint": {
+      "CGNC_SIMPLIFIED": "Moroccan CGNC classes",
+      "HIGHER_EDUCATION": "Tuition, visiting staff, teaching",
+      "CLINIC": "Stays, procedures, medical supplies",
+      "GENERIC_INTERNATIONAL": "Generic international headings"
+    },
+    "chartCount": "Current chart of accounts: {{count}} accounts.",
+    "tempPassword": "Temporary password for {{login}}, to pass on (they must change it):",
+    "copy": "Copy",
+    "usersCount": "{{count}} users in this file."
   }
 }

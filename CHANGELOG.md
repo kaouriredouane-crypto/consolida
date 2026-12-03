@@ -2,6 +2,25 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.2.2] — Phase 1 (partie 2/2) : paramétrage complet et assistant de démarrage
+
+### Ajouté
+- Page **Référentiels** (9 onglets) : holding (logo, couleur appliquée à toute l'interface, délai de
+  verrouillage, traitement des lignes sans correspondance), **plan de postes** en arbre avec 4 modèles,
+  **règles de correspondance** par entité avec aperçu sur des lignes collées, **devises et taux** avec import
+  d'un tableau collé contrôlé ligne par ligne, **unités d'inducteurs** et modèles par secteur, **seuils de
+  significativité**, **clés de répartition** en cascade, **flux intragroupe**, **axes transverses** (matrice
+  BU × axes, modification en masse) et **regroupements d'entités**.
+- **Assistant de premier paramétrage** à l'ouverture d'un nouveau projet : holding, entités, BU, plan de
+  postes (modèle proposé selon le secteur), utilisateurs. Chaque étape peut être passée.
+- Conversion automatique des fichiers v0.2.0/v0.2.1 au nouveau format, après une sauvegarde
+  « Avant conversion du format ».
+
+### Sécurité
+- Toute modification des référentiels est réservée aux rôles Administrateur et Contrôleur groupe, contrôlée
+  par le cœur de calcul et inscrite au journal d'audit ; les autres rôles voient les référentiels en lecture
+  seule.
+
 ## [0.2.1] — Correctif : écran blanc au lancement de l'application Windows
 
 ### Corrigé

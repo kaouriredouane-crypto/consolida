@@ -9,7 +9,7 @@ import { SidePanel } from '@/components/ui/side-panel';
 import { errorMessage } from '@/lib/errors';
 import { cn } from '@/lib/cn';
 import { useCodeT } from '@/lib/i18n-helpers';
-import { RecordFields, type FieldSpec } from './record-fields';
+import { RecordFields, useValidity, type FieldSpec } from './record-fields';
 import { useDeleteSetting, useSaveSetting } from './use-settings';
 
 export interface Column<T> {
@@ -69,23 +69,16 @@ export function RecordSection<T>({
 }: RecordSectionProps<T>) {
   const { t, tc } = useCodeT();
   const [editing, setEditing] = useState<{ draft: T; isNew: boolean } | null>(null);
-  const [invalid, setInvalid] = useState<Set<string>>(new Set());
+  const { invalid, setValidity, resetValidity } = useValidity();
   const [removing, setRemoving] = useState<T | null>(null);
   const save = useSaveSetting();
   const remove = useDeleteSetting();
 
   const open = (draft: T, isNew: boolean) => {
     save.reset();
-    setInvalid(new Set());
+    resetValidity();
     setEditing({ draft, isNew });
   };
-  const setValidity = (name: string, ok: boolean) =>
-    setInvalid((prev) => {
-      const next = new Set(prev);
-      if (ok) next.delete(name);
-      else next.add(name);
-      return next;
-    });
   const submit = () => {
     if (!editing) return;
     const data = prepare ? prepare(editing.draft) : editing.draft;
