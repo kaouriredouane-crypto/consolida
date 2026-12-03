@@ -347,6 +347,10 @@ pub struct LandingReport {
     pub warnings: Vec<EngineWarning>,
 }
 
+/// Actual to date, remaining budget, full-year budget, actual of the trend
+/// window, manual landing.
+type MonthSums = (i64, i64, i64, i64, i64);
+
 #[derive(Default, Clone, Copy)]
 struct Sums {
     actual: i64,
@@ -437,7 +441,7 @@ pub fn landing_report(
 
     // (family, account) → (actual to date, budget by month > closed, budget,
     // actual in the trend window, manual).
-    let mut acc: BTreeMap<(String, String), (i64, i64, i64, i64, i64)> = BTreeMap::new();
+    let mut acc: BTreeMap<(String, String), MonthSums> = BTreeMap::new();
     for c in &cube.cells {
         let Some(p) = parse_period(&c.key[2]) else {
             continue;
