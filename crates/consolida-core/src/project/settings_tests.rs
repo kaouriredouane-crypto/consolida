@@ -18,6 +18,7 @@ fn account(code: &str, parent: Option<&str>) -> SettingRecord {
         nature: "CHARGE".into(),
         family: "EXTERNAL".into(),
         cgnc_ref: Some("6131".into()),
+        driver: None,
         sort: 999,
     })
 }

@@ -65,6 +65,10 @@ pub struct Account {
     pub nature: String,
     pub family: String,
     pub cgnc_ref: Option<String>,
+    /// Activity driver of the account (EX-A03): its variance is split into
+    /// volume, mix and price effects.
+    #[serde(default)]
+    pub driver: Option<String>,
     pub sort: i32,
 }
 
@@ -116,6 +120,15 @@ pub struct Version {
     /// `None`: budget rate for budgets and scenarios, average otherwise.
     #[serde(default)]
     pub fx_rate_type: Option<String>,
+    /// Version it is compared with for the mandatory comments (EX-A04);
+    /// `None`: the initial budget of the same fiscal year, for actuals,
+    /// landings and revised budgets.
+    #[serde(default)]
+    pub reference: Option<String>,
+    /// Status by entity (EX-V02): `BROUILLON` when absent. Set by the
+    /// workflow commands only, kept as is by a save.
+    #[serde(default)]
+    pub statuses: BTreeMap<String, String>,
 }
 
 /// Unit of an activity driver (EX-P21).

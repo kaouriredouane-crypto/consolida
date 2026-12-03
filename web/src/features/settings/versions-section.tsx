@@ -15,7 +15,7 @@ export const VERSION_KINDS = [
 
 /**
  * Data versions (PRD §4.4): the target of every import, with the rate type
- * used to convert it (EX-C31). Locking arrives with the closing workflow.
+ * used to convert it (EX-C31). Statuses and locking: Versions page.
  */
 export function VersionsSection(data: SettingsData) {
   const { t, tc } = useCodeT();
@@ -48,6 +48,15 @@ export function VersionsSection(data: SettingsData) {
       emptyLabel: t('settings.versions.rateTypeDefault'),
       help: t('settings.versions.rateTypeHelp'),
     },
+    {
+      name: 'reference',
+      label: t('settings.versions.reference'),
+      type: 'select',
+      options: data.view.settings.versions.map((v) => ({ value: v.code, label: `${v.code} · ${v.label}` })),
+      optional: true,
+      emptyLabel: t('settings.versions.referenceDefault'),
+      help: t('settings.versions.referenceHelp'),
+    },
   ];
   const rows = [...data.view.settings.versions].sort(
     (a, b) => b.fiscalYear - a.fiscalYear || a.code.localeCompare(b.code),
@@ -67,6 +76,8 @@ export function VersionsSection(data: SettingsData) {
         fiscalYear: new Date().getFullYear() + 1,
         locked: false,
         fxRateType: null,
+        reference: null,
+        statuses: {},
       })}
       columns={[
         {

@@ -11,12 +11,13 @@ import { useCodeT } from '@/lib/i18n-helpers';
 import { useStructure } from '@/project/use-project';
 import { useFilters } from '@/stores/filters';
 import { AllocationTab } from './allocation-tab';
-import { ConsolidationControls, defaultChoices, toRequest, type Choices } from './controls';
+import { ConsolidationControls, toRequest, type Choices } from './controls';
 import { CoveragePanel } from './coverage-panel';
 import { DrillSheet } from './drill-sheet';
 import { PnlTab, type CellRef } from './pnl-tab';
 import { ReciprocityTab } from './reciprocity-tab';
 import { useConsolidation, useLabels } from './use-consolidation';
+import { useInitialChoices } from './use-initial-choices';
 
 type Tab = 'pnl' | 'reciprocity' | 'allocation';
 
@@ -34,32 +35,6 @@ interface ViewProps {
   view: SettingsView;
   structure: StructureView;
   initial: Choices;
-}
-
-/**
- * Default months: the fiscal year, up to the last month with actuals so
- * that actuals and budgets are compared over the same months (EX-D00).
- */
-function useInitialChoices(view: SettingsView | undefined, structure: StructureView | undefined) {
-  const base = useMemo(() => (view && structure ? defaultChoices(view, structure) : null), [view, structure]);
-  const actual = base?.versions.find(
-    (c) => view?.settings.versions.find((v) => v.code === c)?.kind === 'REALISE',
-  );
-  const probe = useConsolidation(
-    base && actual
-      ? toRequest({ ...base, versions: [actual] }, 'aggregated', false, [{ kind: 'PERIOD' }])
-      : null,
-  );
-  if (!base) return null;
-  if (!actual) return base;
-  if (probe.isError) return base;
-  if (!probe.data) return null;
-  const last = probe.data.cells
-    .filter((c) => c.values.some((v) => v !== 0))
-    .map((c) => c.key[0] ?? '')
-    .sort()
-    .pop();
-  return last && last >= base.from && last < base.to ? { ...base, to: last } : base;
 }
 
 function ConsolidationView({ view, structure, initial }: ViewProps) {

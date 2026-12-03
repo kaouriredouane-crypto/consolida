@@ -106,6 +106,14 @@ export function formatHours(centiHours: number): string {
   return `${fixed(divRound(Math.abs(centiHours), 100), 0)}${NBSP}h`;
 }
 
+/** Hundredths of a driver unit → `1 500` or `12,25` (decimals only if any). */
+export function formatQuantity(hundredths: number): string {
+  if (!Number.isSafeInteger(hundredths)) return 'n.d.';
+  const abs = Math.abs(hundredths);
+  const body = abs % 100 === 0 ? fixed(abs / 100, 0) : fixed(abs, 2);
+  return hundredths < 0 ? `${MINUS}${body}` : body;
+}
+
 /** Plain integer with thousands separators: `1 400`. */
 export function formatInteger(value: number, options: { signed?: boolean } = {}): string {
   if (!Number.isSafeInteger(value)) return 'n.d.';

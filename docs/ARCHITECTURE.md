@@ -157,6 +157,8 @@ Index obligatoires : `fact_amount(version_id, period, entity_id, bu_id, account_
 - Répartition proportionnelle → méthode du **plus grand reste** (Hamilton) : on calcule les parts exactes en Decimal, on prend la partie entière en centimes, puis on distribue les centimes restants aux plus grands restes. La somme des parts est exactement égale au total.
 - Les pourcentages et ratios se calculent en Decimal, puis sont arrondis uniquement à l'affichage.
 
+> **Note (v0.4.1)** : le circuit des versions ne crée pas de table. Les statuts par entité (`BROUILLON`, `SOUMIS`, `VALIDE`) sont dans l'enregistrement `version` du `catalog` (champ `statuses`), avec `locked` et la version de référence (`reference`) ; ils ne changent que par les commandes du circuit (`setEntityStatus`, `lockVersion`, `unlockVersion`), jamais par une sauvegarde de référentiel. Les commentaires sont des enregistrements du `catalog` (`kind = COMMENT`, clé = identifiant sur 10 chiffres) ; la table `comment` prévue plus haut n'est pas utilisée. La duplication copie chaque lot actif de la version source dans un nouveau lot (mode `ADD`) en gardant numéros de ligne et codes source. Les écarts, l'atterrissage et le volume / mix / prix sont calculés par `consolidation::analysis` et `consolidation::vpm` à partir des requêtes de consolidation.
+
 ### 5.2 Consolidation (algorithme)
 Entrée : `ConsolidationRequest { perimeter, period_range, versions[], mode, allocation: bool, display_currency, dims }`.
 1. **Sélection des faits** du périmètre et des périodes (mois civils), pour chaque version.

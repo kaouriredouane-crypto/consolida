@@ -14,7 +14,8 @@ use super::service::{
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
-use crate::consolidation::{ConsolidationRequest, DrillRequest};
+use super::workflow::{DuplicateRequest, NewComment, StatusRequest};
+use crate::consolidation::{ConsolidationRequest, DrillRequest, LandingRequest, VarianceRequest};
 use crate::error::AppError;
 use crate::import::table::{TableConfig, TableKind};
 use crate::import::ImportConfig;
@@ -114,6 +115,40 @@ pub enum Request {
     Consolidate(ConsolidationRequest),
     /// Source lines of one cell of a query.
     Drill(DrillRequest),
+    /// Variances with thresholds and volume, mix and price effects.
+    VarianceReport(VarianceRequest),
+    /// Landing by the three methods.
+    LandingReport(LandingRequest),
+    /// Versions with their status by entity.
+    VersionsOverview,
+    SetEntityStatus(StatusRequest),
+    PendingComments {
+        version: String,
+        entity: String,
+    },
+    LockVersion {
+        code: String,
+    },
+    UnlockVersion {
+        code: String,
+        reason: String,
+    },
+    DuplicateVersion(DuplicateRequest),
+    ListComments {
+        version: Option<String>,
+    },
+    AddComment(NewComment),
+    SetCommentResolved {
+        #[cfg_attr(feature = "ts", ts(type = "number"))]
+        id: i64,
+        resolved: bool,
+    },
+    #[serde(rename_all = "camelCase")]
+    SetKeyMessage {
+        #[cfg_attr(feature = "ts", ts(type = "number"))]
+        id: i64,
+        key_message: bool,
+    },
 }
 
 /// Host-specific services (the desktop provides files; the browser keeps
@@ -262,6 +297,26 @@ impl Workspace {
             Request::CommitTable(c) => to_value(self.service()?.commit_table(&c, now_ms)?),
             Request::Consolidate(r) => to_value(self.service()?.consolidate(r, now_ms)?),
             Request::Drill(r) => to_value(self.service()?.drill(r, now_ms)?),
+            Request::VarianceReport(r) => to_value(self.service()?.variance_report(r, now_ms)?),
+            Request::LandingReport(r) => to_value(self.service()?.landing_report(r, now_ms)?),
+            Request::VersionsOverview => to_value(self.service()?.versions_overview(now_ms)?),
+            Request::SetEntityStatus(r) => to_value(self.service()?.set_entity_status(r, now_ms)?),
+            Request::PendingComments { version, entity } => {
+                to_value(self.service()?.pending_comments(&version, &entity, now_ms)?)
+            }
+            Request::LockVersion { code } => to_value(self.service()?.lock_version(&code, now_ms)?),
+            Request::UnlockVersion { code, reason } => {
+                to_value(self.service()?.unlock_version(&code, &reason, now_ms)?)
+            }
+            Request::DuplicateVersion(r) => to_value(self.service()?.duplicate_version(r, now_ms)?),
+            Request::ListComments { version } => to_value(self.service()?.list_comments(version, now_ms)?),
+            Request::AddComment(c) => to_value(self.service()?.add_comment(c, now_ms)?),
+            Request::SetCommentResolved { id, resolved } => {
+                to_value(self.service()?.set_comment_resolved(id, resolved, now_ms)?)
+            }
+            Request::SetKeyMessage { id, key_message } => {
+                to_value(self.service()?.set_key_message(id, key_message, now_ms)?)
+            }
         }
     }
 

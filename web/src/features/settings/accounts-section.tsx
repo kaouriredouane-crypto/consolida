@@ -35,7 +35,7 @@ export function treeOrder(accounts: Account[]): Account[] {
 /** Group chart of accounts (EX-P10, EX-P11). */
 export function AccountsSection(data: SettingsData) {
   const { t, tc } = useCodeT();
-  const { accounts, codes, en } = useOptions(data);
+  const { accounts, codes, drivers, en } = useOptions(data);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const fields: FieldSpec<Account>[] = [
     { name: 'code', label: t('settings.fields.code'), type: 'text', maxLength: 20, locked: true, mono: true },
@@ -69,6 +69,15 @@ export function AccountsSection(data: SettingsData) {
       optional: true,
       mono: true,
     },
+    {
+      name: 'driver',
+      label: t('settings.accounts.driver'),
+      type: 'select',
+      options: drivers,
+      optional: true,
+      emptyLabel: t('settings.accounts.noDriver'),
+      help: t('settings.accounts.driverHelp'),
+    },
     { name: 'sort', label: t('settings.fields.sort'), type: 'int', min: 0 },
   ];
   return (
@@ -90,6 +99,7 @@ export function AccountsSection(data: SettingsData) {
           nature: 'CHARGE',
           family: 'EXTERNAL',
           cgncRef: null,
+          driver: null,
           sort: (data.view.settings.accounts.at(-1)?.sort ?? 0) + 10,
         })}
         toolbar={

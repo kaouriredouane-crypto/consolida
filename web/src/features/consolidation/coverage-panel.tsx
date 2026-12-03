@@ -5,7 +5,7 @@ import { formatAmount, formatPeriod, type Unit } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import type { Labels } from './use-consolidation';
 
-function useWarningText() {
+export function useWarningText() {
   const { t, locale } = useCodeT();
   return (w: EngineWarning): string => {
     switch (w.kind) {

@@ -11,4 +11,9 @@ level: number, labelFr: string, labelEn: string,
 /**
  * `PRODUIT` or `CHARGE`.
  */
-nature: string, family: string, cgncRef: string | null, sort: number, };
+nature: string, family: string, cgncRef: string | null, 
+/**
+ * Activity driver of the account (EX-A03): its variance is split into
+ * volume, mix and price effects.
+ */
+driver: string | null, sort: number, };

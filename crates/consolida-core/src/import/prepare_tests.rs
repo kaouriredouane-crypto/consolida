@@ -38,6 +38,7 @@ fn account(code: &str, label: &str, nature: &str) -> Account {
         nature: nature.into(),
         family: "EXTERNAL".into(),
         cgnc_ref: None,
+        driver: None,
         sort: 0,
     }
 }
@@ -71,6 +72,8 @@ fn fixture() -> Fixture {
             fiscal_year: 2027,
             locked: false,
             fx_rate_type: None,
+            reference: None,
+            statuses: Default::default(),
         }],
         ..ProjectSettings::default()
     };

@@ -175,6 +175,8 @@ fn import_batches_survive_reopening_and_cancellation_is_persisted() {
             fiscal_year: 2027,
             locked: false,
             fx_rate_type: None,
+            reference: None,
+            statuses: Default::default(),
         }),
         T,
     )

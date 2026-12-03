@@ -12,7 +12,9 @@ import { UsersPage } from '@/features/admin/users-page';
 import { ProjectGate } from '@/features/auth/project-gate';
 import { ImportPage } from '@/features/import/import-page';
 import { PedagogyPage } from '@/features/pedagogy/pedagogy-page';
+import { AnalysisPage } from '@/features/analysis/analysis-page';
 import { ConsolidationPage } from '@/features/consolidation/consolidation-page';
+import { VersionsWorkflowPage } from '@/features/versions/versions-page';
 import { PnlPage } from '@/features/pnl/pnl-page';
 import {
   AccountsPage,
@@ -60,6 +62,8 @@ const routes = [
   createRoute({ getParentRoute, path: '/', component: SummaryPage }),
   createRoute({ getParentRoute, path: '/pnl', component: PnlPage }),
   createRoute({ getParentRoute, path: '/consolidation', component: ConsolidationPage }),
+  createRoute({ getParentRoute, path: '/analysis', component: AnalysisPage }),
+  createRoute({ getParentRoute, path: '/versions', component: VersionsWorkflowPage }),
   createRoute({ getParentRoute, path: '/import', component: ImportPage }),
   createRoute({ getParentRoute, path: '/pedagogy', component: PedagogyPage }),
   createRoute({ getParentRoute, path: '/structure', component: StructurePage }),

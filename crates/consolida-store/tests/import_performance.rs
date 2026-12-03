@@ -80,6 +80,8 @@ fn one_hundred_thousand_rows_in_less_than_thirty_seconds() {
             fiscal_year: 2027,
             locked: false,
             fx_rate_type: None,
+            reference: None,
+            statuses: Default::default(),
         }),
         T,
     )

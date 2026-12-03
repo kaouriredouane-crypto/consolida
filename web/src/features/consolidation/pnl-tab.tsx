@@ -95,7 +95,7 @@ export function PnlTab({ view, labels, unit, families, accounts, onDrill }: PnlT
     });
 
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card">
+    <div className="relative overflow-x-auto rounded-md border border-border bg-surface shadow-card">
       <table className="w-full border-collapse sm:min-w-[560px] text-body" data-testid="conso-pnl">
         <caption className="sr-only">{t('consolidation.tabs.pnl')}</caption>
         <thead>

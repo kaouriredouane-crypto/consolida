@@ -9,6 +9,7 @@ pub mod rpc;
 pub mod service;
 pub mod settings;
 pub mod time;
+pub mod workflow;
 
 #[cfg(test)]
 mod tests;
@@ -21,3 +22,5 @@ mod import_tests;
 
 #[cfg(test)]
 mod consolidation_tests;
+#[cfg(test)]
+mod workflow_tests;

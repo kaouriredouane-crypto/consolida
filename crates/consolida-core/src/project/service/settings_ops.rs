@@ -148,10 +148,24 @@ impl ProjectService {
                 r.id = format!("{}-{next:03}", r.entity);
                 SettingRecord::MappingRule(r)
             }
-            // The lock is changed by the lock command only (phase 3).
+            // The lock and the statuses change through the workflow only;
+            // a locked version is immutable (CLAUDE.md §6.9).
             SettingRecord::Version(mut v) => {
                 v.code = v.code.trim().to_uppercase();
-                v.locked = settings.versions.iter().any(|x| x.code == v.code && x.locked);
+                let current = settings.versions.iter().find(|x| x.code == v.code);
+                if current.is_some_and(|x| x.locked) {
+                    let _ = self.audit(
+                        now_ms,
+                        "DENIED_LOCKED",
+                        "version",
+                        &v.code,
+                        None::<&()>,
+                        None::<&()>,
+                    );
+                    return Err(err("INVALID_INPUT", "workflow.errors.locked"));
+                }
+                v.locked = false;
+                v.statuses = current.map(|x| x.statuses.clone()).unwrap_or_default();
                 SettingRecord::Version(v)
             }
             other => other,
@@ -185,6 +199,10 @@ impl ProjectService {
         .map_err(|k| err("INVALID_INPUT", k))?;
         if kind == SettingKind::Version && self.version_in_use(key)? {
             return Err(err("INVALID_INPUT", "errors.inUse"));
+        }
+        if kind == SettingKind::Version && settings.versions.iter().any(|v| v.code == key && v.locked) {
+            let _ = self.audit(now_ms, "DENIED_LOCKED", "version", key, None::<&()>, None::<&()>);
+            return Err(err("INVALID_INPUT", "workflow.errors.locked"));
         }
         self.repo.delete_catalog(kind.name(), key).map_err(store)?;
         self.audit(

@@ -28,6 +28,7 @@ fn account(code: &str, nature: &str) -> Account {
         }
         .into(),
         cgnc_ref: None,
+        driver: None,
         sort: 0,
     }
 }
@@ -116,6 +117,8 @@ fn dataset() -> Dataset {
                     fiscal_year: 2027,
                     locked: false,
                     fx_rate_type: None,
+                    reference: None,
+                    statuses: Default::default(),
                 })
                 .collect(),
             ..ProjectSettings::default()

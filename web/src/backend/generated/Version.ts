@@ -14,4 +14,15 @@ locked: boolean,
  * Rate type used to convert this version (`AVG`, `BUDGET`, `CLOSE`);
  * `None`: budget rate for budgets and scenarios, average otherwise.
  */
-fxRateType: string | null, };
+fxRateType: string | null, 
+/**
+ * Version it is compared with for the mandatory comments (EX-A04);
+ * `None`: the initial budget of the same fiscal year, for actuals,
+ * landings and revised budgets.
+ */
+reference: string | null, 
+/**
+ * Status by entity (EX-V02): `BROUILLON` when absent. Set by the
+ * workflow commands only, kept as is by a save.
+ */
+statuses: { [key in string]: string }, };
