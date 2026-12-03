@@ -23,6 +23,7 @@ jobs:
   prepare:
     name: Version à publier
     runs-on: ubuntu-22.04
+    timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
       publish: ${{ steps.tag.outputs.publish }}
@@ -52,6 +53,7 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.publish == 'true'
     runs-on: ubuntu-22.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -72,7 +74,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:wasm
       - run: pnpm --filter @consolida/web exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      # Seules les captures : tous les tests ont déjà passé dans la PR.
+      - name: Captures d'écran (sans relancer toute la suite)
+        run: pnpm --filter @consolida/web exec playwright test e2e/screenshots.spec.ts --trace off
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
@@ -93,6 +97,7 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.publish == 'true'
     runs-on: windows-latest
+    timeout-minutes: 30
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
     steps:
@@ -129,6 +134,7 @@ jobs:
     name: Publication de la Release
     needs: [prepare, screenshots, windows]
     runs-on: ubuntu-22.04
+    timeout-minutes: 10
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
     steps:

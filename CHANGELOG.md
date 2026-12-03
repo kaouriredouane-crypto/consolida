@@ -2,6 +2,14 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [Non publié] — prévu dans la v0.3.1
+
+### Modifié
+- Une nouvelle entité commence son exercice en **juillet** par défaut (assistant de démarrage, qui propose
+  maintenant ce choix, et page Structure).
+- Intégration continue plus économe (quota gratuit de GitHub) : tests uniquement sur les Pull Requests, rien pour la
+  documentation seule, Release limitée aux captures, une seule application macOS universelle pour la version officielle.
+
 ## [0.3.0] — Phase 2 (partie 1/2) : import du budget, du réalisé et de l'atterrissage
 
 ### Ajouté
@@ -21,8 +29,6 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
 
 ### Modifié
 - Axes transverses : les champs « Valeurs » ont des titres « Code » et « Libellé » et des exemples.
-- Une nouvelle entité commence son exercice en **juillet** par défaut (assistant de démarrage, qui propose
-  maintenant ce choix, et page Structure).
 
 ### Sécurité
 - Le fichier est lu sur l'ordinateur, jamais envoyé ; 100 Mo au plus ; protection contre les fichiers
