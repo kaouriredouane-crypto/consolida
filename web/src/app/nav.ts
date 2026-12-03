@@ -5,6 +5,7 @@ import {
   ScrollText,
   Users,
   ChartColumn,
+  Combine,
   FileSpreadsheet,
   GraduationCap,
   LayoutDashboard,
@@ -19,6 +20,7 @@ import {
 export type RoutePath =
   | '/'
   | '/pnl'
+  | '/consolidation'
   | '/import'
   | '/pedagogy'
   | '/structure'
@@ -32,6 +34,7 @@ export interface NavItem {
   key:
     | 'home'
     | 'pnl'
+    | 'consolidation'
     | 'import'
     | 'pedagogy'
     | 'structure'
@@ -60,6 +63,7 @@ export const NAV: NavGroup[] = [
     items: [
       { key: 'home', to: '/', icon: LayoutDashboard },
       { key: 'pnl', to: '/pnl', icon: ChartColumn },
+      { key: 'consolidation', to: '/consolidation', icon: Combine, requires: 'VIEW_DASHBOARDS' },
       { key: 'kpi', icon: Target },
     ],
   },

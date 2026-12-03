@@ -20,6 +20,7 @@ const desktopScreens = [
   { name: '10-referentiels-correspondances', path: '/settings/mapping' },
   { name: '10-referentiels-repartition', path: '/settings/allocation' },
   { name: '10-referentiels-axes', path: '/settings/axes' },
+  { name: '12-consolidation', path: '/consolidation' },
 ];
 
 for (const theme of ['light', 'dark'] as const) {
@@ -129,6 +130,16 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByTestId('setup-existing')).toBeVisible();
       await settle(page);
       await page.screenshot({ path: `${DIR}/11-assistant-${info.project.name}-${theme}.png` });
+    });
+
+    test('12-mobile-consolidation', async ({ page, isMobile }, info) => {
+      test.skip(!isMobile, 'mobile screen');
+      await open(page, '/consolidation', theme);
+      await settle(page);
+      await page.screenshot({
+        path: `${DIR}/12-mobile-consolidation-${info.project.name}-${theme}.png`,
+        fullPage: true,
+      });
     });
 
     test('10-mobile-referentiels', async ({ page, isMobile }, info) => {

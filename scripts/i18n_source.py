@@ -493,6 +493,8 @@ tree["settings"] = {
    kind=T("Type","Type"), fiscalYear=T("Exercice","Fiscal year"), state=T("État","State"),
    locked=T("Verrouillée","Locked"), open=T("Ouverte","Open"),
    codeHelp=T("Code court, repris dans les fichiers importés (ex. B2027).","Short code, used in imported files (e.g. B2027)."),
+   rateType=T("Type de taux de change","Exchange rate type"), rateTypeDefault=T("Selon le type de version","By version type"),
+   rateTypeHelp=T("Par défaut : taux budget pour les budgets et scénarios, taux moyen pour le réalisé et l'atterrissage.","Default: budget rate for budgets and scenarios, average rate for actuals and landings."),
    kinds={"BUDGET_INITIAL": T("Budget initial","Initial budget"), "BUDGET_REVISE": T("Budget révisé","Revised budget"),
           "REALISE": T("Réalisé","Actual"), "ATTERRISSAGE": T("Atterrissage","Landing"), "SCENARIO": T("Scénario","Scenario")}),
  "thresholds": section(T("Seuils","Thresholds"), T("Seuils de significativité","Materiality thresholds"),
@@ -646,6 +648,70 @@ merge(tree, {
       "buCode": T("Code BU","BU code"), "budgetType": T("Type de budget","Budget type"), "role": T("Rôle","Role"), "owner": T("Responsable","Owner"),
       "exampleBu": T("Faculté exemple","Sample faculty"), "mixed": T("Mixte","Mixed"), "productive": T("Productive","Productive"),
       "exampleSupport": T("Administration","Administration"), "costs": T("Charges","Costs"), "support": T("Support","Support")}}}})
+
+tree["nav"]["consolidation"] = T("Consolidation","Consolidation")
+tree["system"]["ALLOCATED"] = T("Charges de structure réparties","Allocated overheads")
+tree["consolidation"] = {
+  "title": T("Consolidation","Consolidation"),
+  "subtitle": T("Résultat du périmètre calculé par le moteur, en {{unit}} : éliminations intragroupe, conversion et répartitions tracées.","Perimeter result computed by the engine, in {{unit}}: intragroup eliminations, conversion and allocations, all traced."),
+  "controls": T("Paramètres de la consolidation","Consolidation settings"),
+  "holding": T("Holding (toutes les entités)","Holding (all entities)"), "groups": T("Regroupements","Groups"), "entities": T("Entités","Entities"),
+  "from": T("Du mois","From month"), "to": T("Au mois","To month"),
+  "result": T("Résultat net du périmètre","Net result of the perimeter"),
+  "clickHint": T("Cliquez sur un montant pour remonter à ses lignes sources (lot d'import, ligne, taux de change).","Click an amount to trace it back to its source lines (import batch, row, exchange rate)."),
+  "noVersionTitle": T("Aucune version de données","No data version"),
+  "noVersionBody": T("Créez une version dans Référentiels › Versions, puis importez vos montants.","Create a version in Reference data › Versions, then import your amounts."),
+  "incompleteTitle": T("Choisissez une période et au moins une version","Pick a period and at least one version"),
+  "incompleteBody": T("Le mois de début doit précéder le mois de fin ; trois versions au plus sont comparées.","The start month must come before the end month; three versions at most are compared."),
+  "emptyTitle": T("Aucun montant sur ce périmètre","No amount in this perimeter"),
+  "emptyBody": T("Importez des montants pour ces versions, ou élargissez la période.","Import amounts for these versions, or widen the period."),
+  "lines": {"IC_DIFF": T("Écart de réciprocité intragroupe","Intragroup reciprocity gap"), "ALLOCATED": T("Charges de structure réparties","Allocated overheads")},
+  "tabs": {"label": T("Vue","View"), "pnl": T("Compte de résultat","Income statement"), "reciprocity": T("Réciprocité intragroupe","Intragroup reciprocity"), "allocation": T("Répartitions","Allocations")},
+  "coverage": {
+    "title": T("Couverture des marges","Margin coverage"),
+    "margin": T("marge sur périmètre complet {{value}} ({{count}} BU avec produits et charges)","margin on complete scope {{value}} ({{count}} BUs with income and charges)"),
+    "afterAllocation": T("Après réception des charges réparties : {{value}}","After allocated charges received: {{value}}"),
+    "chargesOnly": T("Coûts non affectés {{value}} : {{bus}} (charges seules, hors marge)","Unallocated costs {{value}}: {{bus}} (charges only, excluded from the margin)"),
+    "revenueOnly": T("Produits non appariés {{value}} : {{bus}} (produits seuls, hors marge)","Unmatched income {{value}}: {{bus}} (income only, excluded from the margin)"),
+    "empty": T("Sans montant : {{bus}}","No amount: {{bus}}")},
+  "warnings": {
+    "title": T("Points d'attention","Points of attention"),
+    "rateFallback": T("Taux {{type}} {{pair}} absent pour {{period}} : le dernier taux connu ({{used}}) a été utilisé.","{{type}} rate {{pair}} missing for {{period}}: the last known rate ({{used}}) was used."),
+    "rateMissing": T("Aucun taux {{type}} {{pair}} pour {{period}} : ces montants sont exclus. Ajoutez le taux dans Référentiels › Taux.","No {{type}} rate {{pair}} for {{period}}: these amounts are left out. Add the rate in Reference data › Rates."),
+    "emptyKeyOf": T("Clé {{key}} ({{version}}) sans base de répartition : le montant reste sur la BU source.","Key {{key}} ({{version}}) has no allocation base: the amount stays on the source BU."),
+    "emptyKey": T("Clé sans base de répartition : le montant reste sur la BU source.","Key without an allocation base: the amount stays on the source BU."),
+    "toClassify": T("{{count}} lignes « à classer » (sans poste groupe, {{value}}) ne sont pas dans les chiffres : complétez la correspondance des postes.","{{count}} lines “to classify” (no group account, {{value}}) are not in the figures: complete the account mapping.")},
+  "reciprocity": {
+    "version": T("Version","Version"), "seller": T("Vendeur","Seller"), "buyer": T("Acheteur","Buyer"),
+    "revenue": T("Produit déclaré","Income declared"), "charge": T("Charge déclarée","Charge declared"),
+    "eliminated": T("Éliminé","Eliminated"), "gap": T("Écart","Gap"), "status": T("Statut","Status"),
+    "statuses": {"MATCHED": T("Rapproché","Matched"), "WITHIN_THRESHOLD": T("Sous le seuil","Within threshold"), "OVER_THRESHOLD": T("Au-dessus du seuil","Over threshold")},
+    "aggregatedTitle": T("Mode agrégation : aucune élimination","Aggregation mode: no elimination"),
+    "aggregatedBody": T("Passez en mode consolidation pour rapprocher les flux intragroupe.","Switch to consolidation mode to match intragroup flows."),
+    "emptyTitle": T("Aucun flux intragroupe","No intragroup flow"),
+    "emptyBody": T("Aucun montant n'est porté entre deux entités du périmètre sur cette période.","No amount is carried between two entities of the perimeter in this period.")},
+  "allocation": {
+    "subtitle": T("{{version}} · étape {{order}} · {{method}}","{{version}} · step {{order}} · {{method}}"),
+    "methods": {"FIXED": T("Pourcentages fixes","Fixed shares"), "REVENUE": T("Au prorata du chiffre d'affaires","Pro rata revenue"), "DRIVER": T("Au prorata d'un inducteur","Pro rata a driver")},
+    "shares": T("Parts reçues","Shares received"), "weight": T("Base","Basis"), "received": T("Reçu","Received"),
+    "offTitle": T("Répartition désactivée","Allocation off"),
+    "offBody": T("Choisissez « Après » pour répartir les charges des BU support en cascade.","Choose “After” to allocate support BU costs in cascade."),
+    "emptyTitle": T("Aucune clé active","No active key"),
+    "emptyBody": T("Créez une clé dans Référentiels › Répartition.","Create a key in Reference data › Allocation.")},
+  "origins": {"FACT": T("Ligne importée","Imported line"), "ELIMINATION": T("Élimination","Elimination"), "IC_RECLASS": T("Écart reclassé","Reclassified gap"),
+    "ALLOCATED_IN": T("Répartition reçue","Allocation received"), "ALLOCATED_OUT": T("Répartition donnée","Allocation given")},
+  "drill": {
+    "count": T("Lignes sources : {{count}}","Source lines: {{count}}"),
+    "countTruncated": T("Lignes sources : {{count}} (les {{shown}} plus importantes affichées)","Source lines: {{count}} (the {{shown}} largest shown)"),
+    "partner": T("partenaire {{entity}}","partner {{entity}}"), "key": T("clé {{key}}","key {{key}}"),
+    "source": T("Lot n° {{batch}}, ligne {{row}}","Batch #{{batch}}, row {{row}}"),
+    "fx": T("taux {{pair}} {{rate}} ({{type}}, {{period}})","rate {{pair}} {{rate}} ({{type}}, {{period}})")},
+  "errors": {"version": T("Version inconnue.","Unknown version."), "key": T("Cellule inconnue.","Unknown cell."),
+    "entity": T("Entité inconnue ou hors de votre périmètre.","Unknown entity or outside your scope."), "bu": T("BU inconnue ou hors de votre périmètre.","Unknown BU or outside your scope."),
+    "group": T("Regroupement inconnu.","Unknown group."), "axis": T("Axe ou valeur d'axe inconnu.","Unknown axis or axis value."),
+    "period": T("Période invalide (AAAA-MM attendu).","Invalid period (YYYY-MM expected)."), "range": T("Période trop longue ou inversée (60 mois au plus).","Period too long or reversed (60 months at most)."),
+    "versions": T("Choisissez de 1 à 6 versions, sans doublon.","Choose 1 to 6 versions, without duplicates."), "dims": T("Quatre regroupements au plus, sans doublon.","Four groupings at most, without duplicates.")},
+}
 
 def split(node, i):
     if isinstance(node, tuple): return node[i]

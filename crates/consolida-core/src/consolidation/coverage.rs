@@ -4,9 +4,9 @@
 
 use super::dataset::Prepared;
 use super::rows::{Ledger, Line, Query};
-use super::types::{Coverage, Origin};
+use super::types::{MarginCoverage, Origin};
 
-pub(crate) fn compute(data: &Prepared, q: &Query, ledger: &Ledger) -> Vec<Coverage> {
+pub(crate) fn compute(data: &Prepared, q: &Query, ledger: &Ledger) -> Vec<MarginCoverage> {
     let n = data.bus.len();
     q.version_codes
         .iter()
@@ -33,10 +33,10 @@ pub(crate) fn compute(data: &Prepared, q: &Query, ledger: &Ledger) -> Vec<Covera
                     before[bu] += r.cents;
                 }
             }
-            let mut c = Coverage {
+            let mut c = MarginCoverage {
                 version: code.clone(),
                 margin_after_allocation: q.allocation.then_some(0),
-                ..Coverage::default()
+                ..MarginCoverage::default()
             };
             for (bu, b) in data.bus.iter().enumerate() {
                 if !q.bu_in[bu] {

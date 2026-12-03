@@ -91,7 +91,7 @@ pub struct Cell {
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub struct Coverage {
+pub struct MarginCoverage {
     pub version: String,
     /// BUs with income and charges (the margin is computed on them only).
     pub complete: Vec<String>,
@@ -229,7 +229,7 @@ pub struct ResultCube {
     #[cfg_attr(feature = "ts", ts(type = "number[]"))]
     pub totals: Vec<i64>,
     pub cells: Vec<Cell>,
-    pub coverage: Vec<Coverage>,
+    pub coverage: Vec<MarginCoverage>,
     pub reciprocity: Vec<ReciprocityRow>,
     pub allocations: Vec<AllocationStep>,
     pub warnings: Vec<EngineWarning>,

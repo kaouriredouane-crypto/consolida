@@ -36,7 +36,8 @@
     "users": "Utilisateurs",
     "audit": "Journal d'audit",
     "backups": "Sauvegardes",
-    "settings": "Référentiels"
+    "settings": "Référentiels",
+    "consolidation": "Consolidation"
   },
   "topbar": {
     "theme": "Thème",
@@ -141,7 +142,8 @@
     "NET_RESULT": "Résultat net"
   },
   "system": {
-    "IC_DIFF": "Écart de réciprocité intragroupe"
+    "IC_DIFF": "Écart de réciprocité intragroupe",
+    "ALLOCATED": "Charges de structure réparties"
   },
   "steps": {
     "BUDGET": "Budget",
@@ -1351,6 +1353,9 @@
       "locked": "Verrouillée",
       "open": "Ouverte",
       "codeHelp": "Code court, repris dans les fichiers importés (ex. B2027).",
+      "rateType": "Type de taux de change",
+      "rateTypeDefault": "Selon le type de version",
+      "rateTypeHelp": "Par défaut : taux budget pour les budgets et scénarios, taux moyen pour le réalisé et l'atterrissage.",
       "kinds": {
         "BUDGET_INITIAL": "Budget initial",
         "BUDGET_REVISE": "Budget révisé",
@@ -1477,5 +1482,110 @@
     "tempPassword": "Mot de passe temporaire de {{login}}, à lui transmettre (il devra le changer) :",
     "copy": "Copier",
     "usersCount": "{{count}} utilisateurs dans ce fichier."
+  },
+  "consolidation": {
+    "title": "Consolidation",
+    "subtitle": "Résultat du périmètre calculé par le moteur, en {{unit}} : éliminations intragroupe, conversion et répartitions tracées.",
+    "controls": "Paramètres de la consolidation",
+    "holding": "Holding (toutes les entités)",
+    "groups": "Regroupements",
+    "entities": "Entités",
+    "from": "Du mois",
+    "to": "Au mois",
+    "result": "Résultat net du périmètre",
+    "clickHint": "Cliquez sur un montant pour remonter à ses lignes sources (lot d'import, ligne, taux de change).",
+    "noVersionTitle": "Aucune version de données",
+    "noVersionBody": "Créez une version dans Référentiels › Versions, puis importez vos montants.",
+    "incompleteTitle": "Choisissez une période et au moins une version",
+    "incompleteBody": "Le mois de début doit précéder le mois de fin ; trois versions au plus sont comparées.",
+    "emptyTitle": "Aucun montant sur ce périmètre",
+    "emptyBody": "Importez des montants pour ces versions, ou élargissez la période.",
+    "lines": {
+      "IC_DIFF": "Écart de réciprocité intragroupe",
+      "ALLOCATED": "Charges de structure réparties"
+    },
+    "tabs": {
+      "label": "Vue",
+      "pnl": "Compte de résultat",
+      "reciprocity": "Réciprocité intragroupe",
+      "allocation": "Répartitions"
+    },
+    "coverage": {
+      "title": "Couverture des marges",
+      "margin": "marge sur périmètre complet {{value}} ({{count}} BU avec produits et charges)",
+      "afterAllocation": "Après réception des charges réparties : {{value}}",
+      "chargesOnly": "Coûts non affectés {{value}} : {{bus}} (charges seules, hors marge)",
+      "revenueOnly": "Produits non appariés {{value}} : {{bus}} (produits seuls, hors marge)",
+      "empty": "Sans montant : {{bus}}"
+    },
+    "warnings": {
+      "title": "Points d'attention",
+      "rateFallback": "Taux {{type}} {{pair}} absent pour {{period}} : le dernier taux connu ({{used}}) a été utilisé.",
+      "rateMissing": "Aucun taux {{type}} {{pair}} pour {{period}} : ces montants sont exclus. Ajoutez le taux dans Référentiels › Taux.",
+      "emptyKeyOf": "Clé {{key}} ({{version}}) sans base de répartition : le montant reste sur la BU source.",
+      "emptyKey": "Clé sans base de répartition : le montant reste sur la BU source.",
+      "toClassify": "{{count}} lignes « à classer » (sans poste groupe, {{value}}) ne sont pas dans les chiffres : complétez la correspondance des postes."
+    },
+    "reciprocity": {
+      "version": "Version",
+      "seller": "Vendeur",
+      "buyer": "Acheteur",
+      "revenue": "Produit déclaré",
+      "charge": "Charge déclarée",
+      "eliminated": "Éliminé",
+      "gap": "Écart",
+      "status": "Statut",
+      "statuses": {
+        "MATCHED": "Rapproché",
+        "WITHIN_THRESHOLD": "Sous le seuil",
+        "OVER_THRESHOLD": "Au-dessus du seuil"
+      },
+      "aggregatedTitle": "Mode agrégation : aucune élimination",
+      "aggregatedBody": "Passez en mode consolidation pour rapprocher les flux intragroupe.",
+      "emptyTitle": "Aucun flux intragroupe",
+      "emptyBody": "Aucun montant n'est porté entre deux entités du périmètre sur cette période."
+    },
+    "allocation": {
+      "subtitle": "{{version}} · étape {{order}} · {{method}}",
+      "methods": {
+        "FIXED": "Pourcentages fixes",
+        "REVENUE": "Au prorata du chiffre d'affaires",
+        "DRIVER": "Au prorata d'un inducteur"
+      },
+      "shares": "Parts reçues",
+      "weight": "Base",
+      "received": "Reçu",
+      "offTitle": "Répartition désactivée",
+      "offBody": "Choisissez « Après » pour répartir les charges des BU support en cascade.",
+      "emptyTitle": "Aucune clé active",
+      "emptyBody": "Créez une clé dans Référentiels › Répartition."
+    },
+    "origins": {
+      "FACT": "Ligne importée",
+      "ELIMINATION": "Élimination",
+      "IC_RECLASS": "Écart reclassé",
+      "ALLOCATED_IN": "Répartition reçue",
+      "ALLOCATED_OUT": "Répartition donnée"
+    },
+    "drill": {
+      "count": "Lignes sources : {{count}}",
+      "countTruncated": "Lignes sources : {{count}} (les {{shown}} plus importantes affichées)",
+      "partner": "partenaire {{entity}}",
+      "key": "clé {{key}}",
+      "source": "Lot n° {{batch}}, ligne {{row}}",
+      "fx": "taux {{pair}} {{rate}} ({{type}}, {{period}})"
+    },
+    "errors": {
+      "version": "Version inconnue.",
+      "key": "Cellule inconnue.",
+      "entity": "Entité inconnue ou hors de votre périmètre.",
+      "bu": "BU inconnue ou hors de votre périmètre.",
+      "group": "Regroupement inconnu.",
+      "axis": "Axe ou valeur d'axe inconnu.",
+      "period": "Période invalide (AAAA-MM attendu).",
+      "range": "Période trop longue ou inversée (60 mois au plus).",
+      "versions": "Choisissez de 1 à 6 versions, sans doublon.",
+      "dims": "Quatre regroupements au plus, sans doublon."
+    }
   }
 }

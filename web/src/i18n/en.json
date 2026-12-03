@@ -36,7 +36,8 @@
     "users": "Users",
     "audit": "Audit log",
     "backups": "Backups",
-    "settings": "Reference data"
+    "settings": "Reference data",
+    "consolidation": "Consolidation"
   },
   "topbar": {
     "theme": "Theme",
@@ -141,7 +142,8 @@
     "NET_RESULT": "Net result"
   },
   "system": {
-    "IC_DIFF": "Intragroup reciprocity gap"
+    "IC_DIFF": "Intragroup reciprocity gap",
+    "ALLOCATED": "Allocated overheads"
   },
   "steps": {
     "BUDGET": "Budget",
@@ -1351,6 +1353,9 @@
       "locked": "Locked",
       "open": "Open",
       "codeHelp": "Short code, used in imported files (e.g. B2027).",
+      "rateType": "Exchange rate type",
+      "rateTypeDefault": "By version type",
+      "rateTypeHelp": "Default: budget rate for budgets and scenarios, average rate for actuals and landings.",
       "kinds": {
         "BUDGET_INITIAL": "Initial budget",
         "BUDGET_REVISE": "Revised budget",
@@ -1477,5 +1482,110 @@
     "tempPassword": "Temporary password for {{login}}, to pass on (they must change it):",
     "copy": "Copy",
     "usersCount": "{{count}} users in this file."
+  },
+  "consolidation": {
+    "title": "Consolidation",
+    "subtitle": "Perimeter result computed by the engine, in {{unit}}: intragroup eliminations, conversion and allocations, all traced.",
+    "controls": "Consolidation settings",
+    "holding": "Holding (all entities)",
+    "groups": "Groups",
+    "entities": "Entities",
+    "from": "From month",
+    "to": "To month",
+    "result": "Net result of the perimeter",
+    "clickHint": "Click an amount to trace it back to its source lines (import batch, row, exchange rate).",
+    "noVersionTitle": "No data version",
+    "noVersionBody": "Create a version in Reference data › Versions, then import your amounts.",
+    "incompleteTitle": "Pick a period and at least one version",
+    "incompleteBody": "The start month must come before the end month; three versions at most are compared.",
+    "emptyTitle": "No amount in this perimeter",
+    "emptyBody": "Import amounts for these versions, or widen the period.",
+    "lines": {
+      "IC_DIFF": "Intragroup reciprocity gap",
+      "ALLOCATED": "Allocated overheads"
+    },
+    "tabs": {
+      "label": "View",
+      "pnl": "Income statement",
+      "reciprocity": "Intragroup reciprocity",
+      "allocation": "Allocations"
+    },
+    "coverage": {
+      "title": "Margin coverage",
+      "margin": "margin on complete scope {{value}} ({{count}} BUs with income and charges)",
+      "afterAllocation": "After allocated charges received: {{value}}",
+      "chargesOnly": "Unallocated costs {{value}}: {{bus}} (charges only, excluded from the margin)",
+      "revenueOnly": "Unmatched income {{value}}: {{bus}} (income only, excluded from the margin)",
+      "empty": "No amount: {{bus}}"
+    },
+    "warnings": {
+      "title": "Points of attention",
+      "rateFallback": "{{type}} rate {{pair}} missing for {{period}}: the last known rate ({{used}}) was used.",
+      "rateMissing": "No {{type}} rate {{pair}} for {{period}}: these amounts are left out. Add the rate in Reference data › Rates.",
+      "emptyKeyOf": "Key {{key}} ({{version}}) has no allocation base: the amount stays on the source BU.",
+      "emptyKey": "Key without an allocation base: the amount stays on the source BU.",
+      "toClassify": "{{count}} lines “to classify” (no group account, {{value}}) are not in the figures: complete the account mapping."
+    },
+    "reciprocity": {
+      "version": "Version",
+      "seller": "Seller",
+      "buyer": "Buyer",
+      "revenue": "Income declared",
+      "charge": "Charge declared",
+      "eliminated": "Eliminated",
+      "gap": "Gap",
+      "status": "Status",
+      "statuses": {
+        "MATCHED": "Matched",
+        "WITHIN_THRESHOLD": "Within threshold",
+        "OVER_THRESHOLD": "Over threshold"
+      },
+      "aggregatedTitle": "Aggregation mode: no elimination",
+      "aggregatedBody": "Switch to consolidation mode to match intragroup flows.",
+      "emptyTitle": "No intragroup flow",
+      "emptyBody": "No amount is carried between two entities of the perimeter in this period."
+    },
+    "allocation": {
+      "subtitle": "{{version}} · step {{order}} · {{method}}",
+      "methods": {
+        "FIXED": "Fixed shares",
+        "REVENUE": "Pro rata revenue",
+        "DRIVER": "Pro rata a driver"
+      },
+      "shares": "Shares received",
+      "weight": "Basis",
+      "received": "Received",
+      "offTitle": "Allocation off",
+      "offBody": "Choose “After” to allocate support BU costs in cascade.",
+      "emptyTitle": "No active key",
+      "emptyBody": "Create a key in Reference data › Allocation."
+    },
+    "origins": {
+      "FACT": "Imported line",
+      "ELIMINATION": "Elimination",
+      "IC_RECLASS": "Reclassified gap",
+      "ALLOCATED_IN": "Allocation received",
+      "ALLOCATED_OUT": "Allocation given"
+    },
+    "drill": {
+      "count": "Source lines: {{count}}",
+      "countTruncated": "Source lines: {{count}} (the {{shown}} largest shown)",
+      "partner": "partner {{entity}}",
+      "key": "key {{key}}",
+      "source": "Batch #{{batch}}, row {{row}}",
+      "fx": "rate {{pair}} {{rate}} ({{type}}, {{period}})"
+    },
+    "errors": {
+      "version": "Unknown version.",
+      "key": "Unknown cell.",
+      "entity": "Unknown entity or outside your scope.",
+      "bu": "Unknown BU or outside your scope.",
+      "group": "Unknown group.",
+      "axis": "Unknown axis or axis value.",
+      "period": "Invalid period (YYYY-MM expected).",
+      "range": "Period too long or reversed (60 months at most).",
+      "versions": "Choose 1 to 6 versions, without duplicates.",
+      "dims": "Four groupings at most, without duplicates."
+    }
   }
 }
