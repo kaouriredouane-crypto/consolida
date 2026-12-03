@@ -8,9 +8,10 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use serde::{Deserialize, Serialize};
 
 use super::{err, forbidden, store, ProjectService, ServiceResult};
+use crate::import::profile::{self, ImportProfile, MAX_PROFILES};
 use crate::import::{
-    self, prepare, ImportCheck, ImportConfig, ImportContext, Issue, IssueCount, Prepared, Severity,
-    SheetAnalysis, MAX_CELL_BYTES, MAX_ROWS,
+    self, prepare, ImportCheck, ImportConfig, ImportContext, ImportTarget, Issue, IssueCount, Prepared,
+    Severity, SheetAnalysis, MAX_CELL_BYTES, MAX_ROWS,
 };
 use crate::project::data::{BatchSummary, Fact, ImportBatch, NewFact};
 use crate::project::time::iso8601;
@@ -18,10 +19,31 @@ use crate::security::permissions::{access, allowed, Access, Permission, Target};
 
 /// The sheet being imported (kept in memory only).
 pub struct Staged {
-    file_name: String,
-    file_sha256: String,
-    sheet: String,
-    grid: Vec<Vec<String>>,
+    pub(super) file_name: String,
+    pub(super) file_sha256: String,
+    pub(super) sheet: String,
+    pub(super) grid: Vec<Vec<String>>,
+}
+
+/// Catalog kind of the import profiles (EX-I11).
+const PROFILE_KIND: &str = "IMPORT_PROFILE";
+
+/// A saved profile recognised in the staged sheet, with its settings
+/// adapted to this file.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct ProfileMatch {
+    pub name: String,
+    pub config: ImportConfig,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct SaveProfileRequest {
+    pub name: String,
+    pub config: ImportConfig,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -42,6 +64,8 @@ pub struct StageResult {
     pub analysis: SheetAnalysis,
     /// Active batches of the same file (step 1 warning).
     pub duplicates: Vec<ImportBatch>,
+    /// Saved profile whose header matches this sheet (EX-I11).
+    pub profile: Option<ProfileMatch>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -63,6 +87,13 @@ pub struct BatchDetail {
 }
 
 const SHA_LEN: usize = 64;
+
+fn batch_kind(target: ImportTarget) -> &'static str {
+    match target {
+        ImportTarget::Amounts => "AMOUNTS",
+        ImportTarget::Drivers => "DRIVERS",
+    }
+}
 
 fn invalid(key: &str) -> crate::error::AppError {
     err("INVALID_INPUT", key)
@@ -110,6 +141,11 @@ impl ProjectService {
             return Err(invalid("import.errors.emptySheet"));
         }
         let analysis = import::analyze(&req.rows);
+        let profiles = self.profiles()?;
+        let profile = profile::find(&profiles, &req.rows).map(|p| ProfileMatch {
+            name: p.name.clone(),
+            config: profile::apply(p, &analysis),
+        });
         let sha = req.file_sha256.to_lowercase();
         let duplicates = self
             .repo
@@ -124,7 +160,11 @@ impl ProjectService {
             sheet: req.sheet,
             grid: req.rows,
         });
-        Ok(StageResult { analysis, duplicates })
+        Ok(StageResult {
+            analysis,
+            duplicates,
+            profile,
+        })
     }
 
     fn prepared(&mut self, config: &ImportConfig, now_ms: i64) -> ServiceResult<Prepared> {
@@ -201,7 +241,8 @@ impl ProjectService {
                     .insert(r.period.as_str());
             }
             for version in &p.check.versions {
-                for f in self.repo.active_facts(version).map_err(store)? {
+                let kind = batch_kind(req.config.target);
+                for f in self.repo.active_facts(kind, version).map_err(store)? {
                     let key = (
                         f.data.version.as_str(),
                         f.data.entity.as_str(),
@@ -239,7 +280,7 @@ impl ProjectService {
         let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
         let mut batch = ImportBatch {
             id: 0,
-            kind: "AMOUNTS".into(),
+            kind: batch_kind(req.config.target).into(),
             file_name: staged.file_name.clone(),
             file_sha256: staged.file_sha256.clone(),
             sheet: staged.sheet.clone(),
@@ -344,6 +385,10 @@ impl ProjectService {
         if batch.status != "ACTIVE" {
             return Err(invalid("import.errors.alreadyCancelled"));
         }
+        // Reference tables (rates, structure) are corrected where they live.
+        if batch.kind != "AMOUNTS" && batch.kind != "DRIVERS" {
+            return Err(invalid("import.errors.notCancellable"));
+        }
         let settings = self.load_settings()?;
         if settings
             .versions
@@ -393,6 +438,93 @@ impl ProjectService {
             Some(&after),
         )?;
         Ok(after)
+    }
+
+    fn profiles(&self) -> ServiceResult<Vec<ImportProfile>> {
+        Ok(self
+            .repo
+            .catalog(PROFILE_KIND)
+            .map_err(store)?
+            .iter()
+            .filter_map(|json| serde_json::from_str(json).ok())
+            .collect())
+    }
+
+    /// Saved import profiles, by name.
+    pub fn list_import_profiles(&mut self, now_ms: i64) -> ServiceResult<Vec<ImportProfile>> {
+        self.guard(now_ms, false)?;
+        let mut list = self.profiles()?;
+        list.sort_by_key(|a| a.name.to_lowercase());
+        Ok(list)
+    }
+
+    /// Saves the settings of the staged sheet as a profile (EX-I11); a
+    /// profile of the same name is replaced.
+    pub fn save_import_profile(
+        &mut self,
+        req: SaveProfileRequest,
+        now_ms: i64,
+    ) -> ServiceResult<ImportProfile> {
+        let user = self.guard(now_ms, false)?;
+        if access(user.role, Permission::EditData) == Access::Denied {
+            return Err(forbidden());
+        }
+        let login = user.login.clone();
+        let staged = self
+            .staged
+            .as_ref()
+            .ok_or_else(|| invalid("import.errors.noFile"))?;
+        let profile = ImportProfile {
+            name: req.name.trim().to_owned(),
+            headers: profile::signature(&staged.grid, req.config.header_row),
+            config: req.config,
+            created_at: iso8601(now_ms),
+            created_by: login,
+        };
+        profile::validate(&profile).map_err(invalid)?;
+        let existing = self.profiles()?;
+        let key = profile.name.to_lowercase();
+        if existing.len() >= MAX_PROFILES && !existing.iter().any(|p| p.name.to_lowercase() == key) {
+            return Err(invalid("import.profiles.tooMany"));
+        }
+        let json = serde_json::to_string(&profile).map_err(|e| super::settings_ops::err_internal(&e))?;
+        self.repo
+            .put_catalog(PROFILE_KIND, &key, 0, &json)
+            .map_err(store)?;
+        self.audit(
+            now_ms,
+            "PROFILE_SAVE",
+            "import_profile",
+            &profile.name,
+            None::<&()>,
+            Some(&profile),
+        )?;
+        Ok(profile)
+    }
+
+    pub fn delete_import_profile(&mut self, name: &str, now_ms: i64) -> ServiceResult<()> {
+        let user = self.guard(now_ms, false)?;
+        if access(user.role, Permission::EditData) == Access::Denied {
+            return Err(forbidden());
+        }
+        let key = name.trim().to_lowercase();
+        let before = self
+            .profiles()?
+            .into_iter()
+            .find(|p| p.name.to_lowercase() == key);
+        let Some(before) = before else {
+            return Err(err("NOT_FOUND", "errors.notFound"));
+        };
+        self.repo.delete_catalog(PROFILE_KIND, &key).map_err(store)?;
+        self.audit(
+            now_ms,
+            "PROFILE_DELETE",
+            "import_profile",
+            &before.name,
+            Some(&before),
+            None::<&()>,
+        )?;
+        Ok(())
     }
 
     /// A version cannot be deleted while active batches hold its data.

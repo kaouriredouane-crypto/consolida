@@ -251,12 +251,12 @@ impl Repository for MemoryRepository {
         Ok(out)
     }
 
-    fn active_facts(&self, version: &str) -> StoreResult<Vec<Fact>> {
+    fn active_facts(&self, kind: &str, version: &str) -> StoreResult<Vec<Fact>> {
         let d = self.data()?;
         let active: Vec<i64> = d
             .batches
             .iter()
-            .filter(|b| b.status == "ACTIVE")
+            .filter(|b| b.status == "ACTIVE" && b.kind == kind)
             .map(|b| b.id)
             .collect();
         Ok(d.facts

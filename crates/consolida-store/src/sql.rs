@@ -530,11 +530,11 @@ impl Repository for SqlRepository {
         )
     }
 
-    fn active_facts(&self, version: &str) -> StoreResult<Vec<Fact>> {
+    fn active_facts(&self, kind: &str, version: &str) -> StoreResult<Vec<Fact>> {
         self.facts_where(
             "version = ?1 AND superseded_by IS NULL
-             AND batch_id IN (SELECT id FROM import_batch WHERE status = 'ACTIVE') ORDER BY id",
-            params![version],
+             AND batch_id IN (SELECT id FROM import_batch WHERE status = 'ACTIVE' AND kind = ?2) ORDER BY id",
+            params![version, kind],
         )
     }
 

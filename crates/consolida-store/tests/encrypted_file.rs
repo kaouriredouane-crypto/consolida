@@ -200,6 +200,7 @@ fn import_batches_survive_reopening_and_cancellation_is_persisted() {
         .unwrap()
         .analysis;
     let config = ImportConfig {
+        target: Default::default(),
         header_row: a.header_row,
         first_row: a.first_row,
         last_row: a.last_row,
@@ -245,6 +246,10 @@ fn import_batches_survive_reopening_and_cancellation_is_persisted() {
     );
     s.login("admin", PW, T).unwrap();
     assert_eq!(s.list_imports(T).unwrap()[0].status, "CANCELLED");
-    assert!(s.repository_mut().active_facts("B2027").unwrap().is_empty());
+    assert!(s
+        .repository_mut()
+        .active_facts("AMOUNTS", "B2027")
+        .unwrap()
+        .is_empty());
     assert!(s.audit_verify(T).unwrap().intact);
 }
