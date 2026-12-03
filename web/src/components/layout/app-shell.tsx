@@ -6,9 +6,11 @@ import { CommandPalette } from '../command-palette';
 import { FilterBar } from './filter-bar';
 import { MobileTabbar } from './mobile-tabbar';
 import { Sidebar } from './sidebar';
+import { useFilterUrl } from './use-filter-url';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  useFilterUrl();
   return (
     <div className="flex min-h-dvh bg-bg text-text">
       <a

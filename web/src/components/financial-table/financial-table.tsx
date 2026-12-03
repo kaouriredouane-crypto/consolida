@@ -1,35 +1,42 @@
 import { ChevronRight } from 'lucide-react';
 import { useMemo, type KeyboardEvent } from 'react';
-import type { Figures } from '@/backend/generated/Figures';
-import type { PnlRow } from '@/backend/generated/PnlRow';
+import type { StatementFigures } from '@/backend/generated/StatementFigures';
+import type { StatementRow } from '@/backend/generated/StatementRow';
 import { Tooltip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/cn';
 import { formatAmount, formatBps, formatCents, type Unit } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 
-export type Column = 'budget' | 'actual' | 'variance' | 'variancePct' | 'prior' | 'landing';
-export const COLUMNS: Column[] = ['budget', 'actual', 'variance', 'variancePct', 'prior', 'landing'];
+export type Column = 'reference' | 'compare' | 'variance' | 'variancePct' | 'prior' | 'landing';
 
 interface FinancialTableProps {
-  rows: PnlRow[];
+  rows: StatementRow[];
   expanded: Set<string>;
   onToggle: (id: string) => void;
-  labelOf: (row: PnlRow) => string;
+  labelOf: (row: StatementRow) => string;
   unit: Unit;
   selected?: { rowId: string; column: Column } | null;
-  onSelect: (row: PnlRow, column: Column) => void;
+  onSelect: (row: StatementRow, column: Column) => void;
   caption: string;
+  /** Columns shown, with their header (version codes, N-1, landing). */
+  columns: { id: Column; label: string }[];
   footer?: React.ReactNode;
 }
 
-function cellText(f: Figures, column: Column, unit: Unit): string {
+function valueOf(f: StatementFigures, column: Column): number | null {
+  return column === 'variancePct' ? f.varianceBps : f[column];
+}
+
+function cellText(f: StatementFigures, column: Column, unit: Unit): string {
   switch (column) {
     case 'variancePct':
       return formatBps(f.varianceBps, { signed: true });
     case 'variance':
       return `${f.variance > 0 ? '+' : ''}${formatAmount(f.variance, unit)}`;
-    default:
-      return formatAmount(f[column], unit);
+    default: {
+      const v = f[column];
+      return v === null ? '—' : formatAmount(v, unit);
+    }
   }
 }
 
@@ -40,12 +47,12 @@ function cellText(f: Figures, column: Column, unit: Unit): string {
  * Totals come from the core; the table never computes them.
  */
 export function FinancialTable(props: FinancialTableProps) {
-  const { rows, expanded, onToggle, labelOf, unit, selected, onSelect, caption, footer } = props;
-  const { t, tc } = useCodeT();
+  const { rows, expanded, onToggle, labelOf, unit, selected, onSelect, caption, columns, footer } = props;
+  const { t } = useCodeT();
 
   const visible = useMemo(() => {
     const byId = new Map(rows.map((r) => [r.id, r]));
-    const isVisible = (row: PnlRow): boolean => {
+    const isVisible = (row: StatementRow): boolean => {
       if (!row.parentId) return true;
       const parent = byId.get(row.parentId);
       return Boolean(parent && expanded.has(parent.id) && isVisible(parent));
@@ -53,7 +60,7 @@ export function FinancialTable(props: FinancialTableProps) {
     return rows.filter(isVisible);
   }, [rows, expanded]);
 
-  const onKey = (e: KeyboardEvent, row: PnlRow, column: Column) => {
+  const onKey = (e: KeyboardEvent, row: StatementRow, column: Column) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       onSelect(row, column);
@@ -63,7 +70,7 @@ export function FinancialTable(props: FinancialTableProps) {
   return (
     <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card">
       <table
-        className="w-full min-w-[880px] border-separate border-spacing-0 text-body"
+        className="w-full min-w-[760px] border-separate border-spacing-0 text-body"
         data-testid="financial-table"
       >
         <caption className="sr-only">{caption}</caption>
@@ -75,13 +82,13 @@ export function FinancialTable(props: FinancialTableProps) {
             >
               {t('pnl.label')}
             </th>
-            {COLUMNS.map((c) => (
+            {columns.map((c) => (
               <th
-                key={c}
+                key={c.id}
                 scope="col"
                 className="caption-label border-b border-border px-4 py-3 text-end whitespace-nowrap text-text-3"
               >
-                {tc(`common.${c}`)}
+                {c.label}
               </th>
             ))}
           </tr>
@@ -143,7 +150,7 @@ export function FinancialTable(props: FinancialTableProps) {
                     </span>
                   </span>
                 </th>
-                {COLUMNS.map((c) => {
+                {columns.map(({ id: c }) => {
                   const isVar = c === 'variance' || c === 'variancePct';
                   const isSelected = selected?.rowId === row.id && selected.column === c;
                   const text = cellText(row.figures, c, unit);
@@ -168,12 +175,10 @@ export function FinancialTable(props: FinancialTableProps) {
                           : 'focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset',
                       )}
                     >
-                      {c === 'variancePct' ? (
+                      {c === 'variancePct' || valueOf(row.figures, c) === null ? (
                         text
                       ) : (
-                        <Tooltip
-                          content={`${formatCents(c === 'variance' ? row.figures.variance : row.figures[c])} MAD`}
-                        >
+                        <Tooltip content={`${formatCents(valueOf(row.figures, c) ?? 0)} MAD`}>
                           <span>{text}</span>
                         </Tooltip>
                       )}
@@ -187,7 +192,7 @@ export function FinancialTable(props: FinancialTableProps) {
         {footer ? (
           <tfoot>
             <tr>
-              <td colSpan={COLUMNS.length + 1} className="px-5 py-3">
+              <td colSpan={columns.length + 1} className="px-5 py-3">
                 {footer}
               </td>
             </tr>

@@ -1,34 +1,42 @@
 import { useCallback, useState } from 'react';
-import { useIsMobile } from '@/lib/use-media';
-import type { Summary } from '@/backend/generated/Summary';
+import type { SummaryReport } from '@/backend/generated/SummaryReport';
 import { WaterfallChart } from '@/components/charts/waterfall-chart';
 import { ChartFrame } from '@/components/ui/chart-frame';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import type { Lookup } from '@/demo/use-demo';
+import type { Labels } from '@/features/consolidation/use-consolidation';
 import { useCodeT } from '@/lib/i18n-helpers';
+import { useIsMobile } from '@/lib/use-media';
 
-type View = 'family' | 'entity';
+type View = 'line' | 'entity';
 
-/** Budget → actual bridge, by account family or by entity (D01, D03). */
-export function WaterfallCard({ summary, lookup }: { summary: Summary; lookup: Lookup }) {
+interface Props {
+  report: SummaryReport;
+  labels: Labels;
+  subtitle: string;
+  source: string;
+}
+
+/** Reference → compared bridge of the net result, by line or by entity (D01). */
+export function WaterfallCard({ report, labels, subtitle, source }: Props) {
   const compact = useIsMobile();
-  const { t, tc } = useCodeT();
-  const [view, setView] = useState<View>('family');
-  const steps = view === 'family' ? summary.waterfallByFamily : summary.waterfallByEntity;
+  const { t } = useCodeT();
+  const [view, setView] = useState<View>('line');
+  const steps = view === 'line' ? report.waterfallByLine : report.waterfallByEntity;
   const labelOf = useCallback(
     (code: string) => {
-      if (['BUDGET', 'ACTUAL', 'OTHERS', 'IC_DIFF'].includes(code)) return tc(`steps.${code}`);
-      if (view === 'entity') return lookup.entityShort(code);
-      return tc(`families.${code}`);
+      if (code === 'REFERENCE') return report.reference;
+      if (code === 'COMPARE') return report.compare;
+      if (code === 'OTHERS') return t('steps.OTHERS');
+      return view === 'entity' ? labels.entity(code) : labels.family(code);
     },
-    [tc, view, lookup],
+    [t, view, labels, report.reference, report.compare],
   );
   return (
     <ChartFrame
       titleId="waterfall-title"
-      title={t('summary.waterfallTitle')}
-      subtitle={t('summary.waterfallSubtitle')}
-      source={t('common.source')}
+      title={t('summary.waterfallTitleVersions', { reference: report.reference, compare: report.compare })}
+      subtitle={subtitle}
+      source={source}
       className="h-full scroll-mt-20"
       actions={
         <SegmentedControl<View>
@@ -37,13 +45,13 @@ export function WaterfallCard({ summary, lookup }: { summary: Summary; lookup: L
           onChange={setView}
           testId="waterfall-switch"
           options={[
-            { value: 'family', label: t('summary.byFamily') },
+            { value: 'line', label: t('summary.byFamily') },
             { value: 'entity', label: t('summary.byEntity') },
           ]}
         />
       }
     >
-      <div id="waterfall-chart">
+      <div id="waterfall-chart" data-testid="waterfall-chart">
         <WaterfallChart
           steps={steps}
           labelOf={labelOf}

@@ -1,71 +1,175 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Sparkles } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { DemoDataBanner } from '@/components/demo-data-banner';
-import { DemoGate } from '@/components/demo-gate';
+import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
-import { renderMessage } from '@/lib/messages';
+import { useComments } from '@/features/comments/use-comments';
+import { useWarningText } from '@/features/consolidation/coverage-panel';
+import { DashboardGate, type DashboardContext } from '@/features/dashboard/dashboard-gate';
+import { DrillNavigator, type DrillTarget } from '@/features/dashboard/drill-navigator';
+import { useFilterTexts } from '@/features/dashboard/filter-fields';
+import { EditableHeadline, useHeadlineText } from '@/features/dashboard/headline';
+import { useSourceText } from '@/features/dashboard/source-note';
+import { titleKey, usePnlStatement, useSummaryReport } from '@/features/dashboard/use-dashboard';
+import { useCodeT } from '@/lib/i18n-helpers';
+import { useFilters } from '@/stores/filters';
 import { KeyMessages } from './key-messages';
 import { KpiGrid } from './kpi-grid';
 import { SummarySkeleton } from './skeleton';
 import { TopVariances } from './top-variances';
 import { WaterfallCard } from './waterfall-card';
 
-/** D01 — Executive summary (DESIGN §7, screen 1; mobile screen 6). */
-export function SummaryPage() {
-  const { t } = useTranslation();
+/** Drill-down of the summary: it reads the statement once a figure is opened. */
+function SummaryDrill({
+  ctx,
+  target,
+  onClose,
+}: {
+  ctx: DashboardContext;
+  target: DrillTarget | null;
+  onClose: () => void;
+}) {
+  const { unit } = useFilters();
+  const statement = usePnlStatement(target ? ctx.request : null);
+  const data = statement.data;
+  if (!data || !target) return null;
+  // A line absent from the statement (no amount) falls back to the net result.
+  const rowId = data.rows.some((r) => r.id === target.rowId) ? target.rowId : 'S:NET_RESULT';
+  const prior =
+    data.prior && data.priorFrom && data.priorTo
+      ? { version: data.prior, from: data.priorFrom, to: data.priorTo }
+      : null;
   return (
-    <DemoGate skeleton={<SummarySkeleton />}>
-      {(data, lookup) => (
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-6">
-          <PageHeader
-            breadcrumb={[t('nav.groups.steering'), t('nav.home')]}
-            title={t('summary.title')}
-            subtitle={t('summary.subtitle')}
-            actions={
-              <Button variant="secondary" asChild>
-                <Link to="/pnl">
-                  {t('summary.openPnl')}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            }
+    <DrillNavigator
+      target={{ ...target, rowId }}
+      rows={data.rows}
+      request={ctx.request}
+      prior={prior}
+      labels={ctx.labels}
+      unit={unit}
+      onClose={onClose}
+    />
+  );
+}
+
+function SummaryView({ ctx }: { ctx: DashboardContext }) {
+  const { t } = useCodeT();
+  const { unit, mode } = useFilters();
+  const { request, labels } = ctx;
+  const report = useSummaryReport(request);
+  const comments = useComments(request.compare);
+  const data = report.data;
+  const headlineText = useHeadlineText(labels);
+  const texts = useFilterTexts(ctx.view, ctx.structure, ctx.resolved);
+  const source = useSourceText(data?.sources, labels.version);
+  const warningText = useWarningText();
+  const [target, setTarget] = useState<DrillTarget | null>(null);
+  const modeLabel = (
+    mode === 'consolidated' ? t('filters.consolidated') : t('filters.aggregated')
+  ).toLowerCase();
+  const scope = (measure: string, u: string = t(`units.${unit}`)) =>
+    t('common.scopeLine', {
+      measure,
+      unit: u,
+      period: texts.months,
+      scope: texts.perimeter,
+      mode: modeLabel,
+    });
+
+  return (
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-6">
+      <PageHeader
+        breadcrumb={[t('nav.groups.steering'), t('nav.home')]}
+        title={t('summary.title')}
+        subtitle={`${texts.perimeter} · ${modeLabel} · ${texts.period} · ${texts.versions}`}
+        actions={
+          <Button variant="secondary" asChild>
+            <Link to="/pnl" search={(s) => s}>
+              {t('summary.openPnl')}
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        }
+      />
+      {report.isError ? (
+        <ErrorState onRetry={() => void report.refetch()} />
+      ) : !data ? (
+        <SummarySkeleton bare />
+      ) : data.kpis.every((k) => k.reference === null && k.compare === null) ? (
+        <div className="rounded-md border border-border bg-surface shadow-card">
+          <EmptyState title={t('dashboard.empty.noDataTitle')} body={t('dashboard.empty.noDataBody')} />
+        </div>
+      ) : (
+        <>
+          <EditableHeadline
+            generated={headlineText(data.headline)}
+            titleKey={titleKey('summary', request)}
+            testId="headline"
           />
-          <DemoDataBanner />
-          <p
-            data-testid="headline"
-            className="flex items-start gap-3 rounded-md border border-border bg-surface px-5 py-4 text-h2 font-semibold text-balance text-text shadow-card"
-          >
-            <Sparkles className="mt-1 size-5 shrink-0 text-accent" aria-hidden="true" />
-            {renderMessage(t, data.summary.headline, lookup)}
+          {data.warnings.map((w, i) => (
+            <p
+              key={i}
+              role="status"
+              className="rounded-md bg-warning/10 px-3 py-2 text-small text-warning-text"
+            >
+              {warningText(w)}
+            </p>
+          ))}
+          {[false, true].map((mobile) => (
+            <KpiGrid
+              key={String(mobile)}
+              mobile={mobile}
+              kpis={data.kpis}
+              reference={data.reference}
+              labels={labels}
+              settings={ctx.view.settings}
+              onDetails={(kpi) => setTarget({ rowId: kpi.line, column: 'compare' })}
+            />
+          ))}
+          <p className="-mt-3 text-caption text-text-3" data-testid="summary-source">
+            {source}
           </p>
-          <KpiGrid kpis={data.summary.kpis} />
-          <KpiGrid kpis={data.summary.kpis} mobile />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="lg:col-span-7" id="waterfall">
-              <WaterfallCard summary={data.summary} lookup={lookup} />
+              <WaterfallCard
+                report={data}
+                labels={labels}
+                subtitle={scope(t('summary.bridgeMeasure'), t('units.MAD'))}
+                source={source}
+              />
             </div>
             <div className="lg:col-span-5">
-              <KeyMessages messages={data.summary.keyMessages} lookup={lookup} />
+              <KeyMessages comments={comments.data ?? []} labels={labels} />
             </div>
           </div>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <TopVariances
-              title={t('summary.topUnfavorable')}
-              items={data.summary.topUnfavorable}
-              lookup={lookup}
-              testId="top-unfavorable"
-            />
-            <TopVariances
-              title={t('summary.topFavorable')}
-              items={data.summary.topFavorable}
-              lookup={lookup}
-              testId="top-favorable"
-            />
+            {(['unfavorable', 'favorable'] as const).map((side) => (
+              <TopVariances
+                key={side}
+                title={t(side === 'unfavorable' ? 'summary.topUnfavorable' : 'summary.topFavorable')}
+                subtitle={scope(t('summary.topMeasure'))}
+                source={source}
+                items={side === 'unfavorable' ? data.topUnfavorable : data.topFavorable}
+                reference={data.reference}
+                labels={labels}
+                unit={unit}
+                testId={`top-${side}`}
+                onOpen={(item) =>
+                  setTarget({ rowId: `A:${item.account}:E:${item.entity}`, column: 'compare' })
+                }
+              />
+            ))}
           </div>
-        </div>
+          <SummaryDrill ctx={ctx} target={target} onClose={() => setTarget(null)} />
+        </>
       )}
-    </DemoGate>
+    </div>
   );
+}
+
+/** D01 — Executive summary (DESIGN §7, screen 1; mobile screen 6). */
+export function SummaryPage() {
+  return <DashboardGate skeleton={<SummarySkeleton />}>{(ctx) => <SummaryView ctx={ctx} />}</DashboardGate>;
 }

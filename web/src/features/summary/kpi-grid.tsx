@@ -1,36 +1,54 @@
-import { useNavigate } from '@tanstack/react-router';
-import type { Kpi } from '@/backend/generated/Kpi';
+import type { KpiCard as Kpi } from '@/backend/generated/KpiCard';
+import type { ProjectSettings } from '@/backend/generated/ProjectSettings';
 import { KpiCard } from '@/components/ui/kpi-card';
-import { formatBps, formatCents, formatCompact, formatPoints, formatUnits } from '@/lib/format';
+import type { Labels } from '@/features/consolidation/use-consolidation';
+import { formatBps, formatCents, formatCompact, formatMoney, formatPoints } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 
-/** Whole MAD → compact display on integers (`30,7 M MAD`). */
-function compactUnits(units: number): string {
-  return formatCompact(units * 100);
-}
-
-export function formatKpiValue(kpi: Kpi, value: number): string {
+export function formatKpiValue(kpi: Kpi, value: number | null): string {
+  if (value === null) return '—';
   switch (kpi.unit) {
     case 'PERCENT':
       return formatBps(value);
-    case 'MONEY_PER_STUDENT':
-      return formatUnits(value);
+    case 'MONEY_PER_UNIT':
+      return formatMoney(value);
     default:
-      return compactUnits(value);
+      return formatCompact(value);
   }
 }
 
 function formatKpiVariance(kpi: Kpi): string {
+  if (kpi.variance === null) return '—';
   if (kpi.unit === 'PERCENT') return formatPoints(kpi.variance);
-  const sign = kpi.variance > 0 ? '+' : kpi.variance < 0 ? '\u2212' : '';
+  const sign = kpi.variance > 0 ? '+' : kpi.variance < 0 ? '−' : '';
   const abs = Math.abs(kpi.variance);
-  return `${sign}${kpi.unit === 'MONEY_PER_STUDENT' ? formatUnits(abs) : compactUnits(abs)}`;
+  return `${sign}${kpi.unit === 'MONEY_PER_UNIT' ? formatMoney(abs) : formatCompact(abs)}`;
+}
+
+interface Props {
+  kpis: Kpi[];
+  reference: string;
+  labels: Labels;
+  settings: ProjectSettings;
+  onDetails: (kpi: Kpi) => void;
+  mobile?: boolean;
 }
 
 /** The 6 key indicators of the executive summary (EX-D01). */
-export function KpiGrid({ kpis, mobile = false }: { kpis: Kpi[]; mobile?: boolean }) {
-  const { tc } = useCodeT();
-  const navigate = useNavigate();
+export function KpiGrid({ kpis, reference, labels, settings, onDetails, mobile = false }: Props) {
+  const { tc, i18n } = useCodeT();
+  const en = i18n.language === 'en';
+  const driverLabel = (code: string | null) => {
+    const d = settings.drivers.find((x) => x.code === code);
+    return d ? (en ? d.labelEn : d.labelFr) : (code ?? '');
+  };
+  const labelOf = (kpi: Kpi) =>
+    kpi.code === 'PER_UNIT'
+      ? tc('kpis.PER_UNIT', {
+          account: labels.account(kpi.account ?? '').replace(/^[^·]*·\s*/, ''),
+          driver: driverLabel(kpi.driver).toLowerCase(),
+        })
+      : tc(`kpis.${kpi.code}`);
   return (
     <div
       className={
@@ -44,17 +62,18 @@ export function KpiGrid({ kpis, mobile = false }: { kpis: Kpi[]; mobile?: boolea
         <KpiCard
           key={kpi.code}
           className={mobile ? 'w-[78%] shrink-0 snap-start' : ''}
-          label={tc(`kpis.${kpi.code}`)}
-          value={formatKpiValue(kpi, kpi.actual)}
-          exact={kpi.unit === 'MONEY' ? `${formatCents(kpi.actual * 100)} MAD` : undefined}
+          label={labelOf(kpi)}
+          value={formatKpiValue(kpi, kpi.compare)}
+          exact={kpi.unit === 'MONEY' && kpi.compare !== null ? `${formatCents(kpi.compare)} MAD` : undefined}
           variance={formatKpiVariance(kpi)}
           variancePct={kpi.unit === 'PERCENT' ? undefined : formatBps(kpi.varianceBps, { signed: true })}
           favorable={kpi.favorable}
-          up={kpi.variance >= 0}
-          budget={formatKpiValue(kpi, kpi.budget)}
-          sparkActual={kpi.sparkActual}
-          sparkBudget={kpi.sparkBudget}
-          onDetails={kpi.unit === 'MONEY' ? () => void navigate({ to: '/pnl' }) : undefined}
+          up={(kpi.variance ?? 0) >= 0}
+          budget={formatKpiValue(kpi, kpi.reference)}
+          referenceLabel={reference}
+          sparkActual={kpi.sparkCompare}
+          sparkBudget={kpi.sparkReference}
+          onDetails={() => onDetails(kpi)}
         />
       ))}
     </div>

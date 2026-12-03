@@ -65,7 +65,26 @@
     "before": "Avant",
     "after": "Après",
     "unit": "Unité",
-    "search": "Rechercher ou aller à…"
+    "search": "Rechercher ou aller à…",
+    "periodKind": "Période analysée",
+    "periods": {
+      "MONTH": "Mois",
+      "YTD": "Cumul",
+      "YEAR": "Exercice",
+      "CUSTOM": "Libre"
+    },
+    "from": "Premier mois",
+    "month": "Mois",
+    "until": "Jusqu'au mois de",
+    "monthHelp": "Par défaut : le dernier mois avec du réalisé.",
+    "compare": "Version analysée",
+    "reference": "Comparée à",
+    "prior": "Année précédente (N-1)",
+    "priorHelp": "Réalisé de l'exercice précédent, sur les mêmes mois.",
+    "none": "Aucune",
+    "versionsText": "{{compare}} vs {{reference}}",
+    "all": "Tous les filtres",
+    "reset": "Revenir aux choix par défaut"
   },
   "units": {
     "MAD": "MAD",
@@ -161,7 +180,12 @@
     "REVENUE_PER_STUDENT": "CA scolarité par étudiant",
     "BED_OCCUPANCY": "Taux d'occupation des lits",
     "vsBudget": "vs budget {{value}}",
-    "trend": "12 mois : réalisé (trait plein) et budget (pointillés)"
+    "trend": "12 mois : réalisé (trait plein) et budget (pointillés)",
+    "EBITDA_MARGIN": "Marge d'EBITDA",
+    "PAYROLL_RATIO": "Masse salariale / CA",
+    "PER_UNIT": "{{account}} par {{driver}}",
+    "vsReference": "vs {{version}} {{value}}",
+    "trendVersions": "Exercice : version analysée (trait plein) et référence (pointillés)"
   },
   "summary": {
     "title": "Synthèse pour la direction",
@@ -179,7 +203,12 @@
     "topUnfavorable": "Écarts défavorables les plus significatifs",
     "topFavorable": "Écarts favorables les plus significatifs",
     "topSubtitle": "Top 5 poste × entité, k MAD, cumul à fin mars 2027",
-    "openPnl": "Ouvrir le compte de résultat"
+    "openPnl": "Ouvrir le compte de résultat",
+    "waterfallTitleVersions": "Du résultat net {{reference}} au résultat net {{compare}}",
+    "bridgeMeasure": "Résultat net, effet de chaque ligne",
+    "topMeasure": "Écarts poste × entité",
+    "topEmpty": "Aucun écart dans ce sens sur la période.",
+    "keyMessagesEmpty": "Aucun message clé : marquez un commentaire « message clé » dans l'analyse des écarts."
   },
   "messages": {
     "medicineStudents": "{{bu}} : {{students}} étudiants au-delà du budget, soit {{amount}} de frais de scolarité supplémentaires",
@@ -200,7 +229,9 @@
     "icHint": "Visible en consolidation : jamais absorbé en silence",
     "modeHint": "Agrégation : somme simple. Consolidation : flux internes éliminés.",
     "clickHint": "Cliquez sur un montant pour remonter jusqu'à sa source",
-    "table": "Compte de résultat"
+    "table": "Compte de résultat",
+    "measure": "Soldes intermédiaires de gestion",
+    "priorColumn": "N-1 ({{version}})"
   },
   "drill": {
     "title": "Remontée jusqu'à la source",
@@ -214,7 +245,11 @@
     "comments": "Commentaires",
     "noComment": "Aucun commentaire sur cette cellule.",
     "addComment": "Commenter",
-    "back": "Retour"
+    "back": "Retour",
+    "version": "Version lue",
+    "below": "Détail du niveau inférieur",
+    "lines": "Lignes sources",
+    "balanceHint": "Un solde additionne plusieurs lignes : choisissez-en une ci-dessus pour voir ses lignes importées."
   },
   "import": {
     "title": "Import des données",
@@ -1582,7 +1617,8 @@
       "partner": "partenaire {{entity}}",
       "key": "clé {{key}}",
       "source": "Lot n° {{batch}}, ligne {{row}}",
-      "fx": "taux {{pair}} {{rate}} ({{type}}, {{period}})"
+      "fx": "taux {{pair}} {{rate}} ({{type}}, {{period}})",
+      "batch": "{{file}} · importé par {{user}} le {{date}}"
     },
     "errors": {
       "version": "Version inconnue.",
@@ -1767,6 +1803,64 @@
       "empty": "Le commentaire est vide.",
       "tooLong": "2 000 caractères au plus.",
       "replyOnly": "La direction répond aux commentaires existants."
+    }
+  },
+  "dashboard": {
+    "summary": {
+      "headline": {
+        "above": "Le résultat net dépasse la version {{reference}} de {{variance}} ({{pct}})",
+        "below": "Le résultat net est inférieur à la version {{reference}} de {{variance}} ({{pct}})",
+        "inLine": "Le résultat net est conforme à la version {{reference}}",
+        "aboveDriver": "Le résultat net dépasse la version {{reference}} de {{variance}} ({{pct}}), porté par « {{driver}} »",
+        "belowDriver": "Le résultat net est inférieur à la version {{reference}} de {{variance}} ({{pct}}), pénalisé par « {{driver}} »",
+        "inLineDriver": "Le résultat net est conforme à la version {{reference}}",
+        "aboveDriverEntity": "Le résultat net dépasse la version {{reference}} de {{variance}} ({{pct}}), porté par « {{driver}} » chez {{entity}}",
+        "belowDriverEntity": "Le résultat net est inférieur à la version {{reference}} de {{variance}} ({{pct}}), pénalisé par « {{driver}} » chez {{entity}}",
+        "inLineDriverEntity": "Le résultat net est conforme à la version {{reference}}"
+      }
+    },
+    "pnl": {
+      "headline": {
+        "above": "Le résultat net atteint {{result}}, {{variance}} au-dessus de la version {{reference}} ({{pct}})",
+        "below": "Le résultat net atteint {{result}}, {{variance}} en dessous de la version {{reference}} ({{pct}})",
+        "inLine": "Le résultat net atteint {{result}}, conforme à la version {{reference}}",
+        "aboveDriver": "Le résultat net atteint {{result}}, {{variance}} au-dessus de la version {{reference}} ({{pct}}), grâce à « {{driver}} »",
+        "belowDriver": "Le résultat net atteint {{result}}, {{variance}} en dessous de la version {{reference}} ({{pct}}), du fait de « {{driver}} »",
+        "inLineDriver": "Le résultat net atteint {{result}}, conforme à la version {{reference}}"
+      }
+    },
+    "title": {
+      "label": "Titre de la page",
+      "edit": "Modifier le titre",
+      "save": "Enregistrer",
+      "restore": "Revenir au titre généré",
+      "generated": "Titre généré à partir des chiffres",
+      "editedBy": "Titre modifié par {{name}}",
+      "saved": "Titre enregistré et journalisé.",
+      "restored": "Titre généré rétabli."
+    },
+    "errors": {
+      "titleEmpty": "Le titre est vide.",
+      "titleLength": "90 caractères au plus.",
+      "titleKey": "Page inconnue pour ce titre."
+    },
+    "source": {
+      "prefix": "Source : Consolida, ",
+      "versionsOne": "version {{versions}}",
+      "versionsMany": "versions {{versions}}",
+      "and": " et ",
+      "batch": "lot n° {{batch}}",
+      "batches": "lots n° {{first}} à {{last}}",
+      "noBatch": "aucun lot importé",
+      "extracted": "extraction du {{date}}"
+    },
+    "empty": {
+      "title": "Pas encore de tableau de bord",
+      "body": "Créez au moins une entité et deux versions (un budget et un réalisé), puis importez leurs montants.",
+      "sameTitle": "Choisissez deux versions différentes",
+      "sameBody": "La version analysée et sa référence doivent être différentes : ouvrez « Tous les filtres ».",
+      "noDataTitle": "Aucun montant sur cette période",
+      "noDataBody": "Changez de période ou de périmètre, ou importez les montants des versions choisies."
     }
   }
 }

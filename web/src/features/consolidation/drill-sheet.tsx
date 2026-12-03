@@ -1,5 +1,6 @@
 import { FileSpreadsheet } from 'lucide-react';
 import type { DrillLine } from '@/backend/generated/DrillLine';
+import type { ImportBatch } from '@/backend/generated/ImportBatch';
 import type { Origin } from '@/backend/generated/Origin';
 import { ErrorState } from '@/components/ui/error-state';
 import { SidePanel } from '@/components/ui/side-panel';
@@ -18,7 +19,18 @@ const originTone: Record<Origin, Tone> = {
   ALLOCATED_OUT: 'positive',
 };
 
-function Line({ line, labels, unit }: { line: DrillLine; labels: Labels; unit: Unit }) {
+export function Line({
+  line,
+  labels,
+  unit,
+  batch,
+}: {
+  line: DrillLine;
+  labels: Labels;
+  unit: Unit;
+  /** The import batch of the line, for its file, author and date. */
+  batch?: ImportBatch | undefined;
+}) {
   const { t, tc, locale } = useCodeT();
   return (
     <li
@@ -56,6 +68,15 @@ function Line({ line, labels, unit }: { line: DrillLine; labels: Labels; unit: U
                 period: formatPeriod(line.fx.period, locale, 'short'),
               })}`
             : ''}
+        </p>
+      ) : null}
+      {batch ? (
+        <p className="mt-0.5 truncate text-caption text-text-3" data-testid="drill-batch">
+          {t('consolidation.drill.batch', {
+            file: batch.sheet ? `${batch.fileName} · ${batch.sheet}` : batch.fileName,
+            user: batch.createdBy,
+            date: new Date(batch.createdAt).toLocaleDateString(locale),
+          })}
         </p>
       ) : null}
     </li>

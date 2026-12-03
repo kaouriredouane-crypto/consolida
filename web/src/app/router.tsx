@@ -32,6 +32,7 @@ import { SettingsLayout } from '@/features/settings/settings-layout';
 import { StructurePage } from '@/features/structure/structure-page';
 import { StyleguidePage } from '@/features/styleguide/styleguide-page';
 import { SummaryPage } from '@/features/summary/summary-page';
+import { fromSearch, useFilters } from '@/stores/filters';
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -81,6 +82,10 @@ export const router = createRouter({
   history: createHashHistory(),
   scrollRestoration: true,
 });
+
+// The common filters start from the address (EX-D00: a shared link
+// reopens the same view).
+useFilters.setState(fromSearch(router.state.location.search as Record<string, unknown>));
 
 declare module '@tanstack/react-router' {
   interface Register {

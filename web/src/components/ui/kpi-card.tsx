@@ -13,8 +13,10 @@ interface KpiCardProps {
   favorable: boolean;
   up: boolean;
   budget: string;
-  sparkActual: number[];
-  sparkBudget: number[];
+  sparkActual: (number | null)[];
+  sparkBudget: (number | null)[];
+  /** Code of the reference version; « budget » when not given. */
+  referenceLabel?: string | undefined;
   onDetails?: (() => void) | undefined;
   className?: string | undefined;
 }
@@ -38,6 +40,7 @@ export function KpiCard(props: KpiCardProps) {
     sparkBudget,
     onDetails,
     className,
+    referenceLabel,
   } = props;
   return (
     <article
@@ -56,15 +59,24 @@ export function KpiCard(props: KpiCardProps) {
           {variance}
           {variancePct ? <span className="font-medium opacity-80">· {variancePct}</span> : null}
         </VarianceChip>
-        <span className="text-caption text-text-3 tabular">{t('kpis.vsBudget', { value: budget })}</span>
+        <span className="text-caption text-text-3 tabular">
+          {referenceLabel
+            ? t('kpis.vsReference', { version: referenceLabel, value: budget })
+            : t('kpis.vsBudget', { value: budget })}
+        </span>
       </div>
       <div className="mt-3 mb-1">
-        <Sparkline actual={sparkActual} budget={sparkBudget} label={`${label} — ${t('kpis.trend')}`} />
+        <Sparkline
+          actual={sparkActual}
+          budget={sparkBudget}
+          label={`${label} — ${t(referenceLabel ? 'kpis.trendVersions' : 'kpis.trend')}`}
+        />
       </div>
       {onDetails ? (
         <button
           type="button"
           onClick={onDetails}
+          data-testid="kpi-details"
           className="mt-auto inline-flex pt-2 items-center gap-1 self-start rounded-sm text-small font-medium text-accent hover:underline"
         >
           {t('common.details')}

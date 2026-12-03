@@ -1,68 +1,112 @@
-import type { VarianceItem } from '@/backend/generated/VarianceItem';
+import { ChevronRight } from 'lucide-react';
+import type { TopVariance } from '@/backend/generated/TopVariance';
 import { Amount } from '@/components/ui/amount';
-import { VarianceText } from '@/components/ui/variance';
-import type { Lookup } from '@/demo/use-demo';
-import { formatAmount, formatBps } from '@/lib/format';
-import { useCodeT } from '@/lib/i18n-helpers';
 import { ChartFrame } from '@/components/ui/chart-frame';
+import { VarianceText } from '@/components/ui/variance';
+import type { Labels } from '@/features/consolidation/use-consolidation';
+import { formatAmount, formatBps, type Unit } from '@/lib/format';
+import { useCodeT } from '@/lib/i18n-helpers';
 
-interface TopVariancesProps {
+interface Props {
   title: string;
-  items: VarianceItem[];
-  lookup: Lookup;
+  subtitle: string;
+  source: string;
+  items: TopVariance[];
+  reference: string;
+  labels: Labels;
+  unit: Unit;
   testId: string;
+  onOpen: (item: TopVariance) => void;
 }
 
 /** Top 5 variances, account × entity (EX-D01), sorted by |variance|. */
-export function TopVariances({ title, items, lookup, testId }: TopVariancesProps) {
-  const { t, tc } = useCodeT();
+export function TopVariances({
+  title,
+  subtitle,
+  source,
+  items,
+  reference,
+  labels,
+  unit,
+  testId,
+  onOpen,
+}: Props) {
+  const { t } = useCodeT();
   return (
-    <ChartFrame title={title} subtitle={t('summary.topSubtitle')} source={t('common.source')}>
-      <table className="w-full text-body" data-testid={testId}>
-        <thead>
-          <tr className="border-b border-border text-text-3">
-            <th scope="col" className="caption-label py-2 text-start">
-              {t('common.account')}
-            </th>
-            <th scope="col" className="caption-label hidden py-2 text-end sm:table-cell">
-              {t('common.budget')}
-            </th>
-            <th scope="col" className="caption-label py-2 text-end">
-              {t('common.variance')}
-            </th>
-            <th scope="col" className="caption-label py-2 text-end">
-              {t('common.variancePct')}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr
-              key={`${item.accountCode}-${item.entityCode}`}
-              className="border-b border-border last:border-0"
-            >
-              <th scope="row" className="py-2.5 pe-3 text-start font-normal">
-                <span className="block truncate text-text">{tc(`accounts.${item.accountCode}`)}</span>
-                <span className="block text-caption text-text-3">{lookup.entityShort(item.entityCode)}</span>
+    <ChartFrame title={title} subtitle={subtitle} source={source}>
+      {items.length === 0 ? (
+        <p className="py-6 text-center text-small text-text-2" data-testid={`${testId}-empty`}>
+          {t('summary.topEmpty')}
+        </p>
+      ) : (
+        <table className="w-full text-body" data-testid={testId}>
+          <thead>
+            <tr className="border-b border-border text-text-3">
+              <th scope="col" className="caption-label py-2 text-start">
+                {t('common.account')}
               </th>
-              <td className="hidden py-2.5 text-end text-text-2 sm:table-cell">
-                <Amount cents={item.figures.budget} unit="kMAD" />
-              </td>
-              <td className="py-2.5 text-end font-medium">
-                <VarianceText favorable={item.figures.favorable}>
-                  {item.figures.variance > 0 ? '+' : ''}
-                  {formatAmount(item.figures.variance, 'kMAD')}
-                </VarianceText>
-              </td>
-              <td className="py-2.5 text-end">
-                <VarianceText favorable={item.figures.favorable}>
-                  {formatBps(item.figures.varianceBps, { signed: true })}
-                </VarianceText>
-              </td>
+              <th scope="col" className="caption-label hidden py-2 text-end sm:table-cell">
+                {reference}
+              </th>
+              <th scope="col" className="caption-label py-2 text-end">
+                {t('common.variance')}
+              </th>
+              <th scope="col" className="caption-label py-2 text-end">
+                {t('common.variancePct')}
+              </th>
+              <th scope="col" className="w-6">
+                <span className="sr-only">{t('common.details')}</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr
+                key={`${item.account}-${item.entity}`}
+                className="group cursor-pointer border-b border-border last:border-0 hover:bg-surface-2"
+                onClick={() => onOpen(item)}
+              >
+                <th scope="row" className="py-2.5 pe-3 text-start font-normal">
+                  <button
+                    type="button"
+                    className="line-clamp-2 block w-full text-start text-text focus-visible:outline-2 focus-visible:outline-accent"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpen(item);
+                    }}
+                    data-testid={`${testId}-row`}
+                  >
+                    {labels.account(item.account)}
+                  </button>
+                  <span className="block truncate text-caption text-text-3">
+                    {labels.entity(item.entity)}
+                  </span>
+                </th>
+                <td className="hidden py-2.5 text-end text-text-2 sm:table-cell">
+                  <Amount cents={item.reference} unit={unit} />
+                </td>
+                <td className="py-2.5 text-end font-medium whitespace-nowrap">
+                  <VarianceText favorable={item.favorable}>
+                    {item.variance > 0 ? '+' : ''}
+                    {formatAmount(item.variance, unit)}
+                  </VarianceText>
+                </td>
+                <td className="py-2.5 text-end whitespace-nowrap">
+                  <VarianceText favorable={item.favorable}>
+                    {formatBps(item.varianceBps, { signed: true })}
+                  </VarianceText>
+                </td>
+                <td className="py-2.5 text-end">
+                  <ChevronRight
+                    className="ms-auto size-4 text-text-3 group-hover:text-text"
+                    aria-hidden="true"
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </ChartFrame>
   );
 }
