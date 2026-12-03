@@ -100,7 +100,7 @@ impl ProjectService {
         })
     }
 
-    fn write(&mut self, record: &SettingRecord) -> ServiceResult<()> {
+    pub(super) fn write(&mut self, record: &SettingRecord) -> ServiceResult<()> {
         let json = match record {
             SettingRecord::Account(x) => serde_json::to_string(x),
             SettingRecord::MappingRule(x) => serde_json::to_string(x),
@@ -371,7 +371,7 @@ impl ProjectService {
     }
 }
 
-fn err_internal(e: &serde_json::Error) -> crate::error::AppError {
+pub(super) fn err_internal(e: &serde_json::Error) -> crate::error::AppError {
     crate::error::AppError::new("INTERNAL", "errors.internal", Some(e.to_string()))
 }
 

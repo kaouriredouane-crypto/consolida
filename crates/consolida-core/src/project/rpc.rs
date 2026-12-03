@@ -9,11 +9,13 @@ use super::demo_project;
 use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
-    CommitRequest, NewProject, NewUser, ProjectService, ProjectState, ProjectStatus, StageRequest, UserUpdate,
+    CommitRequest, NewProject, NewUser, ProjectService, ProjectState, ProjectStatus, SaveProfileRequest,
+    StageRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
 use crate::error::AppError;
+use crate::import::table::{TableConfig, TableKind};
 use crate::import::ImportConfig;
 use crate::security::crypto::KdfParams;
 use crate::security::password;
@@ -97,6 +99,16 @@ pub enum Request {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
         id: i64,
     },
+    ListImportProfiles,
+    SaveImportProfile(SaveProfileRequest),
+    DeleteImportProfile {
+        name: String,
+    },
+    AnalyzeTable {
+        kind: TableKind,
+    },
+    CheckTable(TableConfig),
+    CommitTable(TableConfig),
 }
 
 /// Host-specific services (the desktop provides files; the browser keeps
@@ -235,6 +247,14 @@ impl Workspace {
             Request::ListImports => to_value(self.service()?.list_imports(now_ms)?),
             Request::ImportDetail { id } => to_value(self.service()?.import_detail(id, now_ms)?),
             Request::CancelImport { id } => to_value(self.service()?.cancel_import(id, now_ms)?),
+            Request::ListImportProfiles => to_value(self.service()?.list_import_profiles(now_ms)?),
+            Request::SaveImportProfile(r) => to_value(self.service()?.save_import_profile(r, now_ms)?),
+            Request::DeleteImportProfile { name } => {
+                to_value(self.service()?.delete_import_profile(&name, now_ms)?)
+            }
+            Request::AnalyzeTable { kind } => to_value(self.service()?.analyze_table(kind, now_ms)?),
+            Request::CheckTable(c) => to_value(self.service()?.check_table(&c, now_ms)?),
+            Request::CommitTable(c) => to_value(self.service()?.commit_table(&c, now_ms)?),
         }
     }
 

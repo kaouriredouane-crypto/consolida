@@ -218,7 +218,8 @@
     "tabs": {
       "label": "Vue de l'import",
       "wizard": "Nouvel import",
-      "history": "Historique"
+      "history": "Historique",
+      "profiles": "Profils"
     },
     "steps": {
       "1": "Fichier",
@@ -393,7 +394,8 @@
       "doneTitle": "Import terminé : lot n° {{id}}",
       "doneBody": "{{facts}} montants écrits pour un total de {{total}} ; {{replaced}} montants antérieurs remplacés.",
       "history": "Voir l'historique",
-      "again": "Nouvel import"
+      "again": "Nouvel import",
+      "doneBodyDrivers": "{{facts}} quantités écrites, {{replaced}} remplacées. Le lot est annulable depuis l'historique."
     },
     "history": {
       "cols": {
@@ -428,7 +430,9 @@
       "cancelTitle": "Annuler le lot n° {{id}} ?",
       "cancelBody": "Les {{facts}} montants importés depuis « {{file}} » seront retirés, et les montants qu'ils avaient remplacés seront rétablis. L'opération est journalisée.",
       "cancelConfirm": "Annuler le lot",
-      "cancelled": "Lot n° {{id}} annulé (annulation journalisée)."
+      "cancelled": "Lot n° {{id}} annulé (annulation journalisée).",
+      "recordsShort": "lignes",
+      "tableNote": "Import de référentiel : les données sont dans leur page (taux, structure) et s'y corrigent."
     },
     "config": {
       "zone": "Zone de données incorrecte : vérifiez les lignes d'en-tête, de début et de fin.",
@@ -455,7 +459,8 @@
       "nothing": "Aucun montant à importer.",
       "alreadyCancelled": "Ce lot est déjà annulé.",
       "locked": "La version est verrouillée : le lot ne peut plus être annulé.",
-      "replacedLater": "Un lot ultérieur a remplacé une partie de ce lot : annulez d'abord ce lot ultérieur."
+      "replacedLater": "Un lot ultérieur a remplacé une partie de ce lot : annulez d'abord ce lot ultérieur.",
+      "notCancellable": "Un import de référentiel ne s'annule pas : corrigez les données dans leur page."
     },
     "issues": {
       "noEntity": "Entité absente",
@@ -479,7 +484,172 @@
       "duplicate": "Doublon (même poste, BU et mois)",
       "lockedVersion": "Version verrouillée",
       "outOfScope": "Hors de votre périmètre",
-      "totalMismatch": "Total du fichier différent du total importé"
+      "totalMismatch": "Total du fichier différent du total importé",
+      "unknownDriver": "Inducteur inconnu"
+    },
+    "kinds": {
+      "label": "Que voulez-vous importer ?",
+      "AMOUNTS": {
+        "title": "Montants",
+        "short": "Budget, réalisé, atterrissage",
+        "hint": "Montants par poste et par mois."
+      },
+      "DRIVERS": {
+        "title": "Inducteurs",
+        "short": "Effectifs, heures, lits…",
+        "hint": "Quantités d'activité par inducteur et par mois."
+      },
+      "RATES": {
+        "title": "Taux de change",
+        "short": "Devise, mois, type, taux",
+        "hint": "Une ligne par taux : devise, période (avec l'année), type (moyen, clôture, budget) et taux. La devise cible est par défaut celle du holding."
+      },
+      "ENTITIES": {
+        "title": "Entités",
+        "short": "Sociétés du groupe",
+        "hint": "Une ligne par entité. Une entité existante est mise à jour ; les colonnes absentes gardent leur valeur."
+      },
+      "BUS": {
+        "title": "Business units",
+        "short": "BU de chaque entité",
+        "hint": "Une ligne par BU, rattachée à une entité existante. Une BU existante est mise à jour."
+      }
+    },
+    "driverFields": {
+      "ACCOUNT_CODE": "Code de l'inducteur",
+      "ACCOUNT_LABEL": "Libellé de l'inducteur",
+      "AMOUNT": "Quantité",
+      "ACCOUNT_COLUMN": "Quantité d'un inducteur (en-tête)"
+    },
+    "drivers": {
+      "driver": "Inducteur",
+      "quantity": "Quantité",
+      "title": "Reconnaissance des inducteurs",
+      "subtitle": "Chaque ligne est rattachée à un inducteur des référentiels par son code ou son libellé. Un effectif (dernière valeur ou moyenne) donné pour un trimestre vaut pour chacun de ses mois ; une quantité cumulée (heures, admissions) est répartie à parts égales.",
+      "allKnown": "Tous les inducteurs du fichier sont reconnus.",
+      "unknown": "Inducteurs inconnus : {{count}}. Corrigez le fichier ou créez-les dans les référentiels, puis recommencez.",
+      "manage": "Ouvrir Référentiels › Inducteurs",
+      "maybe": "Peut-être :"
+    },
+    "profiles": {
+      "saveLegend": "Profil d'import",
+      "save": "Enregistrer ces réglages comme profil",
+      "saveHint": "Un prochain fichier avec le même en-tête sera reconnu et pré-réglé (zone, colonnes, contexte).",
+      "name": "Nom du profil",
+      "namePlaceholder": "ex. Budget mensuel UA",
+      "recognised": "Profil « {{name}} » reconnu : ses réglages sont appliqués aux étapes 2 à 5.",
+      "drop": "Ne pas l'utiliser",
+      "emptyTitle": "Aucun profil",
+      "emptyBody": "Enregistrez un profil à la dernière étape d'un import : il sera proposé pour les fichiers de même structure.",
+      "summary": "{{columns}} colonnes utilisées · exercice dès {{start}} · entité : {{entity}} · version : {{version}}",
+      "fromFile": "lue dans le fichier",
+      "delete": "Supprimer le profil {{name}}",
+      "deleteTitle": "Supprimer le profil « {{name}} » ?",
+      "deleteBody": "Les imports déjà faits ne changent pas. Les prochains fichiers ne seront plus pré-réglés.",
+      "deleteConfirm": "Supprimer",
+      "deleted": "Profil « {{name}} » supprimé.",
+      "noHeader": "L'en-tête du fichier est trop court pour reconnaître un profil.",
+      "tooMany": "Trop de profils : supprimez-en avant d'en créer un autre."
+    },
+    "tableFields": {
+      "CODE": "Code",
+      "NAME": "Nom ou libellé",
+      "SECTOR": "Secteur",
+      "CURRENCY": "Devise",
+      "FY_START": "Début d'exercice (mois)",
+      "OWNERSHIP": "Détention (%)",
+      "ENTITY": "Entité",
+      "BUDGET_TYPE": "Type de budget",
+      "ROLE": "Rôle",
+      "OWNER": "Responsable",
+      "FROM": "Devise",
+      "TO": "Devise cible",
+      "PERIOD": "Période",
+      "RATE_TYPE": "Type de taux",
+      "RATE": "Taux"
+    },
+    "table": {
+      "headerRow": "Ligne d'en-tête",
+      "rowsRead": "Lignes lues",
+      "created": "Créations",
+      "updated": "Mises à jour",
+      "errors": "Lignes refusées",
+      "blocking": "Des lignes sont refusées : corrigez le fichier ou les colonnes. Rien n'est importé tant qu'une ligne est refusée.",
+      "ready": "Toutes les lignes sont valides.",
+      "record": "Enregistrement",
+      "result": "Résultat",
+      "column": "colonne {{column}}",
+      "CREATE": "Création",
+      "UPDATE": "Mise à jour",
+      "doneTitle": "Import terminé",
+      "doneBody": "{{created}} créations et {{updated}} mises à jour, enregistrées et journalisées.",
+      "stepColumns": "Colonnes et contrôles",
+      "readOnly": "Votre rôle ne permet pas de modifier les référentiels.",
+      "columnsTitle": "Colonnes et contrôles",
+      "commit": "Importer {{count}} lignes",
+      "periodNoYear": "Période sans année (ex. 07/2026 attendu)",
+      "duplicate": "Déjà présent à la ligne {{row}}",
+      "buMoved": "BU déjà rattachée à une autre entité",
+      "wrongField": "Un rôle de colonne ne correspond pas à ce type d'import.",
+      "missingField": "Colonnes obligatoires absentes (taux : devise, période, taux ; entités : code, nom ; BU : code, libellé, entité)."
+    },
+    "templates": {
+      "hint": "Partez d'un modèle Excel vierge, au format reconnu par l'import.",
+      "download": "Télécharger le modèle Excel",
+      "saved": "Modèle « {{file}} » enregistré.",
+      "failed": "Le modèle n'a pas pu être créé.",
+      "dataSheet": "Données",
+      "helpSheet": "Mode d'emploi",
+      "helpTitle": "Mode d'emploi — modèle Consolida",
+      "files": {
+        "AMOUNTS": "Consolida_modele_montants",
+        "DRIVERS": "Consolida_modele_inducteurs",
+        "RATES": "Consolida_modele_taux",
+        "ENTITIES": "Consolida_modele_entites",
+        "BUS": "Consolida_modele_bu"
+      },
+      "help": {
+        "AMOUNTS": "Une ligne par entité, BU et poste ; une colonne par mois de l'exercice.\nMontants en dirhams : « 1 234,50 », « (12 000) » ou « -12 000 » pour un montant négatif.\nLes colonnes Entité et BU peuvent être supprimées : on les choisit alors à l'étape « Contexte ».\nLa version (budget, réalisé, atterrissage) et le premier mois de l'exercice se choisissent à l'étape « Contexte ».\nN'ajoutez pas de formules : seules les valeurs sont lues.",
+        "DRIVERS": "Une ligne par entité, BU et inducteur ; une colonne par mois.\nLe code de l'inducteur est celui de Référentiels › Inducteurs (ou son libellé exact).\nUn effectif saisi pour un trimestre vaut pour chacun de ses mois ; des heures sont réparties à parts égales.",
+        "RATES": "Une ligne par devise, mois et type de taux.\nPériode avec l'année : « 2026-07 » ou « 07/2026 ».\nType : Moyen, Clôture ou Budget (Moyen si vide).\nTaux : nombre décimal, par ex. « 10,8500 » (1 unité de devise = 10,85 dirhams).",
+        "ENTITIES": "Une ligne par entité.\nCode : lettres et chiffres, 20 caractères au plus.\nSecteur : Enseignement supérieur, Santé, Services, Industrie, Commerce, Immobilier, Holding ou Autre.\nDébut d'exercice : numéro du mois (7 pour juillet) ou son nom.\nDétention : pourcentage, 100 % par défaut.",
+        "BUS": "Une ligne par business unit, rattachée au code d'une entité existante.\nType de budget : Charges, Produits ou Mixte.\nRôle : Productive (avec des produits) ou Support (siège, services centraux)."
+      },
+      "headers": {
+        "entity": "Entité",
+        "bu": "BU",
+        "accountCode": "Code compte",
+        "label": "Libellé",
+        "exampleRevenue": "Frais de scolarité",
+        "exampleCost": "Loyers",
+        "driverCode": "Code inducteur",
+        "driverLabel": "Libellé de l'inducteur",
+        "from": "Devise",
+        "to": "Vers",
+        "period": "Période",
+        "rateType": "Type de taux",
+        "rate": "Taux",
+        "avg": "Moyen",
+        "close": "Clôture",
+        "code": "Code",
+        "name": "Nom",
+        "sector": "Secteur",
+        "currency": "Devise",
+        "fyStart": "Début d'exercice",
+        "ownership": "Détention",
+        "exampleEntity": "Université exemple",
+        "sectorExample": "Enseignement supérieur",
+        "buCode": "Code BU",
+        "budgetType": "Type de budget",
+        "role": "Rôle",
+        "owner": "Responsable",
+        "exampleBu": "Faculté exemple",
+        "mixed": "Mixte",
+        "productive": "Productive",
+        "exampleSupport": "Administration",
+        "costs": "Charges",
+        "support": "Support"
+      }
     }
   },
   "pedagogy": {
@@ -680,7 +850,9 @@
     "desktopOnly": "Disponible dans l'application de bureau.",
     "noFileChosen": "Choisissez d'abord l'emplacement du fichier.",
     "recoveryAdminOnly": "La clé de récupération est réservée aux administrateurs.",
-    "inUse": "Élément utilisé ailleurs : supprimez d'abord ce qui y fait référence."
+    "inUse": "Élément utilisé ailleurs : supprimez d'abord ce qui y fait référence.",
+    "fileName": "Nom de fichier refusé.",
+    "fileWrite": "Le fichier n'a pas pu être enregistré."
   },
   "welcome": {
     "title": "Bienvenue dans Consolida",

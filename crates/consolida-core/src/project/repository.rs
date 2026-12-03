@@ -69,8 +69,9 @@ pub trait Repository: Send {
     ) -> StoreResult<i64>;
     /// Facts of a batch, in row order (`limit` 0: all).
     fn batch_facts(&self, batch: i64, limit: u32) -> StoreResult<Vec<Fact>>;
-    /// Active facts (batch not cancelled, not replaced) of a version.
-    fn active_facts(&self, version: &str) -> StoreResult<Vec<Fact>>;
+    /// Active facts (batch not cancelled, not replaced) of a version, from
+    /// the batches of one kind (`AMOUNTS` in cents, `DRIVERS` in hundredths).
+    fn active_facts(&self, kind: &str, version: &str) -> StoreResult<Vec<Fact>>;
     /// Cancels a batch (logical deletion) and restores the facts it had
     /// replaced, atomically.
     fn cancel_import(&mut self, batch: i64, at: &str, by: &str) -> StoreResult<()>;

@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 import { formatInteger, formatMoney } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { columnName } from './config';
-import { useWizard } from './store';
+import { useDrivers, useWizard } from './store';
 
 const SHOWN = 200;
 
@@ -12,6 +12,7 @@ const SHOWN = 200;
 export function ChecksStep({ currency }: { currency: string }) {
   const { t, tc } = useCodeT();
   const { check } = useWizard();
+  const drivers = useDrivers();
   if (!check) return null;
   const errors = check.counts.filter((c) => c.severity === 'ERROR').reduce((n, c) => n + c.count, 0);
   const warnings = check.counts.filter((c) => c.severity === 'WARNING').reduce((n, c) => n + c.count, 0);
@@ -37,10 +38,12 @@ export function ChecksStep({ currency }: { currency: string }) {
           </div>
         ))}
       </dl>
+      {/* Quantities of different drivers do not add up: no total check. */}
       <div
         className={cn(
           'flex items-start gap-3 rounded-md px-4 py-3 text-small',
           gap === null ? 'bg-surface-2' : gap === 0 ? 'bg-positive/10' : 'bg-warning/12',
+          drivers && 'hidden',
         )}
         data-testid="import-total"
       >

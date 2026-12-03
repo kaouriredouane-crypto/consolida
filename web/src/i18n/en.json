@@ -218,7 +218,8 @@
     "tabs": {
       "label": "Import view",
       "wizard": "New import",
-      "history": "History"
+      "history": "History",
+      "profiles": "Profiles"
     },
     "steps": {
       "1": "File",
@@ -393,7 +394,8 @@
       "doneTitle": "Import done: batch #{{id}}",
       "doneBody": "{{facts}} amounts written for a total of {{total}}; {{replaced}} earlier amounts replaced.",
       "history": "See the history",
-      "again": "New import"
+      "again": "New import",
+      "doneBodyDrivers": "{{facts}} quantities written, {{replaced}} replaced. The batch can be cancelled from the history."
     },
     "history": {
       "cols": {
@@ -428,7 +430,9 @@
       "cancelTitle": "Cancel batch #{{id}}?",
       "cancelBody": "The {{facts}} amounts imported from “{{file}}” will be removed, and the amounts they had replaced restored. The operation is logged.",
       "cancelConfirm": "Cancel the batch",
-      "cancelled": "Batch #{{id}} cancelled (cancellation logged)."
+      "cancelled": "Batch #{{id}} cancelled (cancellation logged).",
+      "recordsShort": "rows",
+      "tableNote": "Reference import: the data is in its page (rates, structure) and is corrected there."
     },
     "config": {
       "zone": "Incorrect data range: check the header, first and last rows.",
@@ -455,7 +459,8 @@
       "nothing": "No amount to import.",
       "alreadyCancelled": "This batch is already cancelled.",
       "locked": "The version is locked: the batch can no longer be cancelled.",
-      "replacedLater": "A later batch replaced part of this batch: cancel that later batch first."
+      "replacedLater": "A later batch replaced part of this batch: cancel that later batch first.",
+      "notCancellable": "A reference import cannot be cancelled: correct the data in its page."
     },
     "issues": {
       "noEntity": "Entity missing",
@@ -479,7 +484,172 @@
       "duplicate": "Duplicate (same account, BU and month)",
       "lockedVersion": "Locked version",
       "outOfScope": "Outside your scope",
-      "totalMismatch": "File total differs from the imported total"
+      "totalMismatch": "File total differs from the imported total",
+      "unknownDriver": "Unknown driver"
+    },
+    "kinds": {
+      "label": "What do you want to import?",
+      "AMOUNTS": {
+        "title": "Amounts",
+        "short": "Budget, actuals, landing",
+        "hint": "Amounts by account and month."
+      },
+      "DRIVERS": {
+        "title": "Drivers",
+        "short": "Headcount, hours, beds…",
+        "hint": "Activity quantities by driver and month."
+      },
+      "RATES": {
+        "title": "Exchange rates",
+        "short": "Currency, month, type, rate",
+        "hint": "One row per rate: currency, period (with the year), type (average, closing, budget) and rate. The target currency defaults to the holding's."
+      },
+      "ENTITIES": {
+        "title": "Entities",
+        "short": "Group companies",
+        "hint": "One row per entity. An existing entity is updated; missing columns keep their value."
+      },
+      "BUS": {
+        "title": "Business units",
+        "short": "Each entity's BUs",
+        "hint": "One row per BU, attached to an existing entity. An existing BU is updated."
+      }
+    },
+    "driverFields": {
+      "ACCOUNT_CODE": "Driver code",
+      "ACCOUNT_LABEL": "Driver label",
+      "AMOUNT": "Quantity",
+      "ACCOUNT_COLUMN": "Quantity of a driver (header)"
+    },
+    "drivers": {
+      "driver": "Driver",
+      "quantity": "Quantity",
+      "title": "Driver recognition",
+      "subtitle": "Each row is matched to a reference driver by its code or label. A headcount (last value or average) given for a quarter applies to each of its months; a cumulative quantity (hours, admissions) is split evenly.",
+      "allKnown": "All the file's drivers are recognised.",
+      "unknown": "Unknown drivers: {{count}}. Correct the file or create them in the reference data, then start again.",
+      "manage": "Open Reference data › Drivers",
+      "maybe": "Perhaps:"
+    },
+    "profiles": {
+      "saveLegend": "Import profile",
+      "save": "Save these settings as a profile",
+      "saveHint": "A next file with the same header will be recognised and pre-set (range, columns, context).",
+      "name": "Profile name",
+      "namePlaceholder": "e.g. UA monthly budget",
+      "recognised": "Profile “{{name}}” recognised: its settings are applied to steps 2 to 5.",
+      "drop": "Do not use it",
+      "emptyTitle": "No profile",
+      "emptyBody": "Save a profile at the last step of an import: it will be proposed for files with the same structure.",
+      "summary": "{{columns}} columns used · year from {{start}} · entity: {{entity}} · version: {{version}}",
+      "fromFile": "read in the file",
+      "delete": "Delete profile {{name}}",
+      "deleteTitle": "Delete profile “{{name}}”?",
+      "deleteBody": "Imports already made do not change. Next files will no longer be pre-set.",
+      "deleteConfirm": "Delete",
+      "deleted": "Profile “{{name}}” deleted.",
+      "noHeader": "The file's header is too short to recognise a profile.",
+      "tooMany": "Too many profiles: delete some before creating another."
+    },
+    "tableFields": {
+      "CODE": "Code",
+      "NAME": "Name or label",
+      "SECTOR": "Sector",
+      "CURRENCY": "Currency",
+      "FY_START": "Fiscal year start (month)",
+      "OWNERSHIP": "Ownership (%)",
+      "ENTITY": "Entity",
+      "BUDGET_TYPE": "Budget type",
+      "ROLE": "Role",
+      "OWNER": "Owner",
+      "FROM": "Currency",
+      "TO": "Target currency",
+      "PERIOD": "Period",
+      "RATE_TYPE": "Rate type",
+      "RATE": "Rate"
+    },
+    "table": {
+      "headerRow": "Header row",
+      "rowsRead": "Rows read",
+      "created": "Created",
+      "updated": "Updated",
+      "errors": "Rows refused",
+      "blocking": "Some rows are refused: correct the file or the columns. Nothing is imported while a row is refused.",
+      "ready": "All rows are valid.",
+      "record": "Record",
+      "result": "Result",
+      "column": "column {{column}}",
+      "CREATE": "New",
+      "UPDATE": "Update",
+      "doneTitle": "Import complete",
+      "doneBody": "{{created}} created and {{updated}} updated, saved and logged.",
+      "stepColumns": "Columns and checks",
+      "readOnly": "Your role does not allow changing reference data.",
+      "columnsTitle": "Columns and checks",
+      "commit": "Import {{count}} rows",
+      "periodNoYear": "Period without a year (e.g. 07/2026 expected)",
+      "duplicate": "Already on row {{row}}",
+      "buMoved": "BU already attached to another entity",
+      "wrongField": "A column role does not fit this kind of import.",
+      "missingField": "Required columns missing (rates: currency, period, rate; entities: code, name; BUs: code, label, entity)."
+    },
+    "templates": {
+      "hint": "Start from a blank Excel template, in the format the import recognises.",
+      "download": "Download the Excel template",
+      "saved": "Template “{{file}}” saved.",
+      "failed": "The template could not be created.",
+      "dataSheet": "Data",
+      "helpSheet": "Instructions",
+      "helpTitle": "Instructions — Consolida template",
+      "files": {
+        "AMOUNTS": "Consolida_template_amounts",
+        "DRIVERS": "Consolida_template_drivers",
+        "RATES": "Consolida_template_rates",
+        "ENTITIES": "Consolida_template_entities",
+        "BUS": "Consolida_template_bus"
+      },
+      "help": {
+        "AMOUNTS": "One row per entity, BU and account; one column per month of the fiscal year.\nAmounts in dirhams: “1 234,50”, “(12 000)” or “-12 000” for a negative amount.\nThe Entity and BU columns can be removed: they are then chosen at the “Context” step.\nThe version (budget, actuals, landing) and the first month of the year are chosen at the “Context” step.\nDo not add formulas: only values are read.",
+        "DRIVERS": "One row per entity, BU and driver; one column per month.\nThe driver code is the one in Reference data › Drivers (or its exact label).\nA headcount entered for a quarter applies to each of its months; hours are split evenly.",
+        "RATES": "One row per currency, month and rate type.\nPeriod with the year: “2026-07” or “07/2026”.\nType: Average, Closing or Budget (Average if empty).\nRate: decimal number, e.g. “10.8500” (1 currency unit = 10.85 dirhams).",
+        "ENTITIES": "One row per entity.\nCode: letters and digits, 20 characters at most.\nSector: Higher education, Health, Services, Industry, Trade, Real estate, Holding or Other.\nFiscal year start: month number (7 for July) or its name.\nOwnership: percentage, 100 % by default.",
+        "BUS": "One row per business unit, attached to the code of an existing entity.\nBudget type: Costs, Revenue or Mixed.\nRole: Productive (with income) or Support (head office, shared services)."
+      },
+      "headers": {
+        "entity": "Entity",
+        "bu": "BU",
+        "accountCode": "Account code",
+        "label": "Label",
+        "exampleRevenue": "Tuition fees",
+        "exampleCost": "Rent",
+        "driverCode": "Driver code",
+        "driverLabel": "Driver label",
+        "from": "From",
+        "to": "To",
+        "period": "Period",
+        "rateType": "Rate type",
+        "rate": "Rate",
+        "avg": "Average",
+        "close": "Closing",
+        "code": "Code",
+        "name": "Name",
+        "sector": "Sector",
+        "currency": "Currency",
+        "fyStart": "Fiscal year start",
+        "ownership": "Ownership",
+        "exampleEntity": "Sample university",
+        "sectorExample": "Higher education",
+        "buCode": "BU code",
+        "budgetType": "Budget type",
+        "role": "Role",
+        "owner": "Owner",
+        "exampleBu": "Sample faculty",
+        "mixed": "Mixed",
+        "productive": "Productive",
+        "exampleSupport": "Administration",
+        "costs": "Costs",
+        "support": "Support"
+      }
     }
   },
   "pedagogy": {
@@ -680,7 +850,9 @@
     "desktopOnly": "Available in the desktop application.",
     "noFileChosen": "Choose the file location first.",
     "recoveryAdminOnly": "The recovery key is for administrators only.",
-    "inUse": "Item in use: first delete what refers to it."
+    "inUse": "Item in use: first delete what refers to it.",
+    "fileName": "File name refused.",
+    "fileWrite": "The file could not be saved."
   },
   "welcome": {
     "title": "Welcome to Consolida",

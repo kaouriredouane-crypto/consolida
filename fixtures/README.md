@@ -28,5 +28,8 @@ Fichiers d'import « difficiles », **entièrement fictifs**, générés par `no
 | `realise_cc_colonne_periode_cp1252.csv` | CSV Windows-1252 (accents), séparateur « ; », colonnes entité / BU / période « 01/2027 », montants « 2 450 000,00 » et « (395 200,25) », tentative d'injection `=cmd\|…` et formule `=1+1` (stockées comme texte, jamais évaluées). |
 | `atterrissage_ub_arc_mois_en_lignes.ods` | OpenDocument, mois en lignes (« sept-26 »), une colonne par poste (« 7111 Frais de scolarité »). |
 | `budget_cc_hos_trimestres.xls` | Ancien format Excel 97-2003, trimestres T1 à T4 répartis sur leurs mois au centime près. |
+| `inducteurs_ua_trimestres.xlsx` | Inducteurs d'activité (v0.3.1) : titre, trimestres T1 à T4, un inducteur de flux (heures, réparti sur les mois) et un inducteur de niveau (effectif, recopié sur chaque mois), un inducteur reconnu par son seul libellé. |
+| `taux_de_change_2026_2027.csv` | Taux de change (v0.3.1) : CSV UTF-8 avec BOM, en-têtes en français, types de taux « Moyen », « Clôture », « Budget », périodes « 07/2026 » et « juil-26 », taux à virgule. |
+| `structure_groupe.xlsx` | Structure (v0.3.1) : onglet « Entités » (une entité nouvelle, une mise à jour), onglet « BU » rattachant deux BU à la nouvelle entité. |
 
 > ⚠️ Règle C3 de CLAUDE.md : aucune donnée réelle dans ce dossier, ni ailleurs dans le dépôt.

@@ -103,6 +103,7 @@ fn grid(rows: &[&[&str]]) -> Vec<Vec<String>> {
 fn config(g: &[Vec<String>], entity: Option<&str>, bu: Option<&str>) -> ImportConfig {
     let a = analyze(g);
     ImportConfig {
+        target: Default::default(),
         header_row: a.header_row,
         first_row: a.first_row,
         last_row: a.last_row,
@@ -322,4 +323,72 @@ fn locked_versions_refuse_the_import() {
     let p = prepare(&g, &config(&g, Some("UA"), Some("ADM")), &ctx(&f, "BLOCK")).unwrap();
     assert!(p.check.blocking);
     assert_eq!(keys(&p), ["import.issues.lockedVersion"]);
+}
+
+fn drivers_fixture() -> Fixture {
+    use crate::project::settings::DriverUnit;
+    let mut f = fixture();
+    let unit = |code: &str, fr: &str, en: &str, agg: &str| DriverUnit {
+        code: code.into(),
+        label_fr: fr.into(),
+        label_en: en.into(),
+        unit: "u".into(),
+        agg_mode: agg.into(),
+        sector: None,
+    };
+    f.settings.drivers = vec![
+        unit("STU", "Effectif étudiants", "Student headcount", "LAST"),
+        unit("HRS", "Heures d'enseignement", "Teaching hours", "SUM"),
+    ];
+    f
+}
+
+fn driver_config(g: &[Vec<String>]) -> ImportConfig {
+    ImportConfig {
+        target: ImportTarget::Drivers,
+        ..config(g, Some("UA"), Some("MED"))
+    }
+}
+
+#[test]
+fn drivers_are_matched_by_code_or_label_and_levels_are_not_split() {
+    let f = drivers_fixture();
+    let g = grid(&[
+        &["Code", "Inducteur", "T1", "Févr"],
+        &["STU", "", "1 200", ""],
+        &["", "heures d'enseignement", "300,50", "100"],
+    ]);
+    let p = prepare(&g, &driver_config(&g), &ctx(&f, "TO_CLASSIFY")).unwrap();
+    assert!(!p.check.blocking, "{:?}", p.check.issues);
+    // Headcount (LAST): each month of the quarter carries 1 200.
+    let stu: Vec<i64> = p
+        .records
+        .iter()
+        .filter(|r| r.account.as_deref() == Some("STU"))
+        .map(|r| r.cents)
+        .collect();
+    assert_eq!(stu, vec![120_000; 3]);
+    // Hours (SUM): 300,50 h spread over 3 months, to the hundredth.
+    let hrs: i64 = p
+        .records
+        .iter()
+        .filter(|r| r.account.as_deref() == Some("HRS") && r.row == 3)
+        .map(|r| r.cents)
+        .sum();
+    assert_eq!(hrs, 30_050 + 10_000);
+    assert_eq!(p.check.preview.rows[0].account, "STU");
+    assert_eq!(p.check.preview.rows[0].label_fr, "Effectif étudiants");
+}
+
+#[test]
+fn an_unknown_driver_always_blocks_with_suggestions() {
+    let f = drivers_fixture();
+    let g = grid(&[
+        &["Code", "Inducteur", "Janv"],
+        &["X1", "Effectifs étudiants", "10"],
+    ]);
+    let p = prepare(&g, &driver_config(&g), &ctx(&f, "TO_CLASSIFY")).unwrap();
+    assert!(p.check.blocking);
+    assert_eq!(keys(&p), vec!["import.issues.unknownDriver"]);
+    assert_eq!(p.check.unmapped[0].suggestions[0].account, "STU");
 }

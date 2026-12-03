@@ -71,6 +71,8 @@ export function ImportHistory({ currency, onNew }: { currency: string; onNew: ()
             <tbody>
               {imports.data.map((b) => {
                 const active = b.status === 'ACTIVE';
+                // Reference tables are corrected in their pages, not cancelled.
+                const facts = b.kind === 'AMOUNTS' || b.kind === 'DRIVERS';
                 return (
                   <tr
                     key={b.id}
@@ -87,8 +89,9 @@ export function ImportHistory({ currency, onNew }: { currency: string; onNew: ()
                         {b.fileName}
                       </span>
                       <span className="block truncate text-caption text-text-3">
-                        {b.sheet} · {tc(`import.commit.${b.mode}`)} · {formatInteger(b.facts)}{' '}
-                        {t('import.history.factsShort')}
+                        {tc(`import.kinds.${b.kind}.title`)} · {b.sheet}
+                        {facts ? ` · ${tc(`import.commit.${b.mode}`)}` : ''} · {formatInteger(b.facts)}{' '}
+                        {facts ? t('import.history.factsShort') : t('import.history.recordsShort')}
                       </span>
                     </td>
                     <td className="px-4 py-2.5">{b.summary.versions.join(', ')}</td>
@@ -98,7 +101,7 @@ export function ImportHistory({ currency, onNew }: { currency: string; onNew: ()
                     </td>
                     <td className="px-4 py-2.5 whitespace-nowrap">{period(b)}</td>
                     <td className="px-4 py-2.5 text-end tabular whitespace-nowrap">
-                      {formatMoney(b.summary.totalCents, currency)}
+                      {b.kind === 'AMOUNTS' ? formatMoney(b.summary.totalCents, currency) : '—'}
                     </td>
                     <td className="px-4 py-2.5">
                       {active ? (
@@ -118,7 +121,7 @@ export function ImportHistory({ currency, onNew }: { currency: string; onNew: ()
                         >
                           <Eye aria-hidden="true" />
                         </Button>
-                        {canEdit && active ? (
+                        {canEdit && active && facts ? (
                           <Button
                             variant="ghost"
                             size="icon"

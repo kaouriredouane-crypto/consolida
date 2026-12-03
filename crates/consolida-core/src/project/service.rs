@@ -845,6 +845,10 @@ impl ProjectService {
 
 mod import_ops;
 mod settings_ops;
+mod table_ops;
 
-pub use import_ops::{BatchDetail, CommitRequest, StageRequest, StageResult};
+pub use import_ops::{
+    BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult,
+};
 pub use settings_ops::{ImportReport, SettingsView};
+pub use table_ops::TableResult;

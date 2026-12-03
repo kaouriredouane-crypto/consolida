@@ -8,6 +8,8 @@ mod analyze;
 pub mod number;
 pub mod period;
 mod prepare;
+pub mod profile;
+pub mod table;
 pub mod text;
 
 use serde::{Deserialize, Serialize};
@@ -80,11 +82,24 @@ pub struct SheetAnalysis {
     pub rows: u32,
 }
 
+/// What a sheet holds: amounts (budget, actuals, landing) or activity
+/// driver quantities (students, beds, hours…), in hundredths.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub enum ImportTarget {
+    #[default]
+    Amounts,
+    Drivers,
+}
+
 /// Everything the user chose in steps 2 to 5.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct ImportConfig {
+    #[serde(default)]
+    pub target: ImportTarget,
     pub header_row: u32,
     pub first_row: u32,
     pub last_row: u32,

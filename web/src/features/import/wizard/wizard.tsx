@@ -14,6 +14,7 @@ import { FileStep } from './file-step';
 import { MappingStep } from './mapping-step';
 import { OrientationStep } from './orientation-step';
 import { PreviewStep } from './preview-step';
+import { ProfileBanner } from './profile-banner';
 import { RangeStep } from './range-step';
 import { useWizard } from './store';
 import { discardImport, useCheck, useStageSheet } from './use-import';
@@ -73,6 +74,7 @@ export function ImportWizard({ onHistory }: { onHistory: () => void }) {
               {t('import.readOnly')}
             </p>
           ) : null}
+          {step <= CONTEXT ? <ProfileBanner structure={structure} versions={versions} /> : null}
           {step === 0 ? (
             <FileStep
               staging={staging.isPending}

@@ -1,10 +1,12 @@
 import { CheckCircle2, History, Plus, XCircle } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { errorMessage } from '@/lib/errors';
 import { formatInteger, formatMoney, formatPeriod } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
-import { useWizard, type ImportMode } from './store';
+import { ProfileSave } from './profile-save';
+import { useDrivers, useWizard, type ImportMode } from './store';
 import { discardImport, useCommit } from './use-import';
 
 /** Step 9: add or replace, then write the batch. */
@@ -20,17 +22,25 @@ export function CommitStep({
   const { t, locale } = useCodeT();
   const { check, config, mode, setMode, done } = useWizard();
   const commit = useCommit();
+  const drivers = useDrivers();
+  const [profileName, setProfileName] = useState('');
+  const [saveProfile, setSaveProfile] = useState(false);
   if (done) {
     return (
       <div className="flex flex-col items-center gap-4 py-8 text-center" data-testid="import-done">
         <CheckCircle2 className="size-12 text-positive" aria-hidden="true" />
         <h2 className="text-h2 font-semibold">{t('import.commit.doneTitle', { id: String(done.id) })}</h2>
         <p className="max-w-md text-small text-text-2">
-          {t('import.commit.doneBody', {
-            facts: formatInteger(done.facts),
-            total: formatMoney(done.summary.totalCents, currency),
-            replaced: formatInteger(done.summary.replaced),
-          })}
+          {drivers
+            ? t('import.commit.doneBodyDrivers', {
+                facts: formatInteger(done.facts),
+                replaced: formatInteger(done.summary.replaced),
+              })
+            : t('import.commit.doneBody', {
+                facts: formatInteger(done.facts),
+                total: formatMoney(done.summary.totalCents, currency),
+                replaced: formatInteger(done.summary.replaced),
+              })}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button variant="secondary" onClick={onHistory}>
@@ -56,8 +66,8 @@ export function CommitStep({
       t('import.commit.periods'),
       `${period(check.periods[0])} → ${period(check.periods[check.periods.length - 1])}`,
     ],
-    [t('import.commit.total'), formatMoney(check.importedTotal, currency)],
   ];
+  if (!drivers) rows.push([t('import.commit.total'), formatMoney(check.importedTotal, currency)]);
   const modes: { value: ImportMode; label: string }[] = [
     { value: 'ADD', label: t('import.commit.ADD') },
     { value: 'REPLACE', label: t('import.commit.REPLACE') },
@@ -89,6 +99,13 @@ export function CommitStep({
         />
         <p className="text-small text-text-2">{t(`import.commit.${mode}_hint`)}</p>
       </div>
+      <ProfileSave
+        enabled={saveProfile}
+        name={profileName}
+        onEnabled={setSaveProfile}
+        onName={setProfileName}
+        disabled={!canCommit}
+      />
       {check.blocking ? (
         <p
           role="alert"
@@ -106,8 +123,14 @@ export function CommitStep({
       ) : null}
       <div>
         <Button
-          disabled={!canCommit || check.blocking || check.records === 0 || commit.isPending}
-          onClick={() => commit.mutate({ config, mode })}
+          disabled={
+            !canCommit ||
+            check.blocking ||
+            check.records === 0 ||
+            commit.isPending ||
+            (saveProfile && !profileName.trim())
+          }
+          onClick={() => commit.mutate({ config, mode, profile: saveProfile ? profileName.trim() : null })}
           data-testid="import-commit"
         >
           <CheckCircle2 aria-hidden="true" />

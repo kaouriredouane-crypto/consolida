@@ -12,6 +12,7 @@ import { useCodeT } from '@/lib/i18n-helpers';
 import { rpc } from '@/project/use-project';
 import { SETTINGS_KEY } from '../../settings/use-settings';
 import { useWizard } from './store';
+import { DriversMapping } from './drivers-mapping';
 import { useCheck } from './use-import';
 
 /** One source account without a group account, with its suggestions. */
@@ -120,6 +121,7 @@ export function MappingStep({
   const push = useToasts((s) => s.push);
   const [error, setError] = useState<string | null>(null);
   if (!check || !config) return null;
+  if (config.target === 'DRIVERS') return <DriversMapping check={check} />;
   const leaves = accounts.filter((a) => !accounts.some((b) => b.parent === a.code));
   const onMap = async (line: UnmappedLine, account: string) => {
     setError(null);

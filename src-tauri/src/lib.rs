@@ -61,6 +61,7 @@ pub fn run() {
             commands::project::backup_now,
             commands::project::backup_restore,
             commands::project::backup_choose_folder,
+            commands::project::file_save,
         ])
         .build(tauri::generate_context!());
     let app = match result {

@@ -2,6 +2,28 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.3.1] — Phase 2 (partie 2/2) : profils, modèles Excel, inducteurs, taux et structure
+
+### Ajouté
+- **Type d'import** à choisir en tête de l'écran Import : montants, inducteurs, taux de change, entités,
+  business units.
+- **Import des inducteurs** (effectifs, heures, lits…) avec l'assistant en 9 étapes ; un inducteur de flux
+  donné par trimestre est réparti sur ses mois, un inducteur de niveau est recopié sur chaque mois.
+- **Profils d'import** : mémorisez les réglages d'un fichier ; un fichier au même en-tête est reconnu et
+  pré-rempli. Nouvel onglet « Profils ».
+- **Import des taux de change, des entités et des business units**, contrôlé ligne à ligne (création ou
+  mise à jour), tout ou rien.
+- **Modèles Excel** vierges à télécharger pour chaque type d'import, avec un onglet d'aide.
+- Test de performance : 100 000 lignes importées en quelques secondes (seuil : 30 s).
+- Trois fichiers de test fictifs de plus dans `fixtures/import/`.
+
+
+### Modifié
+- Une nouvelle entité commence son exercice en **juillet** par défaut (assistant de démarrage, qui propose
+  maintenant ce choix, et page Structure).
+- Intégration continue plus économe (quota gratuit de GitHub) : tests uniquement sur les Pull Requests, rien pour la
+  documentation seule, Release limitée aux captures, une seule application macOS universelle pour la version officielle.
+
 ## [0.3.0] — Phase 2 (partie 1/2) : import du budget, du réalisé et de l'atterrissage
 
 ### Ajouté

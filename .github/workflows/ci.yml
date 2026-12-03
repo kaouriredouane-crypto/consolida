@@ -1,12 +1,17 @@
-# Intégration continue : à chaque Pull Request, et à chaque push sur main.
+# Intégration continue : à chaque Pull Request (pas au push sur main : le code
+# fusionné est celui que la PR a déjà testé, et la Release relance les captures).
 # Lint, tests Rust (dont proptest), WASM, tests web, Playwright (captures en
 # artefact), licences et intégrité des dépendances embarquées.
+# Économie du quota gratuit : rien n'est lancé pour une PR qui ne change que la
+# documentation, et chaque tâche a une durée maximale.
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'release-notes/**'
+      - '**/*.md'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +28,7 @@ jobs:
   rust:
     name: Rust (fmt, clippy, tests, cargo deny)
     runs-on: ubuntu-22.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Bibliothèques système de Tauri (Linux)
@@ -59,6 +65,7 @@ jobs:
   web:
     name: Interface (lint, tests, Playwright, licences)
     runs-on: ubuntu-22.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -109,6 +116,7 @@ jobs:
   vendor-integrity:
     name: Intégrité de SheetJS embarqué
     runs-on: ubuntu-22.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - name: Comparaison avec l'archive officielle de SheetJS

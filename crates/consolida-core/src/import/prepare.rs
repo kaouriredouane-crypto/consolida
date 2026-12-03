@@ -9,13 +9,13 @@ use super::number::{parse_amount, AmountError};
 use super::period::{self, months, parse_label, Label};
 use super::text::{fold, similarity};
 use super::{
-    Field, ImportCheck, ImportConfig, Issue, IssueCount, Pivot, PivotRow, Severity, Suggestion, UnmappedLine,
-    MAX_LISTED_ISSUES,
+    Field, ImportCheck, ImportConfig, ImportTarget, Issue, IssueCount, Pivot, PivotRow, Severity, Suggestion,
+    UnmappedLine, MAX_LISTED_ISSUES,
 };
 use crate::money::{split_evenly, Money};
 use crate::project::model::{BusinessUnit, Entity};
 use crate::project::settings::mapping::{self, SourceLine};
-use crate::project::settings::{Account, ProjectSettings};
+use crate::project::settings::{Account, DriverUnit, ProjectSettings};
 
 /// Reference data the rows are checked against.
 pub struct ImportContext<'a> {
@@ -212,6 +212,43 @@ fn map_lines(
     out
 }
 
+/// Driver units as the « accounts » of a driver sheet: matched on their
+/// code or their label (no mapping rules), case and accents ignored.
+fn driver_lookup(drivers: &[DriverUnit]) -> Lookup {
+    Lookup::new(drivers.iter().flat_map(|d| {
+        [
+            (d.code.as_str(), d.label_fr.as_str()),
+            (d.code.as_str(), d.label_en.as_str()),
+        ]
+    }))
+    .with_codes(drivers.iter().map(|d| d.code.as_str()))
+}
+
+fn driver_suggestions(drivers: &[DriverUnit], code: &str, label: &str) -> Vec<Suggestion> {
+    let text = if label.is_empty() { code } else { label };
+    let mut scored: Vec<(u32, &DriverUnit)> = drivers
+        .iter()
+        .map(|d| {
+            (
+                similarity(text, &d.label_fr).max(similarity(text, &d.label_en)),
+                d,
+            )
+        })
+        .filter(|(s, _)| *s >= 35)
+        .collect();
+    scored.sort_by(|x, y| y.0.cmp(&x.0).then(x.1.code.cmp(&y.1.code)));
+    scored
+        .into_iter()
+        .take(3)
+        .map(|(score, d)| Suggestion {
+            account: d.code.clone(),
+            label_fr: d.label_fr.clone(),
+            label_en: d.label_en.clone(),
+            score,
+        })
+        .collect()
+}
+
 fn suggestions(accounts: &[Account], code: &str, label: &str) -> Vec<Suggestion> {
     // Amounts are posted on leaf accounts only: a parent is a subtotal.
     let is_parent = |a: &Account| {
@@ -291,6 +328,14 @@ pub fn prepare(
             .map(|v| (v.code.as_str(), v.label.as_str())),
     )
     .with_codes(ctx.settings.versions.iter().map(|v| v.code.as_str()));
+    let drivers_mode = cfg.target == ImportTarget::Drivers;
+    let driver_codes = driver_lookup(&ctx.settings.drivers);
+    let driver_modes: HashMap<&str, &str> = ctx
+        .settings
+        .drivers
+        .iter()
+        .map(|d| (d.code.as_str(), d.agg_mode.as_str()))
+        .collect();
     let fiscal: BTreeSet<String> = months(Label::Year, &cfg.start_period)
         .unwrap_or_default()
         .into_iter()
@@ -388,6 +433,8 @@ pub fn prepare(
             );
             continue;
         }
+        // A driver quantity has no partner entity.
+        let c_partner = if drivers_mode { None } else { c_partner };
         let partner = match c_partner.map(|c| cell(grid, r, c)).filter(|s| !s.is_empty()) {
             None => None,
             Some(text) => match entities.get(text) {
@@ -490,10 +537,32 @@ pub fn prepare(
                 );
             }
             // A quarter, half-year or year is spread evenly over its months,
-            // to the cent (largest remainder).
-            let parts = split_evenly(Money::from_cents(cents), periods.len()).unwrap_or_default();
+            // to the cent (largest remainder). A driver averaged or taken at
+            // its last value (headcount, beds) is a level, not a flow: each
+            // month carries the value of the period.
+            let driver = if drivers_mode {
+                driver_codes
+                    .get(&src_code)
+                    .or_else(|| driver_codes.get(&src_label))
+                    .cloned()
+            } else {
+                None
+            };
+            let level = driver
+                .as_deref()
+                .and_then(|d| driver_modes.get(d))
+                .is_some_and(|m| *m != "SUM");
+            let parts: Vec<i64> = if level {
+                vec![cents; periods.len()]
+            } else {
+                split_evenly(Money::from_cents(cents), periods.len())
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|m| m.cents())
+                    .collect()
+            };
             for (p, part) in periods.into_iter().zip(parts) {
-                if part.is_zero() {
+                if part == 0 {
                     continue;
                 }
                 records.push(Record {
@@ -503,10 +572,10 @@ pub fn prepare(
                     version: version.clone(),
                     source_code: src_code.clone(),
                     source_label: src_label.clone(),
-                    account: None,
+                    account: driver.clone(),
                     partner: partner.clone(),
                     period: p,
-                    cents: part.cents(),
+                    cents: part,
                 });
             }
         }
@@ -517,7 +586,20 @@ pub fn prepare(
         .iter()
         .map(|r| (r.entity.clone(), r.source_code.clone(), r.source_label.clone()))
         .collect();
-    let mapped = map_lines(ctx, &lines);
+    let mapped = if drivers_mode {
+        // Already resolved row by row (the split depends on the driver).
+        records
+            .iter()
+            .map(|r| {
+                (
+                    (r.entity.clone(), r.source_code.clone(), r.source_label.clone()),
+                    r.account.clone(),
+                )
+            })
+            .collect()
+    } else {
+        map_lines(ctx, &lines)
+    };
     let mut unmapped: BTreeMap<(String, String, String), (BTreeSet<u32>, i64)> = BTreeMap::new();
     for rec in &mut records {
         let key = (
@@ -532,9 +614,12 @@ pub fn prepare(
             slot.1 += rec.cents;
         }
     }
-    let block = ctx.unmapped_policy != "TO_CLASSIFY";
+    // A driver quantity is never « à classer »: an unknown driver blocks.
+    let block = drivers_mode || ctx.unmapped_policy != "TO_CLASSIFY";
     for ((_, code, label), (rows, _)) in &unmapped {
-        let (severity, key) = if block {
+        let (severity, key) = if drivers_mode {
+            (Severity::Error, "import.issues.unknownDriver")
+        } else if block {
             (Severity::Error, "import.issues.unmapped")
         } else {
             (Severity::Warning, "import.issues.toClassify")
@@ -564,7 +649,12 @@ pub fn prepare(
     let mut seen: HashMap<DuplicateKey<'_>, u32> = HashMap::new();
     let mut duplicate_rows = BTreeSet::new();
     for rec in &records {
-        if let Some(a) = rec.account.as_deref().and_then(|a| accounts.get(a)) {
+        if let Some(a) = rec
+            .account
+            .as_deref()
+            .filter(|_| !drivers_mode)
+            .and_then(|a| accounts.get(a))
+        {
             let bt = bu_types.get(rec.bu.as_str()).copied().unwrap_or("MIXTE");
             let odd =
                 (a.nature == "PRODUIT" && bt == "CHARGES") || (a.nature == "CHARGE" && bt == "PRODUITS");
@@ -616,7 +706,7 @@ pub fn prepare(
         }
     }
     let imported_total: i64 = records.iter().map(|r| r.cents).sum();
-    if let Some(t) = file_total {
+    if let Some(t) = file_total.filter(|_| !drivers_mode) {
         if t != imported_total {
             issues.push(
                 Severity::Warning,
@@ -636,10 +726,21 @@ pub fn prepare(
         .into_iter()
         .collect();
     let index: HashMap<&str, usize> = periods.iter().enumerate().map(|(i, p)| (p.as_str(), i)).collect();
+    let driver_sort: HashMap<&str, (i32, &DriverUnit)> = ctx
+        .settings
+        .drivers
+        .iter()
+        .enumerate()
+        .map(|(i, d)| (d.code.as_str(), (i32::try_from(i).unwrap_or(i32::MAX), d)))
+        .collect();
     let mut by_account: BTreeMap<(i32, String), Vec<i64>> = BTreeMap::new();
     for rec in &records {
         let code = rec.account.clone().unwrap_or_default();
-        let sort = accounts.get(code.as_str()).map_or(i32::MAX, |a| a.sort);
+        let sort = if drivers_mode {
+            driver_sort.get(code.as_str()).map_or(i32::MAX, |d| d.0)
+        } else {
+            accounts.get(code.as_str()).map_or(i32::MAX, |a| a.sort)
+        };
         let values = by_account
             .entry((sort, code))
             .or_insert_with(|| vec![0; periods.len()]);
@@ -654,10 +755,20 @@ pub fn prepare(
             for (t, v) in totals.iter_mut().zip(&values) {
                 *t += v;
             }
-            let a = accounts.get(code.as_str());
+            let (label_fr, label_en) = if drivers_mode {
+                driver_sort
+                    .get(code.as_str())
+                    .map_or_else(Default::default, |(_, d)| {
+                        (d.label_fr.clone(), d.label_en.clone())
+                    })
+            } else {
+                accounts
+                    .get(code.as_str())
+                    .map_or_else(Default::default, |a| (a.label_fr.clone(), a.label_en.clone()))
+            };
             PivotRow {
-                label_fr: a.map(|a| a.label_fr.clone()).unwrap_or_default(),
-                label_en: a.map(|a| a.label_en.clone()).unwrap_or_default(),
+                label_fr,
+                label_en,
                 total: values.iter().sum(),
                 account: code,
                 values,
@@ -683,7 +794,11 @@ pub fn prepare(
         unmapped: unmapped
             .into_iter()
             .map(|((entity, code, label), (rows, cents))| UnmappedLine {
-                suggestions: suggestions(&ctx.settings.accounts, &code, &label),
+                suggestions: if drivers_mode {
+                    driver_suggestions(&ctx.settings.drivers, &code, &label)
+                } else {
+                    suggestions(&ctx.settings.accounts, &code, &label)
+                },
                 entity,
                 code,
                 label,

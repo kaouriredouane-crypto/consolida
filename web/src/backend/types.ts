@@ -58,6 +58,11 @@ export interface Backend {
   backupNow(name: string): Promise<BackupFile>;
   backupRestore(id: string): Promise<ProjectStatus>;
   chooseBackupFolder(): Promise<string | null>;
+  /**
+   * Saves a file produced by the interface (an Excel template): « Save as »
+   * dialog on the desktop, browser download in the demo. False if cancelled.
+   */
+  saveFile(name: string, bytes: Uint8Array): Promise<boolean>;
 }
 
 /** Error raised by a backend, translated by the interface (i18n key). */

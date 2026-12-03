@@ -172,3 +172,55 @@ pub async fn backup_choose_folder(
     host.save_settings();
     Ok(Some(path.display().to_string()))
 }
+
+/// Largest file the interface may ask to save (Excel templates, exports).
+const MAX_SAVE_BYTES: usize = 50 * 1024 * 1024;
+/// Extensions the interface may save.
+const SAVE_EXTENSIONS: [&str; 1] = ["xlsx"];
+
+/// Native « Save as » dialog for a file produced by the interface (an
+/// Excel template, EX-I13). The interface never gives a path: only a
+/// suggested file name, checked here. Returns false if cancelled.
+#[tauri::command]
+pub async fn file_save(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    name: String,
+    bytes: Vec<u8>,
+) -> Result<bool, AppError> {
+    let invalid = || AppError::new("INVALID_INPUT", "errors.fileName", None);
+    let path = std::path::Path::new(&name);
+    let extension = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .ok_or_else(invalid)?;
+    let plain = path.file_name().is_some_and(|f| f == name.as_str())
+        && !name.contains(['/', '\\', ':'])
+        && name.chars().count() <= 120;
+    if !plain || !SAVE_EXTENSIONS.contains(&extension.as_str()) || bytes.len() > MAX_SAVE_BYTES {
+        return Err(invalid());
+    }
+    let default_dir = state.host.lock().map_err(|_| poisoned())?.documents.clone();
+    let picked = app
+        .dialog()
+        .file()
+        .add_filter("Excel", &["xlsx"])
+        .set_directory(default_dir)
+        .set_file_name(&name)
+        .blocking_save_file();
+    let Some(target) = picked.and_then(|p| p.into_path().ok()) else {
+        return Ok(false);
+    };
+    let target = if target
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case(&extension))
+    {
+        target
+    } else {
+        target.with_extension(&extension)
+    };
+    std::fs::write(&target, &bytes)
+        .map_err(|e| AppError::new("IO", "errors.fileWrite", Some(e.to_string())))?;
+    Ok(true)
+}

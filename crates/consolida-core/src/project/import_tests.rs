@@ -47,6 +47,7 @@ fn stage(s: &mut ProjectService, rows: Vec<Vec<String>>, sha: &str) -> ImportCon
         .unwrap();
     let a = staged.analysis;
     ImportConfig {
+        target: Default::default(),
         header_row: a.header_row,
         first_row: a.first_row,
         last_row: a.last_row,
@@ -123,15 +124,22 @@ fn the_same_file_is_reported_and_replace_supersedes_then_cancel_restores() {
     let cfg = stage(&mut s, corrected, &SHA.replace('0', "f"));
     let second = commit(&mut s, cfg, "REPLACE");
     assert_eq!(second.summary.replaced, 3);
-    let active = s.repository_mut().active_facts("B2027").unwrap();
+    let active = s.repository_mut().active_facts("AMOUNTS", "B2027").unwrap();
     assert_eq!(active.len(), 9 - 3 + 1);
     // The first batch cannot be cancelled while the second replaces it.
     let e = s.cancel_import(first.id, T).unwrap_err();
     assert_eq!(e.message_key, "import.errors.replacedLater");
     s.cancel_import(second.id, T).unwrap();
-    assert_eq!(s.repository_mut().active_facts("B2027").unwrap().len(), 9);
+    assert_eq!(
+        s.repository_mut().active_facts("AMOUNTS", "B2027").unwrap().len(),
+        9
+    );
     s.cancel_import(first.id, T).unwrap();
-    assert!(s.repository_mut().active_facts("B2027").unwrap().is_empty());
+    assert!(s
+        .repository_mut()
+        .active_facts("AMOUNTS", "B2027")
+        .unwrap()
+        .is_empty());
     assert_eq!(
         s.cancel_import(first.id, T).unwrap_err().message_key,
         "import.errors.alreadyCancelled"
@@ -245,6 +253,7 @@ fn oversized_or_malformed_sheets_are_refused() {
     // Nothing staged: checking is refused.
     s.discard_import(T).unwrap();
     let cfg = ImportConfig {
+        target: Default::default(),
         header_row: 1,
         first_row: 2,
         last_row: 2,
@@ -258,4 +267,158 @@ fn oversized_or_malformed_sheets_are_refused() {
         s.check_import(&cfg, T).unwrap_err().message_key,
         "import.errors.noFile"
     );
+}
+
+#[test]
+fn driver_quantities_are_a_batch_of_their_own_kind() {
+    use crate::import::ImportTarget;
+    let mut s = open_demo(T).unwrap();
+    let rows = sheet(&[
+        &["Inducteurs 2027"],
+        &["Code", "Inducteur", "T1"],
+        &["STUDENTS", "Effectif étudiants", "1 250"],
+        &["", "Heures d'enseignement", "900"],
+    ]);
+    let mut cfg = stage(&mut s, rows, SHA);
+    cfg.target = ImportTarget::Drivers;
+    let check = s.check_import(&cfg, T).unwrap();
+    assert!(!check.blocking, "{:?}", check.issues);
+    let batch = commit(&mut s, cfg.clone(), "REPLACE");
+    assert_eq!(batch.kind, "DRIVERS");
+    // Headcount: 1 250 each month of the quarter; hours: 300 a month.
+    let drivers = s.repository_mut().active_facts("DRIVERS", "B2027").unwrap();
+    assert_eq!(drivers.len(), 6);
+    assert!(drivers
+        .iter()
+        .filter(|f| f.data.account.as_deref() == Some("STUDENTS"))
+        .all(|f| f.data.cents == 125_000));
+    // Amounts are not touched, and a REPLACE of drivers replaces drivers.
+    assert!(s
+        .repository_mut()
+        .active_facts("AMOUNTS", "B2027")
+        .unwrap()
+        .is_empty());
+    let mut cfg2 = stage(
+        &mut s,
+        sheet(&[
+            &["Inducteurs"],
+            &["Code", "Inducteur", "Janv"],
+            &["STUDENTS", "", "1 300"],
+        ]),
+        SHA,
+    );
+    cfg2.target = ImportTarget::Drivers;
+    commit(&mut s, cfg2, "REPLACE");
+    let after = s.repository_mut().active_facts("DRIVERS", "B2027").unwrap();
+    assert_eq!(after.iter().filter(|f| f.data.period == "2027-01").count(), 1);
+    assert_eq!(after.len(), 5);
+}
+
+#[test]
+fn a_saved_profile_is_proposed_for_a_file_with_the_same_header() {
+    use super::service::SaveProfileRequest;
+    let mut s = open_demo(T).unwrap();
+    let cfg = stage(&mut s, budget_ua(), SHA);
+    s.save_import_profile(
+        SaveProfileRequest {
+            name: "Budget UA mensuel".into(),
+            config: cfg.clone(),
+        },
+        T,
+    )
+    .unwrap();
+    assert_eq!(s.list_import_profiles(T).unwrap().len(), 1);
+    let mut next = budget_ua();
+    next.push(vec![
+        "618500".into(),
+        "Fournitures".into(),
+        "1".into(),
+        "2".into(),
+        "3".into(),
+    ]);
+    let staged = s
+        .stage_import(
+            StageRequest {
+                file_name: "budget-ua-v2.xlsx".into(),
+                file_sha256: SHA.replace('0', "1"),
+                sheet: "Budget".into(),
+                rows: next,
+            },
+            T,
+        )
+        .unwrap();
+    let m = staged.profile.expect("profile recognised");
+    assert_eq!(m.name, "Budget UA mensuel");
+    assert_eq!(m.config.last_row, 6);
+    assert_eq!(m.config.entity.as_deref(), Some("UA"));
+    s.delete_import_profile("budget ua MENSUEL", T).unwrap();
+    assert!(s.list_import_profiles(T).unwrap().is_empty());
+    let actions: Vec<String> = s
+        .repository_mut()
+        .audit_all()
+        .unwrap()
+        .into_iter()
+        .map(|e| e.action)
+        .collect();
+    assert!(actions.contains(&"PROFILE_SAVE".to_owned()) && actions.contains(&"PROFILE_DELETE".to_owned()));
+}
+
+#[test]
+fn reference_tables_are_imported_whole_and_cannot_be_cancelled() {
+    use crate::import::table::TableKind;
+    let mut s = open_demo(T).unwrap();
+    stage(
+        &mut s,
+        sheet(&[
+            &["Code", "Nom", "Secteur", "Début d'exercice"],
+            &["EN", "École du Nord", "Enseignement supérieur", "7"],
+        ]),
+        SHA,
+    );
+    let cfg = s.analyze_table(TableKind::Entities, T).unwrap();
+    let check = s.check_table(&cfg, T).unwrap();
+    assert_eq!((check.created, check.errors), (1, 0));
+    let done = s.commit_table(&cfg, T).unwrap();
+    assert_eq!(done.batch.kind, "ENTITIES");
+    assert!(s
+        .repository_mut()
+        .entities()
+        .unwrap()
+        .iter()
+        .any(|e| e.code == "EN" && e.fy_start_month == 7));
+    assert!(s.cancel_import(done.batch.id, T).is_err());
+
+    // A wrong row blocks the whole sheet.
+    stage(
+        &mut s,
+        sheet(&[
+            &["Code BU", "Libellé", "Entité"],
+            &["ENA", "Admissions", "EN"],
+            &["ENB", "Bis", "ZZ"],
+        ]),
+        SHA,
+    );
+    let cfg = s.analyze_table(TableKind::Bus, T).unwrap();
+    assert!(s.check_table(&cfg, T).unwrap().blocking);
+    assert!(s.commit_table(&cfg, T).is_err());
+    assert!(!s
+        .repository_mut()
+        .business_units()
+        .unwrap()
+        .iter()
+        .any(|b| b.code == "ENA"));
+}
+
+#[test]
+fn an_auditor_cannot_import_reference_tables() {
+    use crate::import::table::TableKind;
+    let mut s = open_demo(T).unwrap();
+    stage(
+        &mut s,
+        sheet(&[&["Devise", "Période", "Taux"], &["EUR", "2026-07", "10,9"]]),
+        SHA,
+    );
+    s.lock(T);
+    s.login("auditeur", DEMO_PASSWORD, T).unwrap();
+    assert!(s.analyze_table(TableKind::Rates, T).is_err());
 }

@@ -4,7 +4,10 @@ import { Select } from '@/components/ui/field';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { columnName, FIELDS, periodFromKey, periodKey } from './config';
 import { usePeriodText } from './period-text';
-import { useWizard } from './store';
+import { useDrivers, useWizard } from './store';
+
+/** Fields named differently for a sheet of driver quantities. */
+const DRIVER_LABELS: readonly ImportField[] = ['ACCOUNT_CODE', 'ACCOUNT_LABEL', 'AMOUNT', 'ACCOUNT_COLUMN'];
 
 const PERIOD_KEYS = [
   ...Array.from({ length: 12 }, (_, i) => `m:${i + 1}`),
@@ -32,7 +35,11 @@ export function ColumnsStep() {
   const { t, tc } = useCodeT();
   const periodText = usePeriodText();
   const { file, sheet, config, setConfig } = useWizard();
+  const drivers = useDrivers();
   if (!file || !config) return null;
+  const fields = drivers ? FIELDS.filter((f) => f !== 'PARTNER') : FIELDS;
+  const fieldLabel = (f: ImportField) =>
+    tc(drivers && DRIVER_LABELS.includes(f) ? `import.driverFields.${f}` : `import.fields.${f}`);
   const rows = file.workbook.sheets.find((s) => s.name === sheet)?.rows ?? [];
   const update = (index: number, patch: Partial<ColumnSpec>) =>
     setConfig({
@@ -89,9 +96,9 @@ export function ColumnsStep() {
                       }}
                       data-testid={`import-field-${c.index}`}
                     >
-                      {FIELDS.map((f) => (
+                      {fields.map((f) => (
                         <option key={f} value={f}>
-                          {tc(`import.fields.${f}`)}
+                          {fieldLabel(f)}
                         </option>
                       ))}
                     </Select>
