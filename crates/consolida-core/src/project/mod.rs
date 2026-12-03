@@ -18,3 +18,6 @@ mod settings_tests;
 
 #[cfg(test)]
 mod import_tests;
+
+#[cfg(test)]
+mod consolidation_tests;

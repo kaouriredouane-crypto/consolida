@@ -34,6 +34,11 @@ fn store(e: StoreError) -> AppError {
     }
 }
 
+/// Storage error as an application error (demo seeding).
+pub(crate) fn store_error(e: StoreError) -> AppError {
+    store(e)
+}
+
 fn forbidden() -> AppError {
     err("FORBIDDEN", "errors.forbidden")
 }
@@ -153,6 +158,8 @@ pub struct ProjectService {
     idle_ms: i64,
     /// Sheet being imported (wizard open), never written to disk.
     staged: Option<import_ops::Staged>,
+    /// Interned dataset and last consolidation results.
+    cache: consolidation_ops::Cache,
 }
 
 fn grants(role: Role) -> Vec<Grant> {
@@ -280,6 +287,7 @@ impl ProjectService {
             last_activity: 0,
             idle_ms: 10 * 60_000,
             staged: None,
+            cache: consolidation_ops::Cache::default(),
         }
     }
 
@@ -447,6 +455,7 @@ impl ProjectService {
         }
         self.session = None; // `SecretKey` is zeroized on drop
         self.staged = None;
+        self.cache.clear();
         self.repo.lock();
     }
 
@@ -513,6 +522,10 @@ impl ProjectService {
             before.and_then(json),
             after.and_then(json),
         );
+        // Every write is journalled: drop the consolidation cache here.
+        if action != "DENIED" {
+            self.cache.clear();
+        }
         self.repo.append_audit(&entry).map_err(store)
     }
 
@@ -843,6 +856,7 @@ impl ProjectService {
     }
 }
 
+mod consolidation_ops;
 mod import_ops;
 mod settings_ops;
 mod table_ops;

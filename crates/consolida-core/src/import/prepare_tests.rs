@@ -70,6 +70,7 @@ fn fixture() -> Fixture {
             label: "Budget 2027".into(),
             fiscal_year: 2027,
             locked: false,
+            fx_rate_type: None,
         }],
         ..ProjectSettings::default()
     };

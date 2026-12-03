@@ -59,6 +59,37 @@ fn stage(s: &mut ProjectService, rows: Vec<Vec<String>>, sha: &str) -> ImportCon
     }
 }
 
+/// Active facts of the batches imported by the test (the demo project
+/// also holds its own demo batches).
+fn own(s: &mut ProjectService, kind: &str, version: &str) -> Vec<crate::project::data::Fact> {
+    let demo: Vec<i64> = s
+        .repository_mut()
+        .batches()
+        .unwrap()
+        .iter()
+        .filter(|b| b.file_name.contains("démonstration"))
+        .map(|b| b.id)
+        .collect();
+    s.repository_mut()
+        .active_facts(kind, version)
+        .unwrap()
+        .into_iter()
+        .filter(|f| !demo.contains(&f.batch))
+        .collect()
+}
+
+/// Demo facts that a REPLACE of UA / MED in `period` also replaces.
+fn demo_facts_of(s: &mut ProjectService, kind: &str, period: &str) -> u32 {
+    let own: Vec<i64> = own(s, kind, "B2027").iter().map(|f| f.id).collect();
+    s.repository_mut()
+        .active_facts(kind, "B2027")
+        .unwrap()
+        .iter()
+        .filter(|f| !own.contains(&f.id))
+        .filter(|f| f.data.entity == "UA" && f.data.bu == "MED" && f.data.period == period)
+        .count() as u32
+}
+
 fn commit(s: &mut ProjectService, config: ImportConfig, mode: &str) -> crate::project::data::ImportBatch {
     s.commit_import(
         CommitRequest {
@@ -122,24 +153,18 @@ fn the_same_file_is_reported_and_replace_supersedes_then_cancel_restores() {
     // A corrected file replaces January only.
     let corrected = sheet(&[&["Compte", "Janv"], &["711100", "900 000"]]);
     let cfg = stage(&mut s, corrected, &SHA.replace('0', "f"));
+    let demo_january = demo_facts_of(&mut s, "AMOUNTS", "2027-01");
     let second = commit(&mut s, cfg, "REPLACE");
-    assert_eq!(second.summary.replaced, 3);
-    let active = s.repository_mut().active_facts("AMOUNTS", "B2027").unwrap();
+    assert_eq!(second.summary.replaced, 3 + demo_january);
+    let active = own(&mut s, "AMOUNTS", "B2027");
     assert_eq!(active.len(), 9 - 3 + 1);
     // The first batch cannot be cancelled while the second replaces it.
     let e = s.cancel_import(first.id, T).unwrap_err();
     assert_eq!(e.message_key, "import.errors.replacedLater");
     s.cancel_import(second.id, T).unwrap();
-    assert_eq!(
-        s.repository_mut().active_facts("AMOUNTS", "B2027").unwrap().len(),
-        9
-    );
+    assert_eq!(own(&mut s, "AMOUNTS", "B2027").len(), 9);
     s.cancel_import(first.id, T).unwrap();
-    assert!(s
-        .repository_mut()
-        .active_facts("AMOUNTS", "B2027")
-        .unwrap()
-        .is_empty());
+    assert!(own(&mut s, "AMOUNTS", "B2027").is_empty());
     assert_eq!(
         s.cancel_import(first.id, T).unwrap_err().message_key,
         "import.errors.alreadyCancelled"
@@ -177,6 +202,7 @@ fn locked_versions_refuse_import_and_cancellation() {
         label: "Budget initial 2027".into(),
         fiscal_year: 2027,
         locked: true,
+        fx_rate_type: None,
     };
     let json = serde_json::to_string(&locked).unwrap();
     s.repository_mut()
@@ -286,18 +312,14 @@ fn driver_quantities_are_a_batch_of_their_own_kind() {
     let batch = commit(&mut s, cfg.clone(), "REPLACE");
     assert_eq!(batch.kind, "DRIVERS");
     // Headcount: 1 250 each month of the quarter; hours: 300 a month.
-    let drivers = s.repository_mut().active_facts("DRIVERS", "B2027").unwrap();
+    let drivers = own(&mut s, "DRIVERS", "B2027");
     assert_eq!(drivers.len(), 6);
     assert!(drivers
         .iter()
         .filter(|f| f.data.account.as_deref() == Some("STUDENTS"))
         .all(|f| f.data.cents == 125_000));
     // Amounts are not touched, and a REPLACE of drivers replaces drivers.
-    assert!(s
-        .repository_mut()
-        .active_facts("AMOUNTS", "B2027")
-        .unwrap()
-        .is_empty());
+    assert!(own(&mut s, "AMOUNTS", "B2027").is_empty());
     let mut cfg2 = stage(
         &mut s,
         sheet(&[
@@ -309,7 +331,7 @@ fn driver_quantities_are_a_batch_of_their_own_kind() {
     );
     cfg2.target = ImportTarget::Drivers;
     commit(&mut s, cfg2, "REPLACE");
-    let after = s.repository_mut().active_facts("DRIVERS", "B2027").unwrap();
+    let after = own(&mut s, "DRIVERS", "B2027");
     assert_eq!(after.iter().filter(|f| f.data.period == "2027-01").count(), 1);
     assert_eq!(after.len(), 5);
 }
