@@ -858,11 +858,13 @@ impl ProjectService {
 
 mod comment_ops;
 mod consolidation_ops;
+mod dashboard_ops;
 mod import_ops;
 mod settings_ops;
 mod table_ops;
 mod workflow_ops;
 
+pub use dashboard_ops::DashboardTitle;
 pub use import_ops::{
     BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult,
 };
