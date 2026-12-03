@@ -6,6 +6,8 @@ import {
   Users,
   ChartColumn,
   Combine,
+  GitPullRequestArrow,
+  TrendingUpDown,
   FileSpreadsheet,
   GraduationCap,
   LayoutDashboard,
@@ -21,6 +23,8 @@ export type RoutePath =
   | '/'
   | '/pnl'
   | '/consolidation'
+  | '/analysis'
+  | '/versions'
   | '/import'
   | '/pedagogy'
   | '/structure'
@@ -35,6 +39,8 @@ export interface NavItem {
     | 'home'
     | 'pnl'
     | 'consolidation'
+    | 'analysis'
+    | 'versions'
     | 'import'
     | 'pedagogy'
     | 'structure'
@@ -64,10 +70,17 @@ export const NAV: NavGroup[] = [
       { key: 'home', to: '/', icon: LayoutDashboard },
       { key: 'pnl', to: '/pnl', icon: ChartColumn },
       { key: 'consolidation', to: '/consolidation', icon: Combine, requires: 'VIEW_DASHBOARDS' },
+      { key: 'analysis', to: '/analysis', icon: TrendingUpDown, requires: 'VIEW_DASHBOARDS' },
       { key: 'kpi', icon: Target },
     ],
   },
-  { key: 'data', items: [{ key: 'import', to: '/import', icon: FileSpreadsheet }] },
+  {
+    key: 'data',
+    items: [
+      { key: 'import', to: '/import', icon: FileSpreadsheet },
+      { key: 'versions', to: '/versions', icon: GitPullRequestArrow, requires: 'VIEW_DASHBOARDS' },
+    ],
+  },
   {
     key: 'business',
     items: [

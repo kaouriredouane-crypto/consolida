@@ -21,6 +21,8 @@ const desktopScreens = [
   { name: '10-referentiels-repartition', path: '/settings/allocation' },
   { name: '10-referentiels-axes', path: '/settings/axes' },
   { name: '12-consolidation', path: '/consolidation' },
+  { name: '13-analyse', path: '/analysis' },
+  { name: '14-versions', path: '/versions' },
 ];
 
 for (const theme of ['light', 'dark'] as const) {
@@ -141,6 +143,21 @@ for (const theme of ['light', 'dark'] as const) {
         fullPage: true,
       });
     });
+
+    for (const screen of [
+      { name: '13-mobile-analyse', path: '/analysis' },
+      { name: '14-mobile-versions', path: '/versions' },
+    ]) {
+      test(screen.name, async ({ page, isMobile }, info) => {
+        test.skip(!isMobile, 'mobile screen');
+        await open(page, screen.path, theme);
+        await settle(page);
+        await page.screenshot({
+          path: `${DIR}/${screen.name}-${info.project.name}-${theme}.png`,
+          fullPage: true,
+        });
+      });
+    }
 
     test('10-mobile-referentiels', async ({ page, isMobile }, info) => {
       test.skip(!isMobile, 'mobile screen');

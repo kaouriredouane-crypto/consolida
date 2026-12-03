@@ -37,7 +37,9 @@
     "audit": "Audit log",
     "backups": "Backups",
     "settings": "Reference data",
-    "consolidation": "Consolidation"
+    "consolidation": "Consolidation",
+    "analysis": "Variance analysis",
+    "versions": "Versions and approval"
   },
   "topbar": {
     "theme": "Theme",
@@ -1138,7 +1140,8 @@
     "accent": "Colour as #RRGGBB.",
     "logo": "PNG or SVG logo, 360 KB max.",
     "idleMinutes": "Lock between 1 and 240 minutes.",
-    "unmappedPolicy": "Invalid option."
+    "unmappedPolicy": "Invalid option.",
+    "unknownDriver": "Unknown driver."
   },
   "security": {
     "scope": {
@@ -1283,7 +1286,10 @@
       "template": "Import template",
       "templates": "Import templates",
       "templatesHint": "Tick one or more templates: they are merged into the group's single chart of accounts, without duplicates and without changing existing accounts. Each entity's own accounts are then linked through mappings.",
-      "templateApply": "Import selection ({{count}})"
+      "templateApply": "Import selection ({{count}})",
+      "driver": "Activity driver",
+      "noDriver": "None",
+      "driverHelp": "For income driven by an activity (headcount, procedures): the variance then splits into volume, mix and price effects."
     },
     "mapping": {
       "tab": "Mappings",
@@ -1362,7 +1368,10 @@
         "REALISE": "Actual",
         "ATTERRISSAGE": "Landing",
         "SCENARIO": "Scenario"
-      }
+      },
+      "reference": "Reference version",
+      "referenceDefault": "Initial budget of the same year",
+      "referenceHelp": "Used for the mandatory comments before approval. Default: the initial budget of the same year for actuals, landings and revised budgets."
     },
     "thresholds": {
       "tab": "Thresholds",
@@ -1586,6 +1595,178 @@
       "range": "Period too long or reversed (60 months at most).",
       "versions": "Choose 1 to 6 versions, without duplicates.",
       "dims": "Four groupings at most, without duplicates."
+    }
+  },
+  "analysis": {
+    "title": "Variance analysis",
+    "subtitle": "Variances by account with their direction, materiality thresholds, volume, mix and price effects, and full-year landing · {{unit}}",
+    "controls": "Analysis choices",
+    "reference": "Reference",
+    "compare": "Compared with",
+    "tabs": {
+      "label": "View",
+      "variances": "Variances",
+      "landing": "Landing"
+    },
+    "columns": {
+      "account": "Account",
+      "variance": "Variance",
+      "pct": "Variance %",
+      "threshold": "Threshold",
+      "effects": "Volume · mix · price"
+    },
+    "result": "Result",
+    "over": "Above threshold",
+    "overCount": "{{count}} accounts above the threshold",
+    "effects": {
+      "title": "Variance breakdown",
+      "volume": "Volume effect",
+      "mix": "Mix effect",
+      "price": "Price effect",
+      "qty": "Quantities ({{driver}}): {{reference}} → {{compare}}",
+      "show": "Show the breakdown of {{account}}",
+      "help": "Volume: change in quantities at the average reference price. Mix: shift between BUs with different prices. Price: change in unit prices. The sum equals the variance to the cent."
+    },
+    "comment": "Comment on {{account}}",
+    "commentCount": "{{count}} comments",
+    "commentHint": "Choose a single entity to comment on an account.",
+    "emptyTitle": "No data over this period",
+    "emptyBody": "Change the months, the versions or the perimeter.",
+    "sameVersion": "Choose two different versions.",
+    "noVersionTitle": "No version to compare",
+    "noVersionBody": "Create at least two versions and import their data.",
+    "keyMessages": {
+      "title": "Key messages",
+      "empty": "No key message for this version: flag a comment as a key message to show it here."
+    },
+    "landing": {
+      "actual": "Actual",
+      "budget": "Budget version",
+      "manual": "Entered landing",
+      "none": "None",
+      "method": "Default method",
+      "trendMonths": "Trend months",
+      "trendHelp": "Average of the last actual months, 1 to 12.",
+      "methods": {
+        "BUDGET_REMAINING": "Actual + remaining budget",
+        "TREND": "Actual + trend",
+        "MANUAL": "Entered"
+      },
+      "methodsShort": {
+        "BUDGET_REMAINING": "Remaining budget",
+        "TREND": "Trend",
+        "MANUAL": "Entered"
+      },
+      "columns": {
+        "actual": "Actual to date",
+        "budget": "Full-year budget",
+        "remaining": "Actual + remaining budget",
+        "trend": "Actual + trend",
+        "manual": "Entered",
+        "method": "Method",
+        "landing": "Landing",
+        "variance": "Variance / budget"
+      },
+      "methodFor": "Method for {{account}}",
+      "lastActual": "Actual up to {{month}} · {{count}} months remaining",
+      "noActual": "No actual month in the year: the landing follows the budget.",
+      "exercise": "Fiscal year"
+    },
+    "errors": {
+      "trendMonths": "Trend months range from 1 to 12.",
+      "sameVersion": "Choose two different versions."
+    }
+  },
+  "workflow": {
+    "title": "Versions and approval",
+    "subtitle": "Submission by entity, approval by group controlling, logged locking",
+    "status": {
+      "BROUILLON": "Draft",
+      "SOUMIS": "Submitted",
+      "VALIDE": "Approved",
+      "VERROUILLE": "Locked"
+    },
+    "versions": "Versions",
+    "entities": "Entities",
+    "entity": "Entity",
+    "statusLabel": "Status",
+    "reference": "Comment reference: {{version}}",
+    "noReference": "No reference version: no mandatory comment.",
+    "noData": "No data",
+    "progress": "{{done}} of {{total}} entities approved",
+    "actions": {
+      "label": "Actions",
+      "SUBMIT": "Submit",
+      "VALIDATE": "Approve",
+      "REJECT": "Send back",
+      "lock": "Lock the version",
+      "unlock": "Unlock",
+      "duplicate": "Duplicate"
+    },
+    "done": {
+      "SUBMIT": "Entity submitted.",
+      "VALIDATE": "Entity approved.",
+      "REJECT": "Entity sent back to draft.",
+      "lock": "Version locked and logged.",
+      "unlock": "Version unlocked and logged.",
+      "duplicate": "Version duplicated."
+    },
+    "pending": {
+      "title": "Comments required before approval",
+      "body": "These accounts exceed their threshold year to date from {{from}} to {{to}} against {{reference}}: comment on them to approve.",
+      "none": "No account above the threshold: approval is possible.",
+      "comment": "Comment"
+    },
+    "lockTitle": "Lock {{version}}?",
+    "lockBody": "No more imports, cancellations or changes will be possible. Every attempt will be refused and logged.",
+    "lockHint": "Locking is possible once every entity with data is approved.",
+    "unlockTitle": "Unlock {{version}}",
+    "unlockBody": "The reason is written to the audit log. The version goes back to approved.",
+    "reason": "Reason",
+    "reasonHelp": "At least 5 characters.",
+    "duplicateTitle": "Duplicate {{version}}",
+    "duplicateBody": "The new version takes all active data, as a draft. Each copied batch stays traceable to its source row.",
+    "code": "Code",
+    "label": "Label",
+    "kind": "Type",
+    "lockedBanner": "Locked version: data can no longer be changed.",
+    "emptyTitle": "No version",
+    "emptyBody": "Create a version in Reference data › Versions.",
+    "noEntityTitle": "No entity in your scope",
+    "errors": {
+      "locked": "Locked version: change refused and logged.",
+      "transition": "This status change is not possible from the current status.",
+      "alreadyLocked": "The version is already locked.",
+      "notLocked": "The version is not locked.",
+      "notValidated": "Every entity with data must be approved before locking.",
+      "reason": "Give a reason of at least 5 characters.",
+      "missingComments": "Some accounts above the threshold have no comment."
+    }
+  },
+  "comments": {
+    "title": "Comments",
+    "context": "{{account}} · {{entity}} · {{version}}",
+    "empty": "No comment on this account.",
+    "placeholder": "Explain the variance: cause, one-off or lasting, planned action…",
+    "replyPlaceholder": "Reply…",
+    "add": "Post",
+    "reply": "Reply",
+    "body": "Comment",
+    "keyMessage": "Key message for management",
+    "keyBadge": "Key message",
+    "resolve": "Mark resolved",
+    "reopen": "Reopen",
+    "resolved": "Resolved",
+    "setKey": "Flag as key message",
+    "unsetKey": "Remove from key messages",
+    "replyOnly": "Management replies to existing comments.",
+    "readOnly": "Read only: your role cannot comment.",
+    "count": "{{count}} chars / 2,000",
+    "added": "Comment posted and logged.",
+    "errors": {
+      "empty": "The comment is empty.",
+      "tooLong": "2,000 characters at most.",
+      "replyOnly": "Management replies to existing comments."
     }
   }
 }

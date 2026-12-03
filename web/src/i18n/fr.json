@@ -37,7 +37,9 @@
     "audit": "Journal d'audit",
     "backups": "Sauvegardes",
     "settings": "Référentiels",
-    "consolidation": "Consolidation"
+    "consolidation": "Consolidation",
+    "analysis": "Analyse des écarts",
+    "versions": "Versions et validation"
   },
   "topbar": {
     "theme": "Thème",
@@ -1138,7 +1140,8 @@
     "accent": "Couleur au format #RRVVBB.",
     "logo": "Logo PNG ou SVG de 360 Ko au plus.",
     "idleMinutes": "Verrouillage entre 1 et 240 minutes.",
-    "unmappedPolicy": "Option invalide."
+    "unmappedPolicy": "Option invalide.",
+    "unknownDriver": "Inducteur inconnu."
   },
   "security": {
     "scope": {
@@ -1283,7 +1286,10 @@
       "template": "Importer le modèle",
       "templates": "Importer des modèles",
       "templatesHint": "Cochez un ou plusieurs modèles : ils sont fusionnés dans le plan de postes unique du groupe, sans doublon et sans modifier les postes existants. Les comptes propres à chaque entité se rattachent ensuite par les correspondances.",
-      "templateApply": "Importer la sélection ({{count}})"
+      "templateApply": "Importer la sélection ({{count}})",
+      "driver": "Inducteur d'activité",
+      "noDriver": "Aucun",
+      "driverHelp": "Pour les produits liés à une activité (effectifs, actes) : l'écart se décompose alors en effets volume, mix et prix."
     },
     "mapping": {
       "tab": "Correspondances",
@@ -1362,7 +1368,10 @@
         "REALISE": "Réalisé",
         "ATTERRISSAGE": "Atterrissage",
         "SCENARIO": "Scénario"
-      }
+      },
+      "reference": "Version de référence",
+      "referenceDefault": "Budget initial du même exercice",
+      "referenceHelp": "Sert aux commentaires obligatoires avant validation. Par défaut : le budget initial du même exercice pour le réalisé, l'atterrissage et le budget révisé."
     },
     "thresholds": {
       "tab": "Seuils",
@@ -1586,6 +1595,178 @@
       "range": "Période trop longue ou inversée (60 mois au plus).",
       "versions": "Choisissez de 1 à 6 versions, sans doublon.",
       "dims": "Quatre regroupements au plus, sans doublon."
+    }
+  },
+  "analysis": {
+    "title": "Analyse des écarts",
+    "subtitle": "Écarts par poste avec leur sens, seuils de significativité, effets volume, mix et prix, et atterrissage de l'exercice · {{unit}}",
+    "controls": "Choix de l'analyse",
+    "reference": "Référence",
+    "compare": "Comparée à",
+    "tabs": {
+      "label": "Vue",
+      "variances": "Écarts",
+      "landing": "Atterrissage"
+    },
+    "columns": {
+      "account": "Poste",
+      "variance": "Écart",
+      "pct": "Écart %",
+      "threshold": "Seuil",
+      "effects": "Volume · mix · prix"
+    },
+    "result": "Résultat",
+    "over": "Au-dessus du seuil",
+    "overCount": "{{count}} postes au-dessus du seuil",
+    "effects": {
+      "title": "Décomposition de l'écart",
+      "volume": "Effet volume",
+      "mix": "Effet mix",
+      "price": "Effet prix",
+      "qty": "Quantités ({{driver}}) : {{reference}} → {{compare}}",
+      "show": "Voir la décomposition de {{account}}",
+      "help": "Volume : variation des quantités au prix moyen de référence. Mix : déplacement entre BU de prix différents. Prix : variation des prix unitaires. La somme égale l'écart au centime."
+    },
+    "comment": "Commenter {{account}}",
+    "commentCount": "{{count}} commentaires",
+    "commentHint": "Choisissez une seule entité pour commenter un poste.",
+    "emptyTitle": "Aucune donnée sur cette période",
+    "emptyBody": "Changez les mois, les versions ou le périmètre.",
+    "sameVersion": "Choisissez deux versions différentes.",
+    "noVersionTitle": "Aucune version à comparer",
+    "noVersionBody": "Créez au moins deux versions et importez leurs données.",
+    "keyMessages": {
+      "title": "Messages clés",
+      "empty": "Aucun message clé pour cette version : marquez un commentaire comme message clé pour l'afficher ici."
+    },
+    "landing": {
+      "actual": "Réalisé",
+      "budget": "Version budget",
+      "manual": "Atterrissage saisi",
+      "none": "Aucun",
+      "method": "Méthode par défaut",
+      "trendMonths": "Mois de tendance",
+      "trendHelp": "Moyenne des derniers mois réalisés, de 1 à 12.",
+      "methods": {
+        "BUDGET_REMAINING": "Réalisé + budget restant",
+        "TREND": "Réalisé + tendance",
+        "MANUAL": "Saisie"
+      },
+      "methodsShort": {
+        "BUDGET_REMAINING": "Budget restant",
+        "TREND": "Tendance",
+        "MANUAL": "Saisie"
+      },
+      "columns": {
+        "actual": "Réalisé cumulé",
+        "budget": "Budget annuel",
+        "remaining": "Réalisé + budget restant",
+        "trend": "Réalisé + tendance",
+        "manual": "Saisie",
+        "method": "Méthode",
+        "landing": "Atterrissage",
+        "variance": "Écart / budget"
+      },
+      "methodFor": "Méthode pour {{account}}",
+      "lastActual": "Réalisé jusqu'à {{month}} · {{count}} mois restants",
+      "noActual": "Aucun mois réalisé sur l'exercice : l'atterrissage reprend le budget.",
+      "exercise": "Exercice"
+    },
+    "errors": {
+      "trendMonths": "Le nombre de mois de tendance va de 1 à 12.",
+      "sameVersion": "Choisissez deux versions différentes."
+    }
+  },
+  "workflow": {
+    "title": "Versions et validation",
+    "subtitle": "Soumission par entité, validation par le contrôle de gestion groupe, verrouillage journalisé",
+    "status": {
+      "BROUILLON": "Brouillon",
+      "SOUMIS": "Soumis",
+      "VALIDE": "Validé",
+      "VERROUILLE": "Verrouillé"
+    },
+    "versions": "Versions",
+    "entities": "Entités",
+    "entity": "Entité",
+    "statusLabel": "Statut",
+    "reference": "Référence des commentaires : {{version}}",
+    "noReference": "Pas de version de référence : aucun commentaire obligatoire.",
+    "noData": "Sans données",
+    "progress": "{{done}} entités validées sur {{total}}",
+    "actions": {
+      "label": "Actions",
+      "SUBMIT": "Soumettre",
+      "VALIDATE": "Valider",
+      "REJECT": "Renvoyer",
+      "lock": "Verrouiller la version",
+      "unlock": "Déverrouiller",
+      "duplicate": "Dupliquer"
+    },
+    "done": {
+      "SUBMIT": "Entité soumise.",
+      "VALIDATE": "Entité validée.",
+      "REJECT": "Entité renvoyée en brouillon.",
+      "lock": "Version verrouillée et journalisée.",
+      "unlock": "Version déverrouillée et journalisée.",
+      "duplicate": "Version dupliquée."
+    },
+    "pending": {
+      "title": "Commentaires requis avant validation",
+      "body": "Ces postes dépassent leur seuil en cumul du {{from}} au {{to}} par rapport à {{reference}} : commentez-les pour valider.",
+      "none": "Aucun poste au-dessus du seuil : la validation est possible.",
+      "comment": "Commenter"
+    },
+    "lockTitle": "Verrouiller {{version}} ?",
+    "lockBody": "Plus aucun import, annulation ou modification ne sera possible. Toute tentative sera refusée et journalisée.",
+    "lockHint": "Le verrouillage est possible quand toutes les entités avec données sont validées.",
+    "unlockTitle": "Déverrouiller {{version}}",
+    "unlockBody": "Le motif est inscrit au journal d'audit. La version revient au statut validé.",
+    "reason": "Motif",
+    "reasonHelp": "5 caractères au moins.",
+    "duplicateTitle": "Dupliquer {{version}}",
+    "duplicateBody": "La nouvelle version reprend toutes les données actives, en brouillon. Chaque lot copié reste traçable jusqu'à sa ligne source.",
+    "code": "Code",
+    "label": "Libellé",
+    "kind": "Type",
+    "lockedBanner": "Version verrouillée : les données ne peuvent plus être modifiées.",
+    "emptyTitle": "Aucune version",
+    "emptyBody": "Créez une version dans Référentiels › Versions.",
+    "noEntityTitle": "Aucune entité dans votre périmètre",
+    "errors": {
+      "locked": "Version verrouillée : modification refusée et journalisée.",
+      "transition": "Ce changement de statut n'est pas possible depuis le statut actuel.",
+      "alreadyLocked": "La version est déjà verrouillée.",
+      "notLocked": "La version n'est pas verrouillée.",
+      "notValidated": "Toutes les entités avec données doivent être validées avant le verrouillage.",
+      "reason": "Indiquez un motif de 5 caractères au moins.",
+      "missingComments": "Des postes au-dessus du seuil n'ont pas de commentaire."
+    }
+  },
+  "comments": {
+    "title": "Commentaires",
+    "context": "{{account}} · {{entity}} · {{version}}",
+    "empty": "Aucun commentaire sur ce poste.",
+    "placeholder": "Expliquez l'écart : cause, caractère ponctuel ou durable, action prévue…",
+    "replyPlaceholder": "Répondre…",
+    "add": "Publier",
+    "reply": "Répondre",
+    "body": "Commentaire",
+    "keyMessage": "Message clé pour la direction",
+    "keyBadge": "Message clé",
+    "resolve": "Marquer résolu",
+    "reopen": "Rouvrir",
+    "resolved": "Résolu",
+    "setKey": "Marquer message clé",
+    "unsetKey": "Retirer des messages clés",
+    "replyOnly": "La direction répond aux commentaires existants.",
+    "readOnly": "Lecture seule : votre rôle ne permet pas de commenter.",
+    "count": "{{count}} car. / 2 000",
+    "added": "Commentaire publié et journalisé.",
+    "errors": {
+      "empty": "Le commentaire est vide.",
+      "tooLong": "2 000 caractères au plus.",
+      "replyOnly": "La direction répond aux commentaires existants."
     }
   }
 }
