@@ -1,10 +1,10 @@
+import { spawnWorker } from './spawn-worker';
 import { ReadError, readWorkbook, type Workbook } from './workbook';
 
 type Reply = { ok: true; workbook: Workbook } | { ok: false; key: string };
 
-function inWorker(data: ArrayBuffer, name: string): Promise<Workbook> {
+function inWorker(worker: Worker, data: ArrayBuffer, name: string): Promise<Workbook> {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./workbook.worker.ts', import.meta.url), { type: 'module' });
     worker.onmessage = (e: MessageEvent<Reply>) => {
       worker.terminate();
       if (e.data.ok) resolve(e.data.workbook);
@@ -25,9 +25,10 @@ function inWorker(data: ArrayBuffer, name: string): Promise<Workbook> {
  * from disk reads it in place.
  */
 export async function readFile(file: File): Promise<Workbook> {
-  if (import.meta.env.MODE !== 'prototype' && typeof Worker !== 'undefined') {
+  const worker = typeof Worker === 'undefined' ? null : spawnWorker();
+  if (worker) {
     try {
-      return await inWorker(await file.arrayBuffer(), file.name);
+      return await inWorker(worker, await file.arrayBuffer(), file.name);
     } catch (e) {
       if (e instanceof ReadError) throw e;
       // The worker could not start: read on the main thread instead.

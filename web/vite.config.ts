@@ -19,7 +19,18 @@ export default defineConfig(({ mode }) => ({
     'import.meta.env.VITE_BACKEND': JSON.stringify(mode === 'tauri' ? 'tauri' : 'mock'),
   },
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: [
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+      // No separate worker file in the single-file mock-up (read on the main thread).
+      ...(mode === 'prototype'
+        ? [
+            {
+              find: /^\.\/spawn-worker$/,
+              replacement: fileURLToPath(new URL('./src/features/import/spawn-worker.prototype.ts', import.meta.url)),
+            },
+          ]
+        : []),
+    ],
   },
   server: { port: 5173, strictPort: true },
   build: {
