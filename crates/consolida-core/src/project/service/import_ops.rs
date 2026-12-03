@@ -220,6 +220,23 @@ impl ProjectService {
             return Err(invalid("import.errors.mode"));
         }
         let p = self.prepared(&req.config, now_ms)?;
+        let settings = self.load_settings()?;
+        if let Some(v) = settings
+            .versions
+            .iter()
+            .find(|v| v.locked && p.check.versions.contains(&v.code))
+        {
+            let code = v.code.clone();
+            let _ = self.audit(
+                now_ms,
+                "DENIED_LOCKED",
+                "version",
+                &code,
+                None::<&()>,
+                None::<&()>,
+            );
+            return Err(invalid("import.errors.locked"));
+        }
         if p.check.blocking {
             return Err(invalid("import.errors.blocking"));
         }

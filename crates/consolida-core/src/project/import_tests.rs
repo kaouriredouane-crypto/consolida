@@ -203,6 +203,8 @@ fn locked_versions_refuse_import_and_cancellation() {
         fiscal_year: 2027,
         locked: true,
         fx_rate_type: None,
+        reference: None,
+        statuses: Default::default(),
     };
     let json = serde_json::to_string(&locked).unwrap();
     s.repository_mut()

@@ -505,6 +505,8 @@ fn demo_settings(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
             fiscal_year: if code == "R2026" { 2026 } else { 2027 },
             locked: false,
             fx_rate_type: None,
+            reference: None,
+            statuses: Default::default(),
         }));
     }
     for record in records {

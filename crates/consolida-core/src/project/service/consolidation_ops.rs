@@ -7,7 +7,8 @@ use std::collections::HashMap;
 use super::settings_ops::err_internal;
 use super::{store, ProjectService, ServiceResult};
 use crate::consolidation::{
-    self, ConsolidationRequest, Dataset, DrillRequest, DrillResult, Prepared, ResultCube,
+    self, ConsolidationRequest, Dataset, DrillRequest, DrillResult, LandingReport, LandingRequest, Prepared,
+    ResultCube, VarianceReport, VarianceRequest,
 };
 use crate::error::AppError;
 use crate::security::permissions::{access, Access, Permission, Scope};
@@ -30,7 +31,7 @@ impl Cache {
 
 impl ProjectService {
     /// Data scope of the current user for the dashboards (PRD §13.1).
-    fn view_scope(&mut self, now_ms: i64) -> ServiceResult<Scope> {
+    pub(super) fn view_scope(&mut self, now_ms: i64) -> ServiceResult<Scope> {
         let user = self.guard(now_ms, false)?;
         match access(user.role, Permission::ViewDashboards) {
             Access::All => Ok(Scope::all()),
@@ -39,7 +40,7 @@ impl ProjectService {
         }
     }
 
-    fn dataset(&mut self) -> ServiceResult<&Prepared> {
+    pub(super) fn dataset(&mut self) -> ServiceResult<&Prepared> {
         if self.cache.prepared.is_none() {
             let settings = self.load_settings()?;
             let mut amounts = Vec::new();
@@ -88,5 +89,18 @@ impl ProjectService {
     pub fn drill(&mut self, req: DrillRequest, now_ms: i64) -> ServiceResult<DrillResult> {
         let scope = self.view_scope(now_ms)?;
         consolidation::drill(self.dataset()?, &req, &scope)
+    }
+
+    /// Variances between two versions, with thresholds and volume, mix
+    /// and price effects (EX-A01 to EX-A03).
+    pub fn variance_report(&mut self, req: VarianceRequest, now_ms: i64) -> ServiceResult<VarianceReport> {
+        let scope = self.view_scope(now_ms)?;
+        consolidation::variance_report(self.dataset()?, &req, &scope)
+    }
+
+    /// Landing of the fiscal year by the three methods (EX-V04).
+    pub fn landing_report(&mut self, req: LandingRequest, now_ms: i64) -> ServiceResult<LandingReport> {
+        let scope = self.view_scope(now_ms)?;
+        consolidation::landing_report(self.dataset()?, &req, &scope)
     }
 }

@@ -180,7 +180,11 @@ fn landing_by_the_three_methods() {
     let r = landing(&data, LandingMethod::Trend, 3);
     assert_eq!(r.last_actual.as_deref(), Some("2026-11"));
     assert_eq!(r.remaining_months, 1);
-    let fees = r.rows.iter().find(|x| x.account.as_deref() == Some("7111")).unwrap();
+    let fees = r
+        .rows
+        .iter()
+        .find(|x| x.account.as_deref() == Some("7111"))
+        .unwrap();
     assert_eq!(fees.actual_to_date, 4_050_000);
     assert_eq!(fees.budget, 6_000_000);
     // (a) actual + remaining budget; (b) actual + average of 3 months.
@@ -191,8 +195,15 @@ fn landing_by_the_three_methods() {
     assert_eq!(fees.variance, -600_000);
     assert!(!fees.favorable);
     // The override keeps the remaining budget for rent.
-    let rent = r.rows.iter().find(|x| x.account.as_deref() == Some("6131")).unwrap();
-    assert_eq!((rent.method, rent.landing), (LandingMethod::BudgetRemaining, -980_000));
+    let rent = r
+        .rows
+        .iter()
+        .find(|x| x.account.as_deref() == Some("6131"))
+        .unwrap();
+    assert_eq!(
+        (rent.method, rent.landing),
+        (LandingMethod::BudgetRemaining, -980_000)
+    );
     // The result is the sum of the chosen landings.
     assert_eq!(r.total.landing, 5_400_000 - 980_000);
 }
@@ -201,7 +212,11 @@ fn landing_by_the_three_methods() {
 fn the_trend_averages_the_last_months_only() {
     let data = Prepared::new(dataset());
     let r = landing(&data, LandingMethod::Trend, 1);
-    let rent = r.rows.iter().find(|x| x.account.as_deref() == Some("6131")).unwrap();
+    let rent = r
+        .rows
+        .iter()
+        .find(|x| x.account.as_deref() == Some("6131"))
+        .unwrap();
     assert_eq!(rent.trend, -780_000 - 260_000);
     assert!(landing_report(
         &data,

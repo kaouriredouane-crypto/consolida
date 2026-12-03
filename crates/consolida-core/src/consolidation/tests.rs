@@ -69,6 +69,8 @@ pub(super) fn version(code: &str, kind: &str) -> Version {
         fiscal_year: 2027,
         locked: false,
         fx_rate_type: None,
+        reference: None,
+        statuses: Default::default(),
     }
 }
 

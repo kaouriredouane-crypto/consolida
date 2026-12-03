@@ -523,7 +523,7 @@ impl ProjectService {
             after.and_then(json),
         );
         // Every write is journalled: drop the consolidation cache here.
-        if action != "DENIED" {
+        if !action.starts_with("DENIED") {
             self.cache.clear();
         }
         self.repo.append_audit(&entry).map_err(store)
@@ -856,10 +856,12 @@ impl ProjectService {
     }
 }
 
+mod comment_ops;
 mod consolidation_ops;
 mod import_ops;
 mod settings_ops;
 mod table_ops;
+mod workflow_ops;
 
 pub use import_ops::{
     BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult,
