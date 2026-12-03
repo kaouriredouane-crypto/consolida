@@ -79,6 +79,7 @@ fn one_hundred_thousand_rows_in_less_than_thirty_seconds() {
             label: "Réalisé 2027".into(),
             fiscal_year: 2027,
             locked: false,
+            fx_rate_type: None,
         }),
         T,
     )

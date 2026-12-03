@@ -373,6 +373,12 @@ fn version_ok(v: &Version) -> Result<(), &'static str> {
     if !(2000..=2100).contains(&v.fiscal_year) {
         return Err("validation.fiscalYear");
     }
+    if v.fx_rate_type
+        .as_deref()
+        .is_some_and(|t| !t.is_empty() && !RATE_TYPES.contains(&t))
+    {
+        return Err("validation.rateType");
+    }
     Ok(())
 }
 

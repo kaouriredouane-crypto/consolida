@@ -9,4 +9,9 @@ export type Version = { code: string, kind: string, label: string, fiscalYear: n
  * A locked version is immutable (CLAUDE.md §6.9); set by the lock
  * command only (phase 3), kept as is by a save.
  */
-locked: boolean, };
+locked: boolean, 
+/**
+ * Rate type used to convert this version (`AVG`, `BUDGET`, `CLOSE`);
+ * `None`: budget rate for budgets and scenarios, average otherwise.
+ */
+fxRateType: string | null, };

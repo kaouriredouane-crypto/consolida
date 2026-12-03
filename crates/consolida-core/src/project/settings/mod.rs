@@ -112,6 +112,10 @@ pub struct Version {
     /// command only (phase 3), kept as is by a save.
     #[serde(default)]
     pub locked: bool,
+    /// Rate type used to convert this version (`AVG`, `BUDGET`, `CLOSE`);
+    /// `None`: budget rate for budgets and scenarios, average otherwise.
+    #[serde(default)]
+    pub fx_rate_type: Option<String>,
 }
 
 /// Unit of an activity driver (EX-P21).

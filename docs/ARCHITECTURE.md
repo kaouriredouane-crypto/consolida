@@ -170,6 +170,14 @@ Entrée : `ConsolidationRequest { perimeter, period_range, versions[], mode, all
 6. **Couverture** : pour chaque nœud agrégé, compter les BU par type budgétaire effectif (présence de produits, de charges, ou des deux, dans la version) ; calculer `margin_complete_scope` sur les seules BU complètes ; isoler `unallocated_costs` et `unmatched_revenue`.
 7. **Références de remontée** : chaque cellule du cube porte un `DrillKey` qui permet de retrouver les faits sources.
 
+**Mise en œuvre (v0.4.0, module `consolidation::`)** :
+- Convention de signe du moteur : chaque montant est signé selon son effet sur le résultat (produit +, charge −) ; les faits restent stockés tels qu'importés (charges positives).
+- Pas de devise d'affichage distincte : tout est converti dans la devise du holding. Type de taux : celui de la version (`fx_rate_type`), sinon budget pour les budgets et scénarios, moyen pour le réalisé et l'atterrissage ; un taux absent pour le mois est remplacé par le dernier taux connu du même type et signalé (`RATE_FALLBACK`), un taux introuvable exclut les montants et est signalé (`RATE_MISSING`).
+- Éliminations : pour chaque (version, mois, vendeur, acheteur) dont les deux entités sont dans le périmètre, m = min(|produit|, |charge|) est éliminé des deux côtés (réparti sur les lignes au plus grand reste) ; les restes sont reclassés sur `IC_DIFF` (le résultat ne change pas). Statut de réciprocité : rapproché, sous le seuil (seuil de l'entité vendeuse, sinon défaut), au-dessus du seuil.
+- Répartitions : on répartit le **résultat net** de la BU support, sur la ligne dédiée `ALLOCATED` (« Charges de structure réparties »), calculé sur tout le holding puis filtré au périmètre ; bases calculées sur la même période et la même version que l'affichage (mois par mois quand le mois est une dimension). Une clé sans base laisse le montant à la source (`EMPTY_KEY`).
+- Remontée : `drill(query, version, key)` rend les lignes (fait importé avec lot, ligne et taux ; élimination ; reclassement ; répartition reçue ou donnée), 500 au plus, les plus fortes d'abord, avec le total exact.
+- Cache : le jeu de faits préparé (codes internés, faits triés par version et mois) et les 64 derniers cubes sont gardés en mémoire par le service ; ils sont vidés par toute écriture journalisée et au verrouillage du fichier.
+
 ### 5.3 Écarts et atterrissage
 - Sens favorable ou défavorable : `PRODUIT` (réalisé > budget est favorable) ; `CHARGE` (réalisé > budget est défavorable).
 - **Volume, prix et mix** (avec un inducteur rattaché au poste via la définition d'un KPI « prix unitaire ») : effet volume = (V_réel − V_budget) × P_budget ; effet prix = (P_réel − P_budget) × V_réel ; effet mix calculé au niveau du détail, quand il y a plusieurs sous-segments. La somme des effets est égale à l'écart total (testé).

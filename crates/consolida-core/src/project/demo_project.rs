@@ -126,6 +126,7 @@ pub fn open_demo(now_ms: i64) -> ServiceResult<ProjectService> {
         }
     }
     demo_settings(&mut service, now_ms)?;
+    demo_facts(&mut service, now_ms)?;
     if let Some(mut meta) = service.repository_mut().meta().ok().flatten() {
         meta.demo = true;
         meta.setup_done = true;
@@ -492,17 +493,127 @@ fn demo_settings(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
         ("B2027", "BUDGET_INITIAL", "Budget initial 2027"),
         ("R2027", "REALISE", "Réalisé 2027"),
         ("A2027", "ATTERRISSAGE", "Atterrissage 2027"),
+        ("R2026", "REALISE", "Réalisé 2026"),
     ] {
         records.push(SettingRecord::Version(Version {
             code: code.into(),
             kind: kind.into(),
             label: label.into(),
-            fiscal_year: 2027,
+            fiscal_year: if code == "R2026" { 2026 } else { 2027 },
             locked: false,
+            fx_rate_type: None,
         }));
     }
     for record in records {
         service.save_setting(record, now_ms)?;
+    }
+    Ok(())
+}
+
+/// Amounts and drivers of the demo cube, written as one batch per version
+/// (« Données de démonstration »), so that the consolidation engine runs
+/// on the same figures as the mock-up.
+fn demo_facts(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()> {
+    use super::data::{BatchSummary, ImportBatch, NewFact};
+    use crate::demo::data::{ACCOUNTS, STUDENTS};
+    use crate::demo::facts::{Cube, Line, Version as DemoVersion, CURRENT_FY, LAST_ACTUAL_MONTH, PRIOR_FY};
+    use crate::demo::views::period;
+
+    let cube = Cube::generate();
+    let at = super::time::iso8601(now_ms);
+    let batch = |kind: &str, label: &str, version: &str, facts: &[NewFact]| ImportBatch {
+        id: 0,
+        kind: kind.into(),
+        file_name: label.into(),
+        file_sha256: String::new(),
+        sheet: String::new(),
+        mode: "ADD".into(),
+        rows_read: facts.len() as u32,
+        facts: facts.len() as u32,
+        status: "ACTIVE".into(),
+        created_at: at.clone(),
+        created_by: "admin".into(),
+        cancelled_at: None,
+        cancelled_by: None,
+        summary: BatchSummary {
+            versions: vec![version.into()],
+            total_cents: facts.iter().map(|f| f.cents).sum(),
+            ..BatchSummary::default()
+        },
+    };
+    let targets = [
+        ("B2027", DemoVersion::Budget, CURRENT_FY),
+        ("R2027", DemoVersion::Actual, CURRENT_FY),
+        ("R2026", DemoVersion::Actual, PRIOR_FY),
+    ];
+    for (code, version, fy) in targets {
+        let mut facts = Vec::new();
+        for f in cube
+            .facts
+            .iter()
+            .filter(|f| !f.elimination && f.version == version && f.fy == fy)
+        {
+            let Line::Account(a) = f.line else { continue };
+            let (Some(account), Some(bu)) = (ACCOUNTS.get(a), BUS.get(f.bu)) else {
+                continue;
+            };
+            // The cube is signed by impact; files carry charges as positive.
+            let cents = if account.family.is_income() {
+                f.cents
+            } else {
+                -f.cents
+            };
+            facts.push(NewFact {
+                version: code.into(),
+                entity: bu.entity.into(),
+                bu: bu.code.into(),
+                account: Some(account.code.into()),
+                period: period(f.fy, f.month),
+                cents,
+                partner: f.partner.and_then(|p| ENTITIES.get(p)).map(|e| e.code.to_owned()),
+                source_code: account.code.into(),
+                source_label: DEMO_CHART
+                    .iter()
+                    .find(|c| c.0 == account.code)
+                    .map_or("", |c| c.2)
+                    .into(),
+                row: facts.len() as u32 + 2,
+            });
+        }
+        let b = batch("AMOUNTS", "Données de démonstration (fictives)", code, &facts);
+        service
+            .repository_mut()
+            .insert_import(&b, &facts, &[])
+            .map_err(super::service::store_error)?;
+    }
+    // Headcount of the university BUs (driver STUDENTS, a level).
+    for (code, actual) in [("B2027", false), ("R2027", true)] {
+        let mut facts = Vec::new();
+        for month in 0..12u8 {
+            if actual && month > LAST_ACTUAL_MONTH {
+                continue;
+            }
+            for &(bu, budget, real) in &STUDENTS {
+                let entity = BUS.iter().find(|b| b.code == bu).map_or("", |b| b.entity);
+                facts.push(NewFact {
+                    version: code.into(),
+                    entity: entity.into(),
+                    bu: bu.into(),
+                    account: Some("STUDENTS".into()),
+                    period: period(CURRENT_FY, month),
+                    cents: if actual { real } else { budget } * 100,
+                    partner: None,
+                    source_code: "STUDENTS".into(),
+                    source_label: "Effectif étudiants".into(),
+                    row: facts.len() as u32 + 2,
+                });
+            }
+        }
+        let b = batch("DRIVERS", "Inducteurs de démonstration (fictifs)", code, &facts);
+        service
+            .repository_mut()
+            .insert_import(&b, &facts, &[])
+            .map_err(super::service::store_error)?;
     }
     Ok(())
 }

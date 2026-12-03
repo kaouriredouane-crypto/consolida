@@ -174,6 +174,7 @@ fn import_batches_survive_reopening_and_cancellation_is_persisted() {
             label: "Budget 2027".into(),
             fiscal_year: 2027,
             locked: false,
+            fx_rate_type: None,
         }),
         T,
     )

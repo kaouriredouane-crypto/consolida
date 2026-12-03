@@ -14,6 +14,7 @@ use super::service::{
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
+use crate::consolidation::{ConsolidationRequest, DrillRequest};
 use crate::error::AppError;
 use crate::import::table::{TableConfig, TableKind};
 use crate::import::ImportConfig;
@@ -109,6 +110,10 @@ pub enum Request {
     },
     CheckTable(TableConfig),
     CommitTable(TableConfig),
+    /// Consolidation query (ARCHITECTURE §5.2).
+    Consolidate(ConsolidationRequest),
+    /// Source lines of one cell of a query.
+    Drill(DrillRequest),
 }
 
 /// Host-specific services (the desktop provides files; the browser keeps
@@ -255,6 +260,8 @@ impl Workspace {
             Request::AnalyzeTable { kind } => to_value(self.service()?.analyze_table(kind, now_ms)?),
             Request::CheckTable(c) => to_value(self.service()?.check_table(&c, now_ms)?),
             Request::CommitTable(c) => to_value(self.service()?.commit_table(&c, now_ms)?),
+            Request::Consolidate(r) => to_value(self.service()?.consolidate(r, now_ms)?),
+            Request::Drill(r) => to_value(self.service()?.drill(r, now_ms)?),
         }
     }
 

@@ -14,8 +14,8 @@ export const VERSION_KINDS = [
 ] as const;
 
 /**
- * Data versions (PRD §4.4): the target of every import. Locking arrives with
- * the closing workflow (phase 3); a locked version is shown read-only.
+ * Data versions (PRD §4.4): the target of every import, with the rate type
+ * used to convert it (EX-C31). Locking arrives with the closing workflow.
  */
 export function VersionsSection(data: SettingsData) {
   const { t, tc } = useCodeT();
@@ -39,6 +39,15 @@ export function VersionsSection(data: SettingsData) {
     },
     { name: 'label', label: t('settings.fields.label'), type: 'text', maxLength: 120, wide: true },
     { name: 'fiscalYear', label: t('settings.versions.fiscalYear'), type: 'int', min: 2000, max: 2100 },
+    {
+      name: 'fxRateType',
+      label: t('settings.versions.rateType'),
+      type: 'select',
+      options: codes('settings.rateTypes', ['AVG', 'CLOSE', 'BUDGET']),
+      optional: true,
+      emptyLabel: t('settings.versions.rateTypeDefault'),
+      help: t('settings.versions.rateTypeHelp'),
+    },
   ];
   const rows = [...data.view.settings.versions].sort(
     (a, b) => b.fiscalYear - a.fiscalYear || a.code.localeCompare(b.code),
@@ -57,6 +66,7 @@ export function VersionsSection(data: SettingsData) {
         label: '',
         fiscalYear: new Date().getFullYear() + 1,
         locked: false,
+        fxRateType: null,
       })}
       columns={[
         {

@@ -2,6 +2,22 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.4.0] — Phase 3 (partie 1/2) : moteur de consolidation
+
+### Ajouté
+- **Moteur de consolidation** dans le cœur : périmètres (holding, entités, regroupements), conversion des
+  devises tracée, agrégation ou consolidation, éliminations intragroupe avec **tableau de réciprocité** et
+  ligne « Écart de réciprocité intragroupe », **répartitions en cascade** des BU support sur la ligne
+  « Charges de structure réparties », **couverture des marges** (BU avec charges seules ou produits seuls
+  exclues de la marge et signalées), lignes « à classer » comptées.
+- **Écran Pilotage › Consolidation** : compte de résultat par famille et poste, une colonne par version
+  (3 au plus), onglets Réciprocité et Répartitions, points d'attention (taux manquant, clé vide), et
+  **remontée de chaque montant** jusqu'au lot d'import, à la ligne du fichier et au taux appliqué.
+- Type de taux de change par version (Référentiels › Versions).
+- La démonstration contient de vrais montants importés (budget, réalisé, réalisé N-1) et des inducteurs.
+- Tests : invariants comptables vérifiés sur des groupes aléatoires (proptest), test de performance sur
+  1 million de montants (moins de 1,5 s).
+
 ## [0.3.1] — Phase 2 (partie 2/2) : profils, modèles Excel, inducteurs, taux et structure
 
 ### Ajouté
