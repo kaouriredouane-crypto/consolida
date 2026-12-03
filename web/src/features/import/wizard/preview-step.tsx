@@ -1,11 +1,12 @@
 import { formatCents, formatPeriod } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
-import { useWizard } from './store';
+import { useDrivers, useWizard } from './store';
 
 /** Step 8: account × month table of what will be written. */
 export function PreviewStep() {
   const { t, i18n, locale } = useCodeT();
   const { check } = useWizard();
+  const drivers = useDrivers();
   if (!check) return null;
   const { preview } = check;
   const en = i18n.language === 'en';
@@ -25,7 +26,7 @@ export function PreviewStep() {
             <thead className="sticky top-0 z-10 bg-surface-2 text-caption text-text-2">
               <tr>
                 <th scope="col" className="sticky start-0 bg-surface-2 px-3 py-2 text-start font-medium">
-                  {t('common.account')}
+                  {drivers ? t('import.drivers.driver') : t('common.account')}
                 </th>
                 {preview.periods.map((p) => (
                   <th key={p} scope="col" className="px-3 py-2 text-end font-medium whitespace-nowrap">

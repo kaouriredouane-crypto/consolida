@@ -97,3 +97,54 @@ const out = (name) => fileURLToPath(new URL(`../fixtures/import/${name}`, import
   XLSX.writeFile(wb, out('budget_cc_hos_trimestres.xls'), { bookType: 'biff8' });
 }
 console.log('fixtures/import written');
+
+// 5. Activity drivers of UA (v0.3.1): quarters in columns, a title, a
+//    driver given by its label only and a headcount (level, not split).
+{
+  const rows = [
+    ['Université Atlas Santé — Inducteurs 2027 (fictif)'],
+    [],
+    ['Entité', 'BU', 'Code inducteur', 'Inducteur', 'T1', 'T2', 'T3', 'T4'],
+    ['UA', 'MED', 'STUDENTS', 'Effectif étudiants', '1 250', '1 248', '1 240', '1 236'],
+    ['UA', 'MED', 'TEACHING_HOURS', "Heures d'enseignement", '3 600', '3 450,50', '2 900', '1 200'],
+    ['UA', 'PHA', '', 'Nouveaux inscrits', '310', '0', '0', '15'],
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Inducteurs');
+  XLSX.writeFile(wb, out('inducteurs_ua_trimestres.xlsx'));
+}
+
+// 6. Exchange rates (UTF-8 CSV, « ; »): French headers and rate types.
+{
+  const text = [
+    'Devise;Vers;Période;Type de taux;Taux',
+    'EUR;MAD;07/2026;Moyen;10,8512',
+    'EUR;MAD;07/2026;Clôture;10,9031',
+    'USD;MAD;juil-26;Budget;9,95',
+  ].join('\r\n');
+  writeFileSync(out('taux_de_change_2026_2027.csv'), `﻿${text}\r\n`);
+}
+
+// 7. Group structure: an entity sheet (one new, one update) and a BU sheet.
+{
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(
+    wb,
+    XLSX.utils.aoa_to_sheet([
+      ['Code', 'Nom', 'Secteur', 'Devise', "Début d'exercice", 'Détention'],
+      ['EN', 'École du Nord (fictive)', 'Enseignement supérieur', 'MAD', 'juillet', '80 %'],
+      ['UB', 'Université Atlas Business', '', '', '', '100'],
+    ]),
+    'Entités',
+  );
+  XLSX.utils.book_append_sheet(
+    wb,
+    XLSX.utils.aoa_to_sheet([
+      ['Code BU', 'Libellé', 'Entité', 'Type de budget', 'Rôle', 'Responsable'],
+      ['EN-ING', "École d'ingénieurs", 'EN', 'Mixte', 'Productive', ''],
+      ['EN-ADM', 'Administration', 'EN', 'Charges', 'Support', ''],
+    ]),
+    'BU',
+  );
+  XLSX.writeFile(wb, out('structure_groupe.xlsx'));
+}

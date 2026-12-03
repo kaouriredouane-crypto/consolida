@@ -66,6 +66,10 @@ export class TauriBackend implements Backend {
   chooseBackupFolder(): Promise<string | null> {
     return command<string | null>('backup_choose_folder');
   }
+
+  saveFile(name: string, bytes: Uint8Array): Promise<boolean> {
+    return command<boolean>('file_save', { name, bytes: Array.from(bytes) });
+  }
 }
 
 async function command<T>(name: string, args?: Record<string, unknown>): Promise<T> {

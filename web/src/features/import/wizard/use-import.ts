@@ -10,6 +10,7 @@ import { defaultConfig } from './config';
 import { useWizard, type ImportMode } from './store';
 
 export const IMPORTS_KEY = ['imports'] as const;
+export const PROFILES_KEY = ['import-profiles'] as const;
 
 /** Sends a sheet to the core, which analyses it and keeps it in memory. */
 export function useStageSheet(structure: StructureView | undefined, versions: Version[]) {
@@ -26,7 +27,12 @@ export function useStageSheet(structure: StructureView | undefined, versions: Ve
     },
     onSuccess: ({ sheet, stage }) => {
       if (!structure) return;
-      useWizard.getState().setStage(sheet, stage, defaultConfig(stage.analysis, structure, versions));
+      const { kind, setStage } = useWizard.getState();
+      const target = kind === 'DRIVERS' ? 'DRIVERS' : 'AMOUNTS';
+      // A saved profile of the same kind recognised in the header (EX-I11).
+      const profile = stage.profile && stage.profile.config.target === target ? stage.profile : null;
+      const config = profile ? profile.config : defaultConfig(stage.analysis, structure, versions, target);
+      setStage(sheet, stage, config, profile?.name ?? null);
     },
   });
 }
@@ -43,11 +49,23 @@ export function useCheck() {
 export function useCommit() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (args: { config: ImportConfig; mode: ImportMode }) =>
-      rpc<ImportBatch>({ cmd: 'commitImport', args }),
+    mutationFn: async ({
+      config,
+      mode,
+      profile,
+    }: {
+      config: ImportConfig;
+      mode: ImportMode;
+      profile: string | null;
+    }) => {
+      // The profile is saved first: the core forgets the sheet once written.
+      if (profile) await rpc({ cmd: 'saveImportProfile', args: { name: profile, config } });
+      return rpc<ImportBatch>({ cmd: 'commitImport', args: { config, mode } });
+    },
     onSuccess: (batch) => {
       useWizard.getState().finish(batch);
       void client.invalidateQueries({ queryKey: IMPORTS_KEY });
+      void client.invalidateQueries({ queryKey: PROFILES_KEY });
     },
   });
 }

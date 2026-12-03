@@ -1,6 +1,7 @@
 import type { ColumnSpec } from '@/backend/generated/ColumnSpec';
 import type { ImportConfig } from '@/backend/generated/ImportConfig';
 import type { ImportField } from '@/backend/generated/ImportField';
+import type { ImportTarget } from '@/backend/generated/ImportTarget';
 import type { Orientation } from '@/backend/generated/Orientation';
 import type { PeriodLabel } from '@/backend/generated/PeriodLabel';
 import type { SheetAnalysis } from '@/backend/generated/SheetAnalysis';
@@ -85,6 +86,7 @@ export function defaultConfig(
   analysis: SheetAnalysis,
   structure: StructureView,
   versions: Version[],
+  target: ImportTarget = 'AMOUNTS',
 ): ImportConfig {
   const cols = analysis.columns;
   const entities = structure.entities.filter((n) => n.entity.active);
@@ -94,6 +96,7 @@ export function defaultConfig(
   const version = hasField(cols, 'VERSION') ? null : (openVersions[0] ?? null);
   const year = version?.fiscalYear ?? new Date().getFullYear();
   return {
+    target,
     headerRow: analysis.headerRow,
     firstRow: analysis.firstRow,
     lastRow: analysis.lastRow,

@@ -21,6 +21,8 @@ export function BatchPanel({
   const { t, tc, locale } = useCodeT();
   const detail = useImportDetail(id);
   const batch = detail.data?.batch;
+  const drivers = batch?.kind === 'DRIVERS';
+  const table = batch !== undefined && !drivers && batch.kind !== 'AMOUNTS';
   return (
     <SidePanel
       open={id !== null}
@@ -41,8 +43,12 @@ export function BatchPanel({
             <dd>{tc(`import.commit.${batch.mode}`)}</dd>
             <dt className="text-text-2">{t('import.history.facts')}</dt>
             <dd className="tabular">{formatInteger(batch.facts)}</dd>
-            <dt className="text-text-2">{t('import.history.total')}</dt>
-            <dd className="tabular">{formatMoney(batch.summary.totalCents, currency)}</dd>
+            {batch.kind === 'AMOUNTS' ? (
+              <>
+                <dt className="text-text-2">{t('import.history.total')}</dt>
+                <dd className="tabular">{formatMoney(batch.summary.totalCents, currency)}</dd>
+              </>
+            ) : null}
             {batch.summary.replaced ? (
               <>
                 <dt className="text-text-2">{t('import.history.replaced')}</dt>
@@ -60,13 +66,21 @@ export function BatchPanel({
               {batch.fileSha256.slice(0, 16)}…
             </dd>
           </dl>
-          <div>
+          {table ? (
+            <p
+              className="rounded-md bg-surface-2 px-4 py-3 text-small text-text-2"
+              data-testid="import-table-note"
+            >
+              {t('import.history.tableNote')}
+            </p>
+          ) : null}
+          <div hidden={table}>
             <h3 className="text-h3 font-semibold">{t('import.history.trace')}</h3>
             <p className="mt-1 text-caption text-text-2">
               {t('import.history.traceHint', { shown: formatInteger(detail.data.facts.length) })}
             </p>
           </div>
-          <div className="relative overflow-x-auto rounded-md border border-border">
+          <div className={table ? 'hidden' : 'relative overflow-x-auto rounded-md border border-border'}>
             <table className="w-full min-w-[420px] text-caption" data-testid="import-trace">
               <thead className="bg-surface-2 text-text-2">
                 <tr>
@@ -77,13 +91,13 @@ export function BatchPanel({
                     {t('import.history.source')}
                   </th>
                   <th scope="col" className="px-2 py-1.5 text-start font-medium">
-                    {t('common.account')}
+                    {drivers ? t('import.drivers.driver') : t('common.account')}
                   </th>
                   <th scope="col" className="px-2 py-1.5 text-start font-medium">
                     {t('common.month')}
                   </th>
                   <th scope="col" className="px-2 py-1.5 text-end font-medium">
-                    {t('import.history.amount')}
+                    {drivers ? t('import.drivers.quantity') : t('import.history.amount')}
                   </th>
                 </tr>
               </thead>

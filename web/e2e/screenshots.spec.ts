@@ -102,6 +102,21 @@ for (const theme of ['light', 'dark'] as const) {
       });
     });
 
+    test('2-import-taux', async ({ page }, info) => {
+      test.setTimeout(60_000);
+      await open(page, '/import', theme);
+      const radio = page.getByTestId('import-kind-RATES');
+      await radio.click({ force: true });
+      await expect(radio).toBeChecked();
+      await page.getByTestId('import-file-input').setInputFiles(fixture('taux_de_change_2026_2027.csv'));
+      await expect(page.getByTestId('table-counters')).toBeVisible();
+      await settle(page);
+      await page.screenshot({
+        path: `${DIR}/2-import-taux-${info.project.name}-${theme}.png`,
+        fullPage: true,
+      });
+    });
+
     test('11-assistant', async ({ page, isMobile }, info) => {
       test.skip(isMobile, 'desktop screens');
       test.setTimeout(120_000);

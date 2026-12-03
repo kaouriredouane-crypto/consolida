@@ -78,6 +78,19 @@ export class MockBackend implements Backend {
   chooseBackupFolder(): Promise<string | null> {
     return desktopOnly();
   }
+
+  saveFile(name: string, bytes: Uint8Array): Promise<boolean> {
+    const blob = new Blob([bytes as BlobPart], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return Promise.resolve(true);
+  }
 }
 
 function call<T>(fn: () => T): Promise<T> {

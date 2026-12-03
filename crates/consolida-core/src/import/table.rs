@@ -78,7 +78,7 @@ pub enum TableField {
 fn synonyms(kind: TableKind, field: TableField) -> &'static [&'static str] {
     use TableField as F;
     match (kind, field) {
-        (TableKind::Bus, F::Code) => &["code", "code bu", "code ub", "bu", "ub"],
+        (TableKind::Bus, F::Code) => &["code", "code bu", "code ub", "bu code", "bu", "ub"],
         (_, F::Code) => &["code", "code entite", "entite", "entity", "entity code"],
         (_, F::Name) => &["nom", "libelle", "intitule", "raison sociale", "name", "label"],
         (_, F::Sector) => &["secteur", "secteur d'activite", "sector"],
