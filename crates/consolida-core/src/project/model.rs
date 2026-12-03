@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::security::permissions::{Role, Scope};
 
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -28,6 +28,19 @@ pub struct ProjectMeta {
     pub idle_minutes: u32,
     /// True for the demo project (known passwords, light KDF).
     pub demo: bool,
+    /// Accent colour of the holding (`#RRGGBB`), EX-P01.
+    #[serde(default)]
+    pub accent: Option<String>,
+    /// What an unmapped import line does: `BLOCK` or `TO_CLASSIFY` (EX-P13).
+    #[serde(default = "default_unmapped_policy")]
+    pub unmapped_policy: String,
+    /// The first-setup assistant (EX-F04) was completed or skipped.
+    #[serde(default)]
+    pub setup_done: bool,
+}
+
+fn default_unmapped_policy() -> String {
+    "BLOCK".to_owned()
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

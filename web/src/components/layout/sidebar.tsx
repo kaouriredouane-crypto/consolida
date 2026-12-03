@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ChevronsLeft, ChevronsRight, Database } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NAV } from '@/app/nav';
+import { useSettings } from '@/features/settings/use-settings';
 import { cn } from '@/lib/cn';
 import { useProjectStatus } from '@/project/use-project';
 import { usePreferences } from '@/stores/preferences';
@@ -12,6 +13,7 @@ export function Sidebar() {
   const { t } = useTranslation();
   const { sidebarCollapsed: collapsed, setSidebarCollapsed } = usePreferences();
   const status = useProjectStatus().data;
+  const logo = useSettings().data?.holding.logo;
   const grants = status?.session?.grants ?? [];
   const allowed = (p?: string) => !p || grants.some((g) => g.permission === p && g.access !== 'DENIED');
   const groups = NAV.map((g) => ({ ...g, items: g.items.filter((i) => allowed(i.requires)) })).filter(
@@ -26,7 +28,16 @@ export function Sidebar() {
     >
       <div className="sticky top-0 flex h-dvh flex-col">
         <div className="flex h-[var(--topbar-height)] items-center gap-3 border-b border-border px-4">
-          <BrandMark className="size-8 shrink-0" />
+          {logo ? (
+            <img
+              src={logo}
+              alt=""
+              className="size-8 shrink-0 rounded-md object-contain"
+              data-testid="holding-logo"
+            />
+          ) : (
+            <BrandMark className="size-8 shrink-0" />
+          )}
           {collapsed ? null : (
             <div className="min-w-0">
               <p className="text-h3 font-semibold text-text">{t('app.name')}</p>

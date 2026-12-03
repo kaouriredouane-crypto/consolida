@@ -101,6 +101,8 @@ Conventions : clés primaires `INTEGER` ; `code TEXT UNIQUE` pour les objets mé
 | `allocation_key` / `allocation_rule` / `allocation_target` | clé (inducteur, chiffre d'affaires ou pourcentages fixes), BU source, cibles, ordre de cascade |
 | `ic_rule` | entity_id, account_id, partner_entity_id NULL, partner_from_column |
 
+> **Stockage retenu en v0.2.2 (migration 2)** : les référentiels de paramétrage ci-dessus, à l'exception de `entity` et `business_unit`, sont conservés dans une table unique `catalog(kind, key, sort, data)` où `data` est l'enregistrement sérialisé en JSON (mêmes champs que les colonnes listées). Ces référentiels sont petits (quelques centaines de lignes) et toujours lus en entier par `consolida-core`, qui en assure seul la validation et l'intégrité référentielle (un poste utilisé par une règle, un flux ou un seuil ne peut pas être supprimé ; cascade de répartition sans boucle). Les montants restent des entiers (centimes, points de base) et les taux du texte décimal. Les données (§3.3) gardent des tables à colonnes typées. Avant toute conversion de format, une copie « Avant conversion du format » est faite dans les sauvegardes manuelles (EX-F07).
+
 ### 3.3 Données
 | Table | Colonnes clés |
 |---|---|

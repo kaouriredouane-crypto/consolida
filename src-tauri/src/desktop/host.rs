@@ -63,7 +63,17 @@ impl DesktopHost {
     }
 
     pub fn open_file(&mut self, file: &Path) -> Result<SqlRepository, AppError> {
-        let repo = SqlRepository::open(file, &self.work_dir()?).map_err(store_error)?;
+        let mut repo = SqlRepository::open(file, &self.work_dir()?).map_err(store_error)?;
+        // EX-F07: if unlocking requires a schema conversion, the file as it
+        // was is first kept as a named backup (never rotated).
+        let dir = consolida_store::backups::project_dir(&self.backup_root(), file);
+        if let Ok(target) = consolida_store::backups::manual_path(
+            &dir,
+            super::backup::now_ms() / 1_000,
+            "Avant conversion du format",
+        ) {
+            repo.set_migration_backup(target);
+        }
         self.current = Some(file.to_owned());
         self.settings.remember(file);
         self.save_settings();

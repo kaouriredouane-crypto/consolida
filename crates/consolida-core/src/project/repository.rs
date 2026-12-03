@@ -50,7 +50,16 @@ pub trait Repository: Send {
     fn audit_last(&self) -> StoreResult<Option<AuditEntry>>;
     fn audit_count(&self) -> StoreResult<u32>;
     fn append_audit(&mut self, entry: &AuditEntry) -> StoreResult<()>;
+    /// Reference data (`catalog` table): JSON records by kind and key,
+    /// returned in (sort, key) order.
+    fn catalog(&self, kind: &str) -> StoreResult<Vec<String>>;
+    fn put_catalog(&mut self, kind: &str, key: &str, sort: i64, json: &str) -> StoreResult<()>;
+    fn delete_catalog(&mut self, kind: &str, key: &str) -> StoreResult<()>;
 
+    /// Schema version before a conversion done when unlocking, once.
+    fn take_migration(&mut self) -> Option<u32> {
+        None
+    }
     /// Number of writes since the last call (backup scheduler, EX-B01).
     fn take_dirty(&mut self) -> u64 {
         0

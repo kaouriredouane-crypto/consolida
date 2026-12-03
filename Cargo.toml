@@ -4,7 +4,7 @@ members = ["crates/consolida-core", "crates/consolida-store", "src-tauri"]
 default-members = ["crates/consolida-core", "crates/consolida-store"]
 
 [workspace.package]
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
 license = "UNLICENSED"
 publish = false
@@ -25,6 +25,7 @@ sha2 = "0.11"
 zeroize = { version = "1", features = ["derive"] }
 getrandom = "0.4"
 data-encoding = "2"
+regex-lite = "0.1"
 
 [profile.release]
 codegen-units = 1

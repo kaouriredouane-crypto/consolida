@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Toaster } from '@/components/ui/toast';
+import { SetupWizard } from '@/features/setup/setup-wizard';
 import { CommandPalette } from '../command-palette';
 import { FilterBar } from './filter-bar';
 import { MobileTabbar } from './mobile-tabbar';
@@ -29,6 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <MobileTabbar />
       <CommandPalette />
+      <SetupWizard />
       <Toaster />
     </div>
   );

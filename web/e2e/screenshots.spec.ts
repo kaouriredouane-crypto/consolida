@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { open, settle } from './helpers';
+import { createProject, open, settle } from './helpers';
 
 /**
  * Captures of the 6 mock-up screens (DESIGN §7), light and dark, attached
@@ -14,6 +14,11 @@ const desktopScreens = [
   { name: '4-budget-pedagogique', path: '/pedagogy' },
   { name: '5-structure', path: '/structure' },
   { name: '7-charte', path: '/styleguide' },
+  { name: '10-referentiels-holding', path: '/settings' },
+  { name: '10-referentiels-plan-de-postes', path: '/settings/accounts' },
+  { name: '10-referentiels-correspondances', path: '/settings/mapping' },
+  { name: '10-referentiels-repartition', path: '/settings/allocation' },
+  { name: '10-referentiels-axes', path: '/settings/axes' },
 ];
 
 for (const theme of ['light', 'dark'] as const) {
@@ -78,6 +83,27 @@ for (const theme of ['light', 'dark'] as const) {
         path: `${DIR}/2-import-etape6-${info.project.name}-${theme}.png`,
         fullPage: true,
       });
+    });
+
+    test('11-assistant', async ({ page, isMobile }, info) => {
+      test.skip(isMobile, 'desktop screens');
+      test.setTimeout(120_000);
+      await page.addInitScript((t) => localStorage.setItem('consolida.theme', t), theme);
+      await createProject(page, 'Groupe Exemple');
+      await page.getByTestId('setup-next').click();
+      await page.getByTestId('setup-entity-code').fill('UNI');
+      await page.getByTestId('setup-entity-name').fill('Université Exemple');
+      await page.getByTestId('setup-entity-add').click();
+      await expect(page.getByTestId('setup-existing')).toBeVisible();
+      await settle(page);
+      await page.screenshot({ path: `${DIR}/11-assistant-${info.project.name}-${theme}.png` });
+    });
+
+    test('10-mobile-referentiels', async ({ page, isMobile }, info) => {
+      test.skip(!isMobile, 'mobile screen');
+      await open(page, '/settings/accounts', theme);
+      await settle(page);
+      await page.screenshot({ path: `${DIR}/10-mobile-referentiels-${info.project.name}-${theme}.png` });
     });
 
     test('6-mobile', async ({ page, isMobile }, info) => {

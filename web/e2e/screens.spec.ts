@@ -99,8 +99,14 @@ test.describe('Budget pédagogique, structure, palette', () => {
   test('command palette navigates with the keyboard', async ({ page, isMobile }) => {
     test.skip(isMobile, 'keyboard shortcut');
     await open(page, '/');
-    await page.keyboard.press('Control+k');
-    await page.getByPlaceholder('Rechercher une page').fill('Structure');
+    // The shortcut is registered in an effect that runs after the first
+    // paint: on a slow machine the first press can come before it.
+    const search = page.getByPlaceholder('Rechercher une page');
+    await expect(async () => {
+      if (!(await search.isVisible())) await page.keyboard.press('Control+k');
+      await expect(search).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
+    await search.fill('Structure');
     await page.keyboard.press('Enter');
     await expect(page.locator('main h1')).toHaveText('Structure du groupe');
   });

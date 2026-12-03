@@ -2,6 +2,8 @@
 //! Data is kept only while the key is known, to mirror encryption at rest:
 //! locking keeps an opaque copy that `unlock` restores with the same key.
 
+use std::collections::BTreeMap;
+
 use super::model::{BusinessUnit, Entity, ProjectMeta, User};
 use super::repository::{Repository, StoreError, StoreResult};
 use crate::audit::AuditEntry;
@@ -14,6 +16,8 @@ struct Data {
     entities: Vec<Entity>,
     bus: Vec<BusinessUnit>,
     audit: Vec<AuditEntry>,
+    /// (kind, key) → (sort, JSON).
+    catalog: BTreeMap<(String, String), (i64, String)>,
 }
 
 #[derive(Default)]
@@ -173,6 +177,32 @@ impl Repository for MemoryRepository {
 
     fn take_dirty(&mut self) -> u64 {
         std::mem::take(&mut self.dirty)
+    }
+
+    fn catalog(&self, kind: &str) -> StoreResult<Vec<String>> {
+        let mut rows: Vec<(&i64, &String, &String)> = self
+            .data()?
+            .catalog
+            .iter()
+            .filter(|((k, _), _)| k == kind)
+            .map(|((_, key), (sort, json))| (sort, key, json))
+            .collect();
+        rows.sort();
+        Ok(rows.into_iter().map(|(_, _, json)| json.clone()).collect())
+    }
+
+    fn put_catalog(&mut self, kind: &str, key: &str, sort: i64, json: &str) -> StoreResult<()> {
+        self.data_mut()?
+            .catalog
+            .insert((kind.to_owned(), key.to_owned()), (sort, json.to_owned()));
+        Ok(())
+    }
+
+    fn delete_catalog(&mut self, kind: &str, key: &str) -> StoreResult<()> {
+        self.data_mut()?
+            .catalog
+            .remove(&(kind.to_owned(), key.to_owned()));
+        Ok(())
     }
 
     fn label(&self) -> String {

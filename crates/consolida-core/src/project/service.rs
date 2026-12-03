@@ -228,6 +228,9 @@ impl ProjectService {
             created_at: created_at.clone(),
             idle_minutes: 10,
             demo: false,
+            accent: None,
+            unmapped_policy: "BLOCK".to_owned(),
+            setup_done: false,
         };
         repo.set_meta(&meta).map_err(store)?;
         let admin = User {
@@ -420,6 +423,17 @@ impl ProjectService {
         });
         self.last_activity = now_ms;
         self.audit(now_ms, action, "user", &user.login, None::<&()>, None::<&()>)?;
+        if let Some(from) = self.repo.take_migration() {
+            let to = SCHEMA_VERSION;
+            self.audit(
+                now_ms,
+                "FILE_CONVERTED",
+                "project",
+                "schema",
+                Some(&from),
+                Some(&to),
+            )?;
+        }
         Ok(session_info)
     }
 
@@ -824,3 +838,6 @@ impl ProjectService {
         Ok(info(&user))
     }
 }
+
+mod settings_ops;
+pub use settings_ops::{ImportReport, SettingsView};

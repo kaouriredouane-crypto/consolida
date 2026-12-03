@@ -23,6 +23,9 @@ test.describe('Projet chiffré et sécurité', () => {
     await expect(page.getByTestId('create-finish')).toBeDisabled();
     await page.getByTestId('recovery-kept').check();
     await page.getByTestId('create-finish').click();
+    // A new project opens the first-setup assistant (EX-F04), which can be skipped.
+    await page.getByTestId('setup-skip-all').click();
+    await expect(page.getByTestId('setup-wizard')).toHaveCount(0);
     await expect(page.locator('main h1')).toHaveText('Synthèse pour la direction');
     await expect(page.getByTestId('demo-data-banner')).toBeVisible();
   });
