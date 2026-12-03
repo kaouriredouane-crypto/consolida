@@ -19,6 +19,14 @@
 Le générateur déterministe du holding fictif « Groupe Atlas Éducation & Santé » (ARCHITECTURE §11) est écrit en Rust dans `crates/consolida-core/src/demo/` (phase 0 bis). Tous les noms sont inventés.
 
 ## import/
-Fichiers d'import « difficiles », fictifs, créés en phase 2.
+Fichiers d'import « difficiles », **entièrement fictifs**, générés par `node scripts/make-import-fixtures.mjs`
+(phase 2). Ils sont importés par les tests Playwright (`web/e2e/import.spec.ts`) et relus par les tests Vitest.
+
+| Fichier | Difficulté couverte |
+|---|---|
+| `budget_ua_med_mois_en_colonnes.xlsx` | Titre fusionné au-dessus de l'en-tête (ligne 4), mois sans année (« Sept »… « Août ») d'un exercice qui commence en septembre, montants saisis en texte (« 86 000,00 », « (142 000) », « -12 500 DH »), colonne « Total » à ignorer, ligne « Total général » à rapprocher, un poste sans correspondance (618500), deuxième onglet. |
+| `realise_cc_colonne_periode_cp1252.csv` | CSV Windows-1252 (accents), séparateur « ; », colonnes entité / BU / période « 01/2027 », montants « 2 450 000,00 » et « (395 200,25) », tentative d'injection `=cmd\|…` et formule `=1+1` (stockées comme texte, jamais évaluées). |
+| `atterrissage_ub_arc_mois_en_lignes.ods` | OpenDocument, mois en lignes (« sept-26 »), une colonne par poste (« 7111 Frais de scolarité »). |
+| `budget_cc_hos_trimestres.xls` | Ancien format Excel 97-2003, trimestres T1 à T4 répartis sur leurs mois au centime près. |
 
 > ⚠️ Règle C3 de CLAUDE.md : aucune donnée réelle dans ce dossier, ni ailleurs dans le dépôt.

@@ -8,10 +8,13 @@ use serde_json::{json, Value};
 use super::demo_project;
 use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
-use super::service::{NewProject, NewUser, ProjectService, ProjectState, ProjectStatus, UserUpdate};
+use super::service::{
+    CommitRequest, NewProject, NewUser, ProjectService, ProjectState, ProjectStatus, StageRequest, UserUpdate,
+};
 use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
 use crate::error::AppError;
+use crate::import::ImportConfig;
 use crate::security::crypto::KdfParams;
 use crate::security::password;
 
@@ -81,6 +84,19 @@ pub enum Request {
     },
     SaveHolding(HoldingSettings),
     CompleteSetup,
+    StageImport(StageRequest),
+    CheckImport(ImportConfig),
+    CommitImport(CommitRequest),
+    DiscardImport,
+    ListImports,
+    ImportDetail {
+        #[cfg_attr(feature = "ts", ts(type = "number"))]
+        id: i64,
+    },
+    CancelImport {
+        #[cfg_attr(feature = "ts", ts(type = "number"))]
+        id: i64,
+    },
 }
 
 /// Host-specific services (the desktop provides files; the browser keeps
@@ -212,6 +228,13 @@ impl Workspace {
                 self.service()?.complete_setup(now_ms)?;
                 to_value(self.status())
             }
+            Request::StageImport(r) => to_value(self.service()?.stage_import(r, now_ms)?),
+            Request::CheckImport(c) => to_value(self.service()?.check_import(&c, now_ms)?),
+            Request::CommitImport(r) => to_value(self.service()?.commit_import(r, now_ms)?),
+            Request::DiscardImport => to_value(self.service()?.discard_import(now_ms)?),
+            Request::ListImports => to_value(self.service()?.list_imports(now_ms)?),
+            Request::ImportDetail { id } => to_value(self.service()?.import_detail(id, now_ms)?),
+            Request::CancelImport { id } => to_value(self.service()?.cancel_import(id, now_ms)?),
         }
     }
 

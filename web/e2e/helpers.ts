@@ -47,3 +47,8 @@ export async function createProject(page: Page, holding = 'Holding Test') {
   await page.getByTestId('create-finish').click();
   await expect(page.getByTestId('setup-wizard')).toBeVisible();
 }
+
+/** Path of a fictitious import test file (fixtures/import/). */
+export function fixture(name: string): string {
+  return new URL(`../../fixtures/import/${name}`, import.meta.url).pathname;
+}

@@ -1,0 +1,8 @@
+Entité;Service;Compte;Libellé;Période;Montant
+CC;HOS;712100;Séjours hospitaliers;01/2027;2 450 000,00
+CC;HOS;712100;Séjours hospitaliers;02/2027;2 380 500,50
+CC;HOS;712250;Consultations externes;01/2027;310 000
+CC;HOS;712250;Consultations externes;02/2027;298 750
+CC;HOS;612100;Consommables médicaux;01/2027;-410 000
+CC;HOS;612100;Consommables médicaux;02/2027;(395 200,25)
+CC;HOS;612100;=cmd|' /C calc'!A0;03/2027;=1+1

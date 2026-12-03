@@ -1,0 +1,99 @@
+// Generates the « difficult » import test files of fixtures/import/.
+// All figures and labels are fictitious (CLAUDE.md C3).
+// Run: node scripts/make-import-fixtures.mjs
+import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+// SheetJS is vendored for the web package (vendor/sheetjs).
+const XLSX = createRequire(new URL('../web/package.json', import.meta.url))('xlsx');
+
+const out = (name) => fileURLToPath(new URL(`../fixtures/import/${name}`, import.meta.url));
+
+// 1. UA budget, months in columns, title above the header, merged cells,
+//    Moroccan number formats, a total row and an unmapped account.
+{
+  const months = ['Sept', 'Oct', 'Nov', 'Déc', 'Janv', 'Févr', 'Mars', 'Avr', 'Mai', 'Juin', 'Juil', 'Août'];
+  const rows = [
+    ['Université Atlas Santé — Budget 2027 (MAD)'],
+    ['Filière Médecine · document fictif'],
+    [],
+    ['Code', 'Libellé', ...months, 'Total'],
+  ];
+  const lines = [
+    ['711100', 'Frais de scolarité', 1_250_000],
+    ['711200', "Frais d'inscription", 85_000],
+    ['617110', 'Salaires enseignants permanents', -620_000],
+    ['613100', 'Loyer du campus', -140_000],
+    ['618500', 'Frais de mission', -12_500],
+  ];
+  let total = 0;
+  const byMonth = months.map(() => 0);
+  for (const [code, label, monthly] of lines) {
+    const values = months.map((_, i) => monthly + (i % 3) * 1000 * Math.sign(monthly));
+    values.forEach((v, i) => (byMonth[i] += v));
+    total += values.reduce((a, b) => a + b, 0);
+    rows.push([code, label, ...values, values.reduce((a, b) => a + b, 0)]);
+  }
+  // Text amounts as typed in Morocco (read by the core, never by Excel).
+  rows[5][3] = '86 000,00';
+  rows[7][4] = '(142 000)';
+  rows[8][5] = '-12 500 DH';
+  rows.push([]);
+  rows.push(['', 'Total général', ...byMonth, total]);
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!merges'] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: 14 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: 14 } },
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Budget MED');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Notes'], ['Fichier de test fictif']]), 'Notes');
+  XLSX.writeFile(wb, out('budget_ua_med_mois_en_colonnes.xlsx'));
+}
+
+// 2. CC actuals, CSV in Windows-1252 with « ; », a period column, entity and
+//    BU columns, and a formula injection attempt (kept as text, never run).
+{
+  const lines = [
+    'Entité;Service;Compte;Libellé;Période;Montant',
+    'CC;HOS;712100;Séjours hospitaliers;01/2027;2 450 000,00',
+    'CC;HOS;712100;Séjours hospitaliers;02/2027;2 380 500,50',
+    'CC;HOS;712250;Consultations externes;01/2027;310 000',
+    'CC;HOS;712250;Consultations externes;02/2027;298 750',
+    'CC;HOS;612100;Consommables médicaux;01/2027;-410 000',
+    'CC;HOS;612100;Consommables médicaux;02/2027;(395 200,25)',
+    "CC;HOS;612100;=cmd|' /C calc'!A0;03/2027;=1+1",
+  ];
+  const text = `${lines.join('\r\n')}\r\n`;
+  // Windows-1252: every character used here is in Latin-1.
+  writeFileSync(out('realise_cc_colonne_periode_cp1252.csv'), Buffer.from(text, 'latin1'));
+}
+
+// 3. UB landing, months in rows (one column per account).
+{
+  const rows = [
+    ['Mois', '7111 Frais de scolarité', '7112 Frais d’inscription', '6171 Rémunérations enseignants'],
+    ['sept-26', 410000, 25000, -180000],
+    ['oct-26', 410000, 0, -180000],
+    ['nov-26', 405000, 0, -181500],
+    ['déc-26', 405000, 0, -181500],
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Atterrissage ARC');
+  XLSX.writeFile(wb, out('atterrissage_ub_arc_mois_en_lignes.ods'), { bookType: 'ods' });
+}
+
+// 4. CC budget by quarter, legacy .xls: each quarter is spread evenly over
+//    its three months, to the cent.
+{
+  const rows = [
+    ['Compte', 'Intitulé', 'T1', 'T2', 'T3', 'T4'],
+    ['712100', 'Séjours hospitaliers', 7_000_000.01, 7_200_000, 6_900_000, 7_400_000],
+    ['712200', 'Consultations', 900_000, 950_000, 880_000, 990_000],
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Budget trimestriel');
+  XLSX.writeFile(wb, out('budget_cc_hos_trimestres.xls'), { bookType: 'biff8' });
+}
+console.log('fixtures/import written');

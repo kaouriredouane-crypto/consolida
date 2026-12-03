@@ -119,6 +119,8 @@ Conventions : clés primaires `INTEGER` ; `code TEXT UNIQUE` pour les objets mé
 | `share_link` | token_hash, scope_json, channel (`LAN`\|`TUNNEL`\|`FILE`), pin_hash, expires_at, revoked_at |
 | `share_access_log` | share_id, ts, ip, success |
 
+> **Note (v0.3.0, phase 2)** : comme la structure et les référentiels, les faits stockent les **codes** (version, entité, BU, poste) et non des identifiants ; les versions sont, pour l'instant, des enregistrements du `catalog` (`kind = version`), avec un indicateur `locked` (le workflow de soumission et de verrouillage arrive en phase 3). `import_batch` porte un résumé (`summary_json`) et `fact_amount` le numéro de ligne source (`source_row`), le code et le libellé d'origine, et `superseded_by` : un import en mode `REPLACE` ne supprime rien, il marque les faits remplacés, ce qui rend l'annulation exacte. Le classeur est lu par l'interface (SheetJS, dans un Web Worker) et envoyé au cœur sous forme de grille de textes ; toute la détection, la lecture des montants et les contrôles sont faits par `consolida-core::import`.
+
 Index obligatoires : `fact_amount(version_id, period, entity_id, bu_id, account_id)`, `fact_amount(batch_id)`, `fact_driver(version_id, period, driver_unit_id)`.
 
 ### 3.4 Pédagogie (mode `PEDAGOGY`, également disponible pour la passerelle)

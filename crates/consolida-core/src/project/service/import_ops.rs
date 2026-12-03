@@ -1,0 +1,407 @@
+//! Import operations (PRD §4.3): the sheet sent by the interface is kept
+//! in memory while the wizard runs (staging), checked as often as the user
+//! changes the configuration, then written as one batch. Every row is
+//! revalidated here (ARCHITECTURE §4), whatever the interface did.
+
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+
+use serde::{Deserialize, Serialize};
+
+use super::{err, forbidden, store, ProjectService, ServiceResult};
+use crate::import::{
+    self, prepare, ImportCheck, ImportConfig, ImportContext, Issue, IssueCount, Prepared, Severity,
+    SheetAnalysis, MAX_CELL_BYTES, MAX_ROWS,
+};
+use crate::project::data::{BatchSummary, Fact, ImportBatch, NewFact};
+use crate::project::time::iso8601;
+use crate::security::permissions::{access, allowed, Access, Permission, Target};
+
+/// The sheet being imported (kept in memory only).
+pub struct Staged {
+    file_name: String,
+    file_sha256: String,
+    sheet: String,
+    grid: Vec<Vec<String>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct StageRequest {
+    pub file_name: String,
+    /// SHA-256 of the file, in hexadecimal (computed by the interface).
+    pub file_sha256: String,
+    pub sheet: String,
+    pub rows: Vec<Vec<String>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct StageResult {
+    pub analysis: SheetAnalysis,
+    /// Active batches of the same file (step 1 warning).
+    pub duplicates: Vec<ImportBatch>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct CommitRequest {
+    pub config: ImportConfig,
+    /// `ADD` or `REPLACE`.
+    pub mode: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct BatchDetail {
+    pub batch: ImportBatch,
+    /// First rows of the batch, for the trace back to the file.
+    pub facts: Vec<Fact>,
+}
+
+const SHA_LEN: usize = 64;
+
+fn invalid(key: &str) -> crate::error::AppError {
+    err("INVALID_INPUT", key)
+}
+
+fn mark_blocking(check: &mut ImportCheck, key: &str, value: &str) {
+    let found = check.counts.iter_mut().find(|c| c.key == key);
+    match found {
+        Some(c) => c.count += 1,
+        None => check.counts.push(IssueCount {
+            severity: Severity::Error,
+            key: key.to_owned(),
+            count: 1,
+        }),
+    }
+    check.issues.push(Issue {
+        severity: Severity::Error,
+        key: key.to_owned(),
+        row: None,
+        column: None,
+        value: value.to_owned(),
+    });
+    check.blocking = true;
+}
+
+impl ProjectService {
+    /// Receives a sheet, checks its size and detects its layout.
+    pub fn stage_import(&mut self, req: StageRequest, now_ms: i64) -> ServiceResult<StageResult> {
+        let user = self.guard(now_ms, false)?;
+        if access(user.role, Permission::EditData) == Access::Denied {
+            return Err(forbidden());
+        }
+        let sha_ok =
+            req.file_sha256.len() == SHA_LEN && req.file_sha256.chars().all(|c| c.is_ascii_hexdigit());
+        if !sha_ok || req.file_name.trim().is_empty() || req.file_name.len() > 255 || req.sheet.len() > 120 {
+            return Err(invalid("import.errors.file"));
+        }
+        if req.rows.len() > MAX_ROWS {
+            return Err(invalid("import.errors.tooManyRows"));
+        }
+        if req.rows.iter().flatten().any(|c| c.len() > MAX_CELL_BYTES) {
+            return Err(invalid("import.errors.cellTooLarge"));
+        }
+        if req.rows.iter().all(|r| r.iter().all(|c| c.trim().is_empty())) {
+            return Err(invalid("import.errors.emptySheet"));
+        }
+        let analysis = import::analyze(&req.rows);
+        let sha = req.file_sha256.to_lowercase();
+        let duplicates = self
+            .repo
+            .batches()
+            .map_err(store)?
+            .into_iter()
+            .filter(|b| b.status == "ACTIVE" && b.file_sha256 == sha)
+            .collect();
+        self.staged = Some(Staged {
+            file_name: req.file_name.trim().to_owned(),
+            file_sha256: sha,
+            sheet: req.sheet,
+            grid: req.rows,
+        });
+        Ok(StageResult { analysis, duplicates })
+    }
+
+    fn prepared(&mut self, config: &ImportConfig, now_ms: i64) -> ServiceResult<Prepared> {
+        let user = self.guard(now_ms, false)?;
+        let staged = self
+            .staged
+            .as_ref()
+            .ok_or_else(|| invalid("import.errors.noFile"))?;
+        let settings = self.load_settings()?;
+        let meta = self.meta_required()?;
+        let entities = self.repo.entities().map_err(store)?;
+        let bus = self.repo.business_units().map_err(store)?;
+        let ctx = ImportContext {
+            settings: &settings,
+            entities: &entities,
+            bus: &bus,
+            unmapped_policy: &meta.unmapped_policy,
+        };
+        let mut p = prepare(&staged.grid, config, &ctx).map_err(invalid)?;
+        // Scope: an entity controller imports for their entities and BUs only.
+        let pairs: BTreeSet<(&str, &str)> = p
+            .records
+            .iter()
+            .map(|r| (r.entity.as_str(), r.bu.as_str()))
+            .collect();
+        let denied: Vec<String> = pairs
+            .into_iter()
+            .filter(|(e, b)| {
+                !allowed(
+                    user.role,
+                    &user.scope,
+                    Permission::EditData,
+                    Target::Bu { entity: e, bu: b },
+                )
+            })
+            .map(|(e, b)| format!("{e} · {b}"))
+            .collect();
+        for d in denied {
+            mark_blocking(&mut p.check, "import.issues.outOfScope", &d);
+        }
+        Ok(p)
+    }
+
+    /// Steps 6 to 8: mapping, controls and preview for a configuration.
+    pub fn check_import(&mut self, config: &ImportConfig, now_ms: i64) -> ServiceResult<ImportCheck> {
+        Ok(self.prepared(config, now_ms)?.check)
+    }
+
+    /// Step 9: writes the batch (`ADD`), or replaces the data of the same
+    /// version, entity and BU on the periods concerned (`REPLACE`).
+    pub fn commit_import(&mut self, req: CommitRequest, now_ms: i64) -> ServiceResult<ImportBatch> {
+        if req.mode != "ADD" && req.mode != "REPLACE" {
+            return Err(invalid("import.errors.mode"));
+        }
+        let p = self.prepared(&req.config, now_ms)?;
+        if p.check.blocking {
+            return Err(invalid("import.errors.blocking"));
+        }
+        if p.records.is_empty() {
+            return Err(invalid("import.errors.nothing"));
+        }
+        let login = self
+            .session
+            .as_ref()
+            .map(|s| s.user.login.clone())
+            .unwrap_or_default();
+        let mut supersede = Vec::new();
+        if req.mode == "REPLACE" {
+            let mut scope: BTreeMap<(&str, &str, &str), HashSet<&str>> = BTreeMap::new();
+            for r in &p.records {
+                scope
+                    .entry((r.version.as_str(), r.entity.as_str(), r.bu.as_str()))
+                    .or_default()
+                    .insert(r.period.as_str());
+            }
+            for version in &p.check.versions {
+                for f in self.repo.active_facts(version).map_err(store)? {
+                    let key = (
+                        f.data.version.as_str(),
+                        f.data.entity.as_str(),
+                        f.data.bu.as_str(),
+                    );
+                    if scope
+                        .get(&key)
+                        .is_some_and(|periods| periods.contains(f.data.period.as_str()))
+                    {
+                        supersede.push(f.id);
+                    }
+                }
+            }
+        }
+        let facts: Vec<NewFact> = p
+            .records
+            .into_iter()
+            .map(|r| NewFact {
+                version: r.version,
+                entity: r.entity,
+                bu: r.bu,
+                account: r.account,
+                period: r.period,
+                cents: r.cents,
+                partner: r.partner,
+                source_code: r.source_code,
+                source_label: r.source_label,
+                row: r.row,
+            })
+            .collect();
+        let staged = self
+            .staged
+            .as_ref()
+            .ok_or_else(|| invalid("import.errors.noFile"))?;
+        let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
+        let mut batch = ImportBatch {
+            id: 0,
+            kind: "AMOUNTS".into(),
+            file_name: staged.file_name.clone(),
+            file_sha256: staged.file_sha256.clone(),
+            sheet: staged.sheet.clone(),
+            mode: req.mode.clone(),
+            rows_read: p.check.rows_read,
+            facts: count(facts.len()),
+            status: "ACTIVE".into(),
+            created_at: iso8601(now_ms),
+            created_by: login,
+            cancelled_at: None,
+            cancelled_by: None,
+            summary: BatchSummary {
+                versions: p.check.versions.clone(),
+                entities: p.check.entities.clone(),
+                bus: p.check.bus.clone(),
+                periods: p.check.periods.clone(),
+                total_cents: p.check.imported_total,
+                replaced: count(supersede.len()),
+                to_classify: count(facts.iter().filter(|f| f.account.is_none()).count()),
+            },
+        };
+        batch.id = self
+            .repo
+            .insert_import(&batch, &facts, &supersede)
+            .map_err(store)?;
+        self.staged = None;
+        self.audit(
+            now_ms,
+            "IMPORT",
+            "import_batch",
+            &batch.id.to_string(),
+            None::<&()>,
+            Some(&batch),
+        )?;
+        Ok(batch)
+    }
+
+    /// Forgets the sheet being imported (wizard closed).
+    pub fn discard_import(&mut self, now_ms: i64) -> ServiceResult<()> {
+        self.guard(now_ms, false)?;
+        self.staged = None;
+        Ok(())
+    }
+
+    /// Import batches, newest first, within the user's scope.
+    pub fn list_imports(&mut self, now_ms: i64) -> ServiceResult<Vec<ImportBatch>> {
+        let user = self.guard(now_ms, false)?;
+        let mut out: Vec<ImportBatch> = self
+            .repo
+            .batches()
+            .map_err(store)?
+            .into_iter()
+            .filter(|b| {
+                user.scope.all
+                    || b.summary.entities.iter().any(|e| {
+                        allowed(
+                            user.role,
+                            &user.scope,
+                            Permission::ViewDashboards,
+                            Target::Entity(e),
+                        )
+                    })
+            })
+            .collect();
+        out.reverse();
+        Ok(out)
+    }
+
+    pub fn import_detail(&mut self, id: i64, now_ms: i64) -> ServiceResult<BatchDetail> {
+        let batch = self
+            .list_imports(now_ms)?
+            .into_iter()
+            .find(|b| b.id == id)
+            .ok_or_else(|| err("NOT_FOUND", "errors.notFound"))?;
+        let facts = self.repo.batch_facts(id, 500).map_err(store)?;
+        Ok(BatchDetail { batch, facts })
+    }
+
+    /// Cancels a batch (EX-I12): refused on a locked version, or when a
+    /// later batch replaced some of its facts (cancel that one first).
+    pub fn cancel_import(&mut self, id: i64, now_ms: i64) -> ServiceResult<ImportBatch> {
+        let user = self.guard(now_ms, false)?;
+        let batches = self.repo.batches().map_err(store)?;
+        let batch = batches
+            .iter()
+            .find(|b| b.id == id)
+            .cloned()
+            .ok_or_else(|| err("NOT_FOUND", "errors.notFound"))?;
+        for e in &batch.summary.entities {
+            if !allowed(user.role, &user.scope, Permission::EditData, Target::Entity(e)) {
+                let _ = self.audit(
+                    now_ms,
+                    "DENIED",
+                    "import_batch",
+                    &id.to_string(),
+                    None::<&()>,
+                    None::<&()>,
+                );
+                return Err(forbidden());
+            }
+        }
+        if batch.status != "ACTIVE" {
+            return Err(invalid("import.errors.alreadyCancelled"));
+        }
+        let settings = self.load_settings()?;
+        if settings
+            .versions
+            .iter()
+            .any(|v| v.locked && batch.summary.versions.contains(&v.code))
+        {
+            let _ = self.audit(
+                now_ms,
+                "DENIED_LOCKED",
+                "import_batch",
+                &id.to_string(),
+                None::<&()>,
+                None::<&()>,
+            );
+            return Err(invalid("import.errors.locked"));
+        }
+        let later: BTreeSet<i64> = self
+            .repo
+            .batch_facts(id, 0)
+            .map_err(store)?
+            .iter()
+            .filter_map(|f| f.superseded_by)
+            .filter(|b| batches.iter().any(|x| x.id == *b && x.status == "ACTIVE"))
+            .collect();
+        if let Some(first) = later.iter().next() {
+            return Err(crate::error::AppError::new(
+                "INVALID_INPUT",
+                "import.errors.replacedLater",
+                Some(first.to_string()),
+            ));
+        }
+        let at = iso8601(now_ms);
+        let login = user.login.clone();
+        self.repo.cancel_import(id, &at, &login).map_err(store)?;
+        let after = ImportBatch {
+            status: "CANCELLED".into(),
+            cancelled_at: Some(at),
+            cancelled_by: Some(login),
+            ..batch.clone()
+        };
+        self.audit(
+            now_ms,
+            "IMPORT_CANCEL",
+            "import_batch",
+            &id.to_string(),
+            Some(&batch),
+            Some(&after),
+        )?;
+        Ok(after)
+    }
+
+    /// A version cannot be deleted while active batches hold its data.
+    pub(super) fn version_in_use(&self, code: &str) -> ServiceResult<bool> {
+        Ok(self
+            .repo
+            .batches()
+            .map_err(store)?
+            .iter()
+            .any(|b| b.status == "ACTIVE" && b.summary.versions.iter().any(|v| v == code)))
+    }
+}

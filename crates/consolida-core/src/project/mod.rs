@@ -1,5 +1,6 @@
 //! The project file: security, users, structure and audit (phase 1).
 
+pub mod data;
 pub mod demo_project;
 pub mod memory;
 pub mod model;
@@ -14,3 +15,6 @@ mod tests;
 
 #[cfg(test)]
 mod settings_tests;
+
+#[cfg(test)]
+mod import_tests;

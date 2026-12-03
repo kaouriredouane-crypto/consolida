@@ -79,9 +79,51 @@ const MIGRATIONS: &[(u32, &str)] = &[
     );
     ",
     ),
+    (
+        3,
+        // Imported data (phase 2): batches and amount facts, traced to
+        // their source row (EX-I14). Amounts in cents.
+        "
+    CREATE TABLE import_batch (
+        id INTEGER PRIMARY KEY,
+        kind TEXT NOT NULL,
+        file_name TEXT NOT NULL,
+        file_sha256 TEXT NOT NULL,
+        sheet TEXT NOT NULL,
+        mode TEXT NOT NULL CHECK (mode IN ('ADD', 'REPLACE')),
+        rows_read INTEGER NOT NULL,
+        facts INTEGER NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('ACTIVE', 'CANCELLED')),
+        created_at TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        cancelled_at TEXT,
+        cancelled_by TEXT,
+        summary_json TEXT NOT NULL
+    );
+    CREATE INDEX import_batch_sha ON import_batch(file_sha256);
+    CREATE TABLE fact_amount (
+        id INTEGER PRIMARY KEY,
+        batch_id INTEGER NOT NULL REFERENCES import_batch(id),
+        version TEXT NOT NULL,
+        entity TEXT NOT NULL,
+        bu TEXT NOT NULL,
+        account TEXT,
+        period TEXT NOT NULL,
+        amount_cents INTEGER NOT NULL,
+        partner TEXT,
+        source_code TEXT NOT NULL,
+        source_label TEXT NOT NULL,
+        source_row INTEGER NOT NULL,
+        superseded_by INTEGER REFERENCES import_batch(id)
+    );
+    CREATE INDEX fact_amount_query ON fact_amount(version, period, entity, bu, account);
+    CREATE INDEX fact_amount_batch ON fact_amount(batch_id);
+    CREATE INDEX fact_amount_superseded ON fact_amount(superseded_by);
+    ",
+    ),
 ];
 
-pub const LATEST: u32 = 2;
+pub const LATEST: u32 = 3;
 
 pub fn current_version(conn: &Connection) -> Result<u32, StoreFailure> {
     conn.execute_batch("CREATE TABLE IF NOT EXISTS schema_migration (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)")

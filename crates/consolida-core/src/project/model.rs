@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::security::permissions::{Role, Scope};
 
-pub const SCHEMA_VERSION: u32 = 2;
+pub const SCHEMA_VERSION: u32 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]

@@ -151,6 +151,8 @@ pub struct ProjectService {
     throttle: Throttle,
     last_activity: i64,
     idle_ms: i64,
+    /// Sheet being imported (wizard open), never written to disk.
+    staged: Option<import_ops::Staged>,
 }
 
 fn grants(role: Role) -> Vec<Grant> {
@@ -277,6 +279,7 @@ impl ProjectService {
             throttle: Throttle::default(),
             last_activity: 0,
             idle_ms: 10 * 60_000,
+            staged: None,
         }
     }
 
@@ -443,6 +446,7 @@ impl ProjectService {
             let _ = self.audit(now_ms, "LOCK", "user", &login, None::<&()>, None::<&()>);
         }
         self.session = None; // `SecretKey` is zeroized on drop
+        self.staged = None;
         self.repo.lock();
     }
 
@@ -839,5 +843,8 @@ impl ProjectService {
     }
 }
 
+mod import_ops;
 mod settings_ops;
+
+pub use import_ops::{BatchDetail, CommitRequest, StageRequest, StageResult};
 pub use settings_ops::{ImportReport, SettingsView};

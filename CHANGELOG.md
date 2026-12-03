@@ -2,6 +2,32 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.3.0] — Phase 2 (partie 1/2) : import du budget, du réalisé et de l'atterrissage
+
+### Ajouté
+- **Assistant d'import en 9 étapes** sur un vrai fichier Excel (.xlsx, .xlsm, .xls), OpenDocument (.ods) ou
+  CSV : fichier, onglet et zone, orientation, colonnes, contexte, correspondance des postes, contrôles,
+  aperçu, validation **Ajouter** ou **Remplacer**.
+- Détection automatique de la ligne d'en-tête (même sous un titre), des mois en colonnes, en lignes ou dans
+  une colonne de période, en français et en anglais ; trimestres, semestres et années répartis sur leurs mois.
+- Formats de nombre marocains : « 1 234,50 », « (12 000) », « 5 000 DH », « 1.234,50 », signe en fin.
+- **Correspondance mémorisée** : « Relier » crée une règle de l'entité, réutilisée aux imports suivants ;
+  suggestions d'après le libellé et le code.
+- **Contrôles** localisés (ligne, colonne, valeur lue) et rapprochement avec la ligne « Total » du fichier.
+- **Historique des imports** : détail de chaque lot, trace de chaque montant jusqu'à sa ligne d'origine,
+  annulation (les montants remplacés sont rétablis).
+- Onglet **Référentiels › Versions** (budget initial, budget révisé, réalisé, atterrissage, scénario).
+- Fichiers de test fictifs « difficiles » dans `fixtures/import/`.
+
+### Modifié
+- Axes transverses : les champs « Valeurs » ont des titres « Code » et « Libellé » et des exemples.
+
+### Sécurité
+- Le fichier est lu sur l'ordinateur, jamais envoyé ; 100 Mo au plus ; protection contre les fichiers
+  « bombes » ; formules jamais recalculées (une formule saisie comme texte est refusée comme montant) ; macros
+  ignorées. Tout est revérifié par le cœur de calcul, réservé aux rôles autorisés, limité à leur périmètre et
+  journalisé ; un fichier déjà importé est signalé.
+
 ## [0.2.3] — Plusieurs modèles de plan de postes pour un groupe multi-secteurs
 
 ### Ajouté

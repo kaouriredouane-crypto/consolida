@@ -3,6 +3,7 @@
 
 use thiserror::Error;
 
+use super::data::{Fact, ImportBatch, NewFact};
 use super::model::{BusinessUnit, Entity, ProjectMeta, User};
 use crate::audit::AuditEntry;
 use crate::security::crypto::{Envelope, EnvelopeKind, SecretKey};
@@ -55,6 +56,24 @@ pub trait Repository: Send {
     fn catalog(&self, kind: &str) -> StoreResult<Vec<String>>;
     fn put_catalog(&mut self, kind: &str, key: &str, sort: i64, json: &str) -> StoreResult<()>;
     fn delete_catalog(&mut self, kind: &str, key: &str) -> StoreResult<()>;
+
+    /// Import batches, oldest first.
+    fn batches(&self) -> StoreResult<Vec<ImportBatch>>;
+    /// Writes a batch and its facts, and marks `supersede` (facts of
+    /// earlier batches) as replaced by it, atomically. Returns its id.
+    fn insert_import(
+        &mut self,
+        batch: &ImportBatch,
+        facts: &[NewFact],
+        supersede: &[i64],
+    ) -> StoreResult<i64>;
+    /// Facts of a batch, in row order (`limit` 0: all).
+    fn batch_facts(&self, batch: i64, limit: u32) -> StoreResult<Vec<Fact>>;
+    /// Active facts (batch not cancelled, not replaced) of a version.
+    fn active_facts(&self, version: &str) -> StoreResult<Vec<Fact>>;
+    /// Cancels a batch (logical deletion) and restores the facts it had
+    /// replaced, atomically.
+    fn cancel_import(&mut self, batch: i64, at: &str, by: &str) -> StoreResult<()>;
 
     /// Schema version before a conversion done when unlocking, once.
     fn take_migration(&mut self) -> Option<u32> {
