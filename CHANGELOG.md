@@ -2,6 +2,26 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.4.1] — Phase 3 (partie 2/2) : analyse des écarts et circuit de validation
+
+### Ajouté
+- **Écran Pilotage › Analyse des écarts** : écart par famille et par poste entre deux versions, coloré
+  selon son effet sur le résultat (favorable ou défavorable), en valeur et en %, avec le signal
+  « au-dessus du seuil ».
+- **Volume, mix et prix** pour les produits liés à un inducteur d'activité (frais de scolarité et
+  effectifs, par exemple) : les trois effets s'additionnent exactement à l'écart.
+- **Atterrissage** de l'exercice : réalisé + budget restant, réalisé + tendance (moyenne des 3 derniers
+  mois, modifiable) ou atterrissage saisi, avec un choix poste par poste.
+- **Écran Données › Versions et validation** : brouillon → soumis → validé → verrouillé par entité ;
+  commentaire obligatoire sur les postes au-dessus du seuil avant validation ; verrouillage quand tout est
+  validé ; déverrouillage avec motif ; duplication d'une version avec ses données.
+- **Commentaires** en fil sur chaque poste, réponses de la direction, **messages clés** pour la direction.
+- Plan de postes : champ « Inducteur d'activité ». Versions : champ « Version de référence ».
+
+### Sécurité
+- Toute tentative d'écriture sur une version verrouillée (modification, suppression, import, annulation
+  de lot, changement de statut) est refusée et inscrite au journal d'audit.
+
 ## [0.4.0] — Phase 3 (partie 1/2) : moteur de consolidation
 
 ### Ajouté
