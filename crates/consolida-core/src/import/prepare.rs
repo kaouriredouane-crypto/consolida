@@ -213,8 +213,15 @@ fn map_lines(
 }
 
 fn suggestions(accounts: &[Account], code: &str, label: &str) -> Vec<Suggestion> {
+    // Amounts are posted on leaf accounts only: a parent is a subtotal.
+    let is_parent = |a: &Account| {
+        accounts
+            .iter()
+            .any(|b| b.parent.as_deref() == Some(a.code.as_str()))
+    };
     let mut scored: Vec<(u32, u8, &Account)> = accounts
         .iter()
+        .filter(|a| !is_parent(a))
         .map(|a| {
             let mut score = similarity(label, &a.label_fr).max(similarity(label, &a.label_en));
             if !code.is_empty() && code.starts_with(&a.code) {
@@ -318,11 +325,15 @@ pub fn prepare(
             rows_ignored += 1;
             let f = fold(if label.is_empty() { code } else { label });
             if !f.starts_with("sous") && !f.starts_with("s/") {
-                let sum: i64 = amount_cols
+                let values: Vec<i64> = amount_cols
                     .iter()
                     .filter_map(|c| parse_amount(cell(grid, r, c.index)).ok().flatten())
-                    .sum();
-                file_total = Some(sum);
+                    .collect();
+                // A total row with no amount in the amount columns (e.g. only
+                // in an ignored « Total » column) gives nothing to compare.
+                if !values.is_empty() {
+                    file_total = Some(values.iter().sum());
+                }
             }
             continue;
         }

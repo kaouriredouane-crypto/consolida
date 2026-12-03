@@ -22,18 +22,31 @@ function ValuesEditor({ draft, setDraft }: { draft: Axis; setDraft: (next: Axis)
   return (
     <fieldset className="flex flex-col gap-2" data-testid="axis-values">
       <legend className="mb-1 text-small font-medium">{t('settings.axes.values')}</legend>
+      <p className="text-caption text-text-2">{t('settings.axes.valuesHelp')}</p>
+      {draft.values.length ? (
+        <div
+          className="grid grid-cols-[110px_1fr_auto] gap-2 text-caption font-medium text-text-2"
+          aria-hidden="true"
+        >
+          <span>{t('settings.fields.code')}</span>
+          <span>{t('settings.fields.label')}</span>
+          <span className="w-9" />
+        </div>
+      ) : null}
       {draft.values.map((v, i) => (
         <div key={i} className="grid grid-cols-[110px_1fr_auto] gap-2">
           <Input
             aria-label={`${t('settings.fields.code')} ${i + 1}`}
             className="font-mono"
             maxLength={20}
+            placeholder={t('settings.axes.codeExample')}
             value={v.code}
             onChange={(e) => update(i, 'code', e.target.value)}
           />
           <Input
             aria-label={`${t('settings.fields.label')} ${i + 1}`}
             maxLength={120}
+            placeholder={t('settings.axes.labelExample')}
             value={v.label}
             onChange={(e) => update(i, 'label', e.target.value)}
           />

@@ -16,6 +16,7 @@ test.describe('référentiels', () => {
       ['thresholds', 'thresholds-table'],
       ['allocation', 'allocation-table'],
       ['intercompany', 'intercompany-table'],
+      ['versions', 'versions-table'],
       ['axes', 'axes-matrix-table'],
     ];
     for (const [tab, table] of tabs) {
@@ -41,6 +42,27 @@ test.describe('référentiels', () => {
     await table.getByRole('row', { name: /^6137/ }).getByTestId('accounts-delete').click();
     await page.getByTestId('confirm-ok').click();
     await expect(page.getByTestId('confirm-error')).toContainText('utilisé');
+  });
+
+  test('créer une version de scénario, et les champs « Valeurs » des axes sont titrés', async ({ page }) => {
+    await open(page, '/settings/versions');
+    await expect(page.getByTestId('versions-table')).toContainText('B2027');
+    await page.getByTestId('versions-add').click();
+    const form = page.getByTestId('versions-form');
+    await form.getByTestId('field-code').fill('s2027');
+    await form.getByTestId('field-kind').selectOption('SCENARIO');
+    await form.getByTestId('field-label').fill('Scénario prudent 2027');
+    await form.getByTestId('form-save').click();
+    await expect(page.getByTestId('versions-table').getByRole('row', { name: /S2027/ })).toContainText(
+      'Scénario',
+    );
+
+    await page.getByTestId('settings-tab-axes').click();
+    await page.getByTestId('axes-add').click();
+    const values = page.getByTestId('axis-values');
+    await expect(values).toContainText('Code');
+    await expect(values).toContainText('Libellé');
+    await expect(values.getByPlaceholder('ex. CAS')).toBeVisible();
   });
 
   test('aperçu de correspondance et import de taux ligne par ligne', async ({ page }) => {
@@ -118,6 +140,7 @@ test('mobile : aucun onglet des référentiels ne déborde horizontalement', asy
     '/allocation',
     '/intercompany',
     '/axes',
+    '/versions',
   ]) {
     await open(page, `/settings${s}`);
     const overflow = await page.evaluate(

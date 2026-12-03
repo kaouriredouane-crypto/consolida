@@ -5,6 +5,7 @@ import { useSettings } from './use-settings';
 
 export const SETTINGS_SECTIONS = [
   { key: 'holding', to: '/settings' },
+  { key: 'versions', to: '/settings/versions' },
   { key: 'accounts', to: '/settings/accounts' },
   { key: 'mapping', to: '/settings/mapping' },
   { key: 'rates', to: '/settings/rates' },

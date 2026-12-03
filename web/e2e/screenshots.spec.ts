@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createProject, open, settle } from './helpers';
+import { createProject, fixture, open, settle } from './helpers';
 
 /**
  * Captures of the 6 mock-up screens (DESIGN §7), light and dark, attached
@@ -15,6 +15,7 @@ const desktopScreens = [
   { name: '5-structure', path: '/structure' },
   { name: '7-charte', path: '/styleguide' },
   { name: '10-referentiels-holding', path: '/settings' },
+  { name: '10-referentiels-versions', path: '/settings/versions' },
   { name: '10-referentiels-plan-de-postes', path: '/settings/accounts' },
   { name: '10-referentiels-correspondances', path: '/settings/mapping' },
   { name: '10-referentiels-repartition', path: '/settings/allocation' },
@@ -71,16 +72,32 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('2-import', async ({ page, isMobile }, info) => {
       test.skip(isMobile, 'desktop screens');
+      test.setTimeout(90_000);
       await open(page, '/import', theme);
+      await page
+        .getByTestId('import-file-input')
+        .setInputFiles(fixture('budget_ua_med_mois_en_colonnes.xlsx'));
+      await expect(page.getByTestId('import-file-card')).toBeVisible();
+      await expect(page.getByTestId('import-next')).toBeEnabled();
+      await page.getByTestId('import-next').click();
       await settle(page);
       await page.screenshot({
-        path: `${DIR}/2-import-etape3-${info.project.name}-${theme}.png`,
+        path: `${DIR}/2-import-etape2-${info.project.name}-${theme}.png`,
         fullPage: true,
       });
-      for (let i = 0; i < 3; i += 1) await page.getByTestId('import-next').click();
+      for (let i = 0; i < 4; i += 1) await page.getByTestId('import-next').click();
+      await expect(page.getByTestId('import-step-6')).toBeVisible();
       await settle(page);
       await page.screenshot({
         path: `${DIR}/2-import-etape6-${info.project.name}-${theme}.png`,
+        fullPage: true,
+      });
+      await page.getByTestId('import-next').click();
+      await page.getByTestId('import-next').click();
+      await expect(page.getByTestId('import-preview')).toBeVisible();
+      await settle(page);
+      await page.screenshot({
+        path: `${DIR}/2-import-etape8-${info.project.name}-${theme}.png`,
         fullPage: true,
       });
     });

@@ -132,7 +132,7 @@ pub struct IssueCount {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export, rename = "AccountSuggestion"))]
 pub struct Suggestion {
     pub account: String,
     pub label_fr: String,

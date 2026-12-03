@@ -9,6 +9,7 @@ import { MappingSection } from './mapping-section';
 import { RatesSection } from './rates-section';
 import { SettingsFrame, type SettingsData } from './settings-data';
 import { ThresholdsSection } from './thresholds-section';
+import { VersionsSection } from './versions-section';
 
 /** A section page, loaded through the shared skeleton and error states. */
 function page(Section: ComponentType<SettingsData>) {
@@ -28,3 +29,4 @@ export const ThresholdsPage = page(ThresholdsSection);
 export const AllocationPage = page(AllocationSection);
 export const IntercompanyPage = page(IntercompanySection);
 export const AxesPage = page(AxesSection);
+export const VersionsPage = page(VersionsSection);

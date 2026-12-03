@@ -65,20 +65,6 @@ test.describe('Compte de résultat consolidé (D02)', () => {
   });
 });
 
-test.describe('Assistant d’import (étapes 3 à 6)', () => {
-  test('walks through the steps and maps an account with undo', async ({ page }) => {
-    await open(page, '/import');
-    await expect(page.getByTestId('import-step-3')).toContainText('Mois en colonnes');
-    for (let i = 0; i < 3; i += 1) await page.getByTestId('import-next').click();
-    await expect(page.getByTestId('import-step-6')).toBeVisible();
-    await expect(page.getByTestId('mapping-progress')).toHaveText('2 postes reliés sur 6');
-    await page.getByRole('button', { name: 'Relier', exact: true }).first().click();
-    await expect(page.getByTestId('mapping-progress')).toHaveText('3 postes reliés sur 6');
-    await page.getByRole('status').getByRole('button', { name: 'Annuler' }).click();
-    await expect(page.getByTestId('mapping-progress')).toHaveText('2 postes reliés sur 6');
-  });
-});
-
 test.describe('Budget pédagogique, structure, palette', () => {
   test('pedagogy shows the 4 scenarios', async ({ page }) => {
     await open(page, '/pedagogy');

@@ -23,6 +23,7 @@ import {
   MappingPage,
   RatesPage,
   ThresholdsPage,
+  VersionsPage,
 } from '@/features/settings/routes';
 import { SettingsLayout } from '@/features/settings/settings-layout';
 import { StructurePage } from '@/features/structure/structure-page';
@@ -44,6 +45,7 @@ const settingsRoute = createRoute({ getParentRoute, path: '/settings', component
 const inSettings = () => settingsRoute;
 const settingsRoutes = [
   createRoute({ getParentRoute: inSettings, path: '/', component: HoldingPage }),
+  createRoute({ getParentRoute: inSettings, path: '/versions', component: VersionsPage }),
   createRoute({ getParentRoute: inSettings, path: '/accounts', component: AccountsPage }),
   createRoute({ getParentRoute: inSettings, path: '/mapping', component: MappingPage }),
   createRoute({ getParentRoute: inSettings, path: '/rates', component: RatesPage }),

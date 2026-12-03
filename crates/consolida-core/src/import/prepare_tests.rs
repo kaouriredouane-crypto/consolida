@@ -168,6 +168,22 @@ fn unmapped_lines_block_or_go_to_classify_with_suggestions() {
     assert_eq!((line.code.as_str(), line.rows, line.cents), ("999000", 1, 10_000));
     assert_eq!(line.suggestions[0].account, "6171");
 
+    // A parent account (a subtotal) is never suggested, even when its label
+    // matches better than the leaves.
+    let mut f2 = fixture();
+    f2.settings
+        .accounts
+        .push(account("617", "Salaires et traitements", "CHARGE"));
+    if let Some(a) = f2.settings.accounts.iter_mut().find(|a| a.code == "6171") {
+        a.parent = Some("617".into());
+    }
+    let p2 = prepare(&g, &cfg, &ctx(&f2, "BLOCK")).unwrap();
+    assert!(p2.check.unmapped[0]
+        .suggestions
+        .iter()
+        .all(|s| s.account != "617"));
+    assert_eq!(p2.check.unmapped[0].suggestions[0].account, "6171");
+
     let p = prepare(&g, &cfg, &ctx(&f, "TO_CLASSIFY")).unwrap();
     assert!(!p.check.blocking);
     assert_eq!(p.records[0].account, None);

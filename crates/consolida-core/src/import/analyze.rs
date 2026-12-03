@@ -76,7 +76,11 @@ fn names_account(header: &str) -> bool {
 }
 
 fn header_score(row: &[String]) -> Option<i64> {
-    let cells: Vec<&str> = row.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect();
+    // A header names each column differently: a title merged over the
+    // whole width (repeated in every cell) counts once.
+    let mut cells: Vec<&str> = row.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect();
+    cells.sort_unstable();
+    cells.dedup();
     if cells.len() < 2 {
         return None;
     }
@@ -88,7 +92,8 @@ fn header_score(row: &[String]) -> Option<i64> {
             score -= 2;
         } else {
             score += 1;
-            if keyword_field(c).is_some() {
+            // Column names are short; a sentence quoting « budget » is a title.
+            if c.split_whitespace().count() <= 4 && keyword_field(c).is_some() {
                 score += 3;
             }
         }
@@ -240,6 +245,20 @@ mod tests {
             ]
         );
         assert_eq!(a.columns[3].period, Some(Label::Month { month: 2, year: None }));
+    }
+
+    #[test]
+    fn a_title_merged_over_the_width_is_not_the_header() {
+        let t = "Université Atlas — Budget 2027 (MAD)";
+        let g = grid(&[
+            &[t, t, t, t, t, t],
+            &[],
+            &["Code", "Libellé", "Janv", "Févr", "Mars", "Total"],
+            &["711010", "Frais de scolarité", "10", "20", "30", "60"],
+        ]);
+        let a = analyze(&g);
+        assert_eq!(a.header_row, 3);
+        assert_eq!(a.first_row, 4);
     }
 
     #[test]
