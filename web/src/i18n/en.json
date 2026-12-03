@@ -915,7 +915,10 @@
       "editTitle": "Edit account",
       "emptyTitle": "No account",
       "emptyBody": "Import a template or add the first account.",
-      "template": "Import template"
+      "template": "Import template",
+      "templates": "Import templates",
+      "templatesHint": "Tick one or more templates: they are merged into the group's single chart of accounts, without duplicates and without changing existing accounts. Each entity's own accounts are then linked through mappings.",
+      "templateApply": "Import selection ({{count}})"
     },
     "mapping": {
       "tab": "Mappings",
@@ -1065,7 +1068,7 @@
       "holding": "The group's name and consolidation currency.",
       "entities": "The group's companies: universities, clinics, holding…",
       "bus": "Each entity's business units: productive (with income) or support (head office, shared services).",
-      "chart": "A chart of accounts template is proposed from the first entity's sector.",
+      "chart": "The chart of accounts is shared by the whole group. Templates for your entities' sectors are pre-ticked.",
       "users": "The people who will work in this file, with their role and scope."
     },
     "holdingHint": "Logo and colour are set in Reference data › Holding.",

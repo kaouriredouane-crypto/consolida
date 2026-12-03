@@ -1,8 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, UserPlus } from 'lucide-react';
+import { Copy, UserPlus } from 'lucide-react';
 import { useState } from 'react';
-import type { ChartTemplate } from '@/backend/generated/ChartTemplate';
-import type { ImportReport } from '@/backend/generated/ImportReport';
 import type { Role } from '@/backend/generated/Role';
 import type { Scope } from '@/backend/generated/Scope';
 import type { StructureView } from '@/backend/generated/StructureView';
@@ -11,78 +9,16 @@ import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/field';
 import { ROLES, ScopePicker } from '@/features/admin/user-panel';
 import { generatePassword } from '@/features/auth/password-field';
-import { SETTINGS_KEY } from '@/features/settings/use-settings';
-import { cn } from '@/lib/cn';
+import { ChartTemplates } from '@/features/settings/chart-templates';
 import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { rpc } from '@/project/use-project';
 
-const TEMPLATES: ChartTemplate[] = ['CGNC_SIMPLIFIED', 'HIGHER_EDUCATION', 'CLINIC', 'GENERIC_INTERNATIONAL'];
-
-/** Proposed template: the sector of the first entity, else the CGNC. */
-export function proposedTemplate(structure: StructureView): ChartTemplate {
-  const sector = structure.entities[0]?.entity.sector;
-  return sector === 'HIGHER_EDUCATION'
-    ? 'HIGHER_EDUCATION'
-    : sector === 'HEALTH'
-      ? 'CLINIC'
-      : 'CGNC_SIMPLIFIED';
-}
-
 export function ChartStep({ structure, accounts }: { structure: StructureView; accounts: number }) {
-  const { t, tc } = useCodeT();
-  const client = useQueryClient();
-  const [template, setTemplate] = useState<ChartTemplate>(proposedTemplate(structure));
-  const apply = useMutation({
-    mutationFn: () => rpc<ImportReport>({ cmd: 'applyChartTemplate', args: { template } }),
-    onSuccess: () => void client.invalidateQueries({ queryKey: SETTINGS_KEY }),
-  });
+  const { t } = useCodeT();
   return (
     <div className="flex flex-col gap-4">
-      <div
-        role="radiogroup"
-        aria-label={t('setup.steps.chart')}
-        className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-      >
-        {TEMPLATES.map((v) => (
-          <button
-            key={v}
-            type="button"
-            role="radio"
-            aria-checked={template === v}
-            onClick={() => setTemplate(v)}
-            className={cn(
-              'flex flex-col items-start gap-1 rounded-md border p-4 text-start transition-colors',
-              template === v ? 'border-accent bg-accent-soft' : 'border-border hover:bg-surface-2',
-            )}
-            data-testid={`setup-template-${v}`}
-          >
-            <span className="text-body font-medium">{tc(`settings.chartTemplates.${v}`)}</span>
-            <span className="text-caption text-text-2">
-              {v === proposedTemplate(structure) ? t('setup.proposed') : tc(`setup.templateHint.${v}`)}
-            </span>
-          </button>
-        ))}
-      </div>
-      <Button
-        className="self-start"
-        disabled={apply.isPending}
-        onClick={() => apply.mutate()}
-        data-testid="setup-template-apply"
-      >
-        {t('settings.accounts.template')}
-      </Button>
-      {apply.data ? (
-        <p className="flex items-center gap-2 text-small text-positive-text" role="status">
-          <Check className="size-4" aria-hidden="true" />
-          {t('settings.templateDone', { imported: apply.data.imported, skipped: apply.data.skipped })}
-        </p>
-      ) : null}
-      {apply.error ? (
-        <p role="alert" className="text-small text-negative">
-          {errorMessage(t, apply.error)}
-        </p>
-      ) : null}
+      <ChartTemplates structure={structure} testId="setup-templates" />
       <p className="text-small text-text-2">{t('setup.chartCount', { count: accounts })}</p>
     </div>
   );

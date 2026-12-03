@@ -2,6 +2,17 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.2.3] — Plusieurs modèles de plan de postes pour un groupe multi-secteurs
+
+### Ajouté
+- Plan de postes : plusieurs modèles peuvent être cochés et importés ensemble, dans l'assistant (modèles des
+  secteurs présents pré-cochés) et dans **Référentiels › Plan de postes** (bouton « Importer des modèles »).
+
+### Corrigé
+- Les modèles « Enseignement supérieur » et « Clinique » réutilisaient les mêmes codes pour des postes
+  différents ; combinés, des postes étaient perdus. Ils reposent désormais sur la structure du CGNC, avec des
+  codes propres à chaque secteur, et se combinent sans perte entre eux et avec le CGNC simplifié.
+
 ## [0.2.2] — Phase 1 (partie 2/2) : paramétrage complet et assistant de démarrage
 
 ### Ajouté

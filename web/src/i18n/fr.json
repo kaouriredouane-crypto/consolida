@@ -915,7 +915,10 @@
       "editTitle": "Modifier le poste",
       "emptyTitle": "Aucun poste",
       "emptyBody": "Importez un modèle ou ajoutez le premier poste.",
-      "template": "Importer le modèle"
+      "template": "Importer le modèle",
+      "templates": "Importer des modèles",
+      "templatesHint": "Cochez un ou plusieurs modèles : ils sont fusionnés dans le plan de postes unique du groupe, sans doublon et sans modifier les postes existants. Les comptes propres à chaque entité se rattachent ensuite par les correspondances.",
+      "templateApply": "Importer la sélection ({{count}})"
     },
     "mapping": {
       "tab": "Correspondances",
@@ -1065,7 +1068,7 @@
       "holding": "Le nom et la devise de consolidation du groupe.",
       "entities": "Les sociétés du groupe : universités, cliniques, holding…",
       "bus": "Les business units de chaque entité : productives (avec des produits) ou support (siège, services centraux).",
-      "chart": "Un modèle de plan de postes est proposé selon le secteur de la première entité.",
+      "chart": "Le plan de postes est commun à tout le groupe. Les modèles des secteurs de vos entités sont pré-cochés.",
       "users": "Les personnes qui travailleront dans ce fichier, avec leur rôle et leur périmètre."
     },
     "holdingHint": "Le logo et la couleur se règlent dans Référentiels › Holding.",

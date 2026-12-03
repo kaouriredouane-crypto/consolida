@@ -1,15 +1,14 @@
 import type { Account } from '@/backend/generated/Account';
-import type { ChartTemplate } from '@/backend/generated/ChartTemplate';
-import type { ImportReport } from '@/backend/generated/ImportReport';
+import { Download } from 'lucide-react';
+import { useState } from 'react';
 import { StatusChip } from '@/components/ui/status-chip';
 import { useCodeT } from '@/lib/i18n-helpers';
-import { rpc } from '@/project/use-project';
+import { Button } from '@/components/ui/button';
+import { SidePanel } from '@/components/ui/side-panel';
 import type { FieldSpec } from './record-fields';
 import { RecordSection } from './record-section';
 import { FAMILIES, useOptions, type SettingsData } from './settings-data';
-import { TemplatePicker } from './template-picker';
-
-const TEMPLATES: ChartTemplate[] = ['CGNC_SIMPLIFIED', 'HIGHER_EDUCATION', 'CLINIC', 'GENERIC_INTERNATIONAL'];
+import { ChartTemplates } from './chart-templates';
 
 /** Accounts in tree order: each parent followed by its children. */
 export function treeOrder(accounts: Account[]): Account[] {
@@ -37,6 +36,7 @@ export function treeOrder(accounts: Account[]): Account[] {
 export function AccountsSection(data: SettingsData) {
   const { t, tc } = useCodeT();
   const { accounts, codes, en } = useOptions(data);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const fields: FieldSpec<Account>[] = [
     { name: 'code', label: t('settings.fields.code'), type: 'text', maxLength: 20, locked: true, mono: true },
     {
@@ -72,79 +72,88 @@ export function AccountsSection(data: SettingsData) {
     { name: 'sort', label: t('settings.fields.sort'), type: 'int', min: 0 },
   ];
   return (
-    <RecordSection<Account>
-      id="accounts"
-      kind="ACCOUNT"
-      rows={treeOrder(data.view.settings.accounts)}
-      keyOf={(a) => a.code}
-      canEdit={data.canEdit}
-      fields={fields}
-      minWidth={760}
-      blank={() => ({
-        code: '',
-        parent: null,
-        level: 1,
-        labelFr: '',
-        labelEn: '',
-        nature: 'CHARGE',
-        family: 'EXTERNAL',
-        cgncRef: null,
-        sort: (data.view.settings.accounts.at(-1)?.sort ?? 0) + 10,
-      })}
-      toolbar={
-        <TemplatePicker
-          id="accounts"
-          label={t('settings.accounts.template')}
-          options={TEMPLATES.map((v) => ({ value: v, label: tc(`settings.chartTemplates.${v}`) }))}
-          apply={(template) =>
-            rpc<ImportReport>({ cmd: 'applyChartTemplate', args: { template: template as ChartTemplate } })
-          }
-        />
-      }
-      columns={[
-        {
-          key: 'code',
-          header: t('settings.fields.code'),
-          cell: (a) => (
-            <span
-              className="flex items-center gap-2"
-              style={{ paddingInlineStart: `${(a.level - 1) * 20}px` }}
-            >
-              <span className={a.level === 1 ? 'font-mono font-semibold' : 'font-mono font-normal'}>
-                {a.code}
+    <>
+      <RecordSection<Account>
+        id="accounts"
+        kind="ACCOUNT"
+        rows={treeOrder(data.view.settings.accounts)}
+        keyOf={(a) => a.code}
+        canEdit={data.canEdit}
+        fields={fields}
+        minWidth={760}
+        blank={() => ({
+          code: '',
+          parent: null,
+          level: 1,
+          labelFr: '',
+          labelEn: '',
+          nature: 'CHARGE',
+          family: 'EXTERNAL',
+          cgncRef: null,
+          sort: (data.view.settings.accounts.at(-1)?.sort ?? 0) + 10,
+        })}
+        toolbar={
+          <Button variant="secondary" onClick={() => setTemplatesOpen(true)} data-testid="accounts-templates">
+            <Download aria-hidden="true" />
+            {t('settings.accounts.templates')}
+          </Button>
+        }
+        columns={[
+          {
+            key: 'code',
+            header: t('settings.fields.code'),
+            cell: (a) => (
+              <span
+                className="flex items-center gap-2"
+                style={{ paddingInlineStart: `${(a.level - 1) * 20}px` }}
+              >
+                <span className={a.level === 1 ? 'font-mono font-semibold' : 'font-mono font-normal'}>
+                  {a.code}
+                </span>
               </span>
-            </span>
-          ),
-        },
-        {
-          key: 'label',
-          header: t('settings.fields.label'),
-          cell: (a) => (
-            <span className={a.level === 1 ? 'font-semibold' : ''}>{en ? a.labelEn : a.labelFr}</span>
-          ),
-        },
-        {
-          key: 'nature',
-          header: t('settings.fields.nature'),
-          cell: (a) => (
-            <StatusChip tone={a.nature === 'PRODUIT' ? 'positive' : 'neutral'}>
-              {tc(`settings.natures.${a.nature}`)}
-            </StatusChip>
-          ),
-        },
-        {
-          key: 'family',
-          header: t('settings.fields.family'),
-          cell: (a) => tc(`families.${a.family}`),
-          className: 'text-text-2',
-        },
-        {
-          key: 'cgnc',
-          header: t('settings.fields.cgnc'),
-          cell: (a) => a.cgncRef ?? '—',
-          className: 'font-mono text-text-2',
-        },
-      ]}
-    />
+            ),
+          },
+          {
+            key: 'label',
+            header: t('settings.fields.label'),
+            cell: (a) => (
+              <span className={a.level === 1 ? 'font-semibold' : ''}>{en ? a.labelEn : a.labelFr}</span>
+            ),
+          },
+          {
+            key: 'nature',
+            header: t('settings.fields.nature'),
+            cell: (a) => (
+              <StatusChip tone={a.nature === 'PRODUIT' ? 'positive' : 'neutral'}>
+                {tc(`settings.natures.${a.nature}`)}
+              </StatusChip>
+            ),
+          },
+          {
+            key: 'family',
+            header: t('settings.fields.family'),
+            cell: (a) => tc(`families.${a.family}`),
+            className: 'text-text-2',
+          },
+          {
+            key: 'cgnc',
+            header: t('settings.fields.cgnc'),
+            cell: (a) => a.cgncRef ?? '—',
+            className: 'font-mono text-text-2',
+          },
+        ]}
+      />
+      <SidePanel
+        open={templatesOpen}
+        onOpenChange={setTemplatesOpen}
+        title={t('settings.accounts.templates')}
+      >
+        <ChartTemplates
+          key={String(templatesOpen)}
+          structure={data.structure}
+          testId="accounts-templates-panel"
+        />
+      </SidePanel>
+    </>
   );
 }
