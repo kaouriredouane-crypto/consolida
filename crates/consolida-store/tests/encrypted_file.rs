@@ -144,3 +144,107 @@ fn not_a_project_is_refused() {
     fs::write(&junk, b"ceci n'est pas un projet").unwrap();
     assert!(SqlRepository::open(&junk, &dir.join("w")).is_err());
 }
+
+#[test]
+fn import_batches_survive_reopening_and_cancellation_is_persisted() {
+    use consolida_core::import::ImportConfig;
+    use consolida_core::project::model::BusinessUnit;
+    use consolida_core::project::service::{CommitRequest, StageRequest};
+    use consolida_core::project::settings::{SettingRecord, Version};
+
+    let dir = temp("imports");
+    let (mut s, _, file) = create(&dir);
+    s.save_business_unit(
+        BusinessUnit {
+            code: "MED".into(),
+            name: "Médecine".into(),
+            entity: "UA".into(),
+            budget_type: "MIXTE".into(),
+            role: "PRODUCTIVE".into(),
+            owner: String::new(),
+            active: true,
+        },
+        T,
+    )
+    .unwrap();
+    s.save_setting(
+        SettingRecord::Version(Version {
+            code: "B2027".into(),
+            kind: "BUDGET_INITIAL".into(),
+            label: "Budget 2027".into(),
+            fiscal_year: 2027,
+            locked: false,
+        }),
+        T,
+    )
+    .unwrap();
+    s.apply_chart_template(
+        consolida_core::project::settings::templates::ChartTemplate::CgncSimplified,
+        T,
+    )
+    .unwrap();
+    let rows: Vec<Vec<String>> = [["Compte", "Sept", "Oct"], ["6131", "1 000,50", "(200)"]]
+        .iter()
+        .map(|r| r.iter().map(|c| (*c).to_owned()).collect())
+        .collect();
+    let a = s
+        .stage_import(
+            StageRequest {
+                file_name: "budget.csv".into(),
+                file_sha256: "ab".repeat(32),
+                sheet: "budget".into(),
+                rows,
+            },
+            T,
+        )
+        .unwrap()
+        .analysis;
+    let config = ImportConfig {
+        header_row: a.header_row,
+        first_row: a.first_row,
+        last_row: a.last_row,
+        columns: a.columns,
+        start_period: "2026-09".into(),
+        entity: Some("UA".into()),
+        bu: Some("MED".into()),
+        version: Some("B2027".into()),
+    };
+    let batch = s
+        .commit_import(
+            CommitRequest {
+                config,
+                mode: "ADD".into(),
+            },
+            T,
+        )
+        .unwrap();
+    drop(s);
+
+    let mut s = ProjectService::open(
+        Box::new(SqlRepository::open(&file, &dir.join("work2")).unwrap()),
+        KdfParams::TEST,
+    );
+    s.login("admin", PW, T).unwrap();
+    let detail = s.import_detail(batch.id, T).unwrap();
+    let cents: Vec<(String, i64)> = detail
+        .facts
+        .iter()
+        .map(|f| (f.data.period.clone(), f.data.cents))
+        .collect();
+    assert_eq!(
+        cents,
+        [("2026-09".to_owned(), 100_050), ("2026-10".to_owned(), -20_000)]
+    );
+    assert_eq!(detail.batch.summary.total_cents, 80_050);
+    s.cancel_import(batch.id, T).unwrap();
+    drop(s);
+
+    let mut s = ProjectService::open(
+        Box::new(SqlRepository::open(&file, &dir.join("work3")).unwrap()),
+        KdfParams::TEST,
+    );
+    s.login("admin", PW, T).unwrap();
+    assert_eq!(s.list_imports(T).unwrap()[0].status, "CANCELLED");
+    assert!(s.repository_mut().active_facts("B2027").unwrap().is_empty());
+    assert!(s.audit_verify(T).unwrap().intact);
+}

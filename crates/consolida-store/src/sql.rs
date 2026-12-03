@@ -4,6 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use consolida_core::audit::AuditEntry;
+use consolida_core::project::data::{BatchSummary, Fact, ImportBatch, NewFact};
 use consolida_core::project::model::{BusinessUnit, Entity, ProjectMeta, User};
 use consolida_core::project::repository::{Repository, StoreError, StoreResult};
 use consolida_core::security::crypto::{Envelope, EnvelopeKind, SecretKey};
@@ -437,6 +438,127 @@ impl Repository for SqlRepository {
         self.changed()
     }
 
+    fn batches(&self) -> StoreResult<Vec<ImportBatch>> {
+        let conn = self.conn()?;
+        let mut stmt = conn
+            .prepare(
+                "SELECT id, kind, file_name, file_sha256, sheet, mode, rows_read, facts, status, created_at, created_by,
+                        cancelled_at, cancelled_by, summary_json FROM import_batch ORDER BY id",
+            )
+            .map_err(sql)?;
+        let rows = stmt
+            .query_map([], |r| {
+                let summary: String = r.get(13)?;
+                Ok(ImportBatch {
+                    id: r.get(0)?,
+                    kind: r.get(1)?,
+                    file_name: r.get(2)?,
+                    file_sha256: r.get(3)?,
+                    sheet: r.get(4)?,
+                    mode: r.get(5)?,
+                    rows_read: r.get(6)?,
+                    facts: r.get(7)?,
+                    status: r.get(8)?,
+                    created_at: r.get(9)?,
+                    created_by: r.get(10)?,
+                    cancelled_at: r.get(11)?,
+                    cancelled_by: r.get(12)?,
+                    summary: serde_json::from_str::<BatchSummary>(&summary).unwrap_or_default(),
+                })
+            })
+            .map_err(sql)?;
+        rows.collect::<Result<_, _>>().map_err(sql)
+    }
+
+    fn insert_import(&mut self, b: &ImportBatch, facts: &[NewFact], supersede: &[i64]) -> StoreResult<i64> {
+        let summary = serde_json::to_string(&b.summary).map_err(|e| StoreError::Io(e.to_string()))?;
+        let conn = self.conn()?;
+        let tx = conn.unchecked_transaction().map_err(sql)?;
+        tx.execute(
+            "INSERT INTO import_batch(kind, file_name, file_sha256, sheet, mode, rows_read, facts, status, created_at,
+                                      created_by, cancelled_at, cancelled_by, summary_json)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+            params![
+                b.kind, b.file_name, b.file_sha256, b.sheet, b.mode, b.rows_read, b.facts, b.status, b.created_at,
+                b.created_by, b.cancelled_at, b.cancelled_by, summary
+            ],
+        )
+        .map_err(sql)?;
+        let id = tx.last_insert_rowid();
+        {
+            let mut mark = tx
+                .prepare("UPDATE fact_amount SET superseded_by = ?1 WHERE id = ?2")
+                .map_err(sql)?;
+            for fact in supersede {
+                mark.execute(params![id, fact]).map_err(sql)?;
+            }
+            let mut insert = tx
+                .prepare(
+                    "INSERT INTO fact_amount(batch_id, version, entity, bu, account, period, amount_cents, partner,
+                                             source_code, source_label, source_row)
+                     VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+                )
+                .map_err(sql)?;
+            for f in facts {
+                insert
+                    .execute(params![
+                        id,
+                        f.version,
+                        f.entity,
+                        f.bu,
+                        f.account,
+                        f.period,
+                        f.cents,
+                        f.partner,
+                        f.source_code,
+                        f.source_label,
+                        f.row
+                    ])
+                    .map_err(sql)?;
+            }
+        }
+        tx.commit().map_err(sql)?;
+        self.changed()?;
+        Ok(id)
+    }
+
+    fn batch_facts(&self, batch: i64, limit: u32) -> StoreResult<Vec<Fact>> {
+        let limit = if limit == 0 { -1 } else { i64::from(limit) };
+        self.facts_where(
+            "batch_id = ?1 ORDER BY source_row, id LIMIT ?2",
+            params![batch, limit],
+        )
+    }
+
+    fn active_facts(&self, version: &str) -> StoreResult<Vec<Fact>> {
+        self.facts_where(
+            "version = ?1 AND superseded_by IS NULL
+             AND batch_id IN (SELECT id FROM import_batch WHERE status = 'ACTIVE') ORDER BY id",
+            params![version],
+        )
+    }
+
+    fn cancel_import(&mut self, batch: i64, at: &str, by: &str) -> StoreResult<()> {
+        let conn = self.conn()?;
+        let tx = conn.unchecked_transaction().map_err(sql)?;
+        let n = tx
+            .execute(
+                "UPDATE import_batch SET status = 'CANCELLED', cancelled_at = ?2, cancelled_by = ?3 WHERE id = ?1",
+                params![batch, at, by],
+            )
+            .map_err(sql)?;
+        if n != 1 {
+            return Err(StoreError::Io("unknown batch".into()));
+        }
+        tx.execute(
+            "UPDATE fact_amount SET superseded_by = NULL WHERE superseded_by = ?1",
+            params![batch],
+        )
+        .map_err(sql)?;
+        tx.commit().map_err(sql)?;
+        self.changed()
+    }
+
     fn take_dirty(&mut self) -> u64 {
         std::mem::take(&mut self.dirty)
     }
@@ -450,6 +572,40 @@ impl Repository for SqlRepository {
 
     fn as_any_mut(&mut self) -> &mut dyn std::any::Any {
         self
+    }
+}
+
+impl SqlRepository {
+    fn facts_where(&self, clause: &str, args: &[&dyn rusqlite::ToSql]) -> StoreResult<Vec<Fact>> {
+        let conn = self.conn()?;
+        let mut stmt = conn
+            .prepare(&format!(
+                "SELECT id, batch_id, version, entity, bu, account, period, amount_cents, partner, source_code,
+                        source_label, source_row, superseded_by FROM fact_amount WHERE {clause}"
+            ))
+            .map_err(sql)?;
+        let rows = stmt
+            .query_map(args, |r| {
+                Ok(Fact {
+                    id: r.get(0)?,
+                    batch: r.get(1)?,
+                    data: NewFact {
+                        version: r.get(2)?,
+                        entity: r.get(3)?,
+                        bu: r.get(4)?,
+                        account: r.get(5)?,
+                        period: r.get(6)?,
+                        cents: r.get(7)?,
+                        partner: r.get(8)?,
+                        source_code: r.get(9)?,
+                        source_label: r.get(10)?,
+                        row: r.get(11)?,
+                    },
+                    superseded_by: r.get(12)?,
+                })
+            })
+            .map_err(sql)?;
+        rows.collect::<Result<_, _>>().map_err(sql)
     }
 }
 
@@ -485,7 +641,10 @@ mod tests {
         // Simulate a file written by v0.2.1 (schema 1).
         repo.conn()
             .unwrap()
-            .execute_batch("DROP TABLE catalog; DELETE FROM schema_migration WHERE version = 2;")
+            .execute_batch(
+                "DROP TABLE catalog; DROP TABLE fact_amount; DROP TABLE import_batch;
+                 DELETE FROM schema_migration WHERE version >= 2;",
+            )
             .unwrap();
         repo.save().unwrap();
         repo.lock();
@@ -500,6 +659,7 @@ mod tests {
         assert_eq!(reopened.take_migration(), None);
         reopened.put_catalog("driver_unit", "FTE", 0, "{}").unwrap();
         assert_eq!(reopened.catalog("driver_unit").unwrap().len(), 1);
+        assert!(reopened.batches().unwrap().is_empty());
 
         // A current file is not copied again.
         reopened.lock();

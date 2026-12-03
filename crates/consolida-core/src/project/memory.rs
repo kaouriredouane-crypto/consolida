@@ -4,6 +4,7 @@
 
 use std::collections::BTreeMap;
 
+use super::data::{Fact, ImportBatch, NewFact};
 use super::model::{BusinessUnit, Entity, ProjectMeta, User};
 use super::repository::{Repository, StoreError, StoreResult};
 use crate::audit::AuditEntry;
@@ -18,6 +19,8 @@ struct Data {
     audit: Vec<AuditEntry>,
     /// (kind, key) → (sort, JSON).
     catalog: BTreeMap<(String, String), (i64, String)>,
+    batches: Vec<ImportBatch>,
+    facts: Vec<Fact>,
 }
 
 #[derive(Default)]
@@ -202,6 +205,80 @@ impl Repository for MemoryRepository {
         self.data_mut()?
             .catalog
             .remove(&(kind.to_owned(), key.to_owned()));
+        Ok(())
+    }
+
+    fn batches(&self) -> StoreResult<Vec<ImportBatch>> {
+        Ok(self.data()?.batches.clone())
+    }
+
+    fn insert_import(
+        &mut self,
+        batch: &ImportBatch,
+        facts: &[NewFact],
+        supersede: &[i64],
+    ) -> StoreResult<i64> {
+        let d = self.data_mut()?;
+        let id = d.batches.iter().map(|b| b.id).max().unwrap_or(0) + 1;
+        d.batches.push(ImportBatch { id, ..batch.clone() });
+        for f in d.facts.iter_mut().filter(|f| supersede.contains(&f.id)) {
+            f.superseded_by = Some(id);
+        }
+        let first = d.facts.iter().map(|f| f.id).max().unwrap_or(0) + 1;
+        for (next, data) in (first..).zip(facts) {
+            d.facts.push(Fact {
+                id: next,
+                batch: id,
+                data: data.clone(),
+                superseded_by: None,
+            });
+        }
+        Ok(id)
+    }
+
+    fn batch_facts(&self, batch: i64, limit: u32) -> StoreResult<Vec<Fact>> {
+        let mut out: Vec<Fact> = self
+            .data()?
+            .facts
+            .iter()
+            .filter(|f| f.batch == batch)
+            .cloned()
+            .collect();
+        out.sort_by_key(|f| (f.data.row, f.id));
+        if limit > 0 {
+            out.truncate(limit as usize);
+        }
+        Ok(out)
+    }
+
+    fn active_facts(&self, version: &str) -> StoreResult<Vec<Fact>> {
+        let d = self.data()?;
+        let active: Vec<i64> = d
+            .batches
+            .iter()
+            .filter(|b| b.status == "ACTIVE")
+            .map(|b| b.id)
+            .collect();
+        Ok(d.facts
+            .iter()
+            .filter(|f| f.data.version == version && f.superseded_by.is_none() && active.contains(&f.batch))
+            .cloned()
+            .collect())
+    }
+
+    fn cancel_import(&mut self, batch: i64, at: &str, by: &str) -> StoreResult<()> {
+        let d = self.data_mut()?;
+        let b = d
+            .batches
+            .iter_mut()
+            .find(|b| b.id == batch)
+            .ok_or_else(|| StoreError::Io("unknown batch".into()))?;
+        b.status = "CANCELLED".into();
+        b.cancelled_at = Some(at.to_owned());
+        b.cancelled_by = Some(by.to_owned());
+        for f in d.facts.iter_mut().filter(|f| f.superseded_by == Some(batch)) {
+            f.superseded_by = None;
+        }
         Ok(())
     }
 

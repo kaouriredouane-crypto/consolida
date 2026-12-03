@@ -8,8 +8,9 @@ import type { EntityGroup } from "./EntityGroup";
 import type { IcRule } from "./IcRule";
 import type { MappingRule } from "./MappingRule";
 import type { Threshold } from "./Threshold";
+import type { Version } from "./Version";
 
 /**
  * All reference data, as sent to the interface.
  */
-export type ProjectSettings = { accounts: Array<Account>, mappingRules: Array<MappingRule>, rates: Array<CurrencyRate>, drivers: Array<DriverUnit>, thresholds: Array<Threshold>, allocationKeys: Array<AllocationKey>, icRules: Array<IcRule>, axes: Array<Axis>, groups: Array<EntityGroup>, };
+export type ProjectSettings = { accounts: Array<Account>, mappingRules: Array<MappingRule>, rates: Array<CurrencyRate>, drivers: Array<DriverUnit>, thresholds: Array<Threshold>, allocationKeys: Array<AllocationKey>, icRules: Array<IcRule>, axes: Array<Axis>, groups: Array<EntityGroup>, versions: Array<Version>, };

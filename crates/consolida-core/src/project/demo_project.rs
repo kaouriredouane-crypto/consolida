@@ -8,7 +8,7 @@ use super::service::{NewProject, ProjectService, ServiceResult};
 use super::settings::templates;
 use super::settings::{
     Account, AllocationKey, AllocationTarget, Axis, AxisValue, CurrencyRate, EntityGroup, IcRule,
-    MappingRule, SettingRecord, Threshold,
+    MappingRule, SettingRecord, Threshold, Version,
 };
 use crate::demo::data::{BuRole, BudgetType, Sector, BUS, ENTITIES, HOLDING_NAME};
 use crate::security::crypto::KdfParams;
@@ -488,6 +488,19 @@ fn demo_settings(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
         name: "Pôle Enseignement".into(),
         members: vec!["UA".into(), "UB".into()],
     }));
+    for (code, kind, label) in [
+        ("B2027", "BUDGET_INITIAL", "Budget initial 2027"),
+        ("R2027", "REALISE", "Réalisé 2027"),
+        ("A2027", "ATTERRISSAGE", "Atterrissage 2027"),
+    ] {
+        records.push(SettingRecord::Version(Version {
+            code: code.into(),
+            kind: kind.into(),
+            label: label.into(),
+            fiscal_year: 2027,
+            locked: false,
+        }));
+    }
     for record in records {
         service.save_setting(record, now_ms)?;
     }

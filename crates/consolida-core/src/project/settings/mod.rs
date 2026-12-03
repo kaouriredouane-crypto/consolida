@@ -39,6 +39,14 @@ pub const THRESHOLD_SCOPES: [&str; 3] = ["DEFAULT", "ACCOUNT", "ENTITY"];
 pub const LOGICS: [&str; 2] = ["AND", "OR"];
 pub const ALLOCATION_METHODS: [&str; 3] = ["DRIVER", "REVENUE", "FIXED"];
 pub const UNMAPPED_POLICIES: [&str; 2] = ["BLOCK", "TO_CLASSIFY"];
+/// Version types (EX-V01). `N-1` is imported as a `REALISE` of year N-1.
+pub const VERSION_KINDS: [&str; 5] = [
+    "BUDGET_INITIAL",
+    "BUDGET_REVISE",
+    "REALISE",
+    "ATTERRISSAGE",
+    "SCENARIO",
+];
 pub const MAX_AXES: usize = 3;
 pub const MAX_ACCOUNT_LEVEL: u8 = 3;
 
@@ -88,6 +96,22 @@ pub struct CurrencyRate {
     pub period: String,
     pub rate_type: String,
     pub rate: String,
+}
+
+/// A data version (EX-V01): what the imported amounts are (budget,
+/// actuals, landing, scenario) and for which fiscal year.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct Version {
+    pub code: String,
+    pub kind: String,
+    pub label: String,
+    pub fiscal_year: i32,
+    /// A locked version is immutable (CLAUDE.md §6.9); set by the lock
+    /// command only (phase 3), kept as is by a save.
+    #[serde(default)]
+    pub locked: bool,
 }
 
 /// Unit of an activity driver (EX-P21).
@@ -201,6 +225,7 @@ pub enum SettingRecord {
     IcRule(IcRule),
     Axis(Axis),
     Group(EntityGroup),
+    Version(Version),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -216,10 +241,11 @@ pub enum SettingKind {
     IcRule,
     Axis,
     Group,
+    Version,
 }
 
 impl SettingKind {
-    pub const ALL: [SettingKind; 9] = [
+    pub const ALL: [SettingKind; 10] = [
         SettingKind::Account,
         SettingKind::MappingRule,
         SettingKind::Rate,
@@ -229,6 +255,7 @@ impl SettingKind {
         SettingKind::IcRule,
         SettingKind::Axis,
         SettingKind::Group,
+        SettingKind::Version,
     ];
 
     /// Storage name (catalog table) and audit object type.
@@ -243,6 +270,7 @@ impl SettingKind {
             SettingKind::IcRule => "ic_rule",
             SettingKind::Axis => "axis",
             SettingKind::Group => "entity_group",
+            SettingKind::Version => "version",
         }
     }
 }
@@ -259,6 +287,7 @@ impl SettingRecord {
             SettingRecord::IcRule(_) => SettingKind::IcRule,
             SettingRecord::Axis(_) => SettingKind::Axis,
             SettingRecord::Group(_) => SettingKind::Group,
+            SettingRecord::Version(_) => SettingKind::Version,
         }
     }
 
@@ -274,6 +303,7 @@ impl SettingRecord {
             SettingRecord::IcRule(r) => format!("{}:{}", r.entity, r.account),
             SettingRecord::Axis(a) => a.code.clone(),
             SettingRecord::Group(g) => g.code.clone(),
+            SettingRecord::Version(v) => v.code.clone(),
         }
     }
 
@@ -314,6 +344,8 @@ pub struct ProjectSettings {
     pub ic_rules: Vec<IcRule>,
     pub axes: Vec<Axis>,
     pub groups: Vec<EntityGroup>,
+    #[serde(default)]
+    pub versions: Vec<Version>,
 }
 
 impl ProjectSettings {
@@ -364,6 +396,10 @@ impl ProjectSettings {
                 let code = g.code.clone();
                 upsert(&mut self.groups, g, |x| x.code == code);
             }
+            SettingRecord::Version(v) => {
+                let code = v.code.clone();
+                upsert(&mut self.versions, v, |x| x.code == code);
+            }
         }
     }
 
@@ -384,6 +420,8 @@ impl ProjectSettings {
             .sort_by(|a, b| (&a.entity, &a.account).cmp(&(&b.entity, &b.account)));
         self.axes.sort_by(|a, b| a.code.cmp(&b.code));
         self.groups.sort_by(|a, b| a.code.cmp(&b.code));
+        self.versions
+            .sort_by(|a, b| (b.fiscal_year, &a.kind, &a.code).cmp(&(a.fiscal_year, &b.kind, &b.code)));
         self
     }
 }

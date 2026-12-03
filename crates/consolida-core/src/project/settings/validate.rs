@@ -6,8 +6,9 @@ use std::collections::BTreeSet;
 use super::mapping;
 use super::{
     parse_rate, Account, AllocationKey, Axis, CurrencyRate, DriverUnit, EntityGroup, IcRule, MappingRule,
-    ProjectSettings, SettingKind, SettingRecord, Threshold, AGG_MODES, ALLOCATION_METHODS, FAMILIES, LOGICS,
-    MATCH_ON, MATCH_TYPES, MAX_ACCOUNT_LEVEL, MAX_AXES, NATURES, RATE_TYPES, THRESHOLD_SCOPES,
+    ProjectSettings, SettingKind, SettingRecord, Threshold, Version, AGG_MODES, ALLOCATION_METHODS, FAMILIES,
+    LOGICS, MATCH_ON, MATCH_TYPES, MAX_ACCOUNT_LEVEL, MAX_AXES, NATURES, RATE_TYPES, THRESHOLD_SCOPES,
+    VERSION_KINDS,
 };
 use crate::project::model::{BusinessUnit, Entity};
 
@@ -70,6 +71,7 @@ impl Context<'_> {
             SettingRecord::IcRule(r) => self.ic_ok(r),
             SettingRecord::Axis(a) => self.axis_ok(a),
             SettingRecord::Group(g) => self.group_ok(g),
+            SettingRecord::Version(v) => version_ok(v),
         }
     }
 
@@ -354,6 +356,22 @@ fn rate_ok(r: &CurrencyRate) -> Result<(), &'static str> {
     }
     if parse_rate(&r.rate).is_none() || r.rate.contains(',') {
         return Err("validation.rate");
+    }
+    Ok(())
+}
+
+fn version_ok(v: &Version) -> Result<(), &'static str> {
+    if !code_ok(&v.code) {
+        return Err("validation.code");
+    }
+    if !VERSION_KINDS.contains(&v.kind.as_str()) {
+        return Err("validation.versionKind");
+    }
+    if !text_ok(&v.label, 80) {
+        return Err("validation.label");
+    }
+    if !(2000..=2100).contains(&v.fiscal_year) {
+        return Err("validation.fiscalYear");
     }
     Ok(())
 }

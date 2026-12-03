@@ -8,8 +8,9 @@ import type { EntityGroup } from "./EntityGroup";
 import type { IcRule } from "./IcRule";
 import type { MappingRule } from "./MappingRule";
 import type { Threshold } from "./Threshold";
+import type { Version } from "./Version";
 
 /**
  * Any savable record, tagged by kind (the IPC allow-list of settings).
  */
-export type SettingRecord = { "kind": "ACCOUNT", "data": Account } | { "kind": "MAPPING_RULE", "data": MappingRule } | { "kind": "RATE", "data": CurrencyRate } | { "kind": "DRIVER", "data": DriverUnit } | { "kind": "THRESHOLD", "data": Threshold } | { "kind": "ALLOCATION_KEY", "data": AllocationKey } | { "kind": "IC_RULE", "data": IcRule } | { "kind": "AXIS", "data": Axis } | { "kind": "GROUP", "data": EntityGroup };
+export type SettingRecord = { "kind": "ACCOUNT", "data": Account } | { "kind": "MAPPING_RULE", "data": MappingRule } | { "kind": "RATE", "data": CurrencyRate } | { "kind": "DRIVER", "data": DriverUnit } | { "kind": "THRESHOLD", "data": Threshold } | { "kind": "ALLOCATION_KEY", "data": AllocationKey } | { "kind": "IC_RULE", "data": IcRule } | { "kind": "AXIS", "data": Axis } | { "kind": "GROUP", "data": EntityGroup } | { "kind": "VERSION", "data": Version };

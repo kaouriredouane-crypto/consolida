@@ -47,7 +47,7 @@ fn redacted(h: &HoldingSettings) -> HoldingSettings {
 }
 
 impl ProjectService {
-    fn load_settings(&self) -> ServiceResult<ProjectSettings> {
+    pub(super) fn load_settings(&self) -> ServiceResult<ProjectSettings> {
         let mut settings = ProjectSettings::default();
         for kind in SettingKind::ALL {
             for json in self.repo.catalog(kind.name()).map_err(store)? {
@@ -82,7 +82,7 @@ impl ProjectService {
         })
     }
 
-    fn meta_required(&self) -> ServiceResult<ProjectMeta> {
+    pub(super) fn meta_required(&self) -> ServiceResult<ProjectMeta> {
         self.repo
             .meta()
             .map_err(store)?
@@ -111,6 +111,7 @@ impl ProjectService {
             SettingRecord::IcRule(x) => serde_json::to_string(x),
             SettingRecord::Axis(x) => serde_json::to_string(x),
             SettingRecord::Group(x) => serde_json::to_string(x),
+            SettingRecord::Version(x) => serde_json::to_string(x),
         }
         .map_err(|e| err_internal(&e))?;
         self.repo
@@ -147,6 +148,12 @@ impl ProjectService {
                 r.id = format!("{}-{next:03}", r.entity);
                 SettingRecord::MappingRule(r)
             }
+            // The lock is changed by the lock command only (phase 3).
+            SettingRecord::Version(mut v) => {
+                v.code = v.code.trim().to_uppercase();
+                v.locked = settings.versions.iter().any(|x| x.code == v.code && x.locked);
+                SettingRecord::Version(v)
+            }
             other => other,
         };
         ctx.validate(&record).map_err(|k| err("INVALID_INPUT", k))?;
@@ -176,6 +183,9 @@ impl ProjectService {
         }
         .can_delete(kind, key)
         .map_err(|k| err("INVALID_INPUT", k))?;
+        if kind == SettingKind::Version && self.version_in_use(key)? {
+            return Err(err("INVALID_INPUT", "errors.inUse"));
+        }
         self.repo.delete_catalog(kind.name(), key).map_err(store)?;
         self.audit(
             now_ms,
@@ -403,5 +413,11 @@ fn find(settings: &ProjectSettings, kind: SettingKind, key: &str) -> Option<Sett
             .find_map(hit),
         SettingKind::Axis => s.axes.iter().cloned().map(SettingRecord::Axis).find_map(hit),
         SettingKind::Group => s.groups.iter().cloned().map(SettingRecord::Group).find_map(hit),
+        SettingKind::Version => s
+            .versions
+            .iter()
+            .cloned()
+            .map(SettingRecord::Version)
+            .find_map(hit),
     }
 }

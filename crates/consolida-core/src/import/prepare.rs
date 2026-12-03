@@ -1,0 +1,713 @@
+//! Steps 5 to 8 of the import wizard: rows → facts, account mapping,
+//! controls and the account × month preview. Pure: the same function
+//! serves the preview and, unchanged, the final validation.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+use super::analyze::is_total;
+use super::number::{parse_amount, AmountError};
+use super::period::{self, months, parse_label, Label};
+use super::text::{fold, similarity};
+use super::{
+    Field, ImportCheck, ImportConfig, Issue, IssueCount, Pivot, PivotRow, Severity, Suggestion, UnmappedLine,
+    MAX_LISTED_ISSUES,
+};
+use crate::money::{split_evenly, Money};
+use crate::project::model::{BusinessUnit, Entity};
+use crate::project::settings::mapping::{self, SourceLine};
+use crate::project::settings::{Account, ProjectSettings};
+
+/// Reference data the rows are checked against.
+pub struct ImportContext<'a> {
+    pub settings: &'a ProjectSettings,
+    pub entities: &'a [Entity],
+    pub bus: &'a [BusinessUnit],
+    /// `BLOCK` or `TO_CLASSIFY` (EX-P13).
+    pub unmapped_policy: &'a str,
+}
+
+/// One fact to write, traced to its source row (EX-I14).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Record {
+    pub row: u32,
+    pub entity: String,
+    pub bu: String,
+    pub version: String,
+    pub source_code: String,
+    pub source_label: String,
+    /// `None`: « à classer ».
+    pub account: Option<String>,
+    pub partner: Option<String>,
+    pub period: String,
+    pub cents: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Prepared {
+    pub check: ImportCheck,
+    pub records: Vec<Record>,
+}
+
+/// Entity, BU, version, source code and label, partner, period.
+type DuplicateKey<'a> = (
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+    &'a str,
+    Option<&'a str>,
+    &'a str,
+);
+
+/// A mistake in the configuration itself (not in the rows).
+pub type ConfigError = &'static str;
+
+struct Issues {
+    listed: Vec<Issue>,
+    counts: BTreeMap<(String, bool), u32>,
+}
+
+impl Issues {
+    fn push(&mut self, severity: Severity, key: &str, row: Option<u32>, column: Option<u32>, value: &str) {
+        *self
+            .counts
+            .entry((key.to_owned(), severity == Severity::Error))
+            .or_default() += 1;
+        if self.listed.len() < MAX_LISTED_ISSUES {
+            self.listed.push(Issue {
+                severity,
+                key: key.to_owned(),
+                row,
+                column,
+                value: value.chars().take(120).collect(),
+            });
+        }
+    }
+}
+
+/// Resolves a cell to a code by code or by name, case and accents ignored.
+struct Lookup {
+    by_key: HashMap<String, String>,
+}
+
+impl Lookup {
+    fn new<'a>(items: impl Iterator<Item = (&'a str, &'a str)>) -> Self {
+        let mut by_key = HashMap::new();
+        for (code, name) in items {
+            by_key.insert(fold(name), code.to_owned());
+        }
+        Lookup { by_key }
+    }
+    fn with_codes<'a>(mut self, codes: impl Iterator<Item = &'a str>) -> Self {
+        for code in codes {
+            self.by_key.insert(fold(code), code.to_owned());
+        }
+        self
+    }
+    fn get(&self, text: &str) -> Option<&String> {
+        self.by_key.get(&fold(text))
+    }
+}
+
+fn cell(grid: &[Vec<String>], row: usize, col: u32) -> &str {
+    grid.get(row)
+        .and_then(|r| r.get(col as usize))
+        .map_or("", |s| s.trim())
+}
+
+/// « 6131 Loyers » → (« 6131 », « Loyers »); a header without a code is a label.
+fn split_header(header: &str) -> (String, String) {
+    let h = header.trim();
+    match h.split_once(char::is_whitespace) {
+        Some((code, rest)) if code.chars().any(|c| c.is_ascii_digit()) => (
+            code.to_owned(),
+            rest.trim_start_matches([' ', '-', '–', ':']).trim().to_owned(),
+        ),
+        None if h.chars().all(|c| c.is_ascii_alphanumeric()) && h.chars().any(|c| c.is_ascii_digit()) => {
+            (h.to_owned(), String::new())
+        }
+        _ => (String::new(), h.to_owned()),
+    }
+}
+
+fn validate_config(cfg: &ImportConfig, rows: usize) -> Result<(), ConfigError> {
+    let n = u32::try_from(rows).unwrap_or(u32::MAX);
+    if cfg.first_row == 0
+        || cfg.first_row > cfg.last_row
+        || cfg.last_row > n
+        || cfg.header_row >= cfg.first_row
+    {
+        return Err("import.config.zone");
+    }
+    if period::split(&cfg.start_period).is_none() {
+        return Err("import.config.period");
+    }
+    let has = |f: Field| cfg.columns.iter().any(|c| c.field == f);
+    if !has(Field::Amount) && !has(Field::AccountColumn) {
+        return Err("import.config.noAmount");
+    }
+    if has(Field::Amount) && !has(Field::AccountCode) && !has(Field::AccountLabel) {
+        return Err("import.config.noAccount");
+    }
+    let needs_row_period = cfg
+        .columns
+        .iter()
+        .any(|c| matches!(c.field, Field::Amount | Field::AccountColumn) && c.period.is_none());
+    if needs_row_period && !has(Field::Period) {
+        return Err("import.config.noPeriod");
+    }
+    for (fixed, field, key) in [
+        (&cfg.entity, Field::Entity, "import.config.noEntity"),
+        (&cfg.bu, Field::Bu, "import.config.noBu"),
+        (&cfg.version, Field::Version, "import.config.noVersion"),
+    ] {
+        if fixed.is_none() && !has(field) {
+            return Err(key);
+        }
+    }
+    for field in [
+        Field::AccountCode,
+        Field::AccountLabel,
+        Field::Period,
+        Field::Entity,
+        Field::Bu,
+        Field::Partner,
+        Field::Version,
+    ] {
+        if cfg.columns.iter().filter(|c| c.field == field).count() > 1 {
+            return Err("import.config.duplicateField");
+        }
+    }
+    Ok(())
+}
+
+/// Mapping of each distinct (entity, code, label) to a group account:
+/// the entity's rules first, then an identical group code.
+fn map_lines(
+    ctx: &ImportContext<'_>,
+    lines: &BTreeSet<(String, String, String)>,
+) -> HashMap<(String, String, String), Option<String>> {
+    let codes: BTreeSet<&str> = ctx.settings.accounts.iter().map(|a| a.code.as_str()).collect();
+    let mut by_entity: BTreeMap<&str, Vec<&(String, String, String)>> = BTreeMap::new();
+    for l in lines {
+        by_entity.entry(l.0.as_str()).or_default().push(l);
+    }
+    let mut out = HashMap::new();
+    for (entity, list) in by_entity {
+        let source: Vec<SourceLine> = list
+            .iter()
+            .map(|l| SourceLine {
+                code: l.1.clone(),
+                label: l.2.clone(),
+            })
+            .collect();
+        let preview = mapping::preview(&ctx.settings.mapping_rules, entity, &source);
+        for (l, m) in list.into_iter().zip(preview.lines) {
+            let account = m
+                .account
+                .or_else(|| codes.contains(l.1.as_str()).then(|| l.1.clone()));
+            out.insert(l.clone(), account);
+        }
+    }
+    out
+}
+
+fn suggestions(accounts: &[Account], code: &str, label: &str) -> Vec<Suggestion> {
+    let mut scored: Vec<(u32, u8, &Account)> = accounts
+        .iter()
+        .map(|a| {
+            let mut score = similarity(label, &a.label_fr).max(similarity(label, &a.label_en));
+            if !code.is_empty() && code.starts_with(&a.code) {
+                let by_code = u32::try_from(70 + 5 * a.code.len()).unwrap_or(99).min(99);
+                score = score.max(by_code);
+            }
+            (score, a.level, a)
+        })
+        .filter(|(s, _, _)| *s >= 35)
+        .collect();
+    scored.sort_by(|x, y| y.0.cmp(&x.0).then(y.1.cmp(&x.1)).then(x.2.code.cmp(&y.2.code)));
+    scored
+        .into_iter()
+        .take(3)
+        .map(|(score, _, a)| Suggestion {
+            account: a.code.clone(),
+            label_fr: a.label_fr.clone(),
+            label_en: a.label_en.clone(),
+            score,
+        })
+        .collect()
+}
+
+/// Reads, maps and checks the rows of a sheet.
+pub fn prepare(
+    grid: &[Vec<String>],
+    cfg: &ImportConfig,
+    ctx: &ImportContext<'_>,
+) -> Result<Prepared, ConfigError> {
+    validate_config(cfg, grid.len())?;
+    let mut issues = Issues {
+        listed: Vec::new(),
+        counts: BTreeMap::new(),
+    };
+    let col = |f: Field| cfg.columns.iter().find(|c| c.field == f).map(|c| c.index);
+    let (c_code, c_label, c_period) = (
+        col(Field::AccountCode),
+        col(Field::AccountLabel),
+        col(Field::Period),
+    );
+    let (c_entity, c_bu, c_partner, c_version) = (
+        col(Field::Entity),
+        col(Field::Bu),
+        col(Field::Partner),
+        col(Field::Version),
+    );
+    let amount_cols: Vec<_> = cfg
+        .columns
+        .iter()
+        .filter(|c| matches!(c.field, Field::Amount | Field::AccountColumn))
+        .collect();
+    let used_cols: Vec<u32> = cfg
+        .columns
+        .iter()
+        .filter(|c| c.field != Field::Ignore)
+        .map(|c| c.index)
+        .collect();
+
+    let entities = Lookup::new(ctx.entities.iter().map(|e| (e.code.as_str(), e.name.as_str())))
+        .with_codes(ctx.entities.iter().map(|e| e.code.as_str()));
+    let bus = Lookup::new(ctx.bus.iter().map(|b| (b.code.as_str(), b.name.as_str())))
+        .with_codes(ctx.bus.iter().map(|b| b.code.as_str()));
+    let versions = Lookup::new(
+        ctx.settings
+            .versions
+            .iter()
+            .map(|v| (v.code.as_str(), v.label.as_str())),
+    )
+    .with_codes(ctx.settings.versions.iter().map(|v| v.code.as_str()));
+    let fiscal: BTreeSet<String> = months(Label::Year, &cfg.start_period)
+        .unwrap_or_default()
+        .into_iter()
+        .collect();
+
+    // A fixed value must exist.
+    let fixed =
+        |value: &Option<String>, lookup: &Lookup, key: &'static str| -> Result<Option<String>, ConfigError> {
+            value
+                .as_ref()
+                .map(|v| lookup.get(v).cloned().ok_or(key))
+                .transpose()
+        };
+    let fixed_entity = fixed(&cfg.entity, &entities, "import.config.unknownEntity")?;
+    let fixed_bu = fixed(&cfg.bu, &bus, "import.config.unknownBu")?;
+    let fixed_version = fixed(&cfg.version, &versions, "import.config.unknownVersion")?;
+
+    let mut records = Vec::new();
+    let mut rows_read = 0u32;
+    let mut rows_ignored = 0u32;
+    let mut file_total: Option<i64> = None;
+    for r in (cfg.first_row - 1) as usize..cfg.last_row as usize {
+        let row = u32::try_from(r + 1).unwrap_or(u32::MAX);
+        let get = |c: Option<u32>| c.map_or("", |c| cell(grid, r, c));
+        if used_cols.iter().all(|&c| cell(grid, r, c).is_empty()) {
+            rows_ignored += 1;
+            continue;
+        }
+        let (code, label) = (get(c_code), get(c_label));
+        // Total rows are left aside; the last grand total is compared.
+        if is_total(code) || is_total(label) {
+            rows_ignored += 1;
+            let f = fold(if label.is_empty() { code } else { label });
+            if !f.starts_with("sous") && !f.starts_with("s/") {
+                let sum: i64 = amount_cols
+                    .iter()
+                    .filter_map(|c| parse_amount(cell(grid, r, c.index)).ok().flatten())
+                    .sum();
+                file_total = Some(sum);
+            }
+            continue;
+        }
+        rows_read += 1;
+        let mut resolve =
+            |fixed: &Option<String>, column: Option<u32>, lookup: &Lookup, missing: &str, unknown: &str| {
+                if let Some(v) = fixed {
+                    return Some(v.clone());
+                }
+                let text = get(column);
+                if text.is_empty() {
+                    issues.push(Severity::Error, missing, Some(row), column, "");
+                    return None;
+                }
+                let hit = lookup.get(text).cloned();
+                if hit.is_none() {
+                    issues.push(Severity::Error, unknown, Some(row), column, text);
+                }
+                hit
+            };
+        let entity = resolve(
+            &fixed_entity,
+            c_entity,
+            &entities,
+            "import.issues.noEntity",
+            "import.issues.unknownEntity",
+        );
+        let bu = resolve(
+            &fixed_bu,
+            c_bu,
+            &bus,
+            "import.issues.noBu",
+            "import.issues.unknownBu",
+        );
+        let version = resolve(
+            &fixed_version,
+            c_version,
+            &versions,
+            "import.issues.noVersion",
+            "import.issues.unknownVersion",
+        );
+        let (Some(entity), Some(bu), Some(version)) = (entity, bu, version) else {
+            continue;
+        };
+        if ctx.bus.iter().any(|b| b.code == bu && b.entity != entity) {
+            issues.push(
+                Severity::Error,
+                "import.issues.buOtherEntity",
+                Some(row),
+                c_bu,
+                &bu,
+            );
+            continue;
+        }
+        let partner = match c_partner.map(|c| cell(grid, r, c)).filter(|s| !s.is_empty()) {
+            None => None,
+            Some(text) => match entities.get(text) {
+                Some(p) if *p == entity => {
+                    issues.push(
+                        Severity::Error,
+                        "import.issues.partnerSelf",
+                        Some(row),
+                        c_partner,
+                        text,
+                    );
+                    continue;
+                }
+                Some(p) => Some(p.clone()),
+                None => {
+                    issues.push(
+                        Severity::Error,
+                        "import.issues.unknownPartner",
+                        Some(row),
+                        c_partner,
+                        text,
+                    );
+                    continue;
+                }
+            },
+        };
+        let row_period = c_period.map(|c| cell(grid, r, c)).filter(|s| !s.is_empty());
+        let row_months = match row_period {
+            Some(text) => match parse_label(text).and_then(|l| months(l, &cfg.start_period)) {
+                Some(m) => Some(m),
+                None => {
+                    issues.push(
+                        Severity::Error,
+                        "import.issues.badPeriod",
+                        Some(row),
+                        c_period,
+                        text,
+                    );
+                    continue;
+                }
+            },
+            None => None,
+        };
+        for c in &amount_cols {
+            let raw = cell(grid, r, c.index);
+            let cents = match parse_amount(raw) {
+                Ok(Some(v)) if v != 0 => v,
+                Ok(_) => continue,
+                Err(AmountError::NotANumber) => {
+                    issues.push(
+                        Severity::Error,
+                        "import.issues.notANumber",
+                        Some(row),
+                        Some(c.index),
+                        raw,
+                    );
+                    continue;
+                }
+                Err(AmountError::TooLarge) => {
+                    issues.push(
+                        Severity::Error,
+                        "import.issues.tooLarge",
+                        Some(row),
+                        Some(c.index),
+                        raw,
+                    );
+                    continue;
+                }
+            };
+            let (src_code, src_label) = if c.field == Field::AccountColumn {
+                split_header(&c.header)
+            } else {
+                (code.to_owned(), label.to_owned())
+            };
+            if src_code.is_empty() && src_label.is_empty() {
+                issues.push(
+                    Severity::Error,
+                    "import.issues.noAccount",
+                    Some(row),
+                    Some(c.index),
+                    raw,
+                );
+                continue;
+            }
+            let periods = match (&c.period, &row_months) {
+                (Some(l), _) => months(*l, &cfg.start_period).unwrap_or_default(),
+                (None, Some(m)) => m.clone(),
+                (None, None) => {
+                    issues.push(Severity::Error, "import.issues.noPeriod", Some(row), c_period, "");
+                    continue;
+                }
+            };
+            if periods.iter().any(|p| !fiscal.contains(p)) {
+                issues.push(
+                    Severity::Warning,
+                    "import.issues.outOfYear",
+                    Some(row),
+                    Some(c.index),
+                    &periods.join(" "),
+                );
+            }
+            // A quarter, half-year or year is spread evenly over its months,
+            // to the cent (largest remainder).
+            let parts = split_evenly(Money::from_cents(cents), periods.len()).unwrap_or_default();
+            for (p, part) in periods.into_iter().zip(parts) {
+                if part.is_zero() {
+                    continue;
+                }
+                records.push(Record {
+                    row,
+                    entity: entity.clone(),
+                    bu: bu.clone(),
+                    version: version.clone(),
+                    source_code: src_code.clone(),
+                    source_label: src_label.clone(),
+                    account: None,
+                    partner: partner.clone(),
+                    period: p,
+                    cents: part.cents(),
+                });
+            }
+        }
+    }
+
+    // Account mapping (step 6).
+    let lines: BTreeSet<(String, String, String)> = records
+        .iter()
+        .map(|r| (r.entity.clone(), r.source_code.clone(), r.source_label.clone()))
+        .collect();
+    let mapped = map_lines(ctx, &lines);
+    let mut unmapped: BTreeMap<(String, String, String), (BTreeSet<u32>, i64)> = BTreeMap::new();
+    for rec in &mut records {
+        let key = (
+            rec.entity.clone(),
+            rec.source_code.clone(),
+            rec.source_label.clone(),
+        );
+        rec.account = mapped.get(&key).cloned().flatten();
+        if rec.account.is_none() {
+            let slot = unmapped.entry(key).or_default();
+            slot.0.insert(rec.row);
+            slot.1 += rec.cents;
+        }
+    }
+    let block = ctx.unmapped_policy != "TO_CLASSIFY";
+    for ((_, code, label), (rows, _)) in &unmapped {
+        let (severity, key) = if block {
+            (Severity::Error, "import.issues.unmapped")
+        } else {
+            (Severity::Warning, "import.issues.toClassify")
+        };
+        let first = rows.iter().next().copied();
+        let text = if label.is_empty() {
+            code.clone()
+        } else {
+            format!("{code} {label}")
+        };
+        issues.push(severity, key, first, c_code.or(c_label), text.trim());
+    }
+
+    // Controls (step 7).
+    let accounts: HashMap<&str, &Account> = ctx
+        .settings
+        .accounts
+        .iter()
+        .map(|a| (a.code.as_str(), a))
+        .collect();
+    let bu_types: HashMap<&str, &str> = ctx
+        .bus
+        .iter()
+        .map(|b| (b.code.as_str(), b.budget_type.as_str()))
+        .collect();
+    let mut warned_type = BTreeSet::new();
+    let mut seen: HashMap<DuplicateKey<'_>, u32> = HashMap::new();
+    let mut duplicate_rows = BTreeSet::new();
+    for rec in &records {
+        if let Some(a) = rec.account.as_deref().and_then(|a| accounts.get(a)) {
+            let bt = bu_types.get(rec.bu.as_str()).copied().unwrap_or("MIXTE");
+            let odd =
+                (a.nature == "PRODUIT" && bt == "CHARGES") || (a.nature == "CHARGE" && bt == "PRODUITS");
+            if odd && warned_type.insert(rec.row) {
+                issues.push(
+                    Severity::Warning,
+                    "import.issues.buType",
+                    Some(rec.row),
+                    c_bu,
+                    &format!("{} · {}", rec.bu, a.code),
+                );
+            }
+        }
+        let key = (
+            rec.entity.as_str(),
+            rec.bu.as_str(),
+            rec.version.as_str(),
+            rec.source_code.as_str(),
+            rec.source_label.as_str(),
+            rec.partner.as_deref(),
+            rec.period.as_str(),
+        );
+        match seen.get(&key) {
+            Some(&other) if other != rec.row => {
+                if duplicate_rows.insert(rec.row) {
+                    issues.push(
+                        Severity::Warning,
+                        "import.issues.duplicate",
+                        Some(rec.row),
+                        c_code.or(c_label),
+                        &format!("{other}"),
+                    );
+                }
+            }
+            _ => {
+                seen.insert(key, rec.row);
+            }
+        }
+    }
+    for v in ctx.settings.versions.iter().filter(|v| v.locked) {
+        if records.iter().any(|r| r.version == v.code) {
+            issues.push(
+                Severity::Error,
+                "import.issues.lockedVersion",
+                None,
+                c_version,
+                &v.code,
+            );
+        }
+    }
+    let imported_total: i64 = records.iter().map(|r| r.cents).sum();
+    if let Some(t) = file_total {
+        if t != imported_total {
+            issues.push(
+                Severity::Warning,
+                "import.issues.totalMismatch",
+                None,
+                None,
+                &format!("{t} {imported_total}"),
+            );
+        }
+    }
+
+    // Preview (step 8): account × month.
+    let periods: Vec<String> = records
+        .iter()
+        .map(|r| r.period.clone())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    let index: HashMap<&str, usize> = periods.iter().enumerate().map(|(i, p)| (p.as_str(), i)).collect();
+    let mut by_account: BTreeMap<(i32, String), Vec<i64>> = BTreeMap::new();
+    for rec in &records {
+        let code = rec.account.clone().unwrap_or_default();
+        let sort = accounts.get(code.as_str()).map_or(i32::MAX, |a| a.sort);
+        let values = by_account
+            .entry((sort, code))
+            .or_insert_with(|| vec![0; periods.len()]);
+        if let Some(&i) = index.get(rec.period.as_str()) {
+            values[i] += rec.cents;
+        }
+    }
+    let mut totals = vec![0i64; periods.len()];
+    let rows: Vec<PivotRow> = by_account
+        .into_iter()
+        .map(|((_, code), values)| {
+            for (t, v) in totals.iter_mut().zip(&values) {
+                *t += v;
+            }
+            let a = accounts.get(code.as_str());
+            PivotRow {
+                label_fr: a.map(|a| a.label_fr.clone()).unwrap_or_default(),
+                label_en: a.map(|a| a.label_en.clone()).unwrap_or_default(),
+                total: values.iter().sum(),
+                account: code,
+                values,
+            }
+        })
+        .collect();
+
+    let set = |f: fn(&Record) -> &String| -> Vec<String> {
+        records
+            .iter()
+            .map(|r| f(r).clone())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect()
+    };
+    let check = ImportCheck {
+        records: u32::try_from(records.len()).unwrap_or(u32::MAX),
+        rows_read,
+        rows_ignored,
+        entities: set(|r| &r.entity),
+        bus: set(|r| &r.bu),
+        versions: set(|r| &r.version),
+        unmapped: unmapped
+            .into_iter()
+            .map(|((entity, code, label), (rows, cents))| UnmappedLine {
+                suggestions: suggestions(&ctx.settings.accounts, &code, &label),
+                entity,
+                code,
+                label,
+                rows: u32::try_from(rows.len()).unwrap_or(u32::MAX),
+                cents,
+            })
+            .collect(),
+        blocking: issues.counts.keys().any(|(_, error)| *error),
+        counts: issues
+            .counts
+            .iter()
+            .map(|((key, error), count)| IssueCount {
+                severity: if *error {
+                    Severity::Error
+                } else {
+                    Severity::Warning
+                },
+                key: key.clone(),
+                count: *count,
+            })
+            .collect(),
+        issues: issues.listed,
+        preview: Pivot {
+            total: totals.iter().sum(),
+            periods: periods.clone(),
+            rows,
+            totals,
+        },
+        periods,
+        file_total,
+        imported_total,
+    };
+    Ok(Prepared { check, records })
+}
+
+#[cfg(test)]
+#[path = "prepare_tests.rs"]
+mod tests;
