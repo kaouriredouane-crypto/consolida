@@ -45,6 +45,7 @@ pub(super) fn account(code: &str, parent: Option<&str>, nature: &str, family: &s
         nature: nature.into(),
         family: family.into(),
         cgnc_ref: None,
+        driver: None,
         sort: 0,
     }
 }

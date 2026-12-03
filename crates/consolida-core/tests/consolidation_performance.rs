@@ -28,6 +28,7 @@ fn account(code: &str, nature: &str) -> Account {
         }
         .into(),
         cgnc_ref: None,
+        driver: None,
         sort: 0,
     }
 }

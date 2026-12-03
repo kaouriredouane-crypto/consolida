@@ -108,6 +108,11 @@ impl Context<'_> {
                 return Err("validation.cgnc");
             }
         }
+        if let Some(driver) = &a.driver {
+            if !self.settings.drivers.iter().any(|d| &d.code == driver) {
+                return Err("validation.unknownDriver");
+            }
+        }
         if let Some(parent_code) = &a.parent {
             if parent_code == &a.code {
                 return Err("validation.parentCycle");
@@ -333,7 +338,10 @@ impl Context<'_> {
                         .iter()
                         .any(|t| t.scope == "ACCOUNT" && t.target == key)
             }
-            SettingKind::Driver => s.allocation_keys.iter().any(|k| k.driver.as_deref() == Some(key)),
+            SettingKind::Driver => {
+                s.allocation_keys.iter().any(|k| k.driver.as_deref() == Some(key))
+                    || s.accounts.iter().any(|a| a.driver.as_deref() == Some(key))
+            }
             _ => false,
         };
         if used {
@@ -442,6 +450,7 @@ mod tests {
             nature: nature.into(),
             family: family.into(),
             cgnc_ref: None,
+            driver: None,
             sort: 0,
         }
     }

@@ -354,6 +354,10 @@ fn target(bu: &str, share_bps: Option<i32>) -> AllocationTarget {
 
 fn demo_settings(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()> {
     let mut records = Vec::new();
+    // Drivers first: an account may refer to its driver (EX-A03).
+    for d in templates::drivers(None) {
+        records.push(SettingRecord::Driver(d));
+    }
     for (i, &(code, parent, fr, en, nature, family)) in DEMO_CHART.iter().enumerate() {
         records.push(SettingRecord::Account(Account {
             code: code.into(),
@@ -364,6 +368,8 @@ fn demo_settings(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
             nature: nature.into(),
             family: family.into(),
             cgnc_ref: None,
+            // Tuition fees vary with the headcount of the university BUs.
+            driver: (code == "7111").then(|| "STUDENTS".into()),
             sort: i32::try_from(i + 1).unwrap_or(0) * 10,
         }));
     }
@@ -386,9 +392,6 @@ fn demo_settings(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
         rule(1, "CC", "EXACT", "CODE", "712100", "7121"),
         rule(2, "CC", "PREFIX", "CODE", "7122*", "7122"),
     ]);
-    for d in templates::drivers(None) {
-        records.push(SettingRecord::Driver(d));
-    }
     records.push(SettingRecord::Threshold(Threshold {
         scope: "DEFAULT".into(),
         target: String::new(),

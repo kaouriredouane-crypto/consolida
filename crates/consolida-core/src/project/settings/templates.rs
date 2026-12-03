@@ -1111,6 +1111,7 @@ pub fn chart(template: ChartTemplate) -> Vec<Account> {
             nature: nature.into(),
             family: family.into(),
             cgnc_ref: (!cgnc.is_empty()).then(|| cgnc.into()),
+            driver: None,
             sort: i32::try_from(i + 1).unwrap_or(i32::MAX) * 10,
         })
         .collect()

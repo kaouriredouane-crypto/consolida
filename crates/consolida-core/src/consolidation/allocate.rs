@@ -18,7 +18,13 @@ use super::types::{AllocationShare, AllocationStep, EngineWarning, Origin};
 use crate::money::{allocate_largest_remainder, Money};
 
 /// Weight of a target BU for a driver key, over the months of `group`.
-fn driver_weight(data: &Prepared, version: u16, bu: u32, driver: u32, group: (i32, i32)) -> Decimal {
+pub(crate) fn driver_weight(
+    data: &Prepared,
+    version: u16,
+    bu: u32,
+    driver: u32,
+    group: (i32, i32),
+) -> Decimal {
     let mut by_month: BTreeMap<i32, i64> = BTreeMap::new();
     for d in data.drivers.iter().filter(|d| {
         d.version == version && d.bu == bu && d.driver == driver && d.period >= group.0 && d.period <= group.1

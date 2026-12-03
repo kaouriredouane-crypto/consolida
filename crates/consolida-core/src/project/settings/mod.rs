@@ -65,6 +65,10 @@ pub struct Account {
     pub nature: String,
     pub family: String,
     pub cgnc_ref: Option<String>,
+    /// Activity driver of the account (EX-A03): its variance is split into
+    /// volume, mix and price effects.
+    #[serde(default)]
+    pub driver: Option<String>,
     pub sort: i32,
 }
 

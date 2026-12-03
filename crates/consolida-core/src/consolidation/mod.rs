@@ -8,18 +8,26 @@
 
 mod aggregate;
 mod allocate;
+mod analysis;
 mod coverage;
 mod dataset;
 mod eliminate;
 mod fx;
 mod rows;
 mod types;
+mod vpm;
 
+#[cfg(test)]
+mod analysis_tests;
 #[cfg(test)]
 mod invariants_tests;
 #[cfg(test)]
 mod tests;
 
+pub use analysis::{
+    landing_report, variance_report, LandingMethod, LandingReport, LandingRequest, LandingRow,
+    VarianceReport, VarianceRequest, VarianceRow, VpmSplit,
+};
 pub use dataset::{Dataset, Prepared};
 pub use types::*;
 
