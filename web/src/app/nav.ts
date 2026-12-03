@@ -11,6 +11,7 @@ import {
   Network,
   Palette,
   Share2,
+  SlidersHorizontal,
   Target,
   type LucideIcon,
 } from 'lucide-react';
@@ -21,6 +22,7 @@ export type RoutePath =
   | '/import'
   | '/pedagogy'
   | '/structure'
+  | '/settings'
   | '/styleguide'
   | '/admin/users'
   | '/admin/audit'
@@ -33,6 +35,7 @@ export interface NavItem {
     | 'import'
     | 'pedagogy'
     | 'structure'
+    | 'settings'
     | 'styleguide'
     | 'kpi'
     | 'share'
@@ -72,6 +75,7 @@ export const NAV: NavGroup[] = [
     key: 'settings',
     items: [
       { key: 'structure', to: '/structure', icon: Network },
+      { key: 'settings', to: '/settings', icon: SlidersHorizontal },
       { key: 'styleguide', to: '/styleguide', icon: Palette },
     ],
   },

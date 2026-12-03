@@ -13,6 +13,18 @@ import { ProjectGate } from '@/features/auth/project-gate';
 import { ImportPage } from '@/features/import/import-page';
 import { PedagogyPage } from '@/features/pedagogy/pedagogy-page';
 import { PnlPage } from '@/features/pnl/pnl-page';
+import {
+  AccountsPage,
+  AllocationPage,
+  AxesPage,
+  DriversPage,
+  HoldingPage,
+  IntercompanyPage,
+  MappingPage,
+  RatesPage,
+  ThresholdsPage,
+} from '@/features/settings/routes';
+import { SettingsLayout } from '@/features/settings/settings-layout';
 import { StructurePage } from '@/features/structure/structure-page';
 import { StyleguidePage } from '@/features/styleguide/styleguide-page';
 import { SummaryPage } from '@/features/summary/summary-page';
@@ -28,6 +40,19 @@ const rootRoute = createRootRoute({
 });
 
 const getParentRoute = () => rootRoute;
+const settingsRoute = createRoute({ getParentRoute, path: '/settings', component: SettingsLayout });
+const inSettings = () => settingsRoute;
+const settingsRoutes = [
+  createRoute({ getParentRoute: inSettings, path: '/', component: HoldingPage }),
+  createRoute({ getParentRoute: inSettings, path: '/accounts', component: AccountsPage }),
+  createRoute({ getParentRoute: inSettings, path: '/mapping', component: MappingPage }),
+  createRoute({ getParentRoute: inSettings, path: '/rates', component: RatesPage }),
+  createRoute({ getParentRoute: inSettings, path: '/drivers', component: DriversPage }),
+  createRoute({ getParentRoute: inSettings, path: '/thresholds', component: ThresholdsPage }),
+  createRoute({ getParentRoute: inSettings, path: '/allocation', component: AllocationPage }),
+  createRoute({ getParentRoute: inSettings, path: '/intercompany', component: IntercompanyPage }),
+  createRoute({ getParentRoute: inSettings, path: '/axes', component: AxesPage }),
+] as const;
 const routes = [
   createRoute({ getParentRoute, path: '/', component: SummaryPage }),
   createRoute({ getParentRoute, path: '/pnl', component: PnlPage }),
@@ -38,6 +63,7 @@ const routes = [
   createRoute({ getParentRoute, path: '/admin/users', component: UsersPage }),
   createRoute({ getParentRoute, path: '/admin/audit', component: AuditPage }),
   createRoute({ getParentRoute, path: '/admin/backups', component: BackupsPage }),
+  settingsRoute.addChildren(settingsRoutes),
 ] as const;
 
 // Hash history: identical behaviour in Tauri, in the browser and in the
