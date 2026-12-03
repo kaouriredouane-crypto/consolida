@@ -46,6 +46,8 @@ export function EntitiesStep({ structure, currency }: { structure: StructureView
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [sector, setSector] = useState<string>('HIGHER_EDUCATION');
+  // The owner's group closes its fiscal year in June (exercise from July).
+  const [fyStart, setFyStart] = useState(7);
   const save = useStructureSave(
     (args: Entity) => rpc<Entity>({ cmd: 'saveEntity', args }),
     () => {
@@ -56,7 +58,7 @@ export function EntitiesStep({ structure, currency }: { structure: StructureView
   return (
     <div className="flex flex-col gap-5">
       <form
-        className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[110px_1fr_200px_auto]"
+        className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[110px_1fr_180px_140px_auto]"
         onSubmit={(e) => {
           e.preventDefault();
           save.mutate({
@@ -64,7 +66,7 @@ export function EntitiesStep({ structure, currency }: { structure: StructureView
             name,
             sector,
             currency,
-            fyStartMonth: 1,
+            fyStartMonth: fyStart,
             ownershipBps: 10_000,
             inScopeFrom: null,
             inScopeTo: null,
@@ -105,6 +107,22 @@ export function EntitiesStep({ structure, currency }: { structure: StructureView
               {SECTORS.map((s) => (
                 <option key={s} value={s}>
                   {tc(`sectorsList.${s}`)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label={t('structure.fields.fyStart')}>
+          {(p) => (
+            <Select
+              id={p.id}
+              value={fyStart}
+              onChange={(e) => setFyStart(Number(e.target.value))}
+              data-testid="setup-entity-fy-start"
+            >
+              {Array.from({ length: 12 }, (_, i) => (
+                <option key={i + 1} value={i + 1}>
+                  {tc(`monthsList.${i + 1}`)}
                 </option>
               ))}
             </Select>

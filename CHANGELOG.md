@@ -21,6 +21,8 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
 
 ### Modifié
 - Axes transverses : les champs « Valeurs » ont des titres « Code » et « Libellé » et des exemples.
+- Une nouvelle entité commence son exercice en **juillet** par défaut (assistant de démarrage, qui propose
+  maintenant ce choix, et page Structure).
 
 ### Sécurité
 - Le fichier est lu sur l'ordinateur, jamais envoyé ; 100 Mo au plus ; protection contre les fichiers

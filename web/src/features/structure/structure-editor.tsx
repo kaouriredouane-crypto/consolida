@@ -28,7 +28,7 @@ const EMPTY_ENTITY: Entity = {
   name: '',
   sector: 'HIGHER_EDUCATION',
   currency: 'MAD',
-  fyStartMonth: 1,
+  fyStartMonth: 7,
   ownershipBps: 10_000,
   inScopeFrom: null,
   inScopeTo: null,
