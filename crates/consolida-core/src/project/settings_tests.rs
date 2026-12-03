@@ -214,6 +214,65 @@ fn invalid_records_are_refused_with_a_reason() {
     );
 }
 
+fn empty_project() -> super::service::ProjectService {
+    let p = super::service::NewProject {
+        holding_name: "H".into(),
+        mode: super::model::ProjectMode::Full,
+        currency: "MAD".into(),
+        language: "fr".into(),
+        admin_login: "admin".into(),
+        admin_name: "Admin".into(),
+        password: "Budget-Atlas-2027!".into(),
+    };
+    super::service::ProjectService::create(
+        Box::new(super::memory::MemoryRepository::new()),
+        p,
+        crate::security::crypto::KdfParams::TEST,
+        T,
+    )
+    .unwrap()
+    .0
+}
+
+/// A mixed group (e.g. universities and a clinic) combines several
+/// templates into its single group chart: every pair merges without losing
+/// an account, and the merged tree stays valid.
+#[test]
+fn several_templates_merge_into_one_valid_chart() {
+    use std::collections::BTreeSet;
+    let all = [
+        ChartTemplate::CgncSimplified,
+        ChartTemplate::HigherEducation,
+        ChartTemplate::Clinic,
+        ChartTemplate::GenericInternational,
+    ];
+    for a in all {
+        for b in all {
+            if a == b {
+                continue;
+            }
+            let mut s = empty_project();
+            s.apply_chart_template(a, T).unwrap();
+            s.apply_chart_template(b, T).unwrap();
+            let accounts = s.settings(T).unwrap().settings.accounts;
+            let codes: BTreeSet<_> = accounts.iter().map(|x| x.code.clone()).collect();
+            let expected: BTreeSet<_> = super::settings::templates::chart(a)
+                .into_iter()
+                .chain(super::settings::templates::chart(b))
+                .map(|x| x.code)
+                .collect();
+            assert_eq!(codes, expected, "{a:?} + {b:?}: missing accounts");
+            for x in &accounts {
+                if let Some(p) = &x.parent {
+                    let parent = accounts.iter().find(|y| &y.code == p).unwrap();
+                    assert_eq!(parent.nature, x.nature, "{a:?} + {b:?}: {}", x.code);
+                    assert_eq!(parent.level + 1, x.level, "{a:?} + {b:?}: {}", x.code);
+                }
+            }
+        }
+    }
+}
+
 #[test]
 fn setup_assistant_is_completed_once() {
     let (mut s, _) = {

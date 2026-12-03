@@ -96,7 +96,12 @@ export function EntitiesStep({ structure, currency }: { structure: StructureView
         </Field>
         <Field label={t('settings.fields.sector')}>
           {(p) => (
-            <Select id={p.id} value={sector} onChange={(e) => setSector(e.target.value)}>
+            <Select
+              id={p.id}
+              value={sector}
+              onChange={(e) => setSector(e.target.value)}
+              data-testid="setup-entity-sector"
+            >
               {SECTORS.map((s) => (
                 <option key={s} value={s}>
                   {tc(`sectorsList.${s}`)}
