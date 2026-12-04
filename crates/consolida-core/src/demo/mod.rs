@@ -6,6 +6,7 @@ pub mod data;
 pub mod facts;
 pub mod import;
 pub mod pedagogy;
+pub mod pedagogy_models;
 mod rng;
 pub mod views;
 

@@ -2,6 +2,26 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.6.0] — Phase 5 (partie 1/2) : budget pédagogique sur le moteur
+
+### Ajouté
+- **Moteurs pédagogiques** (méthode statistique et méthode nominative), réimplémentés à partir des
+  onglets de saisie des classeurs de référence : **0 écart** sur les 303 valeurs attendues (Santé et
+  Architecture, scénarios de `COÛT PÉDAGOGIQUE` compris).
+- **Import d'un classeur de référence** (Métiers › Budget pédagogique) : la méthode est reconnue
+  automatiquement ; le classeur précédent de la même méthode est remplacé ; import et suppression
+  journalisés (nom du fichier seulement).
+- **Page D08 sur le moteur** : coût par filière, nature, maquette et promotion (statistique) ; décaissé
+  ou valorisé, scénarios « semi-permanents passés vacataires », coût complet par promotion, service des
+  permanents, vacataires, coût par nature (nominatif) ; filtres promotion et semestre ; avertissements
+  avec leur ligne source.
+- Démonstration : deux classeurs pédagogiques générés (Santé et Architecture).
+
+### Sécurité
+- Importer un classeur et voir le détail par enseignant exigent le droit « Voir les salaires » (loi 09-08) ;
+  les autres rôles voient les agrégats.
+- Limites de taille à l'import (onglets, lignes, colonnes, longueur des cellules).
+
 ## [0.5.2] — Phase 4 (partie 3/3) : KPI sectoriels, reporting par poste, constructeur de vues
 
 ### Ajouté

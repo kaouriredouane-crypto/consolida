@@ -38,8 +38,30 @@ describe('labels of the codes returned by the core', () => {
     for (const s of [...snapshot.summary.waterfallByFamily, ...snapshot.summary.waterfallByEntity]) {
       if (['BUDGET', 'ACTUAL', 'OTHERS', 'IC_DIFF'].includes(s.code)) keys.add(`steps.${s.code}`);
     }
-    snapshot.pedagogy.byType.forEach((t) => keys.add(`pedagogy.sessionTypes.${t.sessionType}`));
-    snapshot.pedagogy.scenarios.forEach((s) => keys.add(`pedagogy.scenarios.${s.code}`));
+    // Codes of the pedagogical engines (RULES.md §3.5) and natures of table 2.
+    for (const c of [
+      'unknownTeacher',
+      'inconsistentStatus',
+      'coverageGap',
+      'noRate',
+      'vacShareAboveCap',
+      'unknownProgram',
+      'emptyCohort',
+    ])
+      keys.add(`pedagogy.warnings.codes.${c}`);
+    for (const n of [
+      'CM',
+      'APP',
+      'TD',
+      'TP',
+      'PROGRAMME',
+      'INITIATION',
+      'CONVERTED',
+      'SURVEILLANCE',
+      'RAS',
+      'OTHER',
+    ])
+      keys.add(`pedagogy.stat.natures.${n}`);
     snapshot.import.accounts.forEach((a) =>
       a.suggestions.forEach((s) => keys.add(`accounts.${s.accountCode}`)),
     );

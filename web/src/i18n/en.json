@@ -701,52 +701,181 @@
   },
   "pedagogy": {
     "title": "Teaching budget",
-    "subtitle": "Université Atlas Santé · Medicine programme · academic year 2026-2027 · statistical method",
-    "simulatedHint": "Simulated figures for the mock-up: the engine matching your Excel files arrives in phase 5",
-    "headline": "The Medicine programme costs {{perStudent}} per student, for {{hours}} of teaching to deliver",
-    "kpi": {
-      "headcount": "Headcount",
-      "hours": "Hours to deliver",
-      "hoursPerStudent": "Hours per student",
-      "totalCost": "Teaching cost",
-      "costPerStudent": "Cost per student",
-      "vacataireShare": "Visiting lecturer share"
+    "subtitle": "Teaching costs computed from your reference workbooks",
+    "methods": {
+      "STATISTICAL": "Statistical method",
+      "NOMINATIVE": "Nominative method"
     },
-    "volumesTitle": "Small-group teaching (practicals, PBL) concentrates the hours to deliver",
-    "volumesSubtitle": "Hours by session type and status, h, year 2026-2027",
-    "sessionTypes": {
-      "CM": "Lecture",
-      "TD": "Tutorials",
-      "TP": "Practicals",
-      "APP": "Problem-based learning",
-      "STAGE": "Internship (sessions)"
+    "methodLabel": "Method",
+    "source": "{{file}} · imported on {{date}} by {{author}}",
+    "sourceLine": "Source: {{file}}, recomputed by the Consolida engine",
+    "import": {
+      "button": "Import a workbook",
+      "reading": "Reading the workbook…",
+      "success": "Workbook imported: {{method}}, {{count}} warning(s)",
+      "remove": "Remove this workbook",
+      "removeTitle": "Remove the workbook?",
+      "removeBody": "The results of the {{method}} will no longer be shown. You can import the workbook again.",
+      "removed": "Workbook removed",
+      "hint": "Accepted workbooks: statistical method (sheets 01_Paramètres to 04_Effectifs) or nominative method (sheets PARAMETRES and MAQUETTE). Only input sheets are read; formulas are never executed."
     },
-    "sessionType": "Session type",
-    "groups": "Groups",
-    "hours": "Hours",
-    "vacataires": "Visiting",
-    "permanents": "Permanent",
-    "cost": "Cost",
-    "cohortsTitle": "Cohorts",
-    "cohort": "Cohort",
-    "headcount": "Headcount",
-    "curriculum": "Curriculum",
-    "curricula": {
-      "NEW": "New 2026",
-      "OLD": "Former"
+    "empty": {
+      "title": "No teaching workbook",
+      "body": "Import a teaching budget workbook to get costs by programme, cohort and curriculum.",
+      "reader": "No workbook has been imported yet. Only the group administrator and group controller can import one."
     },
-    "scenariosTitle": "Replacing visiting lecturers with semi-permanent staff would cut costs by {{amount}}",
-    "scenariosSubtitle": "Teaching cost by scenario, M MAD, variance vs central scenario",
-    "scenarios": {
-      "LOW": "Low (−6% headcount)",
-      "CENTRAL": "Central",
-      "HIGH": "High (+5% headcount)",
-      "SEMI_PERMANENT_300": "Semi-permanent at 300 MAD/h"
+    "errors": {
+      "sheetMissing": "An expected input sheet is missing from the workbook.",
+      "cellInvalid": "An input cell does not have the expected format (number, status or semester).",
+      "nameMissing": "A named parameter is missing from sheet 02_Hypothèses.",
+      "tooLarge": "The workbook exceeds the allowed size.",
+      "unknownLayout": "This workbook matches neither of the two teaching budget templates."
     },
-    "curriculumTitle": "The new curriculum adds {{hours}} of PBL at identical headcount",
-    "curriculumSubtitle": "Hours by type, new and former curriculum applied to the 1,400 students, h",
-    "perStudent": "per student",
-    "delta": "vs central"
+    "stat": {
+      "headline": "Variable cost reaches {{perStudent}} per student; withholding tax weighs {{ras}} of the cost",
+      "kpi": {
+        "headcount": "Students",
+        "hours": "Teaching hours",
+        "cost": "Total variable cost",
+        "perStudent": "Cost per student",
+        "vacShare": "Adjunct share",
+        "internshipWeight": "Internship weight"
+      },
+      "programsTitle": "Cost by programme",
+      "programsSubtitle": "Scenario {{scenario}}, amounts in MAD",
+      "pole": "Division",
+      "naturesTitle": "Cost by nature",
+      "naturesSubtitle": "Fees, internships, invigilation and withholding tax",
+      "natures": {
+        "CM": "Lectures",
+        "APP": "Small-group practicals (APP)",
+        "TD": "Tutorials",
+        "TP": "Practicals",
+        "PROGRAMME": "Programme internships (sessions)",
+        "INITIATION": "Introductory internships (sessions)",
+        "CONVERTED": "Internships in hours, converted to sessions",
+        "SURVEILLANCE": "Invigilation",
+        "RAS": "Withholding tax",
+        "OTHER": "Other charges"
+      },
+      "units": {
+        "HOURS": "h",
+        "SESSIONS": "sessions",
+        "NONE": "—"
+      },
+      "cohortsTitle": "Cost by cohort",
+      "cohortsSubtitle": "Semesters S1 and S2, withholding tax included",
+      "curriculaTitle": "Cost by curriculum",
+      "col": {
+        "program": "Programme",
+        "headcount": "Students",
+        "hours": "Hours",
+        "vacations": "Fees",
+        "internships": "Internships",
+        "ras": "Withholding",
+        "cost": "Cost",
+        "perStudent": "Per student",
+        "nature": "Nature",
+        "volume": "Volume",
+        "share": "Share",
+        "cohort": "Cohort",
+        "curriculum": "Curriculum",
+        "sessions": "Sessions",
+        "s1": "S1",
+        "s2": "S2",
+        "year": "Year"
+      }
+    },
+    "nom": {
+      "headline": "Full cash cost reaches {{cost}}, i.e. {{perStudent}} per student; permanent staff deliver {{share}} of the hours (target {{target}})",
+      "filters": {
+        "cohort": "Cohort",
+        "semester": "Semester",
+        "all": "All",
+        "allSemesters": "All",
+        "semesterN": "S{{n}}"
+      },
+      "compareTitle": "Cash or valued",
+      "compareSubtitle": "Cash cost counts the salaries paid; valued cost, only the teaching hours",
+      "cash": "Full cash cost",
+      "valued": "Valued teaching cost",
+      "rows": {
+        "hours": "Hours to deliver",
+        "permHours": "Permanent hours (incl. director)",
+        "vacHours": "Adjunct hours",
+        "directorHours": "of which teaching director",
+        "vacCost": "Adjunct cost",
+        "permanents": "Permanent staff cost",
+        "cost": "Total cost",
+        "students": "Students",
+        "hoursPerStudent": "Hours per student",
+        "costPerStudent": "Cost per student",
+        "costPerHour": "Cost per hour delivered",
+        "permHoursShare": "Permanent share (hours)",
+        "permValueShare": "Permanent share (value)",
+        "gap": "Gap to target",
+        "revenue": "Revenue",
+        "margin": "Margin",
+        "marginRate": "Margin rate"
+      },
+      "scenariosTitle": "Turning semi-permanent staff into adjuncts at {{rate}} per hour cuts the cost by {{amount}}",
+      "scenariosSubtitle": "Full cost by cohort, withholding tax included",
+      "columns": {
+        "EQUAL": "Current, equal shares",
+        "PRORATA": "Current, pro rata of hours",
+        "SCENARIO": "Adjuncts at {{rate}}/h"
+      },
+      "costsTitle": "Full cost by cohort",
+      "costsSubtitle": "Current situation, salaries shared pro rata of hours",
+      "naturesTitle": "Valued cost by nature",
+      "permanentsTitle": "Permanent staff service",
+      "permanentsSubtitle": "Contract hours and budgeted teaching hours",
+      "restricted": "The detail by teacher is reserved to the group administrator and group controller (law 09-08).",
+      "fte": "Permanent FTE",
+      "supervision": "Students per FTE",
+      "col": {
+        "teacher": "Teacher",
+        "contract": "Contract",
+        "contractHours": "Contract hours",
+        "teachingHours": "Teaching hours",
+        "offHours": "Non-teaching",
+        "hourlyCost": "Hourly cost",
+        "annualCost": "Annual cost",
+        "offValue": "Non-teaching value",
+        "column": "Assumption",
+        "cohort": "Cohort",
+        "fullCost": "Full cost",
+        "margin": "Margin",
+        "gap": "Gap",
+        "nature": "Nature",
+        "cost": "Cost",
+        "hours": "Hours",
+        "share": "Share",
+        "rate": "Net rate",
+        "amount": "Amount"
+      },
+      "vacatairesTitle": "Adjuncts of the referential",
+      "scenariosTitleUp": "Turning semi-permanent staff into adjuncts at {{rate}} per hour raises the cost by {{amount}}",
+      "vacatairesSubtitle": "Net rate, assigned hours and amount, withholding tax included",
+      "naturesSubtitle": "Hours and valued cost of each type of teaching"
+    },
+    "warnings": {
+      "title": "Warnings ({{count}})",
+      "subtitle": "The computation reproduces the workbook; these points need checking",
+      "none": "No warnings",
+      "line": "line {{line}}",
+      "more": "and {{count}} more",
+      "codes": {
+        "unknownTeacher": "Teacher missing from the referential (default rate applied)",
+        "inconsistentStatus": "« Permanent » status not confirmed by the referential",
+        "coverageGap": "Assigned groups differ from the groups to open",
+        "noRate": "No authorised rate for this type of teaching",
+        "vacShareAboveCap": "Adjunct share above the internal cap",
+        "unknownProgram": "Programme missing from the rate grid",
+        "emptyCohort": "Cohort without a matching curriculum"
+      },
+      "showAll": "Show all"
+    }
   },
   "structure": {
     "title": "Group structure",

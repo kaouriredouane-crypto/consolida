@@ -701,52 +701,181 @@
   },
   "pedagogy": {
     "title": "Budget pédagogique",
-    "subtitle": "Université Atlas Santé · filière Médecine · année universitaire 2026-2027 · méthode statistique",
-    "simulatedHint": "Chiffres simulés pour la maquette : le moteur conforme à vos fichiers Excel arrive en phase 5",
-    "headline": "La filière Médecine coûte {{perStudent}} par étudiant, pour {{hours}} d'enseignement à dispenser",
-    "kpi": {
-      "headcount": "Effectif",
-      "hours": "Heures à dispenser",
-      "hoursPerStudent": "Heures par étudiant",
-      "totalCost": "Coût pédagogique",
-      "costPerStudent": "Coût par étudiant",
-      "vacataireShare": "Part vacataires"
+    "subtitle": "Coût des enseignements calculé à partir de vos classeurs de référence",
+    "methods": {
+      "STATISTICAL": "Méthode statistique",
+      "NOMINATIVE": "Méthode nominative"
     },
-    "volumesTitle": "Les travaux en petits groupes (TP, APP) concentrent les heures à dispenser",
-    "volumesSubtitle": "Heures par nature de séance et par statut, h, année 2026-2027",
-    "sessionTypes": {
-      "CM": "Cours magistral",
-      "TD": "Travaux dirigés",
-      "TP": "Travaux pratiques",
-      "APP": "Apprentissage par problèmes",
-      "STAGE": "Stage (séances)"
+    "methodLabel": "Méthode",
+    "source": "{{file}} · importé le {{date}} par {{author}}",
+    "sourceLine": "Source : {{file}}, recalculé par le moteur Consolida",
+    "import": {
+      "button": "Importer un classeur",
+      "reading": "Lecture du classeur…",
+      "success": "Classeur importé : {{method}}, {{count}} avertissement(s)",
+      "remove": "Retirer ce classeur",
+      "removeTitle": "Retirer le classeur ?",
+      "removeBody": "Les résultats de la {{method}} ne seront plus affichés. Vous pourrez importer de nouveau le classeur.",
+      "removed": "Classeur retiré",
+      "hint": "Classeurs acceptés : méthode statistique (onglets 01_Paramètres à 04_Effectifs) ou nominative (onglets PARAMETRES et MAQUETTE). Seuls les onglets de saisie sont lus ; les formules ne sont jamais exécutées."
     },
-    "sessionType": "Nature de séance",
-    "groups": "Groupes",
-    "hours": "Heures",
-    "vacataires": "Vacataires",
-    "permanents": "Permanents",
-    "cost": "Coût",
-    "cohortsTitle": "Promotions",
-    "cohort": "Promotion",
-    "headcount": "Effectif",
-    "curriculum": "Descriptif",
-    "curricula": {
-      "NEW": "Nouveau 2026",
-      "OLD": "Ancien"
+    "empty": {
+      "title": "Aucun classeur pédagogique",
+      "body": "Importez un classeur de budget pédagogique pour obtenir les coûts par filière, promotion et maquette.",
+      "reader": "Aucun classeur n'a encore été importé. Seuls l'administrateur et le contrôleur groupe peuvent en importer un."
     },
-    "scenariosTitle": "Remplacer les vacataires par des semi-permanents réduirait le coût de {{amount}}",
-    "scenariosSubtitle": "Coût pédagogique par scénario, M MAD, écart au scénario central",
-    "scenarios": {
-      "LOW": "Bas (−6 % d'effectifs)",
-      "CENTRAL": "Central",
-      "HIGH": "Haut (+5 % d'effectifs)",
-      "SEMI_PERMANENT_300": "Semi-permanents à 300 MAD/h"
+    "errors": {
+      "sheetMissing": "Un onglet de saisie attendu est absent du classeur.",
+      "cellInvalid": "Une cellule de saisie n'a pas le format attendu (nombre, statut ou semestre).",
+      "nameMissing": "Un paramètre nommé est introuvable dans l'onglet 02_Hypothèses.",
+      "tooLarge": "Le classeur dépasse la taille autorisée.",
+      "unknownLayout": "Ce classeur ne correspond à aucun des deux modèles de budget pédagogique."
     },
-    "curriculumTitle": "Le nouveau descriptif ajoute {{hours}} d'APP à effectif identique",
-    "curriculumSubtitle": "Heures par nature, nouveau et ancien descriptif appliqués aux 1 400 étudiants, h",
-    "perStudent": "par étudiant",
-    "delta": "Écart au central"
+    "stat": {
+      "headline": "Le coût variable atteint {{perStudent}} par étudiant ; la retenue à la source pèse {{ras}} du coût",
+      "kpi": {
+        "headcount": "Étudiants",
+        "hours": "Heures d'enseignement",
+        "cost": "Coût variable total",
+        "perStudent": "Coût par étudiant",
+        "vacShare": "Part vacataires",
+        "internshipWeight": "Poids des stages"
+      },
+      "programsTitle": "Coût par filière",
+      "programsSubtitle": "Scénario {{scenario}}, montants en MAD",
+      "pole": "Pôle",
+      "naturesTitle": "Coût par nature",
+      "naturesSubtitle": "Vacations, stages, surveillance et retenue",
+      "natures": {
+        "CM": "Cours magistraux",
+        "APP": "Travaux pratiques en petits groupes (APP)",
+        "TD": "Travaux dirigés",
+        "TP": "Travaux pratiques",
+        "PROGRAMME": "Stages du programme (séances)",
+        "INITIATION": "Stages d'initiation (séances)",
+        "CONVERTED": "Stages en heures, convertis en séances",
+        "SURVEILLANCE": "Surveillance",
+        "RAS": "Retenue à la source",
+        "OTHER": "Autres charges"
+      },
+      "units": {
+        "HOURS": "h",
+        "SESSIONS": "séances",
+        "NONE": "—"
+      },
+      "cohortsTitle": "Coût par promotion",
+      "cohortsSubtitle": "Semestres S1 et S2, retenue comprise",
+      "curriculaTitle": "Coût par maquette",
+      "col": {
+        "program": "Filière",
+        "headcount": "Étudiants",
+        "hours": "Heures",
+        "vacations": "Vacations",
+        "internships": "Stages",
+        "ras": "Retenue",
+        "cost": "Coût",
+        "perStudent": "Par étudiant",
+        "nature": "Nature",
+        "volume": "Volume",
+        "share": "Part",
+        "cohort": "Promotion",
+        "curriculum": "Maquette",
+        "sessions": "Séances",
+        "s1": "S1",
+        "s2": "S2",
+        "year": "Année"
+      }
+    },
+    "nom": {
+      "headline": "Le coût complet décaissé atteint {{cost}}, soit {{perStudent}} par étudiant ; les permanents assurent {{share}} des heures (cible {{target}})",
+      "filters": {
+        "cohort": "Promotion",
+        "semester": "Semestre",
+        "all": "Toutes",
+        "allSemesters": "Tous",
+        "semesterN": "S{{n}}"
+      },
+      "compareTitle": "Décaissé ou valorisé",
+      "compareSubtitle": "Le décaissé compte les salaires versés ; le valorisé, les seules heures d'enseignement",
+      "cash": "Coût complet décaissé",
+      "valued": "Coût pédagogique valorisé",
+      "rows": {
+        "hours": "Heures à dispenser",
+        "permHours": "Heures permanents (direction comprise)",
+        "vacHours": "Heures vacataires",
+        "directorHours": "dont direction pédagogique",
+        "vacCost": "Coût vacataires",
+        "permanents": "Coût des permanents",
+        "cost": "Coût total",
+        "students": "Étudiants",
+        "hoursPerStudent": "Heures par étudiant",
+        "costPerStudent": "Coût par étudiant",
+        "costPerHour": "Coût par heure dispensée",
+        "permHoursShare": "Part des permanents (heures)",
+        "permValueShare": "Part des permanents (valeur)",
+        "gap": "Écart à la cible",
+        "revenue": "Chiffre d'affaires",
+        "margin": "Marge",
+        "marginRate": "Taux de marge"
+      },
+      "scenariosTitle": "Passer les semi-permanents en vacataires à {{rate}} de l'heure réduit le coût de {{amount}}",
+      "scenariosSubtitle": "Coût complet par promotion, retenue à la source comprise",
+      "columns": {
+        "EQUAL": "Actuel, parts égales",
+        "PRORATA": "Actuel, au prorata des heures",
+        "SCENARIO": "Vacataires à {{rate}}/h"
+      },
+      "costsTitle": "Coût complet par promotion",
+      "costsSubtitle": "Situation actuelle, salaires répartis au prorata des heures",
+      "naturesTitle": "Coût valorisé par nature",
+      "permanentsTitle": "Service des permanents",
+      "permanentsSubtitle": "Heures contractuelles et heures d'enseignement budgétées",
+      "restricted": "Le détail par enseignant est réservé à l'administrateur et au contrôleur groupe (loi 09-08).",
+      "fte": "ETP permanents",
+      "supervision": "Étudiants par ETP",
+      "col": {
+        "teacher": "Enseignant",
+        "contract": "Contrat",
+        "contractHours": "Heures contractuelles",
+        "teachingHours": "Heures d'enseignement",
+        "offHours": "Hors enseignement",
+        "hourlyCost": "Coût horaire",
+        "annualCost": "Coût annuel",
+        "offValue": "Valeur hors enseignement",
+        "column": "Hypothèse",
+        "cohort": "Promotion",
+        "fullCost": "Coût complet",
+        "margin": "Marge",
+        "gap": "Écart",
+        "nature": "Nature",
+        "cost": "Coût",
+        "hours": "Heures",
+        "share": "Part",
+        "rate": "Taux net",
+        "amount": "Montant"
+      },
+      "vacatairesTitle": "Vacataires du référentiel",
+      "scenariosTitleUp": "Passer les semi-permanents en vacataires à {{rate}} de l'heure augmente le coût de {{amount}}",
+      "vacatairesSubtitle": "Taux net, heures affectées et montant, retenue comprise",
+      "naturesSubtitle": "Heures et coût valorisé de chaque nature d'enseignement"
+    },
+    "warnings": {
+      "title": "Avertissements ({{count}})",
+      "subtitle": "Le calcul reproduit le classeur ; ces points sont à vérifier",
+      "none": "Aucun avertissement",
+      "line": "ligne {{line}}",
+      "more": "et {{count}} autre(s)",
+      "codes": {
+        "unknownTeacher": "Intervenant absent du référentiel (taux par défaut appliqué)",
+        "inconsistentStatus": "Statut « Permanent » non confirmé par le référentiel",
+        "coverageGap": "Groupes affectés différents des groupes à ouvrir",
+        "noRate": "Aucun taux autorisé pour ce type d'enseignement",
+        "vacShareAboveCap": "Part vacataires au-dessus du plafond interne",
+        "unknownProgram": "Filière inconnue de la grille des taux",
+        "emptyCohort": "Promotion sans maquette correspondante"
+      },
+      "showAll": "Afficher tout"
+    }
   },
   "structure": {
     "title": "Structure du groupe",

@@ -1,405 +1,478 @@
 {
-  "pole_sante": {
-    "source": "06_Synthèse (scénario central)",
-    "indicateurs": {
-      "Effectif": {
-        "unite": "nb",
-        "Médecine": 1400,
-        "Dentaire": 800,
-        "Pharmacie": 800,
-        "Pôle Santé": 3000
-      },
-      "Heures d'enseignement (CM, APP, TD, TP)": {
-        "unite": "h",
-        "Médecine": 14553.31914893617,
-        "Dentaire": 4819,
-        "Pharmacie": 4096,
-        "Pôle Santé": 23468.31914893617
-      },
-      "Séances des stages exprimés en heures (÷ 20 h × 5)": {
-        "unite": "nb",
-        "Médecine": 0,
-        "Dentaire": 1500,
-        "Pharmacie": 0,
-        "Pôle Santé": 1500
-      },
-      "Séances de stage du programme": {
-        "unite": "nb",
-        "Médecine": 15400,
-        "Dentaire": 0,
-        "Pharmacie": 0,
-        "Pôle Santé": 15400
-      },
-      "Séances de stage d'initiation": {
-        "unite": "nb",
-        "Médecine": 600,
-        "Dentaire": 400,
-        "Pharmacie": 800,
-        "Pôle Santé": 1800
-      },
-      "Heures de surveillance": {
-        "unite": "h",
-        "Médecine": 895.531914893617,
-        "Dentaire": 1080,
-        "Pharmacie": 980,
-        "Pôle Santé": 2955.531914893617
-      },
-      "Heures vacataires": {
-        "unite": "h",
-        "Médecine": 5821.327659574469,
-        "Dentaire": 1927.6000000000001,
-        "Pharmacie": 1638.4,
-        "Pôle Santé": 9387.327659574472
-      },
-      "Heures permanents (valorisées à 0)": {
-        "unite": "h",
-        "Médecine": 8731.9914893617,
-        "Dentaire": 2891.4,
-        "Pharmacie": 2457.6,
-        "Pôle Santé": 14080.991489361697
-      },
-      "Coût des vacations": {
-        "unite": "MAD",
-        "Médecine": 3010202.9884932693,
-        "Dentaire": 1041705.357142857,
-        "Pharmacie": 846064.9999999999,
-        "Pôle Santé": 4897973.345636126
-      },
-      "Coût de l'encadrement des stages": {
-        "unite": "MAD",
-        "Médecine": 16000000,
-        "Dentaire": 1900000,
-        "Pharmacie": 800000,
-        "Pôle Santé": 18700000
-      },
-      "Coût variable hors retenue": {
-        "unite": "MAD",
-        "Médecine": 19010202.98849327,
-        "Dentaire": 2941705.3571428573,
-        "Pharmacie": 1646064.9999999998,
-        "Pôle Santé": 23597973.345636126
-      },
-      "Retenue à la source": {
-        "unite": "MAD",
-        "Médecine": 5703060.896547981,
-        "Dentaire": 882511.607142857,
-        "Pharmacie": 493819.5,
-        "Pôle Santé": 7079392.003690838
-      },
-      "Autres charges": {
-        "unite": "—",
-        "Médecine": null,
-        "Dentaire": 0,
-        "Pharmacie": 0,
-        "Pôle Santé": null
-      },
-      "Coût variable total": {
-        "unite": "MAD",
-        "Médecine": 24713263.885041248,
-        "Dentaire": 3824216.9642857146,
-        "Pharmacie": 2139884.4999999995,
-        "Pôle Santé": 30677365.349326964
-      },
-      "Coût des enseignants permanents (salaires)": {
-        "unite": "MAD",
-        "Médecine": 0,
-        "Dentaire": 0,
-        "Pharmacie": 0,
-        "Pôle Santé": 0
-      },
-      "Coût complet (variable + permanents)": {
-        "unite": "MAD",
-        "Médecine": 24713263.885041248,
-        "Dentaire": 3824216.9642857146,
-        "Pharmacie": 2139884.4999999995,
-        "Pôle Santé": 30677365.349326964
-      },
-      "Coût variable par étudiant": {
-        "unite": "MAD",
-        "Médecine": 17652.331346458035,
-        "Dentaire": 4780.271205357143,
-        "Pharmacie": 2674.8556249999992,
-        "Pôle Santé": 10225.788449775655
-      },
-      "Coût moyen de l'heure d'enseignement (vacations ÷ heures)": {
-        "unite": "MAD / h",
-        "Médecine": 206.83961903723602,
-        "Dentaire": 216.16629116888504,
-        "Pharmacie": 206.55883789062497,
-        "Pôle Santé": 208.70575836949757
-      },
-      "Heures d'enseignement par étudiant": {
-        "unite": "h",
-        "Médecine": 10.395227963525835,
-        "Dentaire": 6.02375,
-        "Pharmacie": 5.12,
-        "Pôle Santé": 7.822773049645391
-      },
-      "Part vacataires (heures d'enseignement)": {
-        "unite": "%",
-        "Médecine": 0.4000000000000001,
-        "Dentaire": 0.4,
-        "Pharmacie": 0.4,
-        "Pôle Santé": 0.40000000000000013
-      },
-      "Poids des stages (hors retenue)": {
-        "unite": "%",
-        "Médecine": 0.8416532958477443,
-        "Dentaire": 0.6458838562422793,
-        "Pharmacie": 0.4860075391919518,
-        "Pôle Santé": 0.7924409323675294
-      },
-      "Poids de la retenue dans le coût total": {
-        "unite": "%",
-        "Médecine": 0.23076923076923078,
-        "Dentaire": 0.23076923076923073,
-        "Pharmacie": 0.2307692307692308,
-        "Pôle Santé": 0.23076923076923075
-      },
-      "Coût complet par étudiant": {
-        "unite": "MAD",
-        "Médecine": 17652.331346458035,
-        "Dentaire": 4780.271205357143,
-        "Pharmacie": 2674.8556249999992,
-        "Pôle Santé": 10225.788449775655
-      },
-      "CM": {
-        "unite": "h",
-        "Médecine": 5798.4164133738595,
-        "Dentaire": 1457887.5553625706,
-        "Pharmacie": 0.04752323215378583,
-        "Pôle Santé": null
-      },
-      "Travaux pratiques en petits groupes (APP)": {
-        "unite": "h",
-        "Médecine": 14180,
-        "Dentaire": 2791750,
-        "Pharmacie": 0.0910035776609235,
-        "Pôle Santé": null
-      },
-      "TD": {
-        "unite": "h",
-        "Médecine": 1280.9969604863222,
-        "Dentaire": 239876.89969604864,
-        "Pharmacie": 0.007819344880648667,
-        "Pôle Santé": null
-      },
-      "TP": {
-        "unite": "h",
-        "Médecine": 2208.9057750759875,
-        "Dentaire": 408458.89057750755,
-        "Pharmacie": 0.013314666560388596,
-        "Pôle Santé": null
-      },
-      "Stages du programme (séances)": {
-        "unite": "séances",
-        "Médecine": 15400,
-        "Dentaire": 15400000,
-        "Pharmacie": 0.5019987806853128,
-        "Pôle Santé": null
-      },
-      "Stages d'initiation (séances)": {
-        "unite": "séances",
-        "Médecine": 1800,
-        "Dentaire": 1800000,
-        "Pharmacie": 0.05867518215802357,
-        "Pôle Santé": null
-      },
-      "Stages exprimés en heures, convertis en séances": {
-        "unite": "séances",
-        "Médecine": 1500,
-        "Dentaire": 1500000,
-        "Pharmacie": 0.04889598513168631,
-        "Pôle Santé": null
-      },
-      "Surveillance": {
-        "unite": "h",
-        "Médecine": 2955.531914893617,
-        "Dentaire": 0,
-        "Pharmacie": 0,
-        "Pôle Santé": null
-      },
-      "Retenue à la source sur honoraires": {
-        "unite": "—",
-        "Médecine": null,
-        "Dentaire": 7079392.003690838,
-        "Pharmacie": 0.23076923076923075,
-        "Pôle Santé": null
-      },
-      "Total": {
-        "unite": null,
-        "Médecine": 3000,
-        "Dentaire": 23468.31914893617,
-        "Pharmacie": 18700,
-        "Pôle Santé": 14016434.88504125
-      },
-      "Médecine N1": {
-        "unite": "Nouveau",
-        "Médecine": 200,
-        "Dentaire": 889,
-        "Pharmacie": 300,
-        "Pôle Santé": 126130.17857142858
-      },
-      "Médecine N2": {
-        "unite": "Nouveau",
-        "Médecine": 200,
-        "Dentaire": 853,
-        "Pharmacie": 300,
-        "Pôle Santé": 133598.67857142858
-      },
-      "Médecine N3": {
-        "unite": "Nouveau",
-        "Médecine": 200,
-        "Dentaire": 662,
-        "Pharmacie": 2200,
-        "Pôle Santé": 1533444.25
-      },
-      "Médecine N4": {
-        "unite": "Ancien",
-        "Médecine": 200,
-        "Dentaire": 2395,
-        "Pharmacie": 2200,
-        "Pôle Santé": 1749227.0714285714
-      },
-      "Médecine N5": {
-        "unite": "Ancien",
-        "Médecine": 200,
-        "Dentaire": 2786,
-        "Pharmacie": 2200,
-        "Pôle Santé": 1843106.5714285714
-      },
-      "Médecine N6": {
-        "unite": "Ancien",
-        "Médecine": 200,
-        "Dentaire": 6818,
-        "Pharmacie": 4400,
-        "Pôle Santé": 3557056.2857142854
-      },
-      "Médecine N7": {
-        "unite": "Ancien",
-        "Médecine": 200,
-        "Dentaire": 150.31914893617017,
-        "Pharmacie": 4400,
-        "Pôle Santé": 2906125.0993269645
-      },
-      "Dentaire N1": {
-        "unite": "Nouveau",
-        "Médecine": 200,
-        "Dentaire": 1011,
-        "Pharmacie": 100,
-        "Pôle Santé": 118638
-      },
-      "Dentaire N2": {
-        "unite": "Nouveau",
-        "Médecine": 200,
-        "Dentaire": 722,
-        "Pharmacie": 200,
-        "Pôle Santé": 70363.42857142857
-      },
-      "Dentaire N3": {
-        "unite": "Nouveau",
-        "Médecine": 200,
-        "Dentaire": 2559,
-        "Pharmacie": 100,
-        "Pôle Santé": 325549.25
-      },
-      "Dentaire N4": {
-        "unite": "Ancien",
-        "Médecine": 200,
-        "Dentaire": 527,
-        "Pharmacie": 1500,
-        "Pôle Santé": 1068852.5714285714
-      },
-      "Pharmacie N1": {
-        "unite": "Nouveau",
-        "Médecine": 200,
-        "Dentaire": 998,
-        "Pharmacie": 0,
-        "Pôle Santé": 139750.92857142858
-      },
-      "Pharmacie N2": {
-        "unite": "Nouveau",
-        "Médecine": 200,
-        "Dentaire": 1084,
-        "Pharmacie": 400,
-        "Pôle Santé": 143673.2142857143
-      },
-      "Pharmacie N3": {
-        "unite": "Nouveau",
-        "Médecine": 200,
-        "Dentaire": 1008,
-        "Pharmacie": 400,
-        "Pôle Santé": 133980.7857142857
-      },
-      "Pharmacie N4": {
-        "unite": "Ancien",
-        "Médecine": 200,
-        "Dentaire": 1006,
-        "Pharmacie": 0,
-        "Pôle Santé": 166938.57142857142
-      },
-      "Nouvelle maquette (N1-N3)": {
-        "unite": 1800,
-        "Médecine": 9786,
-        "Dentaire": 7923965.678571427,
-        "Pharmacie": 4402.203154761904,
-        "Pôle Santé": 0.2583000720022807
-      },
-      "Ancienne maquette (N4 et +)": {
-        "unite": 1200,
-        "Médecine": 13682.31914893617,
-        "Dentaire": 22753399.67075553,
-        "Pharmacie": 18961.166392296276,
-        "Pôle Santé": 0.7416999279977191
-      }
-    }
+ "pole_sante": {
+  "source": "06_Synthèse (scénario central) : tableau 1 « indicateurs », tableau 2 « par_nature », tableau 3 « par_promotion », tableau 4 « par_maquette »",
+  "indicateurs": {
+   "Effectif": {
+    "unite": "nb",
+    "Médecine": 1400,
+    "Dentaire": 800,
+    "Pharmacie": 800,
+    "Pôle Santé": 3000
+   },
+   "Heures d'enseignement (CM, APP, TD, TP)": {
+    "unite": "h",
+    "Médecine": 14553.31914893617,
+    "Dentaire": 4819,
+    "Pharmacie": 4096,
+    "Pôle Santé": 23468.31914893617
+   },
+   "Séances des stages exprimés en heures (÷ 20 h × 5)": {
+    "unite": "nb",
+    "Médecine": 0,
+    "Dentaire": 1500,
+    "Pharmacie": 0,
+    "Pôle Santé": 1500
+   },
+   "Séances de stage du programme": {
+    "unite": "nb",
+    "Médecine": 15400,
+    "Dentaire": 0,
+    "Pharmacie": 0,
+    "Pôle Santé": 15400
+   },
+   "Séances de stage d'initiation": {
+    "unite": "nb",
+    "Médecine": 600,
+    "Dentaire": 400,
+    "Pharmacie": 800,
+    "Pôle Santé": 1800
+   },
+   "Heures de surveillance": {
+    "unite": "h",
+    "Médecine": 895.531914893617,
+    "Dentaire": 1080,
+    "Pharmacie": 980,
+    "Pôle Santé": 2955.531914893617
+   },
+   "Heures vacataires": {
+    "unite": "h",
+    "Médecine": 5821.327659574469,
+    "Dentaire": 1927.6000000000001,
+    "Pharmacie": 1638.4,
+    "Pôle Santé": 9387.327659574472
+   },
+   "Heures permanents (valorisées à 0)": {
+    "unite": "h",
+    "Médecine": 8731.9914893617,
+    "Dentaire": 2891.4,
+    "Pharmacie": 2457.6,
+    "Pôle Santé": 14080.991489361697
+   },
+   "Coût des vacations": {
+    "unite": "MAD",
+    "Médecine": 3010202.9884932693,
+    "Dentaire": 1041705.357142857,
+    "Pharmacie": 846064.9999999999,
+    "Pôle Santé": 4897973.345636126
+   },
+   "Coût de l'encadrement des stages": {
+    "unite": "MAD",
+    "Médecine": 16000000,
+    "Dentaire": 1900000,
+    "Pharmacie": 800000,
+    "Pôle Santé": 18700000
+   },
+   "Coût variable hors retenue": {
+    "unite": "MAD",
+    "Médecine": 19010202.98849327,
+    "Dentaire": 2941705.3571428573,
+    "Pharmacie": 1646064.9999999998,
+    "Pôle Santé": 23597973.345636126
+   },
+   "Retenue à la source": {
+    "unite": "MAD",
+    "Médecine": 5703060.896547981,
+    "Dentaire": 882511.607142857,
+    "Pharmacie": 493819.5,
+    "Pôle Santé": 7079392.003690838
+   },
+   "Autres charges": {
+    "unite": "MAD",
+    "Médecine": 0,
+    "Dentaire": 0,
+    "Pharmacie": 0,
+    "Pôle Santé": 0
+   },
+   "Coût variable total": {
+    "unite": "MAD",
+    "Médecine": 24713263.885041248,
+    "Dentaire": 3824216.9642857146,
+    "Pharmacie": 2139884.4999999995,
+    "Pôle Santé": 30677365.349326964
+   },
+   "Coût des enseignants permanents (salaires)": {
+    "unite": "MAD",
+    "Médecine": 0,
+    "Dentaire": 0,
+    "Pharmacie": 0,
+    "Pôle Santé": 0
+   },
+   "Coût complet (variable + permanents)": {
+    "unite": "MAD",
+    "Médecine": 24713263.885041248,
+    "Dentaire": 3824216.9642857146,
+    "Pharmacie": 2139884.4999999995,
+    "Pôle Santé": 30677365.349326964
+   },
+   "Coût variable par étudiant": {
+    "unite": "MAD",
+    "Médecine": 17652.331346458035,
+    "Dentaire": 4780.271205357143,
+    "Pharmacie": 2674.8556249999992,
+    "Pôle Santé": 10225.788449775655
+   },
+   "Coût moyen de l'heure d'enseignement (vacations ÷ heures)": {
+    "unite": "MAD / h",
+    "Médecine": 206.83961903723602,
+    "Dentaire": 216.16629116888504,
+    "Pharmacie": 206.55883789062497,
+    "Pôle Santé": 208.70575836949757
+   },
+   "Heures d'enseignement par étudiant": {
+    "unite": "h",
+    "Médecine": 10.395227963525835,
+    "Dentaire": 6.02375,
+    "Pharmacie": 5.12,
+    "Pôle Santé": 7.822773049645391
+   },
+   "Part vacataires (heures d'enseignement)": {
+    "unite": "%",
+    "Médecine": 0.4000000000000001,
+    "Dentaire": 0.4,
+    "Pharmacie": 0.4,
+    "Pôle Santé": 0.40000000000000013
+   },
+   "Poids des stages (hors retenue)": {
+    "unite": "%",
+    "Médecine": 0.8416532958477443,
+    "Dentaire": 0.6458838562422793,
+    "Pharmacie": 0.4860075391919518,
+    "Pôle Santé": 0.7924409323675294
+   },
+   "Poids de la retenue dans le coût total": {
+    "unite": "%",
+    "Médecine": 0.23076923076923078,
+    "Dentaire": 0.23076923076923073,
+    "Pharmacie": 0.2307692307692308,
+    "Pôle Santé": 0.23076923076923075
+   },
+   "Coût complet par étudiant": {
+    "unite": "MAD",
+    "Médecine": 17652.331346458035,
+    "Dentaire": 4780.271205357143,
+    "Pharmacie": 2674.8556249999992,
+    "Pôle Santé": 10225.788449775655
+   }
   },
-  "pole_architecture": {
-    "source": "DASHBOARD (filtres Tous / Tous)",
-    "cout_complet_decaisse": {
-      "Heures à dispenser (h)": 1656,
-      "Heures permanents, y c. directrice pédagogique (h)": 888,
-      "Heures vacataires (h)": 768,
-      "dont directrice pédagogique (h)": 220,
-      "Coût vacataires (MAD)": 274285.7142857144,
-      "Quote-part des salaires (50 % par semestre, parts égales)": 1,
-      "Salaires des permanents, quote-part (MAD)": 1097142.8571428573,
-      "Coût complet décaissé (MAD)": 1371428.5714285716,
-      "Étudiants concernés": 60,
-      "Heures par étudiant (h)": 27.6,
-      "Coût complet par étudiant (MAD)": 22857.14285714286,
-      "Coût complet par heure dispensée (MAD/h)": 828.1573498964805,
-      "Part des permanents : heures": 0.5362318840579711,
-      "Part des permanents : valeur": 0.8,
-      "Cible de part des permanents (heures)": 0.6,
-      "Écart à la cible (points)": -0.06376811594202891,
-      "Chiffre d'affaires (MAD)": 4800000,
-      "Marge sur coût complet (MAD)": 3428571.428571428
-    },
-    "cout_pedagogique_valorise": {
-      "Heures à dispenser (h)": 1656,
-      "Heures permanents, y c. directrice pédagogique (h)": 888,
-      "Heures vacataires (h)": 768,
-      "dont directrice pédagogique (h)": 220,
-      "Coût vacataires (MAD)": 274285.7142857144,
-      "Coût horaire moyen des permanents (MAD/h)": 0,
-      "Coût permanents valorisé (MAD)": 0,
-      "Coût pédagogique valorisé (MAD)": 274285.7142857144,
-      "Étudiants concernés": 60,
-      "Heures par étudiant (h)": 27.6,
-      "Coût pédagogique par étudiant (MAD)": 4571.428571428573,
-      "Coût pédagogique par heure dispensée (MAD/h)": 165.63146997929613,
-      "Part des permanents : heures": 0.5362318840579711,
-      "Part des permanents : valeur": 0,
-      "Cible de part des permanents (heures)": 0.6,
-      "Écart à la cible (points)": -0.06376811594202891,
-      "Chiffre d'affaires (MAD)": 4800000,
-      "Marge sur coût pédagogique (MAD)": 4525714.285714285
-    }
+  "par_nature": {
+   "CM": {
+    "unite_volume": "h",
+    "volume": 5798.4164133738595,
+    "cout": 1457887.5553625706,
+    "part_du_cout": 0.04752323215378583
+   },
+   "Travaux pratiques en petits groupes (APP)": {
+    "unite_volume": "h",
+    "volume": 14180,
+    "cout": 2791750,
+    "part_du_cout": 0.0910035776609235
+   },
+   "TD": {
+    "unite_volume": "h",
+    "volume": 1280.9969604863222,
+    "cout": 239876.89969604864,
+    "part_du_cout": 0.007819344880648667
+   },
+   "TP": {
+    "unite_volume": "h",
+    "volume": 2208.9057750759875,
+    "cout": 408458.89057750755,
+    "part_du_cout": 0.013314666560388596
+   },
+   "Stages du programme (séances)": {
+    "unite_volume": "séances",
+    "volume": 15400,
+    "cout": 15400000,
+    "part_du_cout": 0.5019987806853128
+   },
+   "Stages d'initiation (séances)": {
+    "unite_volume": "séances",
+    "volume": 1800,
+    "cout": 1800000,
+    "part_du_cout": 0.05867518215802357
+   },
+   "Stages exprimés en heures, convertis en séances": {
+    "unite_volume": "séances",
+    "volume": 1500,
+    "cout": 1500000,
+    "part_du_cout": 0.04889598513168631
+   },
+   "Surveillance": {
+    "unite_volume": "h",
+    "volume": 2955.531914893617,
+    "cout": 0,
+    "part_du_cout": 0
+   },
+   "Retenue à la source sur honoraires": {
+    "unite_volume": "—",
+    "volume": null,
+    "cout": 7079392.003690838,
+    "part_du_cout": 0.23076923076923075
+   },
+   "Autres charges": {
+    "unite_volume": "—",
+    "volume": null,
+    "cout": 0,
+    "part_du_cout": 0
+   },
+   "Total": {
+    "unite_volume": null,
+    "volume": null,
+    "cout": 30677365.349326964,
+    "part_du_cout": 1.0000000000000002
+   }
   },
-  "tolerances": {
-    "MAD": 1,
-    "heures": 0.1,
-    "ratios": 0.0001
+  "par_promotion": {
+   "Médecine N1": {
+    "maquette": "Nouveau",
+    "effectif": 200,
+    "heures_enseignement": 889,
+    "seances_stage": 300,
+    "cout_s1": 126130.17857142858,
+    "cout_s2": 523598.67857142864,
+    "cout_annee": 649728.8571428573,
+    "dont_retenue": 149937.42857142858,
+    "cout_par_etudiant": 3248.6442857142865
+   },
+   "Médecine N2": {
+    "maquette": "Nouveau",
+    "effectif": 200,
+    "heures_enseignement": 853,
+    "seances_stage": 300,
+    "cout_s1": 133598.67857142858,
+    "cout_s2": 508149.10714285716,
+    "cout_annee": 641747.7857142857,
+    "dont_retenue": 148095.64285714284,
+    "cout_par_etudiant": 3208.7389285714285
+   },
+   "Médecine N3": {
+    "maquette": "Nouveau",
+    "effectif": 200,
+    "heures_enseignement": 662,
+    "seances_stage": 2200,
+    "cout_s1": 1533444.25,
+    "cout_s2": 1530175.6785714286,
+    "cout_annee": 3063619.9285714286,
+    "dont_retenue": 706989.2142857143,
+    "cout_par_etudiant": 15318.099642857143
+   },
+   "Médecine N4": {
+    "maquette": "Ancien",
+    "effectif": 200,
+    "heures_enseignement": 2395,
+    "seances_stage": 2200,
+    "cout_s1": 1749227.0714285714,
+    "cout_s2": 1754222.7857142854,
+    "cout_annee": 3503449.857142857,
+    "dont_retenue": 808488.4285714284,
+    "cout_par_etudiant": 17517.249285714282
+   },
+   "Médecine N5": {
+    "maquette": "Ancien",
+    "effectif": 200,
+    "heures_enseignement": 2786,
+    "seances_stage": 2200,
+    "cout_s1": 1843106.5714285714,
+    "cout_s2": 1765569.9285714286,
+    "cout_annee": 3608676.5,
+    "dont_retenue": 832771.5,
+    "cout_par_etudiant": 18043.3825
+   },
+   "Médecine N6": {
+    "maquette": "Ancien",
+    "effectif": 200,
+    "heures_enseignement": 6818,
+    "seances_stage": 4400,
+    "cout_s1": 3557056.2857142854,
+    "cout_s2": 3922859.571428571,
+    "cout_annee": 7479915.857142856,
+    "dont_retenue": 1726134.4285714284,
+    "cout_par_etudiant": 37399.57928571428
+   },
+   "Médecine N7": {
+    "maquette": "Ancien",
+    "effectif": 200,
+    "heures_enseignement": 150.31914893617017,
+    "seances_stage": 4400,
+    "cout_s1": 2906125.0993269645,
+    "cout_s2": 2860000,
+    "cout_annee": 5766125.0993269645,
+    "dont_retenue": 1330644.2536908379,
+    "cout_par_etudiant": 28830.62549663482
+   },
+   "Dentaire N1": {
+    "maquette": "Nouveau",
+    "effectif": 200,
+    "heures_enseignement": 1011,
+    "seances_stage": 100,
+    "cout_s1": 118638,
+    "cout_s2": 303115.4285714286,
+    "cout_annee": 421753.4285714286,
+    "dont_retenue": 97327.71428571429,
+    "cout_par_etudiant": 2108.767142857143
+   },
+   "Dentaire N2": {
+    "maquette": "Nouveau",
+    "effectif": 200,
+    "heures_enseignement": 722,
+    "seances_stage": 200,
+    "cout_s1": 70363.42857142857,
+    "cout_s2": 400108.42857142864,
+    "cout_annee": 470471.8571428572,
+    "dont_retenue": 108570.42857142858,
+    "cout_par_etudiant": 2352.359285714286
+   },
+   "Dentaire N3": {
+    "maquette": "Nouveau",
+    "effectif": 200,
+    "heures_enseignement": 2559,
+    "seances_stage": 100,
+    "cout_s1": 325549.25,
+    "cout_s2": 487553.85714285716,
+    "cout_annee": 813103.1071428572,
+    "dont_retenue": 187639.17857142858,
+    "cout_par_etudiant": 4065.5155357142858
+   },
+   "Dentaire N4": {
+    "maquette": "Ancien",
+    "effectif": 200,
+    "heures_enseignement": 527,
+    "seances_stage": 1500,
+    "cout_s1": 1068852.5714285714,
+    "cout_s2": 1050036,
+    "cout_annee": 2118888.5714285714,
+    "dont_retenue": 488974.2857142857,
+    "cout_par_etudiant": 10594.442857142856
+   },
+   "Pharmacie N1": {
+    "maquette": "Nouveau",
+    "effectif": 200,
+    "heures_enseignement": 998,
+    "seances_stage": 0,
+    "cout_s1": 139750.92857142858,
+    "cout_s2": 125328.35714285716,
+    "cout_annee": 265079.28571428574,
+    "dont_retenue": 61172.142857142855,
+    "cout_par_etudiant": 1325.3964285714287
+   },
+   "Pharmacie N2": {
+    "maquette": "Nouveau",
+    "effectif": 200,
+    "heures_enseignement": 1084,
+    "seances_stage": 400,
+    "cout_s1": 143673.2142857143,
+    "cout_s2": 661442.7857142857,
+    "cout_annee": 805116,
+    "dont_retenue": 185796,
+    "cout_par_etudiant": 4025.58
+   },
+   "Pharmacie N3": {
+    "maquette": "Nouveau",
+    "effectif": 200,
+    "heures_enseignement": 1008,
+    "seances_stage": 400,
+    "cout_s1": 133980.7857142857,
+    "cout_s2": 659364.6428571428,
+    "cout_annee": 793345.4285714285,
+    "dont_retenue": 183079.71428571426,
+    "cout_par_etudiant": 3966.7271428571426
+   },
+   "Pharmacie N4": {
+    "maquette": "Ancien",
+    "effectif": 200,
+    "heures_enseignement": 1006,
+    "seances_stage": 0,
+    "cout_s1": 166938.57142857142,
+    "cout_s2": 109405.21428571429,
+    "cout_annee": 276343.7857142857,
+    "dont_retenue": 63771.642857142855,
+    "cout_par_etudiant": 1381.7189285714285
+   },
+   "Total": {
+    "maquette": null,
+    "effectif": 3000,
+    "heures_enseignement": 23468.31914893617,
+    "seances_stage": 18700,
+    "cout_s1": 14016434.88504125,
+    "cout_s2": 16660930.464285715,
+    "cout_annee": 30677365.34932697,
+    "dont_retenue": 7079392.003690837,
+    "cout_par_etudiant": 10225.788449775657
+   }
+  },
+  "par_maquette": {
+   "Nouvelle maquette (N1-N3)": {
+    "effectif": 1800,
+    "heures_enseignement": 9786,
+    "cout": 7923965.678571427,
+    "cout_par_etudiant": 4402.203154761904,
+    "part_du_cout": 0.2583000720022807
+   },
+   "Ancienne maquette (N4 et +)": {
+    "effectif": 1200,
+    "heures_enseignement": 13682.31914893617,
+    "cout": 22753399.67075553,
+    "cout_par_etudiant": 18961.166392296276,
+    "part_du_cout": 0.7416999279977191
+   }
   }
+ },
+ "pole_architecture": {
+  "source": "DASHBOARD (filtres Tous / Tous)",
+  "cout_complet_decaisse": {
+   "Heures à dispenser (h)": 1656,
+   "Heures permanents, y c. directrice pédagogique (h)": 888,
+   "Heures vacataires (h)": 768,
+   "dont directrice pédagogique (h)": 220,
+   "Coût vacataires (MAD)": 274285.7142857144,
+   "Quote-part des salaires (50 % par semestre, parts égales)": 1,
+   "Salaires des permanents, quote-part (MAD)": 1097142.8571428573,
+   "Coût complet décaissé (MAD)": 1371428.5714285716,
+   "Étudiants concernés": 60,
+   "Heures par étudiant (h)": 27.6,
+   "Coût complet par étudiant (MAD)": 22857.14285714286,
+   "Coût complet par heure dispensée (MAD/h)": 828.1573498964805,
+   "Part des permanents : heures": 0.5362318840579711,
+   "Part des permanents : valeur": 0.8,
+   "Cible de part des permanents (heures)": 0.6,
+   "Écart à la cible (points)": -0.06376811594202891,
+   "Chiffre d'affaires (MAD)": 4800000,
+   "Marge sur coût complet (MAD)": 3428571.428571428
+  },
+  "cout_pedagogique_valorise": {
+   "Heures à dispenser (h)": 1656,
+   "Heures permanents, y c. directrice pédagogique (h)": 888,
+   "Heures vacataires (h)": 768,
+   "dont directrice pédagogique (h)": 220,
+   "Coût vacataires (MAD)": 274285.7142857144,
+   "Coût horaire moyen des permanents (MAD/h)": 0,
+   "Coût permanents valorisé (MAD)": 0,
+   "Coût pédagogique valorisé (MAD)": 274285.7142857144,
+   "Étudiants concernés": 60,
+   "Heures par étudiant (h)": 27.6,
+   "Coût pédagogique par étudiant (MAD)": 4571.428571428573,
+   "Coût pédagogique par heure dispensée (MAD/h)": 165.63146997929613,
+   "Part des permanents : heures": 0.5362318840579711,
+   "Part des permanents : valeur": 0,
+   "Cible de part des permanents (heures)": 0.6,
+   "Écart à la cible (points)": -0.06376811594202891,
+   "Chiffre d'affaires (MAD)": 4800000,
+   "Marge sur coût pédagogique (MAD)": 4525714.285714285
+  }
+ },
+ "tolerances": {
+  "MAD": 1,
+  "heures": 0.1,
+  "ratios": 0.0001
+ }
 }

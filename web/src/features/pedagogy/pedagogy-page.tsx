@@ -1,196 +1,197 @@
-import { FlaskConical } from 'lucide-react';
-import { useCallback } from 'react';
-import type { PedagogyView } from '@/backend/generated/PedagogyView';
-import { BarChart } from '@/components/charts/bar-chart';
-import { DemoDataBanner } from '@/components/demo-data-banner';
-import { DemoGate } from '@/components/demo-gate';
-import { ChartFrame } from '@/components/ui/chart-frame';
+import { FileUp, Trash2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import type { NomFilter } from '@/backend/generated/NomFilter';
+import type { PedagogyOverview } from '@/backend/generated/PedagogyOverview';
+import type { PedagogySource } from '@/backend/generated/PedagogySource';
+import type { WorkbookKind } from '@/backend/generated/WorkbookKind';
+import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Skeleton } from '@/components/ui/skeleton';
-import { StatusChip } from '@/components/ui/status-chip';
-import {
-  formatAmount,
-  formatBps,
-  formatCompact,
-  formatHours,
-  formatInteger,
-  formatMoney,
-  formatSignedCompact,
-} from '@/lib/format';
+import { useToasts } from '@/components/ui/toast';
+import { ReadError } from '@/features/import/workbook';
+import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
-import { CohortsTable, TypesTable } from './tables';
+import { NominalView } from './nominal-view';
+import { StatView } from './stat-view';
+import { usePedagogyImport, usePedagogyOverview, usePedagogyRemove } from './use-pedagogy';
 
-function Stat({ label, value }: { label: string; value: string }) {
+function SourceLine({ source }: { source: PedagogySource }) {
+  const { t, locale } = useCodeT();
+  const date = new Date(source.importedAt);
+  const when = Number.isNaN(date.getTime())
+    ? source.importedAt
+    : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
   return (
-    <div className="rounded-md border border-border bg-surface px-4 py-3 shadow-card">
-      <p className="caption-label truncate text-text-3">{label}</p>
-      <p className="mt-1 text-h1 font-semibold tracking-tight tabular">{value}</p>
-    </div>
+    <p className="text-caption text-text-3" data-testid="pedagogy-source">
+      {t('pedagogy.source', { file: source.fileName, date: when, author: source.author })}
+    </p>
   );
 }
 
-function PedagogyContent({ view, programName }: { view: PedagogyView; programName: string }) {
-  const { t, tc } = useCodeT();
-  const tot = view.totals;
-  const hoursFmt = useCallback((v: number) => formatHours(v), []);
-  const mmad = useCallback((v: number) => formatAmount(v, 'MMAD'), []);
-  const semi = view.scenarios.find((s) => s.code === 'SEMI_PERMANENT_300');
-  const newC = view.curricula.find((c) => c.curriculum === 'NEW');
-  const oldC = view.curricula.find((c) => c.curriculum === 'OLD');
-  const appNew = newC?.byType.find((x) => x.sessionType === 'APP')?.hours ?? 0;
-  const types = ['CM', 'TD', 'TP', 'APP'] as const;
-  const hoursOf = (c: typeof newC, ty: string) => c?.byType.find((x) => x.sessionType === ty)?.hours ?? 0;
-  const source = `${t('common.sourceDemo')} · ${t('common.simulated')}`;
+function kinds(o: PedagogyOverview): WorkbookKind[] {
+  return [
+    ...(o.statistical ? (['STATISTICAL'] as const) : []),
+    ...(o.nominal ? (['NOMINATIVE'] as const) : []),
+  ];
+}
 
+/** Teaching budget (PRD §10, EX-D08): reports of the imported reference workbooks. */
+export function PedagogyPage() {
+  const { t, tc } = useCodeT();
+  const [filter, setFilter] = useState<NomFilter>({ year: null, semester: null });
+  const [chosen, setChosen] = useState<WorkbookKind | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const overview = usePedagogyOverview(filter);
+  const importer = usePedagogyImport();
+  const remover = usePedagogyRemove();
+  const push = useToasts((s) => s.push);
+  const data = overview.data;
+  const available = data ? kinds(data) : [];
+  const kind = chosen && available.includes(chosen) ? chosen : available[0];
+  const source = kind === 'STATISTICAL' ? data?.statistical?.source : data?.nominal?.source;
+  const methodName = (k: WorkbookKind) => tc(`pedagogy.methods.${k}`);
+
+  const onFile = (file: File | undefined) => {
+    if (!file) return;
+    setImportError(null);
+    importer.mutate(file, {
+      onSuccess: (r) => {
+        setChosen(r.kind);
+        push({ text: t('pedagogy.import.success', { method: methodName(r.kind), count: r.warnings }) });
+      },
+      onError: (e) => setImportError(e instanceof ReadError ? tc(e.key) : errorMessage(t, e)),
+    });
+  };
+  const importButton = data?.canImport ? (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept=".xlsx,.xlsm,.xls,.ods"
+        className="sr-only"
+        data-testid="pedagogy-file"
+        aria-label={t('pedagogy.import.button')}
+        onChange={(e) => {
+          onFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      <Button
+        onClick={() => input.current?.click()}
+        disabled={importer.isPending}
+        data-testid="pedagogy-import"
+      >
+        <FileUp className="size-4" aria-hidden="true" />
+        {importer.isPending ? t('pedagogy.import.reading') : t('pedagogy.import.button')}
+      </Button>
+    </>
+  ) : null;
+  const header = (
+    <PageHeader
+      breadcrumb={[t('nav.groups.business'), t('nav.pedagogy')]}
+      title={t('pedagogy.title')}
+      subtitle={t('pedagogy.subtitle')}
+      actions={importButton}
+    />
+  );
+
+  if (overview.isError)
+    return (
+      <div className="mx-auto flex max-w-[1280px] flex-col gap-6">
+        {header}
+        <ErrorState onRetry={() => void overview.refetch()} />
+      </div>
+    );
   return (
     <div className="mx-auto flex max-w-[1280px] flex-col gap-6">
-      <PageHeader
-        breadcrumb={[t('nav.groups.business'), t('nav.pedagogy')]}
-        title={t('pedagogy.title')}
-        subtitle={t('pedagogy.subtitle')}
-        badge={<StatusChip tone="warning">{t('common.simulated')}</StatusChip>}
-      />
-      <DemoDataBanner />
-      <p className="flex items-center gap-2 rounded-sm bg-warning/10 px-4 py-2.5 text-small text-warning-text">
-        <FlaskConical className="size-4 shrink-0" aria-hidden="true" />
-        {t('pedagogy.simulatedHint')}
-      </p>
-      <p
-        data-testid="pedagogy-headline"
-        className="rounded-md border border-border bg-surface px-5 py-4 text-h2 font-semibold text-balance shadow-card"
-      >
-        {t('pedagogy.headline', {
-          perStudent: formatMoney(tot.costPerStudent),
-          hours: formatHours(tot.hours),
-        })}
-      </p>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
-        <Stat label={t('pedagogy.kpi.headcount')} value={formatInteger(tot.headcount)} />
-        <Stat label={t('pedagogy.kpi.hours')} value={formatHours(tot.hours)} />
-        <Stat label={t('pedagogy.kpi.hoursPerStudent')} value={formatHours(tot.hoursPerStudent)} />
-        <Stat label={t('pedagogy.kpi.totalCost')} value={formatCompact(tot.totalCost)} />
-        <Stat label={t('pedagogy.kpi.costPerStudent')} value={formatMoney(tot.costPerStudent)} />
-        <Stat label={t('pedagogy.kpi.vacataireShare')} value={formatBps(tot.vacataireShareBps)} />
-      </div>
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <ChartFrame
-          className="xl:col-span-7"
-          title={t('pedagogy.volumesTitle')}
-          subtitle={t('pedagogy.volumesSubtitle')}
-          source={source}
+      {header}
+      {importError ? (
+        <p
+          role="alert"
+          className="rounded-sm bg-negative/10 px-4 py-2.5 text-small text-negative"
+          data-testid="pedagogy-import-error"
         >
-          <BarChart
-            className="h-64"
-            label={t('pedagogy.volumesTitle')}
-            categories={types.map((ty) => tc(`pedagogy.sessionTypes.${ty}`))}
-            format={hoursFmt}
-            showLegend
-            series={[
-              {
-                name: t('pedagogy.permanents'),
-                values: types.map(
-                  (ty) => view.byType.find((x) => x.sessionType === ty)?.hoursPermanents ?? 0,
-                ),
-                color: 0,
-                stack: 'h',
-              },
-              {
-                name: t('pedagogy.vacataires'),
-                values: types.map(
-                  (ty) => view.byType.find((x) => x.sessionType === ty)?.hoursVacataires ?? 0,
-                ),
-                color: 1,
-                stack: 'h',
-              },
-            ]}
-          />
-          <TypesTable view={view} />
-        </ChartFrame>
-        <div className="flex flex-col gap-6 xl:col-span-5">
-          <ChartFrame
-            title={t('pedagogy.scenariosTitle', {
-              amount: formatCompact(Math.abs(semi?.deltaVsCentral ?? 0)),
-            })}
-            subtitle={t('pedagogy.scenariosSubtitle')}
-            source={source}
-          >
-            <ul className="flex flex-col gap-2.5" data-testid="scenarios">
-              {view.scenarios.map((s) => {
-                const max = Math.max(...view.scenarios.map((x) => x.totals.totalCost));
-                const central = s.code === 'CENTRAL';
-                return (
-                  <li key={s.code}>
-                    <div className="flex items-baseline justify-between gap-3 text-small">
-                      <span className={central ? 'font-semibold' : 'text-text-2'}>
-                        {tc(`pedagogy.scenarios.${s.code}`)}
-                      </span>
-                      <span className="tabular">
-                        <span className="font-semibold">{mmad(s.totals.totalCost)} M</span>
-                        {central ? null : (
-                          <span
-                            className={
-                              s.deltaVsCentral <= 0 ? 'ms-2 text-positive-text' : 'ms-2 text-negative'
-                            }
-                          >
-                            {formatSignedCompact(s.deltaVsCentral)}
-                          </span>
-                        )}
-                      </span>
-                    </div>
-                    <div className="mt-1 h-2 rounded-full bg-surface-2">
-                      <div
-                        className={
-                          central ? 'h-full rounded-full bg-accent' : 'h-full rounded-full bg-text-3/60'
-                        }
-                        style={{ width: `${(s.totals.totalCost * 100) / max}%` }}
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </ChartFrame>
-          <ChartFrame
-            title={t('pedagogy.curriculumTitle', { hours: formatHours(appNew) })}
-            subtitle={t('pedagogy.curriculumSubtitle')}
-            source={source}
-          >
-            <BarChart
-              className="h-52"
-              label={t('pedagogy.curriculumTitle', { hours: formatHours(appNew) })}
-              categories={types.map((ty) => ty)}
-              format={hoursFmt}
-              showLegend
-              series={[
-                {
-                  name: tc('pedagogy.curricula.OLD'),
-                  values: types.map((ty) => hoursOf(oldC, ty)),
-                  color: 'muted',
-                },
-                {
-                  name: tc('pedagogy.curricula.NEW'),
-                  values: types.map((ty) => hoursOf(newC, ty)),
-                  color: 0,
-                },
-              ]}
-            />
-          </ChartFrame>
+          {importError}
+        </p>
+      ) : null}
+      {!data ? (
+        <div className="flex flex-col gap-4" data-testid="pedagogy-loading">
+          <Skeleton className="h-16 w-full" />
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-6">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-20 w-full" />
+            ))}
+          </div>
+          <Skeleton className="h-72 w-full" />
         </div>
-      </div>
-      <ChartFrame title={t('pedagogy.cohortsTitle')} subtitle={t('pedagogy.subtitle')} source={source}>
-        <CohortsTable view={view} programName={programName} />
-      </ChartFrame>
-    </div>
-  );
-}
-
-/** Teaching budget, programme view (DESIGN §7, screen 4). */
-export function PedagogyPage() {
-  return (
-    <DemoGate skeleton={<Skeleton className="mx-auto h-[720px] max-w-[1280px] rounded-md" />}>
-      {(data, lookup) => (
-        <PedagogyContent view={data.pedagogy} programName={lookup.buName(data.pedagogy.programBuCode)} />
+      ) : !kind ? (
+        <div className="rounded-md border border-border bg-surface shadow-card" data-testid="pedagogy-empty">
+          <EmptyState
+            title={t('pedagogy.empty.title')}
+            body={
+              data.canImport
+                ? `${t('pedagogy.empty.body')} ${t('pedagogy.import.hint')}`
+                : t('pedagogy.empty.reader')
+            }
+            action={importButton}
+          />
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <SegmentedControl
+              label={t('pedagogy.methodLabel')}
+              value={kind}
+              options={available.map((k) => ({ value: k, label: methodName(k) }))}
+              onChange={setChosen}
+              testId="pedagogy-method"
+            />
+            <div className="flex items-center gap-3">
+              {source ? <SourceLine source={source} /> : null}
+              {data.canImport ? (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('pedagogy.import.remove')}
+                  title={t('pedagogy.import.remove')}
+                  onClick={() => setRemoving(true)}
+                  data-testid="pedagogy-remove"
+                >
+                  <Trash2 className="size-4" aria-hidden="true" />
+                </Button>
+              ) : null}
+            </div>
+          </div>
+          {kind === 'STATISTICAL' && data.statistical ? <StatView data={data.statistical} /> : null}
+          {kind === 'NOMINATIVE' && data.nominal ? (
+            <NominalView data={data.nominal} filter={filter} onFilter={setFilter} />
+          ) : null}
+          <ConfirmDialog
+            open={removing}
+            title={t('pedagogy.import.removeTitle')}
+            body={t('pedagogy.import.removeBody', { method: methodName(kind).toLowerCase() })}
+            confirmLabel={t('pedagogy.import.remove')}
+            cancelLabel={t('settings.cancel')}
+            pending={remover.isPending}
+            error={remover.error ? errorMessage(t, remover.error) : null}
+            onCancel={() => setRemoving(false)}
+            onConfirm={() =>
+              remover.mutate(kind, {
+                onSuccess: () => {
+                  setRemoving(false);
+                  push({ text: t('pedagogy.import.removed') });
+                },
+              })
+            }
+          />
+        </>
       )}
-    </DemoGate>
+    </div>
   );
 }

@@ -240,7 +240,7 @@ fn quarters_are_spread_to_the_cent_and_warnings_do_not_block() {
     let q1: Vec<i64> = p
         .records
         .iter()
-        .filter(|r| r.row == 2 && r.period < "2028".into())
+        .filter(|r| r.row == 2 && r.period.as_str() < "2028")
         .map(|r| r.cents)
         .collect();
     assert_eq!(q1.iter().sum::<i64>(), 10_000);

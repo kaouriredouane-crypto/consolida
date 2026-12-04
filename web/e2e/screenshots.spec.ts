@@ -13,6 +13,7 @@ const desktopScreens = [
   { name: '1-synthese-remontee', path: '/', kpiDrill: true },
   { name: '3-compte-de-resultat', path: '/pnl', drill: true },
   { name: '4-budget-pedagogique', path: '/pedagogy' },
+  { name: '4-budget-pedagogique-nominatif', path: '/pedagogy', nominal: true },
   { name: '5-structure', path: '/structure' },
   { name: '7-charte', path: '/styleguide' },
   { name: '10-referentiels-holding', path: '/settings' },
@@ -45,6 +46,10 @@ for (const theme of ['light', 'dark'] as const) {
         test.skip(isMobile, 'desktop screens');
         await open(page, screen.path, theme);
         if (screen.drill) await page.locator('tr[data-row="A:6172"] td').nth(1).click();
+        if (screen.nominal) {
+          await page.getByTestId('pedagogy-method').getByRole('radio').nth(1).click();
+          await expect(page.getByTestId('nom-compare')).toBeVisible();
+        }
         if (screen.kpiDrill) {
           await page.getByTestId('kpi-grid').getByTestId('kpi-details').first().click();
           await page.getByTestId('drill-child').first().click();
@@ -159,6 +164,7 @@ for (const theme of ['light', 'dark'] as const) {
     });
 
     for (const screen of [
+      { name: '4-mobile-budget-pedagogique', path: '/pedagogy' },
       { name: '13-mobile-analyse', path: '/analysis' },
       { name: '14-mobile-versions', path: '/versions' },
       { name: '15-mobile-cascade', path: '/bridge' },
