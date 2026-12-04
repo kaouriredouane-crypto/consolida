@@ -15,6 +15,9 @@ import { formatAmount, formatInteger } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { CheckGrid } from './check-grid';
+import { useRegisterExport } from '@/features/export/export-store';
+import { useExportKit } from '@/features/export/kit';
+import { controlsPage } from '@/features/export/pages/controls';
 import { CoverageBlock, ReciprocityBlock, Section } from './data-sections';
 
 const statusOf = (r: ControlsReport, code: string): ControlStatus =>
@@ -34,6 +37,16 @@ function ControlsView({ ctx }: { ctx: DashboardContext }) {
   const query = useControlsReport(ctx.request);
   const data = query.data;
   const headlineText = useHeadlineText(ctx.labels);
+  const kit = useExportKit(ctx);
+  useRegisterExport(
+    data
+      ? {
+          page: 'CONTROLS',
+          build: (x) =>
+            controlsPage(data, kit, titleKey('controls', ctx.request), t('export.controlsSource'), x),
+        }
+      : null,
+  );
   if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
   if (!data) {
     return (

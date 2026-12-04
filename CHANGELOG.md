@@ -2,7 +2,20 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
-## [0.6.2] — Phase 5 (complément) : éditeurs pédagogiques et comparateurs
+## [0.7.0] — Phase 6 (partie 1/3) : export Excel des tableaux de bord
+
+### Ajouté
+- **Menu « Exporter »** sur les pages de tableau de bord (synthèse, compte de résultat, cascade des
+  écarts, carte de chaleur, tendances, axes transverses, KPI, consolidation, reporting par poste,
+  constructeur de vues).
+- **Export Excel** (EX-E03) : feuille « Informations » (holding, auteur, date, devise, sommaire), un
+  onglet par vue avec titre, sous-titre et source, montants en valeurs et formats, volets figés et
+  filtres ; aucune formule ; neutralisation des injections de formules.
+- **Droits et masquage** (EX-E04) : export réservé aux rôles autorisés (direction et auditeur exclus),
+  périmètre de l'utilisateur respecté, chaque export inscrit au journal d'audit ; noms des personnes
+  remplacés par des codes (`U01`…), option cochée par défaut.
+
+ — Phase 5 (complément) : éditeurs pédagogiques et comparateurs
 
 ### Ajouté
 - **Descriptifs versionnés** (Hypothèses › Descriptifs) : lignes modifiables (année, semestre, module,

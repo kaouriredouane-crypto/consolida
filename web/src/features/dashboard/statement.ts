@@ -9,28 +9,28 @@ import { useCodeT } from '@/lib/i18n-helpers';
 /** Value columns of the statement; `prior` and `landing` only when given. */
 export type StatementColumn = 'reference' | 'compare' | 'variance' | 'variancePct' | 'prior' | 'landing';
 
+/** Display label of a statement row (also used by the exports). */
+export function statementRowLabel(row: StatementRow, tc: (key: string) => string, labels: Labels): string {
+  switch (row.kind) {
+    case 'FAMILY':
+      return tc(`families.${row.code}`);
+    case 'SUBTOTAL':
+      return tc(`subtotals.${row.code}`);
+    case 'SYSTEM':
+      return labels.family(row.code);
+    case 'ACCOUNT':
+      return labels.account(row.code);
+    case 'ENTITY':
+      return labels.entity(row.code);
+    case 'BU':
+      return labels.bu(row.code);
+  }
+}
+
 /** Display label of a statement row. */
 export function useRowLabel(labels: Labels) {
   const { tc } = useCodeT();
-  return useCallback(
-    (row: StatementRow) => {
-      switch (row.kind) {
-        case 'FAMILY':
-          return tc(`families.${row.code}`);
-        case 'SUBTOTAL':
-          return tc(`subtotals.${row.code}`);
-        case 'SYSTEM':
-          return labels.family(row.code);
-        case 'ACCOUNT':
-          return labels.account(row.code);
-        case 'ENTITY':
-          return labels.entity(row.code);
-        case 'BU':
-          return labels.bu(row.code);
-      }
-    },
-    [tc, labels],
-  );
+  return useCallback((row: StatementRow) => statementRowLabel(row, tc, labels), [tc, labels]);
 }
 
 /**

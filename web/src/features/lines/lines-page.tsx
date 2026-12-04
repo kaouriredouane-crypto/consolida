@@ -15,6 +15,9 @@ import { SourceDrill, drillOf, type SourceTarget } from '@/features/dashboard/so
 import { useSourceText } from '@/features/dashboard/source-note';
 import { useLineReport } from '@/features/dashboard/use-analytics';
 import { titleKey } from '@/features/dashboard/use-dashboard';
+import { useRegisterExport } from '@/features/export/export-store';
+import { useExportKit } from '@/features/export/kit';
+import { linesPage } from '@/features/export/pages/lines';
 import { formatAmount, formatPeriod } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useIsMobile } from '@/lib/use-media';
@@ -47,6 +50,15 @@ function LinesView({ ctx }: { ctx: DashboardContext }) {
   const data = query.data;
   const headlineText = useHeadlineText(ctx.labels);
   const source = useSourceText(data?.sources, ctx.labels.version);
+  const kit = useExportKit(ctx);
+  useRegisterExport(
+    data
+      ? {
+          page: 'LINES',
+          build: () => linesPage(data, kit, titleKey(`lines-${data.line}`, ctx.request), source),
+        }
+      : null,
+  );
   const lineLabel = (d: LineReport) =>
     d.line.startsWith('A:') ? ctx.labels.account(d.line.slice(2)) : ctx.labels.family(d.family);
 

@@ -12,6 +12,9 @@ import { titleKey } from '@/features/dashboard/use-dashboard';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useIsMobile } from '@/lib/use-media';
 import { KpiFiche } from './kpi-fiche';
+import { useRegisterExport } from '@/features/export/export-store';
+import { useExportKit } from '@/features/export/kit';
+import { kpisPage } from '@/features/export/pages/kpis';
 import { KpiSectionBlock } from './kpi-section';
 
 function KpisView({ ctx }: { ctx: DashboardContext }) {
@@ -22,6 +25,10 @@ function KpisView({ ctx }: { ctx: DashboardContext }) {
   const headlineText = useHeadlineText(ctx.labels);
   const source = useSourceText(data?.sources, ctx.labels.version);
   const [open, setOpen] = useState<string | null>(null);
+  const kit = useExportKit(ctx);
+  useRegisterExport(
+    data ? { page: 'KPIS', build: () => kpisPage(data, kit, titleKey('kpis', ctx.request), source) } : null,
+  );
   const en = i18n.language === 'en';
   const driverLabel = (code: string) => {
     const d = ctx.view.settings.drivers.find((x) => x.code === code);

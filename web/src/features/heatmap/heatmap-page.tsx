@@ -12,6 +12,9 @@ import { useSourceText } from '@/features/dashboard/source-note';
 import { useHeatmapReport } from '@/features/dashboard/use-analytics';
 import { titleKey } from '@/features/dashboard/use-dashboard';
 import { useCodeT } from '@/lib/i18n-helpers';
+import { useRegisterExport } from '@/features/export/export-store';
+import { useExportKit } from '@/features/export/kit';
+import { heatmapPage } from '@/features/export/pages/heatmap';
 import { useFilters } from '@/stores/filters';
 import { HeatTable } from './heat-table';
 
@@ -49,6 +52,15 @@ function HeatmapView({ ctx }: { ctx: DashboardContext }) {
   const headlineText = useHeadlineText(ctx.labels);
   const source = useSourceText(data?.sources, ctx.labels.version);
   const rowLabel = rows === 'BU' ? ctx.labels.bu : ctx.labels.entity;
+  const kit = useExportKit(ctx);
+  useRegisterExport(
+    data
+      ? {
+          page: 'HEATMAP',
+          build: () => heatmapPage(data, kit, titleKey(`heatmap-${rows}`, ctx.request), source),
+        }
+      : null,
+  );
 
   const open = (row: string, column: string) => {
     const r = ctx.request;

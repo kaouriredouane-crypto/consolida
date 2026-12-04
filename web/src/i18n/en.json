@@ -1686,6 +1686,7 @@
       "PASSWORD_CHANGE": "Password change",
       "PASSWORD_RESET": "Password reset",
       "DENIED": "Action denied",
+      "EXPORT": "Export",
       "ENTITY_CREATE": "Entity created",
       "ENTITY_UPDATE": "Entity updated",
       "BU_CREATE": "BU created",
@@ -2919,5 +2920,47 @@
       "notFound": "This view no longer exists.",
       "tooMany": "The file already holds 200 views: delete some before creating more."
     }
+  },
+  "export": {
+    "button": "Export",
+    "title": "Export this page",
+    "xlsx": "Excel (.xlsx)",
+    "xlsxHint": "One sheet per view, values and formats",
+    "mask": "Replace people's names with codes",
+    "saved": "Export saved: {{file}}",
+    "amount": "Amount (MAD)",
+    "indicator": "Indicator",
+    "line": "Line",
+    "driver": "Driver",
+    "low": "Low range",
+    "high": "High range",
+    "busComplete": "Complete BUs",
+    "busTotal": "Total BUs",
+    "check": "Check",
+    "status": "Status",
+    "count": "Count",
+    "batch": "Batch",
+    "file": "File",
+    "importedAt": "Imported on",
+    "importedBy": "Imported by",
+    "anomaly": "Anomaly",
+    "sheets": {
+      "indicators": "Key indicators",
+      "bridgeByLine": "Bridge by line",
+      "bridgeByEntity": "Bridge by entity",
+      "reciprocity": "Intragroup reciprocity",
+      "imports": "Import anomalies"
+    },
+    "cover": {
+      "sheet": "Information",
+      "author": "Exported by",
+      "date": "Export date",
+      "currency": "Currency",
+      "masked": "People's names replaced with codes",
+      "yes": "Yes",
+      "no": "No",
+      "contents": "Contents"
+    },
+    "controlsSource": "Source: Consolida, checks of the data, import batches and version workflow"
   }
 }

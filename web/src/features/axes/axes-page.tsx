@@ -20,6 +20,9 @@ import { formatBps } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useIsMobile } from '@/lib/use-media';
 import { useFilters } from '@/stores/filters';
+import { useRegisterExport } from '@/features/export/export-store';
+import { useExportKit } from '@/features/export/kit';
+import { axesPage } from '@/features/export/pages/axes';
 import { AxisTable } from './axis-table';
 
 function AxesView({ ctx }: { ctx: DashboardContext }) {
@@ -33,6 +36,12 @@ function AxesView({ ctx }: { ctx: DashboardContext }) {
   const headlineText = useHeadlineText(ctx.labels);
   const source = useSourceText(data?.sources, ctx.labels.version);
   const labelOf = (r: AxisRow) => r.label || t('axes.unassigned');
+  const kit = useExportKit(ctx);
+  useRegisterExport(
+    data
+      ? { page: 'AXES', build: () => axesPage(data, kit, titleKey(`axes-${data.axis}`, ctx.request), source) }
+      : null,
+  );
 
   const open = (r: AxisRow) => {
     const q = ctx.request;

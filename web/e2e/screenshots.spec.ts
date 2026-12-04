@@ -12,6 +12,7 @@ const desktopScreens = [
   { name: '1-synthese', path: '/' },
   { name: '1-synthese-remontee', path: '/', kpiDrill: true },
   { name: '3-compte-de-resultat', path: '/pnl', drill: true },
+  { name: '3-compte-de-resultat-export', path: '/pnl', exportMenu: true },
   { name: '4-budget-pedagogique', path: '/pedagogy' },
   { name: '4-budget-pedagogique-nominatif', path: '/pedagogy', nominal: true },
   { name: '4-budget-pedagogique-passerelle', path: '/pedagogy', gateway: true },
@@ -68,6 +69,10 @@ for (const theme of ['light', 'dark'] as const) {
           await page.getByTestId('pedagogy-view').getByRole('radio').nth(2).click();
           await expect(page.getByTestId('gateway-preview')).toBeVisible();
         }
+        if (screen.exportMenu) {
+          await page.getByTestId('export-menu').click();
+          await expect(page.getByTestId('export-xlsx')).toBeVisible();
+        }
         if (screen.kpiDrill) {
           await page.getByTestId('kpi-grid').getByTestId('kpi-details').first().click();
           await page.getByTestId('drill-child').first().click();
@@ -76,7 +81,7 @@ for (const theme of ['light', 'dark'] as const) {
         await settle(page);
         await page.screenshot({
           path: `${DIR}/${screen.name}-${info.project.name}-${theme}.png`,
-          fullPage: !screen.drill && !screen.kpiDrill,
+          fullPage: !screen.drill && !screen.kpiDrill && !screen.exportMenu,
         });
       });
     }

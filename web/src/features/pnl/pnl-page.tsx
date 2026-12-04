@@ -6,6 +6,10 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
+import { ExportMenu } from '@/features/export/export-menu';
+import { useRegisterExport } from '@/features/export/export-store';
+import { useExportKit } from '@/features/export/kit';
+import { pnlPage } from '@/features/export/pages/pnl';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useWarningText } from '@/features/consolidation/coverage-panel';
 import { DashboardGate, type DashboardContext } from '@/features/dashboard/dashboard-gate';
@@ -74,6 +78,10 @@ function PnlView({ ctx }: { ctx: DashboardContext }) {
   const warningText = useWarningText();
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(DEFAULT_OPEN));
   const [target, setTarget] = useState<DrillTarget | null>(null);
+  const kit = useExportKit(ctx);
+  useRegisterExport(
+    data ? { page: 'PNL', build: () => pnlPage(data, kit, titleKey('pnl', request), source) } : null,
+  );
 
   const priorCode = data?.prior ?? null;
   const hasLanding = data?.hasLanding ?? false;
@@ -107,6 +115,7 @@ function PnlView({ ctx }: { ctx: DashboardContext }) {
           scope: texts.perimeter,
           mode: modeLabel.toLowerCase(),
         })}
+        actions={<ExportMenu />}
       />
       {statement.isError ? (
         <ErrorState onRetry={() => void statement.refetch()} />

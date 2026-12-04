@@ -8,12 +8,16 @@ interface PopoverProps {
   children: ReactNode;
   label: string;
   className?: string;
+  /** Controlled state (e.g. to close the panel after an action). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /** Floating panel under a filter chip (DESIGN §2.5: radius 14, floating shadow). */
-export function Popover({ trigger, children, label, className }: PopoverProps) {
+export function Popover({ trigger, children, label, className, open, onOpenChange }: PopoverProps) {
+  const state = open === undefined ? {} : { open, onOpenChange };
   return (
-    <RadixPopover.Root>
+    <RadixPopover.Root {...state}>
       <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>
       <RadixPopover.Portal>
         <RadixPopover.Content

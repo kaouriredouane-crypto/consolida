@@ -25,6 +25,8 @@ mod consolidation_tests;
 #[cfg(test)]
 mod dashboard_tests;
 #[cfg(test)]
+mod export_tests;
+#[cfg(test)]
 mod pedagogy_bridge_tests;
 #[cfg(test)]
 mod pedagogy_edit_tests;

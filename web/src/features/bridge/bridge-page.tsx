@@ -17,6 +17,9 @@ import { useBridgeReport } from '@/features/dashboard/use-analytics';
 import { titleKey } from '@/features/dashboard/use-dashboard';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useIsMobile } from '@/lib/use-media';
+import { useRegisterExport } from '@/features/export/export-store';
+import { useExportKit } from '@/features/export/kit';
+import { bridgePage } from '@/features/export/pages/bridge';
 import { useFilters } from '@/stores/filters';
 import { StepTable } from './step-table';
 import { VpmTable } from './vpm-table';
@@ -52,6 +55,15 @@ function BridgeView({ ctx }: { ctx: DashboardContext }) {
   const source = useSourceText(data?.sources, ctx.labels.version);
   const shown: View = view === 'effect' && data && data.byEffect.length === 0 ? 'line' : view;
   const labelOf = useStepLabel(data, ctx, shown);
+  const kit = useExportKit(ctx);
+  useRegisterExport(
+    data
+      ? {
+          page: 'BRIDGE',
+          build: () => bridgePage(data, kit, titleKey(`bridge-${target}`, ctx.request), source),
+        }
+      : null,
+  );
   const steps: BridgeStep[] = !data
     ? []
     : shown === 'line'
