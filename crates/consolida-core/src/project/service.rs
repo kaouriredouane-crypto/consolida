@@ -863,6 +863,7 @@ mod dashboard_ops;
 mod import_ops;
 mod settings_ops;
 mod table_ops;
+mod views_ops;
 mod workflow_ops;
 
 pub use controls_ops::{ControlCheck, ControlsReport, ImportAnomaly};
@@ -872,3 +873,4 @@ pub use import_ops::{
 };
 pub use settings_ops::{ImportReport, SettingsView};
 pub use table_ops::TableResult;
+pub use views_ops::{SaveViewRequest, SavedView};

@@ -10,11 +10,14 @@ mod axes;
 mod bridge;
 mod controls;
 mod heatmap;
+mod kpis;
+mod lines;
 mod message;
 mod sources;
 mod statement;
 mod summary;
 mod trends;
+mod views;
 
 #[cfg(test)]
 mod analytics_tests;
@@ -29,6 +32,8 @@ pub use controls::{data_controls, ControlStatus, DataControls};
 pub use heatmap::{
     heatmap_report, HeatRow, HeatStatus, HeatmapCell, HeatmapReport, HeatmapRequest, HeatmapRows,
 };
+pub use kpis::{kpi_report, KpiReport, KpiSection, KpiValue, SectorKpiUnit, ALL_SECTORS};
+pub use lines::{line_report, LineAxis, LineFigures, LineMonth, LineReport, LineReportRequest, LineRow};
 pub use message::{Headline, HeadlineParam};
 pub use sources::SourceInfo;
 pub use statement::{pnl_statement, PnlStatement, StatementFigures, StatementKind, StatementRow};
@@ -37,6 +42,11 @@ pub use summary::{
 };
 pub use trends::{
     trend_report, LandingFigure, TrendLanding, TrendMonth, TrendReport, TrendRequest, TrendSeries,
+};
+
+pub use views::{
+    validate_spec, view_report, ViewColumn, ViewColumns, ViewMeasure, ViewRequest, ViewResult, ViewRow,
+    ViewSpec, ViewVisual, MAX_VIEW_ROWS,
 };
 
 use super::types::{ConsolidationMode, ConsolidationRequest, Dim, Perimeter};

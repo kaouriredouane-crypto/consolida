@@ -5,8 +5,10 @@
 use std::time::Instant;
 
 use consolida_core::consolidation::dashboard::{
-    axis_report, bridge_report, data_controls, heatmap_report, pnl_statement, summary_report, trend_report,
-    AxisRequest, BridgeRequest, BridgeTarget, DashboardRequest, HeatmapRequest, HeatmapRows, TrendRequest,
+    axis_report, bridge_report, data_controls, heatmap_report, kpi_report, line_report, pnl_statement,
+    summary_report, trend_report, view_report, AxisRequest, BridgeRequest, BridgeTarget, DashboardRequest,
+    HeatmapRequest, HeatmapRows, LineReportRequest, TrendRequest, ViewColumns, ViewMeasure, ViewRequest,
+    ViewSpec, ViewVisual,
 };
 use consolida_core::consolidation::{
     consolidate, ConsolidationMode, ConsolidationRequest, Dataset, Dim, Perimeter, Prepared,
@@ -254,5 +256,38 @@ fn each_dashboard_page_is_computed_in_less_than_two_seconds() {
     });
     timed("contrôles", &|| {
         data_controls(&data, &filters, &Scope::all()).is_ok()
+    });
+
+    // v0.5.2 pages: indicators, reporting by line, view builder.
+    timed("KPI", &|| {
+        kpi_report(&data, &filters, &Scope::all()).is_ok_and(|k| !k.sections.is_empty())
+    });
+    timed("reporting par poste", &|| {
+        line_report(
+            &data,
+            &LineReportRequest {
+                filters: filters.clone(),
+                line: "F:EXTERNAL".into(),
+            },
+            &Scope::all(),
+        )
+        .is_ok()
+    });
+    timed("constructeur de vues", &|| {
+        view_report(
+            &data,
+            &ViewRequest {
+                filters: filters.clone(),
+                spec: ViewSpec {
+                    rows: vec![Dim::Bu, Dim::Family],
+                    columns: ViewColumns::Periods,
+                    measures: vec![ViewMeasure::Variance],
+                    families: vec![],
+                    visual: ViewVisual::Heatmap,
+                },
+            },
+            &Scope::all(),
+        )
+        .is_ok_and(|v| !v.rows.is_empty())
     });
 }

@@ -29,6 +29,9 @@ const desktopScreens = [
   { name: '17-tendances', path: '/trends' },
   { name: '18-axes', path: '/axes' },
   { name: '19-controles', path: '/controls' },
+  { name: '20-kpi-sectoriels', path: '/kpi' },
+  { name: '21-reporting-par-poste', path: '/lines?l=F:EXTERNAL' },
+  { name: '22-constructeur-de-vues', path: '/views' },
 ];
 
 for (const theme of ['light', 'dark'] as const) {
@@ -163,6 +166,9 @@ for (const theme of ['light', 'dark'] as const) {
       { name: '17-mobile-tendances', path: '/trends' },
       { name: '18-mobile-axes', path: '/axes' },
       { name: '19-mobile-controles', path: '/controls' },
+      { name: '20-mobile-kpi-sectoriels', path: '/kpi' },
+      { name: '21-mobile-reporting-par-poste', path: '/lines?l=F:EXTERNAL' },
+      { name: '22-mobile-constructeur-de-vues', path: '/views' },
     ]) {
       test(screen.name, async ({ page, isMobile }, info) => {
         test.skip(!isMobile, 'mobile screen');

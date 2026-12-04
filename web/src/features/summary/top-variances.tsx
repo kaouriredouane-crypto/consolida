@@ -66,7 +66,7 @@ export function TopVariances({
                 className="group cursor-pointer border-b border-border last:border-0 hover:bg-surface-2"
                 onClick={() => onOpen(item)}
               >
-                <th scope="row" className="py-2.5 pe-3 text-start font-normal">
+                <th scope="row" className="w-full max-w-0 py-2.5 pe-3 text-start font-normal">
                   <button
                     type="button"
                     className="line-clamp-2 block w-full text-start text-text focus-visible:outline-2 focus-visible:outline-accent"

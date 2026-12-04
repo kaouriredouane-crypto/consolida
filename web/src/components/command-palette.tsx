@@ -1,12 +1,24 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { useNavigate } from '@tanstack/react-router';
 import { Command } from 'cmdk';
-import { ArrowRightLeft, Building2, FileSpreadsheet, Hash, Languages, Rows3, SunMoon } from 'lucide-react';
+import {
+  ArrowRightLeft,
+  Building2,
+  FileSpreadsheet,
+  GitCompareArrows,
+  Hash,
+  Languages,
+  ListTree,
+  Rows3,
+  SunMoon,
+  Table2,
+} from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { create } from 'zustand';
 import { NAV } from '@/app/nav';
-import { useDemo } from '@/demo/use-demo';
-import { useProjectStatus } from '@/project/use-project';
+import { useSavedViews } from '@/features/dashboard/use-analytics';
+import { useSettings } from '@/features/settings/use-settings';
+import { useProjectStatus, useStructure } from '@/project/use-project';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { usePreferences } from '@/stores/preferences';
@@ -44,10 +56,9 @@ const groupClass =
 
 /** Command palette, Ctrl+K / Cmd+K everywhere (EX-U01). */
 export function CommandPalette() {
-  const { t, tc } = useCodeT();
+  const { t } = useCodeT();
   const { open, setOpen } = usePalette();
   const navigate = useNavigate();
-  const demo = useDemo();
   const prefs = usePreferences();
   const filters = useFilters();
   const grants = useProjectStatus().data?.session?.grants ?? [];
@@ -135,49 +146,99 @@ export function CommandPalette() {
                   {t('palette.startImport')}
                 </Item>
               </Command.Group>
-              {demo.data ? (
-                <>
-                  <Command.Group heading={t('palette.entities')} className={groupClass}>
-                    {demo.data.structure.entities.flatMap((e) => [
-                      <Item
-                        key={e.code}
-                        icon={<Building2 />}
-                        hint={e.code}
-                        onSelect={() => run(() => void navigate({ to: '/structure' }))}
-                      >
-                        {e.name}
-                      </Item>,
-                      ...e.bus.map((b) => (
-                        <Item
-                          key={b.code}
-                          icon={<Hash />}
-                          hint={e.shortName}
-                          onSelect={() => run(() => void navigate({ to: '/structure' }))}
-                        >
-                          {b.name}
-                        </Item>
-                      )),
-                    ])}
-                  </Command.Group>
-                  <Command.Group heading={t('palette.accounts')} className={groupClass}>
-                    {demo.data.pnl.drills.map((d) => (
-                      <Item
-                        key={d.accountCode}
-                        icon={<Hash />}
-                        hint={d.accountCode}
-                        onSelect={() => run(() => void navigate({ to: '/pnl' }))}
-                      >
-                        {tc(`accounts.${d.accountCode}`)}
-                      </Item>
-                    ))}
-                  </Command.Group>
-                </>
-              ) : null}
+              {open ? <ProjectItems run={run} canView={allowed('VIEW_DASHBOARDS')} /> : null}
             </Command.List>
             <p className="border-t border-border px-4 py-2 text-caption text-text-3">{t('palette.hint')}</p>
           </Command>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+/**
+ * Entities, BUs, accounts, versions and saved views of the open project
+ * (loaded only while the palette is open).
+ */
+function ProjectItems({ run, canView }: { run: (action: () => void) => void; canView: boolean }) {
+  const { t, i18n } = useCodeT();
+  const navigate = useNavigate();
+  const structure = useStructure().data;
+  const settings = useSettings().data?.settings;
+  const views = useSavedViews().data ?? [];
+  const filters = useFilters();
+  const en = i18n.language === 'en';
+  if (!structure || !settings) return null;
+  const focus = (entity: string, to: '/' | '/pnl') =>
+    run(() => {
+      filters.setDashboard({ perimeter: `E:${entity}` });
+      void navigate({ to });
+    });
+  const versions = settings.versions.filter((v) => v.code !== filters.dashboard.reference);
+  return (
+    <>
+      <Command.Group heading={t('palette.entities')} className={groupClass}>
+        {structure.entities.flatMap(({ entity: e, bus }) => [
+          <Item key={e.code} icon={<Building2 />} hint={e.code} onSelect={() => focus(e.code, '/')}>
+            {e.name}
+          </Item>,
+          ...bus.map((b) => (
+            <Item key={b.code} icon={<Hash />} hint={e.code} onSelect={() => focus(e.code, '/pnl')}>
+              {b.name}
+            </Item>
+          )),
+        ])}
+      </Command.Group>
+      {canView ? (
+        <Command.Group heading={t('palette.accounts')} className={groupClass}>
+          {settings.accounts.map((a) => (
+            <Item
+              key={a.code}
+              icon={<ListTree />}
+              hint={a.code}
+              onSelect={() =>
+                run(
+                  () =>
+                    void navigate({
+                      to: '/lines',
+                      search: ((s: Record<string, unknown>) => ({ ...s, l: `A:${a.code}` })) as never,
+                    }),
+                )
+              }
+            >
+              {en ? a.labelEn : a.labelFr}
+            </Item>
+          ))}
+        </Command.Group>
+      ) : null}
+      {canView && versions.length > 0 ? (
+        <Command.Group heading={t('palette.versions')} className={groupClass}>
+          {versions.map((v) => (
+            <Item
+              key={v.code}
+              icon={<GitCompareArrows />}
+              hint={v.code}
+              onSelect={() => run(() => filters.setDashboard({ compare: v.code }))}
+            >
+              {t('palette.compareTo', { version: v.label })}
+            </Item>
+          ))}
+        </Command.Group>
+      ) : null}
+      {canView && views.length > 0 ? (
+        <Command.Group heading={t('palette.views')} className={groupClass}>
+          {views.map((v) => (
+            <Item
+              key={v.id}
+              icon={<Table2 />}
+              hint={v.authorName}
+              onSelect={() => run(() => void navigate({ to: '/views', search: { v: v.id } as never }))}
+            >
+              {v.name}
+            </Item>
+          ))}
+        </Command.Group>
+      ) : null}
+    </>
   );
 }

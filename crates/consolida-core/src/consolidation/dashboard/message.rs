@@ -50,6 +50,11 @@ pub enum HeadlineParam {
         name: String,
         value: String,
     },
+    /// An indicator of the KPI catalog (EX-D07).
+    Kpi {
+        name: String,
+        code: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -120,6 +125,22 @@ impl Headline {
         self.params.push(HeadlineParam::Text {
             name: name.to_owned(),
             value: value.to_owned(),
+        });
+        self
+    }
+
+    pub(crate) fn account(mut self, name: &str, code: &str) -> Self {
+        self.params.push(HeadlineParam::Account {
+            name: name.to_owned(),
+            code: code.to_owned(),
+        });
+        self
+    }
+
+    pub(crate) fn kpi(mut self, name: &str, code: &str) -> Self {
+        self.params.push(HeadlineParam::Kpi {
+            name: name.to_owned(),
+            code: code.to_owned(),
         });
         self
     }

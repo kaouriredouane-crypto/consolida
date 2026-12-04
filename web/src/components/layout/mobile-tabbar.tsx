@@ -1,11 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import {
-  ChartColumn,
-  ChartNoAxesColumnIncreasing,
-  Ellipsis,
-  GraduationCap,
-  LayoutDashboard,
-} from 'lucide-react';
+import { ChartColumn, ChartNoAxesColumnIncreasing, Ellipsis, LayoutDashboard, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePalette } from '../command-palette';
 
@@ -32,9 +26,9 @@ export function MobileTabbar() {
         <ChartNoAxesColumnIncreasing className="size-5" aria-hidden="true" />
         {t('nav.mobile.variances')}
       </Link>
-      <Link to="/pedagogy" className={tab} activeProps={active}>
-        <GraduationCap className="size-5" aria-hidden="true" />
-        {t('nav.mobile.pedagogy')}
+      <Link to="/kpi" className={tab} activeProps={active} data-testid="tab-kpi">
+        <Target className="size-5" aria-hidden="true" />
+        {t('nav.mobile.kpi')}
       </Link>
       <button type="button" className={tab} onClick={() => openPalette(true)}>
         <Ellipsis className="size-5" aria-hidden="true" />

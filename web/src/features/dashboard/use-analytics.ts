@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AxisReport } from '@/backend/generated/AxisReport';
 import type { BridgeReport } from '@/backend/generated/BridgeReport';
 import type { BridgeTarget } from '@/backend/generated/BridgeTarget';
@@ -6,7 +6,13 @@ import type { ControlsReport } from '@/backend/generated/ControlsReport';
 import type { DashboardRequest } from '@/backend/generated/DashboardRequest';
 import type { HeatmapReport } from '@/backend/generated/HeatmapReport';
 import type { HeatmapRows } from '@/backend/generated/HeatmapRows';
+import type { KpiReport } from '@/backend/generated/KpiReport';
+import type { LineReport } from '@/backend/generated/LineReport';
+import type { SavedView } from '@/backend/generated/SavedView';
+import type { SaveViewRequest } from '@/backend/generated/SaveViewRequest';
 import type { TrendReport } from '@/backend/generated/TrendReport';
+import type { ViewResult } from '@/backend/generated/ViewResult';
+import type { ViewSpec } from '@/backend/generated/ViewSpec';
 import { rpc } from '@/project/use-project';
 
 const options = { placeholderData: keepPreviousData } as const;
@@ -62,5 +68,64 @@ export function useControlsReport(filters: DashboardRequest | null) {
     queryFn: () => rpc<ControlsReport>({ cmd: 'controlsReport', args: filters as DashboardRequest }),
     enabled: filters !== null,
     ...options,
+  });
+}
+
+/** D07 — sector indicators. */
+export function useKpiReport(filters: DashboardRequest | null) {
+  return useQuery({
+    queryKey: ['kpi-report', filters],
+    queryFn: () => rpc<KpiReport>({ cmd: 'kpiReport', args: filters as DashboardRequest }),
+    enabled: filters !== null,
+    ...options,
+  });
+}
+
+/** D12 — reporting on one account (`A:…`) or family (`F:…`). */
+export function useLineReport(filters: DashboardRequest | null, line: string | null) {
+  return useQuery({
+    queryKey: ['line-report', filters, line],
+    queryFn: () =>
+      rpc<LineReport>({
+        cmd: 'lineReport',
+        args: { filters: filters as DashboardRequest, line: line ?? '' },
+      }),
+    enabled: filters !== null && line !== null,
+    ...options,
+  });
+}
+
+/** D11 — values of a view of the view builder. */
+export function useViewReport(filters: DashboardRequest | null, spec: ViewSpec | null) {
+  return useQuery({
+    queryKey: ['view-report', filters, spec],
+    queryFn: () =>
+      rpc<ViewResult>({
+        cmd: 'viewReport',
+        args: { filters: filters as DashboardRequest, spec: spec as ViewSpec },
+      }),
+    enabled: filters !== null && spec !== null,
+    ...options,
+  });
+}
+
+/** Saved views of the project file. */
+export function useSavedViews() {
+  return useQuery({ queryKey: ['saved-views'], queryFn: () => rpc<SavedView[]>({ cmd: 'listViews' }) });
+}
+
+export function useSaveView() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (req: SaveViewRequest) => rpc<SavedView>({ cmd: 'saveView', args: req }),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ['saved-views'] }),
+  });
+}
+
+export function useDeleteView() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => rpc<null>({ cmd: 'deleteView', args: id }),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ['saved-views'] }),
   });
 }

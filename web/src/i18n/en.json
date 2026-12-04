@@ -31,7 +31,8 @@
       "pnl": "P&L",
       "variances": "Variances",
       "pedagogy": "Teaching",
-      "more": "More"
+      "more": "More",
+      "kpi": "KPIs"
     },
     "users": "Users",
     "audit": "Audit log",
@@ -44,7 +45,9 @@
     "heatmap": "Heat map",
     "trends": "Trends",
     "axes": "Transverse axes",
-    "controls": "Controls and quality"
+    "controls": "Controls and quality",
+    "lines": "Line reporting",
+    "views": "View builder"
   },
   "topbar": {
     "theme": "Theme",
@@ -809,7 +812,11 @@
     "toggleMode": "Toggle aggregation / consolidation",
     "toggleDensity": "Toggle compact density",
     "startImport": "Start an import",
-    "hint": "Ctrl K to open · Enter to select · Esc to close"
+    "hint": "Ctrl K to open · Enter to select · Esc to close",
+    "versions": "Compared version",
+    "compareTo": "Compare with {{version}}",
+    "lines": "Line reporting",
+    "views": "Saved views"
   },
   "styleguide": {
     "title": "Design system",
@@ -1849,7 +1856,9 @@
       "titleEmpty": "The title is empty.",
       "titleLength": "90 characters at most.",
       "titleKey": "Unknown page for this title.",
-      "trendMonths": "The trend window is 12 or 24 months."
+      "trendMonths": "The trend window is 12 or 24 months.",
+      "line": "This account or family does not exist.",
+      "view": "The view is not valid ({{detail}})."
     },
     "source": {
       "prefix": "Source: Consolida, ",
@@ -1914,6 +1923,22 @@
         "allGood": "Every control passes: the figures can be released",
         "warnings": "{{count}} controls to check before release",
         "alerts": "{{count}} controls to handle, {{alerts}} of them alerts, before release"
+      }
+    },
+    "kpis": {
+      "headline": {
+        "watch": "{{better}} of {{total}} indicators beat {{reference}}; to watch: “{{kpi}}”",
+        "allBetter": "All {{total}} indicators beat {{reference}}",
+        "none": "No indicator can be compared over the period"
+      }
+    },
+    "lines": {
+      "headline": {
+        "more": "“{{line}}” is {{variance}} ({{pct}}) above {{reference}}",
+        "less": "“{{line}}” is {{variance}} ({{pct}}) below {{reference}}",
+        "inLine": "“{{line}}” is in line with {{reference}}",
+        "moreEntity": "“{{line}}” is {{variance}} ({{pct}}) above {{reference}}, mainly at {{entity}}",
+        "lessEntity": "“{{line}}” is {{variance}} ({{pct}}) below {{reference}}, mainly at {{entity}}"
       }
     }
   },
@@ -2066,5 +2091,209 @@
     "auditUnavailable": "Your role cannot read the audit log.",
     "auditIntact": "Chain intact: {{count}} entries checked.",
     "auditBroken": "Chain broken at entry {{seq}}: contact the group administrator."
+  },
+  "sectorKpis": {
+    "title": "Sector indicators",
+    "measure": "Ratios computed by the engine",
+    "sections": {
+      "ALL": "All sectors"
+    },
+    "entities_one": "{{count}} entity",
+    "entities_other": "{{count}} entities",
+    "unavailableTitle": "Indicators not available",
+    "unavailable": "{{kpi}}: import {{drivers}} first",
+    "targetsSoon": "Targets per indicator and the KPI editor come in v0.8.0.",
+    "fiche": "Indicator card",
+    "formula": "Formula",
+    "reading": "How to read it",
+    "source": "Source",
+    "inputs": "Data read",
+    "betterUp": "An increase is favourable.",
+    "betterDown": "A decrease is favourable.",
+    "perUnit": "per {{unit}}",
+    "noneTitle": "No indicator can be computed",
+    "noneBody": "The perimeter has neither income nor drivers over the period.",
+    "inputLine": "Line {{line}}",
+    "inputDriver": "Driver {{driver}}",
+    "trend": "Monthly trend"
+  },
+  "kpiLibrary": {
+    "GROSS_MARGIN": {
+      "label": "Gross margin rate",
+      "formula": "Gross margin ÷ revenue",
+      "reading": "Share of revenue left after purchases consumed.",
+      "source": "Moroccan chart of accounts (CGNC), management balances"
+    },
+    "EBITDA_MARGIN": {
+      "label": "EBITDA margin",
+      "formula": "EBITDA ÷ revenue",
+      "reading": "Operating profitability before depreciation, finance costs and taxes.",
+      "source": "Financial analysis practice (management balances)"
+    },
+    "OPERATING_MARGIN": {
+      "label": "Operating margin",
+      "formula": "Operating result ÷ revenue",
+      "reading": "Profitability of the business after depreciation.",
+      "source": "Moroccan chart of accounts (CGNC), management balances"
+    },
+    "PAYROLL_RATIO": {
+      "label": "Payroll ratio",
+      "formula": "Personnel costs ÷ revenue",
+      "reading": "Share of revenue absorbed by salaries and social charges; a decrease is favourable.",
+      "source": "Management control practice"
+    },
+    "EXTERNAL_RATIO": {
+      "label": "External costs ratio",
+      "formula": "External costs ÷ revenue",
+      "reading": "Share of revenue spent on purchased services and subcontracting.",
+      "source": "Management control practice"
+    },
+    "COST_COVERAGE": {
+      "label": "Cost coverage",
+      "formula": "Income ÷ charges",
+      "reading": "Above 100%, income covers all charges.",
+      "source": "Management control practice"
+    },
+    "REVENUE_PER_STUDENT": {
+      "label": "Revenue per student",
+      "formula": "Revenue ÷ student headcount",
+      "reading": "Average revenue per enrolled student.",
+      "source": "Usual private higher-education indicators"
+    },
+    "COST_PER_STUDENT": {
+      "label": "Full cost per student",
+      "formula": "Charges ÷ student headcount",
+      "reading": "Average cost of a student, all charges included; a decrease is favourable.",
+      "source": "Usual private higher-education indicators"
+    },
+    "PAYROLL_PER_STUDENT": {
+      "label": "Payroll per student",
+      "formula": "Personnel costs ÷ student headcount",
+      "reading": "Personnel cost for each student.",
+      "source": "Usual private higher-education indicators"
+    },
+    "PAYROLL_PER_HOUR": {
+      "label": "Personnel cost per teaching hour",
+      "formula": "Personnel costs ÷ teaching hours",
+      "reading": "Average cost of a teaching hour, supervision included.",
+      "source": "Teaching budget (engine hours)"
+    },
+    "HOURS_PER_STUDENT": {
+      "label": "Teaching hours per student",
+      "formula": "Teaching hours ÷ student headcount",
+      "reading": "Teaching volume each student receives on average.",
+      "source": "Teaching budget (engine hours)"
+    },
+    "OCCUPANCY": {
+      "label": "Bed occupancy rate",
+      "formula": "Patient days ÷ (beds × calendar days)",
+      "reading": "Share of bed capacity actually used.",
+      "source": "Usual hospital indicators (Ministry of Health)"
+    },
+    "AVERAGE_STAY": {
+      "label": "Average length of stay",
+      "formula": "Patient days ÷ admissions",
+      "reading": "Average days per admitted patient; a decrease is favourable.",
+      "source": "Usual hospital indicators (Ministry of Health)"
+    },
+    "REVENUE_PER_DAY": {
+      "label": "Revenue per patient day",
+      "formula": "Revenue ÷ patient days",
+      "reading": "Average revenue of a patient day.",
+      "source": "Usual hospital indicators"
+    },
+    "COST_PER_DAY": {
+      "label": "Cost per patient day",
+      "formula": "Charges ÷ patient days",
+      "reading": "Average full cost of a patient day; a decrease is favourable.",
+      "source": "Usual hospital indicators"
+    }
+  },
+  "lines": {
+    "title": "Line reporting",
+    "measure": "One account or family, in full detail",
+    "line": "Line analysed",
+    "families": "Families",
+    "accounts": "Accounts",
+    "charge": "Charge: amounts read as magnitudes, an increase is unfavourable.",
+    "monthsTitle": "{{line}} by month",
+    "monthsSubtitle": "Compared version and reference, full year",
+    "byAccount": "By account",
+    "byEntity": "By entity",
+    "byBu": "By BU",
+    "byAxis": "By {{axis}}",
+    "unassigned": "No value",
+    "emptyTitle": "No amount on this line",
+    "emptyBody": "Pick another line, or widen the period or perimeter.",
+    "openLine": "Open the reporting of {{line}}"
+  },
+  "views": {
+    "title": "View builder",
+    "measure": "Rows, columns and visual of your choice",
+    "rows": "Rows",
+    "rows2": "Then by",
+    "none": "None",
+    "columns": "Columns",
+    "measures": "Measures",
+    "columnsKinds": {
+      "MEASURES": "Measures",
+      "PERIODS": "Months"
+    },
+    "measureKinds": {
+      "REFERENCE": "Reference",
+      "COMPARE": "Compared",
+      "VARIANCE": "Variance",
+      "VARIANCE_PCT": "Variance %"
+    },
+    "dims": {
+      "FAMILY": "Family",
+      "ACCOUNT": "Account",
+      "ENTITY": "Entity",
+      "BU": "BU",
+      "AXIS": "Axis {{axis}}"
+    },
+    "families": "Families kept",
+    "allFamilies": "All families",
+    "visual": "Visual",
+    "visuals": {
+      "TABLE": "Table",
+      "BARS": "Bars",
+      "LINES": "Lines",
+      "WATERFALL": "Waterfall",
+      "HEATMAP": "Heat map"
+    },
+    "waterfallHint": "The waterfall needs a single row dimension and measures as columns.",
+    "truncated": "Only the first 2,000 rows are shown: narrow the view.",
+    "empty": "No data for this view.",
+    "saved": "Saved views",
+    "savedNone": "No saved view yet.",
+    "save": "Save view",
+    "saveAs": "Save as…",
+    "update": "Update",
+    "rename": "Rename",
+    "delete": "Delete",
+    "open": "Open",
+    "name": "View name",
+    "namePlaceholder": "E.g.: External costs by BU",
+    "byAuthor": "by {{name}}, on {{date}}",
+    "savedToast": "View “{{name}}” saved",
+    "deletedToast": "View “{{name}}” deleted",
+    "confirmDelete": "Delete the view “{{name}}”? This action is logged.",
+    "readOnly": "Your role can read views, not save them.",
+    "notOwner": "Only the author or the group administrator can change this view.",
+    "current": "Current view",
+    "waterfallNeeds": "The waterfall needs the Reference, Compared and Variance measures.",
+    "waterfallTooMany": "More than {{count}} rows: the waterfall would be unreadable; narrow the view or pick another visual.",
+    "heatmapNeeds": "The heat map needs the variance % with two row dimensions, or the variance % by month.",
+    "chartAmounts": "Pick at least one amount measure for this visual.",
+    "chartRows": "The chart shows the first {{count}} rows; the table gives them all.",
+    "errors": {
+      "nameEmpty": "Give the view a name.",
+      "nameLength": "The name has at most 60 characters.",
+      "nameChars": "The name holds characters that are not allowed.",
+      "filters": "The view's filters are not valid.",
+      "notFound": "This view no longer exists.",
+      "tooMany": "The file already holds 200 views: delete some before creating more."
+    }
   }
 }

@@ -51,6 +51,9 @@ export function useHeadlineText(labels: Labels) {
           case 'TEXT':
             values[p.name] = p.value || tc('axes.unassigned');
             break;
+          case 'KPI':
+            values[p.name] = tc(`kpiLibrary.${p.code}.label`);
+            break;
         }
       }
       return tc(h.key, values);
