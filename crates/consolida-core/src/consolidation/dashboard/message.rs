@@ -35,6 +35,21 @@ pub enum HeadlineParam {
         name: String,
         code: String,
     },
+    Bu {
+        name: String,
+        code: String,
+    },
+    /// A whole number (count of lines, of cells…).
+    Count {
+        name: String,
+        #[cfg_attr(feature = "ts", ts(type = "number"))]
+        value: i64,
+    },
+    /// A label entered by the user (value of a transverse axis…), shown as is.
+    Text {
+        name: String,
+        value: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -81,6 +96,30 @@ impl Headline {
         self.params.push(HeadlineParam::Entity {
             name: name.to_owned(),
             code: code.to_owned(),
+        });
+        self
+    }
+
+    pub(crate) fn bu(mut self, name: &str, code: &str) -> Self {
+        self.params.push(HeadlineParam::Bu {
+            name: name.to_owned(),
+            code: code.to_owned(),
+        });
+        self
+    }
+
+    pub(crate) fn count(mut self, name: &str, value: i64) -> Self {
+        self.params.push(HeadlineParam::Count {
+            name: name.to_owned(),
+            value,
+        });
+        self
+    }
+
+    pub(crate) fn text(mut self, name: &str, value: &str) -> Self {
+        self.params.push(HeadlineParam::Text {
+            name: name.to_owned(),
+            value: value.to_owned(),
         });
         self
     }

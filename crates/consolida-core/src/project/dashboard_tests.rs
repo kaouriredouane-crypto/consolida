@@ -101,3 +101,71 @@ fn only_the_group_roles_edit_the_message_titles() {
     assert_eq!(s.set_title(key, None, T).unwrap(), None);
     assert!(s.list_titles(T).unwrap().is_empty());
 }
+
+#[test]
+fn the_analysis_pages_agree_with_the_engine_on_the_demo() {
+    use crate::consolidation::dashboard::{
+        AxisRequest, BridgeRequest, BridgeTarget, HeatmapRequest, HeatmapRows, TrendRequest,
+    };
+    let mut s = open_demo(T).unwrap();
+    let req = request(ConsolidationMode::Consolidated);
+    let totals = engine_total(&mut s, &req);
+    let bridge = s
+        .bridge_report(
+            BridgeRequest {
+                filters: req.clone(),
+                target: BridgeTarget::Compare,
+            },
+            T,
+        )
+        .unwrap();
+    assert_eq!(vec![bridge.start, bridge.end], totals);
+    assert!(!bridge.vpm.is_empty(), "tuition is linked to the headcount");
+    let heat = s
+        .heatmap_report(
+            HeatmapRequest {
+                filters: req.clone(),
+                rows: HeatmapRows::Entity,
+            },
+            T,
+        )
+        .unwrap();
+    assert_eq!(vec![heat.total.reference, heat.total.compare], totals);
+    let trends = s
+        .trend_report(
+            TrendRequest {
+                filters: req.clone(),
+                months: 24,
+            },
+            T,
+        )
+        .unwrap();
+    assert_eq!(trends.periods.len(), 24);
+    assert!(trends.last_actual.is_some());
+    let axes = s
+        .axis_report(
+            AxisRequest {
+                filters: req.clone(),
+                axis: None,
+            },
+            T,
+        )
+        .unwrap();
+    assert!(axes.axis.is_some() && !axes.rows.is_empty());
+    assert_eq!(axes.rows.iter().map(|r| r.compare.result).sum::<i64>(), totals[1]);
+
+    let controls = s.controls_report(req.clone(), T).unwrap();
+    assert_eq!(controls.checks.len(), 7);
+    assert!(controls.audit.as_ref().is_some_and(|a| a.intact));
+
+    // An entity controller sees the controls of their scope, not the log.
+    s.lock(T);
+    s.login("ctrl.ua", DEMO_PASSWORD, T).unwrap();
+    let mine = s.controls_report(req, T).unwrap();
+    assert!(mine.audit.is_none());
+    let audit = mine.checks.iter().find(|c| c.code == "AUDIT").unwrap();
+    assert_eq!(
+        audit.status,
+        crate::consolidation::dashboard::ControlStatus::Unavailable
+    );
+}

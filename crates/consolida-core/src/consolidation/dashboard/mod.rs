@@ -1,24 +1,42 @@
-//! Dashboards (PRD §8): the executive summary (EX-D01) and the income
-//! statement by intermediate balances (EX-D02), computed on top of the
+//! Dashboards (PRD §8): the executive summary (EX-D01), the income
+//! statement by intermediate balances (EX-D02), the variance cascade
+//! (EX-D03), the heat map (EX-D04), the trends (EX-D05), the transverse
+//! axes (EX-D06) and the data controls (EX-D09), computed on top of the
 //! consolidation engine so that every figure can be drilled down to its
 //! imported lines (EX-D10). The interface only formats what is returned
 //! here (CLAUDE.md C6), including the generated message titles (DESIGN §6).
 
+mod axes;
+mod bridge;
+mod controls;
+mod heatmap;
 mod message;
 mod sources;
 mod statement;
 mod summary;
+mod trends;
 
+#[cfg(test)]
+mod analytics_tests;
 #[cfg(test)]
 mod tests;
 
 use serde::{Deserialize, Serialize};
 
+pub use axes::{axis_report, AxisFigures, AxisReport, AxisRequest, AxisRow};
+pub use bridge::{bridge_report, BridgeReport, BridgeRequest, BridgeTarget, BridgeVpm};
+pub use controls::{data_controls, ControlStatus, DataControls};
+pub use heatmap::{
+    heatmap_report, HeatRow, HeatStatus, HeatmapCell, HeatmapReport, HeatmapRequest, HeatmapRows,
+};
 pub use message::{Headline, HeadlineParam};
 pub use sources::SourceInfo;
 pub use statement::{pnl_statement, PnlStatement, StatementFigures, StatementKind, StatementRow};
 pub use summary::{
     summary_report, BridgeStep, BridgeStepKind, IndicatorUnit, KpiCard, SummaryReport, TopVariance,
+};
+pub use trends::{
+    trend_report, LandingFigure, TrendLanding, TrendMonth, TrendReport, TrendRequest, TrendSeries,
 };
 
 use super::types::{ConsolidationMode, ConsolidationRequest, Dim, Perimeter};

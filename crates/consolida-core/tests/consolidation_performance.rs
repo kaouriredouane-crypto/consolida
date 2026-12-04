@@ -4,7 +4,10 @@
 
 use std::time::Instant;
 
-use consolida_core::consolidation::dashboard::{pnl_statement, summary_report, DashboardRequest};
+use consolida_core::consolidation::dashboard::{
+    axis_report, bridge_report, data_controls, heatmap_report, pnl_statement, summary_report, trend_report,
+    AxisRequest, BridgeRequest, BridgeTarget, DashboardRequest, HeatmapRequest, HeatmapRows, TrendRequest,
+};
 use consolida_core::consolidation::{
     consolidate, ConsolidationMode, ConsolidationRequest, Dataset, Dim, Perimeter, Prepared,
 };
@@ -184,4 +187,72 @@ fn each_dashboard_page_is_computed_in_less_than_two_seconds() {
     assert_eq!(summary.kpis.len(), 6);
     assert!(summary_time.as_millis() < 2_000, "{summary_time:?}");
     assert!(pnl_time.as_millis() < 2_000, "{pnl_time:?}");
+
+    // v0.5.1 pages: cascade, heat map, trends, axes, controls.
+    let timed = |name: &str, f: &dyn Fn() -> bool| {
+        let start = Instant::now();
+        assert!(f(), "{name}");
+        let t = start.elapsed();
+        println!("{name} : {t:?}");
+        assert!(t.as_millis() < 2_000, "{name} {t:?}");
+    };
+    let filters = req.clone();
+    timed("cascade", &|| {
+        bridge_report(
+            &data,
+            &BridgeRequest {
+                filters: filters.clone(),
+                target: BridgeTarget::Compare,
+            },
+            &Scope::all(),
+        )
+        .is_ok_and(|r| !r.by_line.is_empty())
+    });
+    timed("atterrissage", &|| {
+        bridge_report(
+            &data,
+            &BridgeRequest {
+                filters: filters.clone(),
+                target: BridgeTarget::Landing,
+            },
+            &Scope::all(),
+        )
+        .is_ok()
+    });
+    timed("carte de chaleur", &|| {
+        heatmap_report(
+            &data,
+            &HeatmapRequest {
+                filters: filters.clone(),
+                rows: HeatmapRows::Bu,
+            },
+            &Scope::all(),
+        )
+        .is_ok_and(|h| !h.rows.is_empty())
+    });
+    timed("tendances", &|| {
+        trend_report(
+            &data,
+            &TrendRequest {
+                filters: filters.clone(),
+                months: 24,
+            },
+            &Scope::all(),
+        )
+        .is_ok_and(|t| t.periods.len() == 24)
+    });
+    timed("axes", &|| {
+        axis_report(
+            &data,
+            &AxisRequest {
+                filters: filters.clone(),
+                axis: None,
+            },
+            &Scope::all(),
+        )
+        .is_ok()
+    });
+    timed("contrôles", &|| {
+        data_controls(&data, &filters, &Scope::all()).is_ok()
+    });
 }

@@ -25,7 +25,7 @@ fn format_month(n: i32) -> String {
     format!("{:04}-{:02}", n.div_euclid(12), n.rem_euclid(12) + 1)
 }
 
-fn dataset() -> Dataset {
+pub(super) fn dataset() -> Dataset {
     let mut accounts = chart();
     accounts.push(account("617", None, "CHARGE", "PERSONNEL"));
     accounts.push(account("6171", Some("617"), "CHARGE", "PERSONNEL"));
@@ -110,7 +110,7 @@ fn dataset() -> Dataset {
     }
 }
 
-fn request(mode: ConsolidationMode) -> DashboardRequest {
+pub(super) fn request(mode: ConsolidationMode) -> DashboardRequest {
     DashboardRequest {
         perimeter: Perimeter::Holding,
         from: "2026-09".into(),
