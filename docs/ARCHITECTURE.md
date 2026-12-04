@@ -212,7 +212,7 @@ Pipeline commun :
    - Vacations : heures × taux (taux retenu par filière et par nature en statistique ; taux propre à l'intervenant, ou taux par défaut pour « À pourvoir », en nominatif) ;
    - Stages : séances × taux par séance et par groupe (ou heures × taux) ; conversion heures ↔ séances (heures par semaine, séances par semaine) ;
    - Surveillance : heures d'évaluation × ⌈effectif ÷ étudiants par surveillant⌉ × taux ;
-   - Retenue à la source : `MAJORATION` → coût = net ÷ (1 − taux) ; `BRUT` → coût = net (la retenue étant incluse) ; application aux stages selon le paramètre ;
+   - Retenue à la source (décision du 04/12/2026, conforme aux fichiers de référence) : `MAJORATION` → retenue = net × taux ; `BRUT` → retenue = net × taux ÷ (1 − taux), soit coût = net ÷ (1 − taux) ; application aux stages selon le paramètre ;
    - Permanents (nominatif) : coût annuel = salaire × nombre de mois × (1 + charges) ; heures contractuelles = jours × heures par jour × semaines × mois de service, au prorata de la date d'entrée ; coût horaire = coût annuel ÷ heures contractuelles ; valorisation pédagogique = heures × coût horaire ; coût décaissé = quote-part du salaire ; heures complémentaires au-delà du seuil.
 6. **Mensualisation** par le calendrier (semaines effectives ÷ semaines du semestre ; stages selon les poids des mois).
 7. **Synthèses** : tous les indicateurs de `06_Synthèse` et de `DASHBOARD`.

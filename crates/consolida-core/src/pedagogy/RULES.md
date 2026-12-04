@@ -16,7 +16,7 @@
 Sommaire : 1. [Méthode statistique (Santé)](#1-méthode-statistique-fichier-santé) ·
 2. [Méthode nominative (Architecture)](#2-méthode-nominative-fichier-architecture) ·
 3. [Règles transverses pour le code](#3-règles-transverses-pour-le-code) ·
-4. [Points à trancher](#4-points-à-trancher-par-le-propriétaire)
+4. [Points tranchés](#4-points-tranchés-par-le-propriétaire-04122026)
 
 ---
 
@@ -373,7 +373,18 @@ libellé du PLAN est inversé : le fichier fait passer les **semi-permanents** e
 
 ---
 
-## 4. Points à trancher par le propriétaire
+## 4. Points tranchés par le propriétaire (04/12/2026)
+
+| Point | Décision |
+|---|---|
+| 4.1 Étiquettes de `expected_results.json` | **Corrigées**, valeurs inchangées : la section Santé contient désormais `indicateurs`, `par_nature`, `par_promotion` et `par_maquette`. Le test vérifie les quatre. |
+| 4.2 Retenue à la source | **Conventions des fichiers** : `MAJORATION` → retenue = net × taux ; `BRUT` → retenue = net × taux ÷ (1 − taux). L'interface affiche « net × taux » et « net ÷ (1 − taux) ». PRD EX-PE23 et ARCHITECTURE §5.5 corrigés. Le nominatif applique toujours `BRUT` (H11). |
+| 4.3 Précision des heures | **Dix-millièmes d'heure (i64)** dans le module pédagogique ; exception à C5 inscrite dans CLAUDE.md. Montants en centimes, calculs intermédiaires en `rust_decimal`. |
+| 4.4 Codes d'intervenants | **Confirmé** : reproduire Excel, signaler chaque intervenant inconnu ou incohérent par un avertissement à l'import, et proposer de le relier. |
+
+Le détail de l'analyse qui a conduit à ces décisions suit.
+
+### Analyse
 
 ### 4.1 `expected_results.json` : trois tableaux mal étiquetés
 

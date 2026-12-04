@@ -197,7 +197,7 @@ Tâches
 Critères d'acceptation
 - [ ] **Test `pedagogy_matches_excel_fixtures` au vert** : toutes les valeurs de `expected_results.json` sont retrouvées à 1 MAD, 0,1 h et 1e-4 près.
 - [ ] Bascule d'une filière du statistique au nominatif, avec génération des lignes d'affectation.
-- [ ] Un scénario « vacataires remplacés par des semi-permanents à 300 MAD de l'heure » reproduit le résultat de l'onglet `COÛT PÉDAGOGIQUE` du fichier Architecture.
+- [ ] Un scénario « semi-permanents passés vacataires à 300 MAD de l'heure » (libellé corrigé le 04/12/2026, conforme au fichier) reproduit le résultat de l'onglet `COÛT PÉDAGOGIQUE` du fichier Architecture.
 - [ ] Une publication par la passerelle crée un lot traçable dans le budget complet, et son annulation le retire.
 
 **Prompt de lancement**
