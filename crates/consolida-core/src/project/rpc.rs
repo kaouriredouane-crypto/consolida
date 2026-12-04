@@ -10,13 +10,14 @@ use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
     CommitRequest, NewProject, NewUser, ProjectService, ProjectState, ProjectStatus, SaveProfileRequest,
-    StageRequest, UserUpdate,
+    SaveViewRequest, StageRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
 use super::workflow::{DuplicateRequest, NewComment, StatusRequest};
 use crate::consolidation::dashboard::{
-    AxisRequest, BridgeRequest, DashboardRequest, HeatmapRequest, TrendRequest,
+    AxisRequest, BridgeRequest, DashboardRequest, HeatmapRequest, LineReportRequest, TrendRequest,
+    ViewRequest,
 };
 use crate::consolidation::{ConsolidationRequest, DrillRequest, LandingRequest, VarianceRequest};
 use crate::error::AppError;
@@ -136,6 +137,15 @@ pub enum Request {
     AxisReport(AxisRequest),
     /// Controls and quality (EX-D09).
     ControlsReport(DashboardRequest),
+    /// Sector indicators (EX-D07).
+    KpiReport(DashboardRequest),
+    /// Reporting on one account or family (EX-D12).
+    LineReport(LineReportRequest),
+    /// View builder (EX-D11) and its saved views.
+    ViewReport(ViewRequest),
+    ListViews,
+    SaveView(SaveViewRequest),
+    DeleteView(String),
     /// Message titles edited by the controllers.
     ListTitles,
     SetTitle {
@@ -329,6 +339,12 @@ impl Workspace {
             Request::TrendReport(r) => to_value(self.service()?.trend_report(r, now_ms)?),
             Request::AxisReport(r) => to_value(self.service()?.axis_report(r, now_ms)?),
             Request::ControlsReport(r) => to_value(self.service()?.controls_report(r, now_ms)?),
+            Request::KpiReport(r) => to_value(self.service()?.kpi_report(r, now_ms)?),
+            Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
+            Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
+            Request::ListViews => to_value(self.service()?.list_views(now_ms)?),
+            Request::SaveView(r) => to_value(self.service()?.save_view(r, now_ms)?),
+            Request::DeleteView(id) => to_value(self.service()?.delete_view(id, now_ms)?),
             Request::ListTitles => to_value(self.service()?.list_titles(now_ms)?),
             Request::SetTitle { key, text } => to_value(self.service()?.set_title(key, text, now_ms)?),
             Request::VersionsOverview => to_value(self.service()?.versions_overview(now_ms)?),

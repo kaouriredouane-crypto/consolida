@@ -169,3 +169,216 @@ fn the_analysis_pages_agree_with_the_engine_on_the_demo() {
         crate::consolidation::dashboard::ControlStatus::Unavailable
     );
 }
+
+#[test]
+fn the_sector_indicators_are_computed_on_their_sector() {
+    use crate::consolidation::dashboard::{SectorKpiUnit, ALL_SECTORS};
+    let mut s = open_demo(T).unwrap();
+    let req = request(ConsolidationMode::Consolidated);
+    let report = s.kpi_report(req.clone(), T).unwrap();
+    let sectors: Vec<&str> = report.sections.iter().map(|x| x.sector.as_str()).collect();
+    assert_eq!(sectors, [ALL_SECTORS, "HIGHER_EDUCATION", "HEALTH"]);
+    let kpi = |sector: &str, code: &str| {
+        report
+            .sections
+            .iter()
+            .find(|x| x.sector == sector)
+            .and_then(|x| x.kpis.iter().find(|k| k.code == code))
+            .cloned()
+            .unwrap_or_else(|| panic!("{sector} {code}"))
+    };
+    // EBITDA margin of the whole perimeter = EBITDA ÷ revenue of the statement.
+    let pnl = s.pnl_statement(req.clone(), T).unwrap();
+    let row = |id: &str| pnl.rows.iter().find(|r| r.id == id).unwrap().figures;
+    let margin = kpi(ALL_SECTORS, "EBITDA_MARGIN");
+    assert_eq!(margin.unit, SectorKpiUnit::Percent);
+    let expected = (rust_decimal::Decimal::from(row("S:EBITDA").compare)
+        * rust_decimal::Decimal::from(10_000)
+        / rust_decimal::Decimal::from(row("F:REVENUE").compare))
+    .round_dp_with_strategy(0, rust_decimal::RoundingStrategy::MidpointAwayFromZero);
+    assert_eq!(margin.compare, i64::try_from(expected).ok());
+    // Occupancy of the clinic: 7 months × 2 958 actual patient days over
+    // 120 beds × 212 calendar days (September → March).
+    let occupancy = kpi("HEALTH", "OCCUPANCY");
+    assert_eq!(
+        occupancy.compare,
+        Some((7 * 2_958 * 10_000 + 120 * 212 / 2) / (120 * 212))
+    );
+    assert!(occupancy.favorable);
+    // Average stay: 20 706 days ÷ (7 × 640) admissions = 4,62 days.
+    assert_eq!(kpi("HEALTH", "AVERAGE_STAY").compare, Some(462));
+    let per_student = kpi("HIGHER_EDUCATION", "REVENUE_PER_STUDENT");
+    assert_eq!(per_student.unit, SectorKpiUnit::MoneyPerUnit);
+    assert_eq!(per_student.per.as_deref(), Some("STUDENTS"));
+    assert!(per_student.compare.is_some_and(|v| v > 0));
+    assert_eq!(per_student.spark_compare.len(), 12);
+    // An entity controller sees the university sector only.
+    s.lock(T);
+    s.login("ctrl.ua", DEMO_PASSWORD, T).unwrap();
+    let own = s.kpi_report(req, T).unwrap();
+    let sectors: Vec<&str> = own.sections.iter().map(|x| x.sector.as_str()).collect();
+    assert_eq!(sectors, [ALL_SECTORS, "HIGHER_EDUCATION"]);
+}
+
+#[test]
+fn the_reporting_by_line_adds_up_to_the_statement() {
+    use crate::consolidation::dashboard::LineReportRequest;
+    let mut s = open_demo(T).unwrap();
+    let req = request(ConsolidationMode::Consolidated);
+    let pnl = s.pnl_statement(req.clone(), T).unwrap();
+    let personnel = pnl.rows.iter().find(|r| r.id == "F:PERSONNEL").unwrap().figures;
+    let report = s
+        .line_report(
+            LineReportRequest {
+                filters: req.clone(),
+                line: "F:PERSONNEL".into(),
+            },
+            T,
+        )
+        .unwrap();
+    assert!(report.charge);
+    // Charges read as magnitudes.
+    assert_eq!(report.total.compare, -personnel.compare);
+    assert_eq!(report.total.reference, -personnel.reference);
+    for rows in [&report.by_account, &report.by_entity, &report.by_bu] {
+        let sum: i64 = rows.iter().map(|r| r.figures.compare).sum();
+        assert_eq!(sum, report.total.compare);
+    }
+    for axis in &report.by_axis {
+        let sum: i64 = axis.rows.iter().map(|r| r.figures.compare).sum();
+        assert_eq!(sum, report.total.compare, "{}", axis.axis);
+    }
+    let months: i64 = report.months.iter().filter_map(|m| m.compare).sum();
+    assert_eq!(
+        months, report.total.compare,
+        "actual months are the analysed ones"
+    );
+    assert!(report.months.iter().skip(7).all(|m| m.compare.is_none()));
+    // An account: no breakdown by account; an unknown line is refused.
+    let account = s
+        .line_report(
+            LineReportRequest {
+                filters: req.clone(),
+                line: "A:6136".into(),
+            },
+            T,
+        )
+        .unwrap();
+    assert!(account.by_account.is_empty() && account.charge);
+    assert!(s
+        .line_report(
+            LineReportRequest {
+                filters: req,
+                line: "A:9999".into(),
+            },
+            T,
+        )
+        .is_err());
+}
+
+#[test]
+fn views_agree_with_the_engine_and_are_saved_by_their_author() {
+    use std::collections::BTreeMap;
+
+    use crate::consolidation::dashboard::{ViewColumns, ViewMeasure, ViewRequest, ViewSpec, ViewVisual};
+    use crate::consolidation::Dim;
+    use crate::project::service::SaveViewRequest;
+    let mut s = open_demo(T).unwrap();
+    let req = request(ConsolidationMode::Consolidated);
+    let totals = engine_total(&mut s, &req);
+    let spec = ViewSpec {
+        rows: vec![Dim::Entity, Dim::Family],
+        columns: ViewColumns::Measures,
+        measures: vec![
+            ViewMeasure::Reference,
+            ViewMeasure::Compare,
+            ViewMeasure::Variance,
+        ],
+        families: vec![],
+        visual: ViewVisual::Table,
+    };
+    let view = s
+        .view_report(
+            ViewRequest {
+                filters: req.clone(),
+                spec: spec.clone(),
+            },
+            T,
+        )
+        .unwrap();
+    assert_eq!(
+        view.total,
+        vec![Some(totals[0]), Some(totals[1]), Some(totals[1] - totals[0])]
+    );
+    let sum: i64 = view.rows.iter().filter_map(|r| r.values[1]).sum();
+    assert_eq!(sum, totals[1]);
+    // By month: one column per month of the range, adding up to the total.
+    let monthly = s
+        .view_report(
+            ViewRequest {
+                filters: req,
+                spec: ViewSpec {
+                    rows: vec![Dim::Family],
+                    columns: ViewColumns::Periods,
+                    measures: vec![ViewMeasure::Compare],
+                    families: vec!["PERSONNEL".into()],
+                    visual: ViewVisual::Lines,
+                },
+            },
+            T,
+        )
+        .unwrap();
+    assert_eq!(monthly.columns.len(), 7);
+    assert_eq!(monthly.rows.len(), 1);
+
+    let filters: BTreeMap<String, String> = [("p".to_owned(), "E:UA".to_owned())].into();
+    let saved = s
+        .save_view(
+            SaveViewRequest {
+                id: None,
+                name: " Charges  par entité ".into(),
+                spec: spec.clone(),
+                filters: filters.clone(),
+            },
+            T,
+        )
+        .unwrap();
+    assert_eq!(
+        (saved.id.as_str(), saved.name.as_str()),
+        ("V0001", "Charges par entité")
+    );
+    assert_eq!(s.list_views(T).unwrap().len(), 1);
+    // Another user sees it but may neither change nor remove it.
+    s.lock(T);
+    s.login("direction", DEMO_PASSWORD, T).unwrap();
+    assert_eq!(s.list_views(T).unwrap().len(), 1);
+    assert!(s.delete_view("V0001".into(), T).is_err());
+    let own = s
+        .save_view(
+            SaveViewRequest {
+                id: None,
+                name: "Ma vue".into(),
+                spec,
+                filters,
+            },
+            T,
+        )
+        .unwrap();
+    assert_eq!(own.id, "V0002");
+    s.delete_view("V0002".into(), T).unwrap();
+    s.lock(T);
+    s.login("auditeur", DEMO_PASSWORD, T).unwrap();
+    let listed = s.list_views(T).unwrap();
+    assert_eq!(listed.len(), 1);
+    assert!(s
+        .save_view(
+            SaveViewRequest {
+                id: Some("V0001".into()),
+                name: "x".into(),
+                spec: listed[0].spec.clone(),
+                filters: BTreeMap::new(),
+            },
+            T,
+        )
+        .is_err());
+}

@@ -520,7 +520,7 @@ fn demo_settings(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
 /// on the same figures as the mock-up.
 fn demo_facts(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()> {
     use super::data::{BatchSummary, ImportBatch, NewFact};
-    use crate::demo::data::{ACCOUNTS, STUDENTS};
+    use crate::demo::data::{ACCOUNTS, CLINIC_BEDS, PATIENT_DAYS_ACTUAL, PATIENT_DAYS_BUDGET, STUDENTS};
     use crate::demo::facts::{Cube, Line, Version as DemoVersion, CURRENT_FY, LAST_ACTUAL_MONTH, PRIOR_FY};
     use crate::demo::views::period;
 
@@ -613,6 +613,40 @@ fn demo_facts(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()> {
                     row: facts.len() as u32 + 2,
                 });
             }
+        }
+        // Teaching hours (≈ 1,5 h per budgeted student, 1,4 h actual) and
+        // clinic activity: beds, patient days, admissions (fictitious).
+        let mut push = |entity: &str, bu: &str, driver: &str, label: &str, month: u8, qty: i64| {
+            facts.push(NewFact {
+                version: code.into(),
+                entity: entity.into(),
+                bu: bu.into(),
+                account: Some(driver.into()),
+                period: period(CURRENT_FY, month),
+                cents: qty * 100,
+                partner: None,
+                source_code: driver.into(),
+                source_label: label.into(),
+                row: facts.len() as u32 + 2,
+            });
+        };
+        for month in 0..12u8 {
+            if actual && month > LAST_ACTUAL_MONTH {
+                continue;
+            }
+            for &(bu, budget, real) in &STUDENTS {
+                let entity = BUS.iter().find(|b| b.code == bu).map_or("", |b| b.entity);
+                let hours = if actual { real * 14 / 10 } else { budget * 15 / 10 };
+                push(entity, bu, "TEACHING_HOURS", "Heures dispensées", month, hours);
+            }
+            let (days, admissions) = if actual {
+                (PATIENT_DAYS_ACTUAL / 7, 640)
+            } else {
+                (PATIENT_DAYS_BUDGET / 7, 620)
+            };
+            push("CC", "HOS", "BEDS", "Lits", month, CLINIC_BEDS);
+            push("CC", "HOS", "PATIENT_DAYS", "Journées", month, days);
+            push("CC", "HOS", "ADMISSIONS", "Admissions", month, admissions);
         }
         let b = batch("DRIVERS", "Inducteurs de démonstration (fictifs)", code, &facts);
         service

@@ -9,7 +9,8 @@ use super::settings_ops::err_internal;
 use super::{err, store, ProjectService, ServiceResult, Target};
 use crate::consolidation::dashboard::{
     self, AxisReport, AxisRequest, BridgeReport, BridgeRequest, DashboardRequest, HeatmapReport,
-    HeatmapRequest, PnlStatement, SummaryReport, TrendReport, TrendRequest,
+    HeatmapRequest, KpiReport, LineReport, LineReportRequest, PnlStatement, SummaryReport, TrendReport,
+    TrendRequest, ViewRequest, ViewResult,
 };
 use crate::project::time::iso8601;
 use crate::security::permissions::{access, Access, Permission};
@@ -85,6 +86,24 @@ impl ProjectService {
     pub fn axis_report(&mut self, req: AxisRequest, now_ms: i64) -> ServiceResult<AxisReport> {
         let scope = self.view_scope(now_ms)?;
         dashboard::axis_report(self.dataset()?, &req, &scope)
+    }
+
+    /// Sector indicators (EX-D07, first version).
+    pub fn kpi_report(&mut self, req: DashboardRequest, now_ms: i64) -> ServiceResult<KpiReport> {
+        let scope = self.view_scope(now_ms)?;
+        dashboard::kpi_report(self.dataset()?, &req, &scope)
+    }
+
+    /// Reporting on one account or family (EX-D12).
+    pub fn line_report(&mut self, req: LineReportRequest, now_ms: i64) -> ServiceResult<LineReport> {
+        let scope = self.view_scope(now_ms)?;
+        dashboard::line_report(self.dataset()?, &req, &scope)
+    }
+
+    /// Values of a view of the view builder (EX-D11).
+    pub fn view_report(&mut self, req: ViewRequest, now_ms: i64) -> ServiceResult<ViewResult> {
+        let scope = self.view_scope(now_ms)?;
+        dashboard::view_report(self.dataset()?, &req, &scope)
     }
 
     fn load_titles(&self) -> ServiceResult<Vec<DashboardTitle>> {
