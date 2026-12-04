@@ -34,4 +34,5 @@ wasm-bindgen = "0.2"
 getrandom = { workspace = true, features = ["wasm_js"] }
 
 [dev-dependencies]
+calamine = { version = "0.32", default-features = false }
 proptest.workspace = true

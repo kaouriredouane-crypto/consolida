@@ -17,6 +17,7 @@ pub mod error;
 pub mod import;
 pub mod info;
 pub mod money;
+pub mod pedagogy;
 pub mod project;
 pub mod security;
 
