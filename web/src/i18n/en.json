@@ -891,6 +891,103 @@
         "noTable": "Match not checked: the table of totals was not found in the summary sheet.",
         "filtered": "Match not checked: the workbook's dashboard was filtered when it was saved (set it back to “All” and save again)."
       }
+    },
+    "views": {
+      "report": "Dashboard",
+      "bridge": "Gateway to the budget"
+    },
+    "viewLabel": "View",
+    "bridge": {
+      "intro": {
+        "STATISTICAL": "Send the teaching budget computed by the statistical method to the full budget: each category goes to an account, then is spread by month along the calendar.",
+        "NOMINATIVE": "Send the teaching budget computed by the nominative method to the full budget: each category goes to an account, then is spread by month along the workbook's calendar."
+      },
+      "mappingTitle": "Account mapping",
+      "mappingSubtitle": "Group account that receives each cost or revenue category",
+      "categories": {
+        "VACATIONS": "Visiting lecturers (net)",
+        "WITHHOLDING": "Withholding tax on visiting fees",
+        "INTERNSHIPS": "Internship supervision",
+        "SURVEILLANCE": "Exam invigilation",
+        "OTHER_CHARGES": "Other teaching costs",
+        "PERMANENTS": "Permanent faculty",
+        "REVENUE": "Tuition fees"
+      },
+      "unmapped": "Not mapped",
+      "tuitionTitle": "Tuition fee per student",
+      "tuitionSubtitle": "Annual amount per enrolled student, in MAD; left at 0, the program yields no revenue",
+      "feeOf": "Tuition fee of {{program}}",
+      "calendarTitle": "Spreading calendar",
+      "calendarSubtitle": {
+        "STATISTICAL": "Weight of each month (e.g. teaching weeks): S1, S2 and annual amounts are spread pro rata",
+        "NOMINATIVE": "Weight of each month for annual amounts (permanents on a cash basis, tuition fees); visiting fees follow the workbook's monthly hours"
+      },
+      "month": "Month",
+      "columns": {
+        "s1": "S1",
+        "s2": "S2",
+        "annual": "Year"
+      },
+      "save": "Save settings",
+      "saved": "Gateway settings saved",
+      "dirty": "Settings changed: save them to refresh the preview.",
+      "saveFirst": "Save the settings first.",
+      "publishTitle": "Publication to the budget",
+      "publishSubtitle": "Version, entity and BU that receive the amounts; a new publication replaces the previous one for the same target",
+      "version": "Version",
+      "entity": "Entity",
+      "bu": "Business unit",
+      "locked": "locked",
+      "basis": "Permanents basis",
+      "bases": {
+        "CASH": "Cash",
+        "VALUED": "Valued"
+      },
+      "basisHelp": {
+        "CASH": "Salaries actually paid to permanent faculty (cash cost).",
+        "VALUED": "Hours taught by permanent faculty, valued at the hourly cost (full teaching cost)."
+      },
+      "noTarget": "No editable version or no BU: create them in the settings.",
+      "category": "Category",
+      "account": "Account",
+      "amount": "Amount",
+      "totalCharges": "Total costs",
+      "totalRevenue": "Total revenue",
+      "unspreadAmount": "of which {{amount}} not spread",
+      "range": "Fiscal year of the version: {{from}} to {{to}}.",
+      "outside": "Outside the fiscal year, not published: {{months}} ({{amount}}).",
+      "blocking": {
+        "unmapped": "A category without an account carries an amount: map it to an account.",
+        "unspread": "An amount cannot be spread: all calendar weights are zero for that period.",
+        "outsideYear": "No month of the calendar belongs to the fiscal year of the chosen version.",
+        "empty": "The engine yields no amount to publish."
+      },
+      "publish": "Publish",
+      "published": "Teaching budget published ({{count}} lines)",
+      "replaceTitle": "Replace the publication?",
+      "replaceBody": "Publication no. {{id}} on this target will be replaced. You can cancel the new publication to restore it.",
+      "historyTitle": "Publication history",
+      "historySubtitle": "Each publication is an import batch, traceable and reversible",
+      "noPublication": "No publication yet.",
+      "active": "Active",
+      "cancelled": "Cancelled",
+      "publishedBy_one": "Published on {{date}} by {{author}} · {{count}} line",
+      "publishedBy_other": "Published on {{date}} by {{author}} · {{count}} lines",
+      "cancel": "Cancel publication",
+      "cancelTitle": "Cancel this publication?",
+      "cancelBody": "Its amounts are removed from the budget and the previous publication on the same target, if any, is restored.",
+      "cancelledToast": "Publication cancelled",
+      "noWorkbook": "Import a workbook of this method first.",
+      "errors": {
+        "version": "Unknown or locked version.",
+        "entity": "Unknown entity.",
+        "bu": "This BU does not belong to the entity.",
+        "calendar": "Invalid calendar: duplicate month, more than 24 months or weight outside 0 to 10,000.",
+        "account": "A mapped account does not exist in the chart.",
+        "fee": "Invalid tuition fee.",
+        "notSaved": "Save the gateway settings first.",
+        "blocking": "Publication is blocked: fix the reported issues."
+      }
     }
   },
   "structure": {

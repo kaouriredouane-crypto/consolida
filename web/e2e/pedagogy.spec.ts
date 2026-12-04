@@ -75,8 +75,50 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await page.goto('/#/pedagogy');
     await expect(page.getByTestId('pedagogy-headline')).toBeVisible();
     await expect(page.getByTestId('pedagogy-import')).toHaveCount(0);
+    // The gateway publishes to the budget: reserved to the editors.
+    await expect(page.getByTestId('pedagogy-view')).toHaveCount(0);
     await page.getByTestId('pedagogy-method').getByText('Méthode nominative').click();
     await expect(page.getByTestId('nom-restricted')).toBeVisible();
     await expect(page.getByTestId('nom-permanents')).toHaveCount(0);
+  });
+
+  test('gateway: settings, publication to the budget, cancellation (EX-PE80)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/pedagogy');
+    await page.getByTestId('pedagogy-view').getByText('Passerelle vers le budget').click();
+    // The withholding tax has no default account (owner's decision).
+    await expect(page.getByTestId('gateway-blocking')).toContainText('sans compte');
+    await expect(page.getByTestId('gateway-publish')).toBeDisabled();
+    await page.getByTestId('gateway-account-WITHHOLDING').selectOption('6161');
+    await expect(page.getByTestId('gateway-dirty')).toBeVisible();
+    await page.getByTestId('gateway-save').click();
+    await expect(page.getByTestId('gateway-dirty')).toHaveCount(0);
+    await expect(page.getByTestId('gateway-blocking')).toHaveCount(0);
+    await expect(page.getByTestId('gateway-totals').locator('[data-category="WITHHOLDING"]')).toContainText(
+      '6161',
+    );
+    await page.getByTestId('gateway-publish').click();
+    const list = page.getByTestId('gateway-publications');
+    await expect(list.locator('li')).toHaveCount(1);
+    await expect(list.locator('li').first()).toHaveAttribute('data-status', 'ACTIVE');
+    // Publishing again on the same target asks before replacing.
+    await page.getByTestId('gateway-publish').click();
+    await page.getByTestId('confirm-dialog').getByRole('button', { name: 'Publier' }).click();
+    await expect(list.locator('li')).toHaveCount(2);
+    // Cancelling the last one restores the previous publication.
+    await list.locator('li').first().getByRole('button', { name: 'Annuler la publication' }).click();
+    await page.getByTestId('confirm-dialog').getByRole('button', { name: 'Annuler la publication' }).click();
+    await expect(list.locator('li').first()).toHaveAttribute('data-status', 'CANCELLED');
+    await expect(list.locator('li').nth(1)).toHaveAttribute('data-status', 'ACTIVE');
+
+    // Nominative: cash or valued permanents, chosen at publication.
+    await page.getByTestId('pedagogy-method').getByText('Méthode nominative').click();
+    const perm = page.getByTestId('gateway-totals').locator('[data-category="PERMANENTS"]');
+    const cash = digits(await perm.textContent());
+    await page.getByTestId('gateway-basis').getByText('Valorisé').click();
+    await expect.poll(async () => digits(await perm.textContent())).not.toBe(cash);
+    await expect(page.getByTestId('gateway-publications-empty')).toBeVisible();
+    expect(errors).toEqual([]);
   });
 });

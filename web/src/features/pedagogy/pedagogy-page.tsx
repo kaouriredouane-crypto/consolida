@@ -16,6 +16,7 @@ import { ReadError } from '@/features/import/workbook';
 import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { ConcordancePanel } from './concordance-panel';
+import { GatewayView } from './gateway/gateway-view';
 import { NominalView } from './nominal-view';
 import { StatView } from './stat-view';
 import { usePedagogyImport, usePedagogyOverview, usePedagogyRemove } from './use-pedagogy';
@@ -46,6 +47,7 @@ export function PedagogyPage() {
   const [filter, setFilter] = useState<NomFilter>({ year: null, semester: null });
   const [chosen, setChosen] = useState<WorkbookKind | null>(null);
   const [removing, setRemoving] = useState(false);
+  const [view, setView] = useState<'report' | 'bridge'>('report');
   const [importError, setImportError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const overview = usePedagogyOverview(filter);
@@ -153,13 +155,27 @@ export function PedagogyPage() {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <SegmentedControl
-              label={t('pedagogy.methodLabel')}
-              value={kind}
-              options={available.map((k) => ({ value: k, label: methodName(k) }))}
-              onChange={setChosen}
-              testId="pedagogy-method"
-            />
+            <div className="flex flex-wrap items-center gap-3">
+              <SegmentedControl
+                label={t('pedagogy.methodLabel')}
+                value={kind}
+                options={available.map((k) => ({ value: k, label: methodName(k) }))}
+                onChange={setChosen}
+                testId="pedagogy-method"
+              />
+              {data.canImport ? (
+                <SegmentedControl
+                  label={t('pedagogy.viewLabel')}
+                  value={view}
+                  options={(['report', 'bridge'] as const).map((v) => ({
+                    value: v,
+                    label: t(`pedagogy.views.${v}`),
+                  }))}
+                  onChange={setView}
+                  testId="pedagogy-view"
+                />
+              ) : null}
+            </div>
             <div className="flex items-center gap-3">
               {source ? <SourceLine source={source} /> : null}
               {data.canImport ? (
@@ -176,13 +192,19 @@ export function PedagogyPage() {
               ) : null}
             </div>
           </div>
-          {source?.concordance ? (
-            <ConcordancePanel key={source.importedAt} data={source.concordance} />
-          ) : null}
-          {kind === 'STATISTICAL' && data.statistical ? <StatView data={data.statistical} /> : null}
-          {kind === 'NOMINATIVE' && data.nominal ? (
-            <NominalView data={data.nominal} filter={filter} onFilter={setFilter} />
-          ) : null}
+          {view === 'bridge' && data.canImport ? (
+            <GatewayView key={kind} kind={kind} />
+          ) : (
+            <>
+              {source?.concordance ? (
+                <ConcordancePanel key={source.importedAt} data={source.concordance} />
+              ) : null}
+              {kind === 'STATISTICAL' && data.statistical ? <StatView data={data.statistical} /> : null}
+              {kind === 'NOMINATIVE' && data.nominal ? (
+                <NominalView data={data.nominal} filter={filter} onFilter={setFilter} />
+              ) : null}
+            </>
+          )}
           <ConfirmDialog
             open={removing}
             title={t('pedagogy.import.removeTitle')}

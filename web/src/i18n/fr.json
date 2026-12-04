@@ -891,6 +891,103 @@
         "noTable": "Concordance non vérifiée : le tableau des totaux n'a pas été trouvé dans l'onglet de synthèse.",
         "filtered": "Concordance non vérifiée : le tableau de bord du classeur était filtré lors de son enregistrement (remettez « Tous » et réenregistrez)."
       }
+    },
+    "views": {
+      "report": "Tableau de bord",
+      "bridge": "Passerelle vers le budget"
+    },
+    "viewLabel": "Affichage",
+    "bridge": {
+      "intro": {
+        "STATISTICAL": "Envoyez le budget pédagogique calculé par la méthode statistique dans le budget complet : chaque catégorie est affectée à un compte, puis répartie par mois selon le calendrier.",
+        "NOMINATIVE": "Envoyez le budget pédagogique calculé par la méthode nominative dans le budget complet : chaque catégorie est affectée à un compte, puis répartie par mois selon le calendrier du classeur."
+      },
+      "mappingTitle": "Affectation aux comptes",
+      "mappingSubtitle": "Compte du plan groupe qui reçoit chaque catégorie de coût ou de produit",
+      "categories": {
+        "VACATIONS": "Vacations (net)",
+        "WITHHOLDING": "Retenue à la source sur vacations",
+        "INTERNSHIPS": "Encadrement de stages",
+        "SURVEILLANCE": "Surveillance des examens",
+        "OTHER_CHARGES": "Autres charges pédagogiques",
+        "PERMANENTS": "Enseignants permanents",
+        "REVENUE": "Frais de scolarité"
+      },
+      "unmapped": "Non affecté",
+      "tuitionTitle": "Frais de scolarité par étudiant",
+      "tuitionSubtitle": "Montant annuel par étudiant inscrit, en MAD ; laissé à 0, la filière ne produit aucun revenu",
+      "feeOf": "Frais de scolarité de {{program}}",
+      "calendarTitle": "Calendrier de répartition",
+      "calendarSubtitle": {
+        "STATISTICAL": "Poids de chaque mois (par exemple, semaines d'enseignement) : les coûts du S1, du S2 et les montants annuels sont répartis au prorata",
+        "NOMINATIVE": "Poids de chaque mois pour les montants annuels (permanents en décaissé, frais de scolarité) ; les vacations suivent les heures mensuelles du classeur"
+      },
+      "month": "Mois",
+      "columns": {
+        "s1": "S1",
+        "s2": "S2",
+        "annual": "Année"
+      },
+      "save": "Enregistrer les réglages",
+      "saved": "Réglages de la passerelle enregistrés",
+      "dirty": "Réglages modifiés : enregistrez-les pour mettre à jour l'aperçu.",
+      "saveFirst": "Enregistrez d'abord les réglages.",
+      "publishTitle": "Publication dans le budget",
+      "publishSubtitle": "Version, entité et BU qui reçoivent les montants ; une nouvelle publication remplace la précédente pour la même cible",
+      "version": "Version",
+      "entity": "Entité",
+      "bu": "Business unit",
+      "locked": "verrouillée",
+      "basis": "Base des permanents",
+      "bases": {
+        "CASH": "Décaissé",
+        "VALUED": "Valorisé"
+      },
+      "basisHelp": {
+        "CASH": "Salaires réellement versés aux permanents (coût de trésorerie).",
+        "VALUED": "Heures assurées par les permanents, valorisées au coût horaire (coût complet de l'enseignement)."
+      },
+      "noTarget": "Aucune version modifiable ou aucune BU : créez-les dans le paramétrage.",
+      "category": "Catégorie",
+      "account": "Compte",
+      "amount": "Montant",
+      "totalCharges": "Total des charges",
+      "totalRevenue": "Total des produits",
+      "unspreadAmount": "dont {{amount}} non réparti",
+      "range": "Exercice de la version : {{from}} à {{to}}.",
+      "outside": "Hors exercice, non publiés : {{months}} ({{amount}}).",
+      "blocking": {
+        "unmapped": "Une catégorie sans compte porte un montant : affectez-lui un compte.",
+        "unspread": "Un montant ne peut pas être réparti : tous les poids du calendrier sont nuls pour cette période.",
+        "outsideYear": "Aucun mois du calendrier n'appartient à l'exercice de la version choisie.",
+        "empty": "Le moteur ne produit aucun montant à publier."
+      },
+      "publish": "Publier",
+      "published": "Budget pédagogique publié ({{count}} lignes)",
+      "replaceTitle": "Remplacer la publication ?",
+      "replaceBody": "La publication n° {{id}} sur cette cible sera remplacée. Vous pourrez annuler la nouvelle publication pour la rétablir.",
+      "historyTitle": "Historique des publications",
+      "historySubtitle": "Chaque publication est un lot d'import, traçable et annulable",
+      "noPublication": "Aucune publication pour l'instant.",
+      "active": "Active",
+      "cancelled": "Annulée",
+      "publishedBy_one": "Publiée le {{date}} par {{author}} · {{count}} ligne",
+      "publishedBy_other": "Publiée le {{date}} par {{author}} · {{count}} lignes",
+      "cancel": "Annuler la publication",
+      "cancelTitle": "Annuler cette publication ?",
+      "cancelBody": "Ses montants sont retirés du budget et la publication précédente sur la même cible, s'il y en a une, est rétablie.",
+      "cancelledToast": "Publication annulée",
+      "noWorkbook": "Importez d'abord un classeur de cette méthode.",
+      "errors": {
+        "version": "Version inconnue ou verrouillée.",
+        "entity": "Entité inconnue.",
+        "bu": "Cette BU n'appartient pas à l'entité.",
+        "calendar": "Calendrier invalide : mois en double, plus de 24 mois ou poids hors de 0 à 10 000.",
+        "account": "Un compte affecté n'existe pas dans le plan.",
+        "fee": "Frais de scolarité invalides.",
+        "notSaved": "Enregistrez d'abord les réglages de la passerelle.",
+        "blocking": "La publication est bloquée : corrigez les points signalés."
+      }
     }
   },
   "structure": {

@@ -228,6 +228,7 @@ impl ProjectService {
                     .filter(|l| l.period < from || l.period > to)
                     .collect();
                 let mut months: Vec<String> = out.iter().map(|l| l.period.clone()).collect();
+                months.sort();
                 months.dedup();
                 let cents = out.iter().map(|l| l.cents).sum();
                 if out.len() == plan.lines.len() {

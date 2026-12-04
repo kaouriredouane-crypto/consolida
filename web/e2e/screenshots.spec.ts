@@ -14,6 +14,7 @@ const desktopScreens = [
   { name: '3-compte-de-resultat', path: '/pnl', drill: true },
   { name: '4-budget-pedagogique', path: '/pedagogy' },
   { name: '4-budget-pedagogique-nominatif', path: '/pedagogy', nominal: true },
+  { name: '4-budget-pedagogique-passerelle', path: '/pedagogy', gateway: true },
   { name: '5-structure', path: '/structure' },
   { name: '7-charte', path: '/styleguide' },
   { name: '10-referentiels-holding', path: '/settings' },
@@ -49,6 +50,10 @@ for (const theme of ['light', 'dark'] as const) {
         if (screen.nominal) {
           await page.getByTestId('pedagogy-method').getByRole('radio').nth(1).click();
           await expect(page.getByTestId('nom-compare')).toBeVisible();
+        }
+        if (screen.gateway) {
+          await page.getByTestId('pedagogy-view').getByRole('radio').nth(1).click();
+          await expect(page.getByTestId('gateway-preview')).toBeVisible();
         }
         if (screen.kpiDrill) {
           await page.getByTestId('kpi-grid').getByTestId('kpi-details').first().click();
@@ -186,6 +191,18 @@ for (const theme of ['light', 'dark'] as const) {
         });
       });
     }
+
+    test('4-mobile-passerelle', async ({ page, isMobile }, info) => {
+      test.skip(!isMobile, 'mobile screen');
+      await open(page, '/pedagogy', theme);
+      await page.getByTestId('pedagogy-view').getByRole('radio').nth(1).click();
+      await expect(page.getByTestId('gateway-preview')).toBeVisible();
+      await settle(page);
+      await page.screenshot({
+        path: `${DIR}/4-mobile-passerelle-${info.project.name}-${theme}.png`,
+        fullPage: true,
+      });
+    });
 
     test('10-mobile-referentiels', async ({ page, isMobile }, info) => {
       test.skip(!isMobile, 'mobile screen');

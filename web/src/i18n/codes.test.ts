@@ -63,6 +63,30 @@ describe('labels of the codes returned by the core', () => {
     ])
       keys.add(`pedagogy.stat.natures.${n}`);
     for (const c of ['noSheet', 'noTable', 'filtered']) keys.add(`pedagogy.concordance.skipped.${c}`);
+    for (const c of [
+      'VACATIONS',
+      'WITHHOLDING',
+      'INTERNSHIPS',
+      'SURVEILLANCE',
+      'OTHER_CHARGES',
+      'PERMANENTS',
+      'REVENUE',
+    ])
+      keys.add(`pedagogy.bridge.categories.${c}`);
+    for (const b of ['unmapped', 'unspread', 'outsideYear', 'empty'])
+      keys.add(`pedagogy.bridge.blocking.${b}`);
+    for (const e of ['version', 'entity', 'bu', 'calendar', 'account', 'fee', 'notSaved', 'blocking'])
+      keys.add(`pedagogy.bridge.errors.${e}`);
+    keys.add('pedagogy.bridge.noWorkbook');
+    for (const k of ['STATISTICAL', 'NOMINATIVE']) {
+      keys.add(`pedagogy.bridge.intro.${k}`);
+      keys.add(`pedagogy.bridge.calendarSubtitle.${k}`);
+    }
+    for (const b of ['CASH', 'VALUED']) {
+      keys.add(`pedagogy.bridge.bases.${b}`);
+      keys.add(`pedagogy.bridge.basisHelp.${b}`);
+    }
+    for (const c of ['s1', 's2', 'annual']) keys.add(`pedagogy.bridge.columns.${c}`);
     snapshot.import.accounts.forEach((a) =>
       a.suggestions.forEach((s) => keys.add(`accounts.${s.accountCode}`)),
     );
