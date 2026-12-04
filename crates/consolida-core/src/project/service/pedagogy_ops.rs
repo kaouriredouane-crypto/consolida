@@ -12,6 +12,8 @@ use serde::{Deserialize, Serialize};
 
 use super::settings_ops::err_internal;
 use super::{err, store, ProjectService, ServiceResult};
+use crate::pedagogy::bridge::GatewaySettings;
+use crate::pedagogy::concordance::{check_nominative, check_statistical, Concordance};
 use crate::pedagogy::nominal::{self, NomModel, PermanentRow, VacataireRow};
 use crate::pedagogy::nominal_report::{cohort_costs, dashboard, CohortCostReport, Dashboard, NomFilter};
 use crate::pedagogy::stat::{self, StatModel};
@@ -37,6 +39,15 @@ pub struct PedagogyRecord {
     pub author: String,
     pub stat: Option<StatModel>,
     pub nominal: Option<NomModel>,
+    /// Check against the totals cached by Excel, made at the import.
+    #[serde(default)]
+    pub concordance: Option<Concordance>,
+    /// Gateway settings (calendar, mapping, fees); kept by a new import.
+    #[serde(default)]
+    pub bridge: Option<GatewaySettings>,
+    /// Last change made in the application (EX-PE71): date and login.
+    #[serde(default)]
+    pub edited: Option<(String, String)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,6 +66,12 @@ pub struct PedagogySource {
     pub file_name: String,
     pub imported_at: String,
     pub author: String,
+    /// `None` for a record imported before v0.6.1 or generated (demo), or
+    /// once the hypotheses were changed in the application.
+    pub concordance: Option<Concordance>,
+    /// Date of the last change made in the application, if any.
+    pub edited_at: Option<String>,
+    pub edited_by: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -108,9 +125,10 @@ pub struct PedagogyImportResult {
     pub kind: WorkbookKind,
     /// Warnings of the engine (unknown teachers, uncovered groups…).
     pub warnings: usize,
+    pub concordance: Concordance,
 }
 
-fn key(kind: WorkbookKind) -> &'static str {
+pub(super) fn key(kind: WorkbookKind) -> &'static str {
     match kind {
         WorkbookKind::Statistical => "STAT",
         WorkbookKind::Nominative => "NOM",
@@ -135,7 +153,7 @@ fn check_limits(req: &PedagogyImportRequest) -> ServiceResult<()> {
 }
 
 impl ProjectService {
-    fn load_pedagogy(&self, kind: WorkbookKind) -> ServiceResult<Option<PedagogyRecord>> {
+    pub(super) fn load_pedagogy(&self, kind: WorkbookKind) -> ServiceResult<Option<PedagogyRecord>> {
         Ok(self
             .repo
             .catalog(KIND)
@@ -171,6 +189,9 @@ impl ProjectService {
             file_name: r.file_name.clone(),
             imported_at: r.imported_at.clone(),
             author: r.author.clone(),
+            concordance: r.concordance.clone(),
+            edited_at: r.edited.as_ref().map(|e| e.0.clone()),
+            edited_by: r.edited.as_ref().map(|e| e.1.clone()),
         };
         let statistical = self.load_pedagogy(WorkbookKind::Statistical)?.and_then(|r| {
             let model = r.stat.as_ref()?;
@@ -231,16 +252,18 @@ impl ProjectService {
         check_limits(&req)?;
         let names: Vec<&String> = req.sheets.keys().collect();
         let kind = detect(&names).ok_or_else(|| err("INVALID_INPUT", "pedagogy.errors.unknownLayout"))?;
-        let (stat, nominal, warnings) = match kind {
+        let (stat, nominal, warnings, concordance) = match kind {
             WorkbookKind::Statistical => {
                 let model = read_statistical(&req.sheets)?;
-                let w = stat::run(&model).warnings.len();
-                (Some(model), None, w)
+                let run = stat::run(&model);
+                let check = check_statistical(&req.sheets, &report(&model, &run));
+                (Some(model), None, run.warnings.len(), check)
             }
             WorkbookKind::Nominative => {
                 let model = read_nominative(&req.sheets)?;
-                let w = nominal::run(&model).warnings.len();
-                (None, Some(model), w)
+                let run = nominal::run(&model);
+                let check = check_nominative(&req.sheets, &model, &run);
+                (None, Some(model), run.warnings.len(), check)
             }
         };
         let file_name = req.file_name.trim().to_owned();
@@ -251,8 +274,16 @@ impl ProjectService {
             author: user.login.clone(),
             stat,
             nominal,
+            concordance: Some(concordance.clone()),
+            bridge: None,
+            edited: None,
         };
-        let before = self.load_pedagogy(kind)?.map(|r| r.file_name);
+        let previous = self.load_pedagogy(kind)?;
+        let before = previous.as_ref().map(|r| r.file_name.clone());
+        let record = PedagogyRecord {
+            bridge: previous.and_then(|r| r.bridge),
+            ..record
+        };
         self.store_pedagogy(&record)?;
         // The journal keeps the file name, never the salaries it holds.
         self.audit(
@@ -263,7 +294,11 @@ impl ProjectService {
             before.as_ref(),
             Some(&file_name),
         )?;
-        Ok(PedagogyImportResult { kind, warnings })
+        Ok(PedagogyImportResult {
+            kind,
+            warnings,
+            concordance,
+        })
     }
 
     /// Removes the workbook of a method.
@@ -282,5 +317,45 @@ impl ProjectService {
             Some(&before.file_name),
             None::<&()>,
         )
+    }
+}
+
+/// Excel export of an imported workbook (EX-PE72): values only.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct PedagogyExport {
+    pub kind: WorkbookKind,
+    /// Name of the imported workbook (the file is named after it).
+    pub source: String,
+    pub sheets: Vec<crate::pedagogy::export::ExportSheet>,
+}
+
+impl ProjectService {
+    /// Sheets of the export. Individual salaries are in it: reserved to the
+    /// roles that see them (law 09-08), and journaled.
+    pub fn pedagogy_export(&mut self, kind: WorkbookKind, now_ms: i64) -> ServiceResult<PedagogyExport> {
+        self.require(now_ms, Permission::ViewSalaries, Target::Global)?;
+        let record = self
+            .load_pedagogy(kind)?
+            .ok_or_else(|| err("NOT_FOUND", "pedagogy.bridge.noWorkbook"))?;
+        let sheets = match (&record.stat, &record.nominal) {
+            (Some(m), _) => crate::pedagogy::export::stat_book(m, &stat::run(m)),
+            (_, Some(m)) => crate::pedagogy::export::nominal_book(m, &nominal::run(m)),
+            _ => Vec::new(),
+        };
+        self.audit(
+            now_ms,
+            "PEDAGOGY_EXPORTED",
+            "pedagogy",
+            key(kind),
+            None::<&()>,
+            Some(&record.file_name),
+        )?;
+        Ok(PedagogyExport {
+            kind,
+            source: record.file_name,
+            sheets,
+        })
     }
 }

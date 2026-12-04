@@ -2,6 +2,29 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.6.1] — Phase 5 (partie 2/2) : passerelle, export Excel, hypothèses
+
+### Ajouté
+- **Contrôle de concordance à l'import** : les totaux calculés par Consolida sont comparés à ceux
+  qu'Excel a mis en cache (`06_Synthèse`, `DASHBOARD`) ; les écarts sont listés cellule par cellule.
+- **Passerelle vers le budget complet** (vue « Passerelle vers le budget ») : compte de chaque catégorie
+  (vacations, retenue à la source, stages, surveillance, autres charges, permanents, frais de
+  scolarité), calendrier mensuel et frais de scolarité paramétrables ; base des permanents décaissée ou
+  valorisée choisie à la publication ; aperçu calculé par le moteur ; publication en lot d'import dans
+  la version, l'entité et la BU choisies, qui remplace la précédente et s'annule d'un clic.
+- **Export Excel** du budget pédagogique, en valeurs : paramètres, filières, taux, descriptifs,
+  effectifs, volumes, valeur, synthèse (statistique) ; calendrier, enseignants, permanents,
+  vacataires (nominatif).
+- **Vue « Hypothèses »** : paramètres, scénario, effectifs, affectations en grille (recherche, lignes
+  sans enseignant), enseignants ; le moteur recalcule à l'enregistrement.
+- **Bascule d'une filière au nominatif** : les descriptifs deviennent des lignes d'affectation à
+  compléter.
+
+### Sécurité
+- Export, hypothèses et passerelle réservés aux rôles qui voient les salaires (loi 09-08) ; chaque
+  export, modification, bascule et publication est journalisé (sans les montants individuels).
+- Export : textes neutralisés contre l'injection de formules ; enseignants désignés par leur code.
+
 ## [0.6.0] — Phase 5 (partie 1/2) : budget pédagogique sur le moteur
 
 ### Ajouté

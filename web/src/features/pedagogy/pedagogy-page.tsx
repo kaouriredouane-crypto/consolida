@@ -15,19 +15,29 @@ import { useToasts } from '@/components/ui/toast';
 import { ReadError } from '@/features/import/workbook';
 import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
+import { ConcordancePanel } from './concordance-panel';
+import { ExportButton } from './export/export-button';
+import { GatewayView } from './gateway/gateway-view';
+import { HypothesesView } from './hypotheses/hypotheses-view';
 import { NominalView } from './nominal-view';
 import { StatView } from './stat-view';
 import { usePedagogyImport, usePedagogyOverview, usePedagogyRemove } from './use-pedagogy';
 
 function SourceLine({ source }: { source: PedagogySource }) {
   const { t, locale } = useCodeT();
-  const date = new Date(source.importedAt);
-  const when = Number.isNaN(date.getTime())
-    ? source.importedAt
-    : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
+  const format = (iso: string) => {
+    const date = new Date(iso);
+    return Number.isNaN(date.getTime())
+      ? iso
+      : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
+  };
+  const when = format(source.importedAt);
   return (
     <p className="text-caption text-text-3" data-testid="pedagogy-source">
       {t('pedagogy.source', { file: source.fileName, date: when, author: source.author })}
+      {source.editedAt
+        ? ` · ${t('pedagogy.edited', { date: format(source.editedAt), author: source.editedBy ?? '' })}`
+        : ''}
     </p>
   );
 }
@@ -45,6 +55,7 @@ export function PedagogyPage() {
   const [filter, setFilter] = useState<NomFilter>({ year: null, semester: null });
   const [chosen, setChosen] = useState<WorkbookKind | null>(null);
   const [removing, setRemoving] = useState(false);
+  const [view, setView] = useState<'report' | 'edit' | 'bridge'>('report');
   const [importError, setImportError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const overview = usePedagogyOverview(filter);
@@ -63,7 +74,14 @@ export function PedagogyPage() {
     importer.mutate(file, {
       onSuccess: (r) => {
         setChosen(r.kind);
-        push({ text: t('pedagogy.import.success', { method: methodName(r.kind), count: r.warnings }) });
+        push({
+          text: t('pedagogy.import.success', {
+            method: methodName(r.kind),
+            count: r.warnings,
+            gaps: r.concordance.gaps,
+            checked: r.concordance.checked,
+          }),
+        });
       },
       onError: (e) => setImportError(e instanceof ReadError ? tc(e.key) : errorMessage(t, e)),
     });
@@ -145,15 +163,30 @@ export function PedagogyPage() {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <SegmentedControl
-              label={t('pedagogy.methodLabel')}
-              value={kind}
-              options={available.map((k) => ({ value: k, label: methodName(k) }))}
-              onChange={setChosen}
-              testId="pedagogy-method"
-            />
+            <div className="flex flex-wrap items-center gap-3">
+              <SegmentedControl
+                label={t('pedagogy.methodLabel')}
+                value={kind}
+                options={available.map((k) => ({ value: k, label: methodName(k) }))}
+                onChange={setChosen}
+                testId="pedagogy-method"
+              />
+              {data.canImport ? (
+                <SegmentedControl
+                  label={t('pedagogy.viewLabel')}
+                  value={view}
+                  options={(['report', 'edit', 'bridge'] as const).map((v) => ({
+                    value: v,
+                    label: t(`pedagogy.views.${v}`),
+                  }))}
+                  onChange={setView}
+                  testId="pedagogy-view"
+                />
+              ) : null}
+            </div>
             <div className="flex items-center gap-3">
               {source ? <SourceLine source={source} /> : null}
+              {data.canImport ? <ExportButton kind={kind} /> : null}
               {data.canImport ? (
                 <Button
                   variant="ghost"
@@ -168,10 +201,26 @@ export function PedagogyPage() {
               ) : null}
             </div>
           </div>
-          {kind === 'STATISTICAL' && data.statistical ? <StatView data={data.statistical} /> : null}
-          {kind === 'NOMINATIVE' && data.nominal ? (
-            <NominalView data={data.nominal} filter={filter} onFilter={setFilter} />
-          ) : null}
+          {view === 'bridge' && data.canImport ? (
+            <GatewayView key={kind} kind={kind} />
+          ) : view === 'edit' && data.canImport ? (
+            <HypothesesView
+              key={`${kind}-${source?.importedAt ?? ''}`}
+              kind={kind}
+              hasNominal={Boolean(data.nominal)}
+              onSwitched={() => setChosen('NOMINATIVE')}
+            />
+          ) : (
+            <>
+              {source?.concordance ? (
+                <ConcordancePanel key={source.importedAt} data={source.concordance} />
+              ) : null}
+              {kind === 'STATISTICAL' && data.statistical ? <StatView data={data.statistical} /> : null}
+              {kind === 'NOMINATIVE' && data.nominal ? (
+                <NominalView data={data.nominal} filter={filter} onFilter={setFilter} />
+              ) : null}
+            </>
+          )}
           <ConfirmDialog
             open={removing}
             title={t('pedagogy.import.removeTitle')}

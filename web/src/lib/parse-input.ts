@@ -39,3 +39,8 @@ export function scaledToText(value: number, scale = 2): string {
   const frac = digits.slice(digits.length - scale).replace(/0+$/, '');
   return `${negative ? '-' : ''}${int}${frac ? `,${frac}` : ''}`;
 }
+
+/** Text → integer with `scale` decimals (`"1,5"`, 4 → 15 000); `null` if invalid. */
+export function parseScaled(text: string, scale: number, allowNegative = false): number | null {
+  return toScaled(text, scale, allowNegative);
+}

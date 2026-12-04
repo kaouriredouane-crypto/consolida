@@ -10,10 +10,15 @@
 //! - every total is the sum of the rounded lines it comes from, so that the
 //!   parts always add up to the total (invariant 4).
 
+pub mod bridge;
+pub mod concordance;
+pub mod export;
 pub mod nominal;
 pub mod nominal_report;
 pub mod stat;
 pub mod stat_report;
+pub mod switch;
+pub mod validate;
 pub mod workbook;
 
 #[cfg(test)]

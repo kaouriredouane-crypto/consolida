@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import * as XLSX from 'xlsx';
 import { open, signInAs } from './helpers';
 
 /** Anonymised reference workbooks (fixtures/pedagogique, CLAUDE.md C3). */
@@ -45,6 +47,10 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await expect(kpis).toContainText('3 000'.replace(' ', ' '));
     await expect(page.getByTestId('pedagogy-headline')).toContainText(/10.226.MAD/);
     await expect(page.getByTestId('stat-cohorts').locator('tbody tr')).toHaveCount(15);
+    // EX-PE70: the 92 totals of 06_Synthèse are found by the engine.
+    const check = page.getByTestId('pedagogy-concordance');
+    await expect(check).toHaveAttribute('data-gaps', '0');
+    await expect(check).toContainText(/92 totaux comparés, aucun écart/);
 
     await importWorkbook(page, 'Budget_Pedagogique_PoleArchitecture_ANONYMISE.xlsx');
     // DASHBOARD: full cash cost 1 371 428,57 MAD, valued 274 285,71 MAD.
@@ -57,6 +63,11 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await expect(page.getByTestId('nom-cohort-costs')).toContainText(/786.108/);
     await expect(page.getByTestId('nom-cohort-costs')).toContainText(/585.321/);
     await expect(page.getByTestId('warning-unknownTeacher')).toBeVisible();
+    await expect(check).toHaveAttribute('data-gaps', '0');
+    await expect(check).toContainText(/39 totaux comparés/);
+    await check.getByRole('button', { name: 'Voir le détail' }).click();
+    await expect(page.getByTestId('concordance-lines').locator('tbody tr')).toHaveCount(39);
+    await expect(page.getByTestId('concordance-lines')).toContainText('DASHBOARD!G19');
   });
 
   test('the direction sees aggregates but no detail by teacher', async ({ page, isMobile }) => {
@@ -66,8 +77,118 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await page.goto('/#/pedagogy');
     await expect(page.getByTestId('pedagogy-headline')).toBeVisible();
     await expect(page.getByTestId('pedagogy-import')).toHaveCount(0);
+    // The gateway publishes to the budget: reserved to the editors.
+    await expect(page.getByTestId('pedagogy-view')).toHaveCount(0);
+    await expect(page.getByTestId('pedagogy-export')).toHaveCount(0);
     await page.getByTestId('pedagogy-method').getByText('Méthode nominative').click();
     await expect(page.getByTestId('nom-restricted')).toBeVisible();
     await expect(page.getByTestId('nom-permanents')).toHaveCount(0);
+  });
+
+  test('gateway: settings, publication to the budget, cancellation (EX-PE80)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/pedagogy');
+    await page.getByTestId('pedagogy-view').getByText('Passerelle vers le budget').click();
+    // The withholding tax has no default account (owner's decision).
+    await expect(page.getByTestId('gateway-blocking')).toContainText('sans compte');
+    await expect(page.getByTestId('gateway-publish')).toBeDisabled();
+    await page.getByTestId('gateway-account-WITHHOLDING').selectOption('6161');
+    await expect(page.getByTestId('gateway-dirty')).toBeVisible();
+    await page.getByTestId('gateway-save').click();
+    await expect(page.getByTestId('gateway-dirty')).toHaveCount(0);
+    await expect(page.getByTestId('gateway-blocking')).toHaveCount(0);
+    await expect(page.getByTestId('gateway-totals').locator('[data-category="WITHHOLDING"]')).toContainText(
+      '6161',
+    );
+    await page.getByTestId('gateway-publish').click();
+    const list = page.getByTestId('gateway-publications');
+    await expect(list.locator('li')).toHaveCount(1);
+    await expect(list.locator('li').first()).toHaveAttribute('data-status', 'ACTIVE');
+    // Publishing again on the same target asks before replacing.
+    await page.getByTestId('gateway-publish').click();
+    await page.getByTestId('confirm-dialog').getByRole('button', { name: 'Publier' }).click();
+    await expect(list.locator('li')).toHaveCount(2);
+    // Cancelling the last one restores the previous publication.
+    await list.locator('li').first().getByRole('button', { name: 'Annuler la publication' }).click();
+    await page.getByTestId('confirm-dialog').getByRole('button', { name: 'Annuler la publication' }).click();
+    await expect(list.locator('li').first()).toHaveAttribute('data-status', 'CANCELLED');
+    await expect(list.locator('li').nth(1)).toHaveAttribute('data-status', 'ACTIVE');
+
+    // Nominative: cash or valued permanents, chosen at publication.
+    await page.getByTestId('pedagogy-method').getByText('Méthode nominative').click();
+    const perm = page.getByTestId('gateway-totals').locator('[data-category="PERMANENTS"]');
+    const cash = digits(await perm.textContent());
+    await page.getByTestId('gateway-basis').getByText('Valorisé').click();
+    await expect.poll(async () => digits(await perm.textContent())).not.toBe(cash);
+    await expect(page.getByTestId('gateway-publications-empty')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Excel export: values only, every label translated (EX-PE72)', async ({ page }) => {
+    await open(page, '/pedagogy');
+    for (const method of ['Méthode statistique', 'Méthode nominative']) {
+      await page.getByTestId('pedagogy-method').getByText(method).click();
+      const download = page.waitForEvent('download');
+      await page.getByTestId('pedagogy-export').click();
+      const file = await download;
+      expect(file.suggestedFilename()).toMatch(/_export\.xlsx$/);
+      const wb = XLSX.read(readFileSync(await file.path()), { type: 'buffer' });
+      expect(wb.SheetNames).toContain('Synthèse');
+      for (const name of wb.SheetNames) {
+        const ws = wb.Sheets[name];
+        for (const [ref, cell] of Object.entries(ws ?? {})) {
+          if (ref.startsWith('!')) continue;
+          const c = cell as XLSX.CellObject;
+          expect(c.f, `${name}!${ref}`).toBeUndefined();
+          expect(String(c.v), `${name}!${ref}`).not.toContain('pedagogy.export');
+        }
+      }
+    }
+  });
+
+  test('hypotheses edited in the application, then a program switched (EX-PE71, EX-PE02)', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/pedagogy');
+    const kpis = digits(await page.getByTestId('pedagogy-kpis').textContent());
+    await page.getByTestId('pedagogy-view').getByText('Hypothèses').click();
+    await page.getByTestId('hyp-tabs').getByText('Effectifs').click();
+    const cell = page.getByTestId('hyp-headcount-0');
+    const before = Number(await cell.inputValue());
+    await cell.fill(String(before + 40));
+    await cell.blur();
+    await page.getByTestId('hyp-save').click();
+    await expect(page.getByText('Hypothèses enregistrées')).toBeVisible();
+    await expect(page.getByTestId('pedagogy-source')).toContainText('modifié le');
+    await page.getByTestId('pedagogy-view').getByText('Tableau de bord').click();
+    await expect
+      .poll(async () => digits(await page.getByTestId('pedagogy-kpis').textContent()))
+      .not.toBe(kpis);
+    // The check against Excel no longer applies once the hypotheses changed.
+    await expect(page.getByTestId('pedagogy-concordance')).toHaveCount(0);
+
+    // A value out of bounds is refused by the core.
+    await page.getByTestId('pedagogy-view').getByText('Hypothèses').click();
+    await page.getByTestId('hyp-param-s1Key').fill('150');
+    await page.getByTestId('hyp-param-s1Key').blur();
+    await page.getByTestId('hyp-save').click();
+    await expect(page.getByTestId('hyp-error')).toContainText('hors bornes');
+    await page.getByRole('button', { name: 'Annuler' }).click();
+
+    // Switch of the first program: lines to complete in the nominative method.
+    await page.getByTestId('hyp-tabs').getByText('Bascule au nominatif').click();
+    await page.getByTestId('hyp-switch').getByRole('button', { name: 'Passer au nominatif' }).first().click();
+    await page.getByTestId('confirm-dialog').getByRole('button', { name: 'Passer au nominatif' }).click();
+    await expect(page.getByText(/lignes d'affectation générées/)).toBeVisible();
+    await expect(page.getByTestId('pedagogy-method').getByRole('radio', { checked: true })).toHaveText(
+      'Méthode nominative',
+    );
+    await page.getByTestId('hyp-tabs').getByText('Affectations').click();
+    await page.getByTestId('hyp-only-empty').check();
+    await expect(page.getByTestId('hyp-assignments').locator('tbody tr').first()).toContainText('À affecter');
+    expect(errors).toEqual([]);
   });
 });
