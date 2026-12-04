@@ -41,7 +41,7 @@ fn module(
 ) -> CurriculumLine {
     CurriculumLine {
         program: program.to_owned(),
-        curriculum: "Nouveau".to_owned(),
+        curriculum: curriculum(year).to_owned(),
         year,
         semester_cursus: String::new(),
         semester,
@@ -57,6 +57,15 @@ fn module(
         weeks: 0,
         nature: InternshipNature::None,
         source_row: row,
+    }
+}
+
+/// Level 3 still follows the former curriculum (as in the reference workbook).
+fn curriculum(year: i64) -> &'static str {
+    if year >= 3 {
+        "Ancien"
+    } else {
+        "Nouveau"
     }
 }
 
@@ -135,7 +144,7 @@ pub fn statistical() -> StatModel {
                 label: format!("{program} N{year}"),
                 program: (*program).to_owned(),
                 level: year,
-                curriculum: "Nouveau".to_owned(),
+                curriculum: curriculum(year).to_owned(),
                 headcount: if pi == 0 { 190 - 15 * year } else { 125 - 10 * year },
             })
         })

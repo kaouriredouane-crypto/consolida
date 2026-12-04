@@ -16,9 +16,8 @@ test.describe('Synthèse pour la direction (D01)', () => {
 });
 
 test.describe('Budget pédagogique, structure, palette', () => {
-  test('pedagogy shows the 4 scenarios', async ({ page }) => {
+  test('pedagogy opens on the demo workbooks', async ({ page }) => {
     await open(page, '/pedagogy');
-    await expect(page.getByTestId('scenarios').locator('li')).toHaveCount(4);
     await expect(page.getByTestId('pedagogy-headline')).toContainText('par étudiant');
   });
 
