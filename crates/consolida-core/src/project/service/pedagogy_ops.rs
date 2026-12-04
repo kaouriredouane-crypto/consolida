@@ -309,3 +309,43 @@ impl ProjectService {
         )
     }
 }
+
+/// Excel export of an imported workbook (EX-PE72): values only.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct PedagogyExport {
+    pub kind: WorkbookKind,
+    /// Name of the imported workbook (the file is named after it).
+    pub source: String,
+    pub sheets: Vec<crate::pedagogy::export::ExportSheet>,
+}
+
+impl ProjectService {
+    /// Sheets of the export. Individual salaries are in it: reserved to the
+    /// roles that see them (law 09-08), and journaled.
+    pub fn pedagogy_export(&mut self, kind: WorkbookKind, now_ms: i64) -> ServiceResult<PedagogyExport> {
+        self.require(now_ms, Permission::ViewSalaries, Target::Global)?;
+        let record = self
+            .load_pedagogy(kind)?
+            .ok_or_else(|| err("NOT_FOUND", "pedagogy.bridge.noWorkbook"))?;
+        let sheets = match (&record.stat, &record.nominal) {
+            (Some(m), _) => crate::pedagogy::export::stat_book(m, &stat::run(m)),
+            (_, Some(m)) => crate::pedagogy::export::nominal_book(m, &nominal::run(m)),
+            _ => Vec::new(),
+        };
+        self.audit(
+            now_ms,
+            "PEDAGOGY_EXPORTED",
+            "pedagogy",
+            key(kind),
+            None::<&()>,
+            Some(&record.file_name),
+        )?;
+        Ok(PedagogyExport {
+            kind,
+            source: record.file_name,
+            sheets,
+        })
+    }
+}

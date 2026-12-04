@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import * as XLSX from 'xlsx';
 import { open, signInAs } from './helpers';
 
 /** Anonymised reference workbooks (fixtures/pedagogique, CLAUDE.md C3). */
@@ -77,6 +79,7 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await expect(page.getByTestId('pedagogy-import')).toHaveCount(0);
     // The gateway publishes to the budget: reserved to the editors.
     await expect(page.getByTestId('pedagogy-view')).toHaveCount(0);
+    await expect(page.getByTestId('pedagogy-export')).toHaveCount(0);
     await page.getByTestId('pedagogy-method').getByText('Méthode nominative').click();
     await expect(page.getByTestId('nom-restricted')).toBeVisible();
     await expect(page.getByTestId('nom-permanents')).toHaveCount(0);
@@ -120,5 +123,27 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await expect.poll(async () => digits(await perm.textContent())).not.toBe(cash);
     await expect(page.getByTestId('gateway-publications-empty')).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test('Excel export: values only, every label translated (EX-PE72)', async ({ page }) => {
+    await open(page, '/pedagogy');
+    for (const method of ['Méthode statistique', 'Méthode nominative']) {
+      await page.getByTestId('pedagogy-method').getByText(method).click();
+      const download = page.waitForEvent('download');
+      await page.getByTestId('pedagogy-export').click();
+      const file = await download;
+      expect(file.suggestedFilename()).toMatch(/_export\.xlsx$/);
+      const wb = XLSX.read(readFileSync(await file.path()), { type: 'buffer' });
+      expect(wb.SheetNames).toContain('Synthèse');
+      for (const name of wb.SheetNames) {
+        const ws = wb.Sheets[name];
+        for (const [ref, cell] of Object.entries(ws ?? {})) {
+          if (ref.startsWith('!')) continue;
+          const c = cell as XLSX.CellObject;
+          expect(c.f, `${name}!${ref}`).toBeUndefined();
+          expect(String(c.v), `${name}!${ref}`).not.toContain('pedagogy.export');
+        }
+      }
+    }
   });
 });

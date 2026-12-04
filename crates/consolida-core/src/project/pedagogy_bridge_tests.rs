@@ -185,3 +185,20 @@ fn settings_are_checked_and_reserved_to_the_group_roles() {
         );
     }
 }
+
+#[test]
+fn the_excel_export_is_reserved_to_the_salary_roles_and_journaled() {
+    let mut s = demo_as("cg.groupe");
+    for kind in [WorkbookKind::Statistical, WorkbookKind::Nominative] {
+        let book = s.pedagogy_export(kind, T).unwrap();
+        assert!(book.sheets.len() >= 8);
+        assert!(book.sheets.iter().all(|sh| !sh.rows.is_empty()), "{kind:?}");
+    }
+    let journal = s.audit_page(0, 20, T).unwrap();
+    assert!(journal.entries.iter().any(|e| e.action == "PEDAGOGY_EXPORTED"));
+    for login in ["direction", "auditeur", "ctrl.ua"] {
+        let mut other = demo_as(login);
+        let e = other.pedagogy_export(WorkbookKind::Nominative, T).unwrap_err();
+        assert_eq!(e.code, "FORBIDDEN", "{login}");
+    }
+}

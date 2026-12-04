@@ -185,6 +185,10 @@ pub enum Request {
     PedagogyRemove {
         kind: WorkbookKind,
     },
+    /// Excel export of a workbook (EX-PE72).
+    PedagogyExport {
+        kind: WorkbookKind,
+    },
     /// Gateway to the full budget (EX-PE80, EX-PE81); a publication is
     /// cancelled with `CancelImport`.
     PedagogyBridge(GatewayRequest),
@@ -357,6 +361,7 @@ impl Workspace {
             Request::PedagogyOverview(f) => to_value(self.service()?.pedagogy_overview(f, now_ms)?),
             Request::PedagogyImport(r) => to_value(self.service()?.pedagogy_import(r, now_ms)?),
             Request::PedagogyRemove { kind } => to_value(self.service()?.pedagogy_remove(kind, now_ms)?),
+            Request::PedagogyExport { kind } => to_value(self.service()?.pedagogy_export(kind, now_ms)?),
             Request::PedagogyBridge(r) => to_value(self.service()?.pedagogy_bridge(r, now_ms)?),
             Request::PedagogyBridgeSave(r) => to_value(self.service()?.pedagogy_bridge_save(r, now_ms)?),
             Request::PedagogyPublish(r) => to_value(self.service()?.pedagogy_publish(r, now_ms)?),

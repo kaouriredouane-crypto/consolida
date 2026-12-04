@@ -16,6 +16,7 @@ import { ReadError } from '@/features/import/workbook';
 import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { ConcordancePanel } from './concordance-panel';
+import { ExportButton } from './export/export-button';
 import { GatewayView } from './gateway/gateway-view';
 import { NominalView } from './nominal-view';
 import { StatView } from './stat-view';
@@ -178,6 +179,7 @@ export function PedagogyPage() {
             </div>
             <div className="flex items-center gap-3">
               {source ? <SourceLine source={source} /> : null}
+              {data.canImport ? <ExportButton kind={kind} /> : null}
               {data.canImport ? (
                 <Button
                   variant="ghost"

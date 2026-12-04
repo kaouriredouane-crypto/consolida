@@ -875,8 +875,8 @@ pub use import_ops::{
 };
 pub use pedagogy_bridge_ops::{GatewayRequest, GatewaySaveRequest, GatewayTarget, GatewayView};
 pub use pedagogy_ops::{
-    CohortOption, NomOverview, PedagogyImportRequest, PedagogyImportResult, PedagogyOverview, PedagogyRecord,
-    PedagogySource, StatOverview,
+    CohortOption, NomOverview, PedagogyExport, PedagogyImportRequest, PedagogyImportResult, PedagogyOverview,
+    PedagogyRecord, PedagogySource, StatOverview,
 };
 pub use settings_ops::{ImportReport, SettingsView};
 pub use table_ops::TableResult;

@@ -12,6 +12,7 @@
 
 pub mod bridge;
 pub mod concordance;
+pub mod export;
 pub mod nominal;
 pub mod nominal_report;
 pub mod stat;
