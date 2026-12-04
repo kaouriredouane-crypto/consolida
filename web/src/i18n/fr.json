@@ -1857,6 +1857,8 @@
     "empty": {
       "title": "Pas encore de tableau de bord",
       "body": "Créez au moins une entité et deux versions (un budget et un réalisé), puis importez leurs montants.",
+      "action": "Importer des montants",
+      "subtitle": "Indicateurs clés, cascade et écarts significatifs",
       "sameTitle": "Choisissez deux versions différentes",
       "sameBody": "La version analysée et sa référence doivent être différentes : ouvrez « Tous les filtres ».",
       "noDataTitle": "Aucun montant sur cette période",

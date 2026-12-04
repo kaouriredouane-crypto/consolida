@@ -195,5 +195,19 @@ function PnlView({ ctx }: { ctx: DashboardContext }) {
 
 /** D02 — Income statement by intermediate balances (DESIGN §7, screen 3). */
 export function PnlPage() {
-  return <DashboardGate skeleton={<PnlSkeleton />}>{(ctx) => <PnlView ctx={ctx} />}</DashboardGate>;
+  const { t } = useCodeT();
+  return (
+    <DashboardGate
+      skeleton={<PnlSkeleton />}
+      header={
+        <PageHeader
+          breadcrumb={[t('nav.groups.steering'), t('nav.pnl')]}
+          title={t('pnl.title')}
+          subtitle={t('pnl.measure')}
+        />
+      }
+    >
+      {(ctx) => <PnlView ctx={ctx} />}
+    </DashboardGate>
+  );
 }

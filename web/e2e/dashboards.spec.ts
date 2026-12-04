@@ -134,7 +134,11 @@ test.describe('Filtres communs (EX-D00)', () => {
     await expect(page).toHaveURL(/m=2026-12/);
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('headline')).toBeVisible();
-    await page.reload();
+    // The browser demo keeps the project in memory: a reload reopens it,
+    // with the filters of the address.
+    const url = new URL(page.url());
+    await open(page, url.hash.slice(1));
+    await expect(page).toHaveURL(/per=MONTH/);
     await expect(page.getByTestId('headline')).toBeVisible();
     await expect(page.locator('main')).toContainText('Mois · déc. 26');
   });

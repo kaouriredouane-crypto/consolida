@@ -142,7 +142,7 @@ export function EditableHeadline({ generated, titleKey, testId }: Props) {
     <div className="flex items-start gap-3 rounded-md border border-border bg-surface px-5 py-4 shadow-card">
       <Sparkles className="mt-1 size-5 shrink-0 text-accent" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p data-testid={testId} className="text-h2 font-semibold text-balance text-text">
+        <p data-testid={testId} className="text-h3 font-semibold text-balance text-text sm:text-h2">
           {text}
         </p>
         <p className="mt-1 text-caption text-text-3" data-testid={`${testId}-origin`}>

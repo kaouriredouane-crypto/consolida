@@ -894,6 +894,8 @@ merge(tree, {
   "empty": {
     "title": T("Pas encore de tableau de bord","No dashboard yet"),
     "body": T("Créez au moins une entité et deux versions (un budget et un réalisé), puis importez leurs montants.","Create at least one entity and two versions (a budget and actuals), then import their amounts."),
+    "action": T("Importer des montants","Import amounts"),
+    "subtitle": T("Indicateurs clés, cascade et écarts significatifs","Key indicators, bridge and significant variances"),
     "sameTitle": T("Choisissez deux versions différentes","Pick two different versions"),
     "sameBody": T("La version analysée et sa référence doivent être différentes : ouvrez « Tous les filtres ».","The analysed version and its reference must differ: open « All filters »."),
     "noDataTitle": T("Aucun montant sur cette période","No amount over this period"),

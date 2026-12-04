@@ -2,6 +2,29 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.5.0] — Phase 4 (partie 1/3) : premiers tableaux de bord sur les vrais chiffres
+
+### Ajouté
+- **Barre de filtres commune** : période (mois, cumul, exercice ou libre), version analysée et référence,
+  année précédente (N-1), périmètre, mode, répartition et unité. Les choix sont inscrits dans l'adresse :
+  un lien copié rouvre exactement la même vue.
+- **Synthèse pour la direction (D01)** calculée par le moteur : 6 indicateurs avec mini-courbes, cascade
+  du résultat net par ligne ou par entité, 5 écarts défavorables et 5 favorables, messages clés.
+- **Compte de résultat par soldes intermédiaires de gestion (D02)** : du chiffre d'affaires au résultat
+  net, détail par poste, entité et BU, colonnes N-1 et atterrissage, couverture des marges.
+- **Titres-messages** rédigés automatiquement à partir des chiffres, modifiables par les contrôleurs
+  groupe (modification journalisée, retour au titre généré en un clic).
+- **Mention de source** sous chaque visuel : versions, numéros de lots, date d'extraction.
+- **Remontée jusqu'à la ligne importée** depuis une carte, un écart ou une cellule, avec fil d'Ariane
+  et retour : fichier, onglet, ligne, auteur et date de l'import.
+
+### Modifié
+- Un projet sans montants affiche désormais un état vide illustré sur la Synthèse et le Compte de
+  résultat (et non plus les chiffres de démonstration).
+
+### Corrigé
+- L'en-tête du tableau du compte de résultat masquait les premières lignes.
+
 ## [0.4.1] — Phase 3 (partie 2/2) : analyse des écarts et circuit de validation
 
 ### Ajouté

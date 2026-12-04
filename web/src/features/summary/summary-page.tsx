@@ -171,5 +171,19 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
 
 /** D01 — Executive summary (DESIGN §7, screen 1; mobile screen 6). */
 export function SummaryPage() {
-  return <DashboardGate skeleton={<SummarySkeleton />}>{(ctx) => <SummaryView ctx={ctx} />}</DashboardGate>;
+  const { t } = useCodeT();
+  return (
+    <DashboardGate
+      skeleton={<SummarySkeleton />}
+      header={
+        <PageHeader
+          breadcrumb={[t('nav.groups.steering'), t('nav.home')]}
+          title={t('summary.title')}
+          subtitle={t('dashboard.empty.subtitle')}
+        />
+      }
+    >
+      {(ctx) => <SummaryView ctx={ctx} />}
+    </DashboardGate>
+  );
 }

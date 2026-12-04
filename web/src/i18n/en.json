@@ -1857,6 +1857,8 @@
     "empty": {
       "title": "No dashboard yet",
       "body": "Create at least one entity and two versions (a budget and actuals), then import their amounts.",
+      "action": "Import amounts",
+      "subtitle": "Key indicators, bridge and significant variances",
       "sameTitle": "Pick two different versions",
       "sameBody": "The analysed version and its reference must differ: open « All filters ».",
       "noDataTitle": "No amount over this period",
