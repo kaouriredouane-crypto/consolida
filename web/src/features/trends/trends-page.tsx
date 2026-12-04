@@ -17,6 +17,9 @@ import { useCodeT } from '@/lib/i18n-helpers';
 import { useIsMobile } from '@/lib/use-media';
 import { useFilters } from '@/stores/filters';
 import { LandingPanel } from './landing-panel';
+import { useRegisterExport } from '@/features/export/export-store';
+import { useExportKit } from '@/features/export/kit';
+import { trendsPage } from '@/features/export/pages/trends';
 import { MonthTable } from './month-table';
 
 type Indicator = 'REVENUE' | 'EBITDA' | 'PERSONNEL' | 'NET_RESULT';
@@ -34,6 +37,15 @@ function TrendsView({ ctx }: { ctx: DashboardContext }) {
   const headlineText = useHeadlineText(ctx.labels);
   const source = useSourceText(data?.sources, ctx.labels.version);
   const series = data?.series.find((s) => s.code === indicator);
+  const kit = useExportKit(ctx);
+  useRegisterExport(
+    data
+      ? {
+          page: 'TRENDS',
+          build: () => trendsPage(data, kit, titleKey(`trends-${months}`, ctx.request), source),
+        }
+      : null,
+  );
   // A family has a single key in the engine; a balance sums several.
   const family = series?.line.startsWith('F:') ? series.line.slice(2) : null;
 

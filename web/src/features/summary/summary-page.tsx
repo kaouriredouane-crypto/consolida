@@ -15,6 +15,10 @@ import { useSourceText } from '@/features/dashboard/source-note';
 import { titleKey, usePnlStatement, useSummaryReport } from '@/features/dashboard/use-dashboard';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
+import { ExportMenu } from '@/features/export/export-menu';
+import { useRegisterExport } from '@/features/export/export-store';
+import { useExportKit } from '@/features/export/kit';
+import { summaryPage } from '@/features/export/pages/summary';
 import { KeyMessages } from './key-messages';
 import { KpiGrid } from './kpi-grid';
 import { SummarySkeleton } from './skeleton';
@@ -66,6 +70,12 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
   const source = useSourceText(data?.sources, labels.version);
   const warningText = useWarningText();
   const [target, setTarget] = useState<DrillTarget | null>(null);
+  const kit = useExportKit(ctx);
+  useRegisterExport(
+    data
+      ? { page: 'SUMMARY', build: () => summaryPage(data, kit, titleKey('summary', request), source) }
+      : null,
+  );
   const modeLabel = (
     mode === 'consolidated' ? t('filters.consolidated') : t('filters.aggregated')
   ).toLowerCase();
@@ -85,12 +95,15 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
         title={t('summary.title')}
         subtitle={`${texts.perimeter} · ${modeLabel} · ${texts.period} · ${texts.versions}`}
         actions={
-          <Button variant="secondary" asChild>
-            <Link to="/pnl" search={(s) => s}>
-              {t('summary.openPnl')}
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
+          <>
+            <ExportMenu />
+            <Button variant="secondary" asChild>
+              <Link to="/pnl" search={(s) => s}>
+                {t('summary.openPnl')}
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </>
         }
       />
       {report.isError ? (

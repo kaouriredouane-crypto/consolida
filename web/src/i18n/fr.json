@@ -2919,5 +2919,47 @@
       "notFound": "Cette vue n'existe plus.",
       "tooMany": "Le fichier contient déjà 200 vues : supprimez-en avant d'en créer."
     }
+  },
+  "export": {
+    "button": "Exporter",
+    "title": "Exporter cette page",
+    "xlsx": "Excel (.xlsx)",
+    "xlsxHint": "Un onglet par vue, valeurs et formats",
+    "mask": "Remplacer les noms des personnes par des codes",
+    "saved": "Export enregistré : {{file}}",
+    "amount": "Montant (MAD)",
+    "indicator": "Indicateur",
+    "line": "Ligne",
+    "driver": "Inducteur",
+    "low": "Fourchette basse",
+    "high": "Fourchette haute",
+    "busComplete": "BU complètes",
+    "busTotal": "BU au total",
+    "check": "Contrôle",
+    "status": "Statut",
+    "count": "Nombre",
+    "batch": "Lot",
+    "file": "Fichier",
+    "importedAt": "Importé le",
+    "importedBy": "Importé par",
+    "anomaly": "Anomalie",
+    "sheets": {
+      "indicators": "Indicateurs clés",
+      "bridgeByLine": "Cascade par ligne",
+      "bridgeByEntity": "Cascade par entité",
+      "reciprocity": "Réciprocité intragroupe",
+      "imports": "Anomalies d'import"
+    },
+    "cover": {
+      "sheet": "Informations",
+      "author": "Exporté par",
+      "date": "Date de l'export",
+      "currency": "Devise",
+      "masked": "Noms des personnes remplacés par des codes",
+      "yes": "Oui",
+      "no": "Non",
+      "contents": "Contenu"
+    },
+    "controlsSource": "Source : Consolida, contrôles des données, des lots d'import et du circuit des versions"
   }
 }

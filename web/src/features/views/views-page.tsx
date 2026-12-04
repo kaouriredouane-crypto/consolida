@@ -10,6 +10,9 @@ import type { DashboardContext } from '@/features/dashboard/dashboard-gate';
 import { DashboardPage } from '@/features/dashboard/dashboard-page';
 import { useSourceText } from '@/features/dashboard/source-note';
 import { useSavedViews, useViewReport } from '@/features/dashboard/use-analytics';
+import { useRegisterExport } from '@/features/export/export-store';
+import { useExportKit } from '@/features/export/kit';
+import { viewsPage } from '@/features/export/pages/views';
 import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useIsMobile } from '@/lib/use-media';
@@ -60,6 +63,14 @@ function ViewsBody({ ctx, linked }: { ctx: DashboardContext; linked: SavedView |
   const data = query.data;
   const fmt = useViewLabels(ctx.view, ctx.labels, unit);
   const source = useSourceText(data?.sources, ctx.labels.version);
+  const savedViews = useSavedViews().data;
+  const kit = useExportKit(ctx);
+  const viewName = savedViews?.find((v) => v.id === current)?.name ?? null;
+  useRegisterExport(
+    data && data.rows.length > 0
+      ? { page: 'VIEWS', build: () => viewsPage(data, kit, fmt, viewName, source) }
+      : null,
+  );
 
   const open = (v: SavedView) => {
     setSpec(v.spec);
