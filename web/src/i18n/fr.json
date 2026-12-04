@@ -1686,6 +1686,7 @@
       "PASSWORD_CHANGE": "Changement de mot de passe",
       "PASSWORD_RESET": "Réinitialisation de mot de passe",
       "DENIED": "Action refusée",
+      "EXPORT": "Export",
       "ENTITY_CREATE": "Création d'entité",
       "ENTITY_UPDATE": "Modification d'entité",
       "BU_CREATE": "Création de BU",

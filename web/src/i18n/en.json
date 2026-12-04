@@ -1686,6 +1686,7 @@
       "PASSWORD_CHANGE": "Password change",
       "PASSWORD_RESET": "Password reset",
       "DENIED": "Action denied",
+      "EXPORT": "Export",
       "ENTITY_CREATE": "Entity created",
       "ENTITY_UPDATE": "Entity updated",
       "BU_CREATE": "BU created",
