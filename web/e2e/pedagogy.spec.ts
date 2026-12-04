@@ -260,7 +260,7 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await page.getByTestId('hyp-tabs').getByText('Effectifs').click();
     await page.getByTestId('hyp-cohort-curriculum-0').selectOption('Nouveau 2028');
     await page.getByTestId('hyp-save').click();
-    await expect(page.getByText('Hypothèses enregistrées')).toBeVisible();
+    await expect(page.getByText('Hypothèses enregistrées').first()).toBeVisible();
     await page.getByTestId('hyp-tabs').getByText('Descriptifs').click();
     await page.getByTestId('hyp-curricula-pick').selectOption('Nouveau 2028');
     await expect(page.getByText('Suivi par 1 promotion')).toBeVisible();
