@@ -28,7 +28,7 @@ export function MobileTabbar() {
         <ChartColumn className="size-5" aria-hidden="true" />
         {t('nav.mobile.pnl')}
       </Link>
-      <Link to="/" hash="waterfall" className={tab}>
+      <Link to="/bridge" className={tab} activeProps={active}>
         <ChartNoAxesColumnIncreasing className="size-5" aria-hidden="true" />
         {t('nav.mobile.variances')}
       </Link>

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/field';
 import { useToasts } from '@/components/ui/toast';
 import { errorMessage } from '@/lib/errors';
 import type { Labels } from '@/features/consolidation/use-consolidation';
-import { formatBps, formatCompact } from '@/lib/format';
+import { formatBps, formatCompact, formatInteger } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { rpc, useAccess } from '@/project/use-project';
 import { useTitles } from './use-dashboard';
@@ -41,6 +41,15 @@ export function useHeadlineText(labels: Labels) {
             break;
           case 'VERSION':
             values[p.name] = labels.version(p.code);
+            break;
+          case 'BU':
+            values[p.name] = labels.bu(p.code);
+            break;
+          case 'COUNT':
+            values[p.name] = formatInteger(p.value);
+            break;
+          case 'TEXT':
+            values[p.name] = p.value || tc('axes.unassigned');
             break;
         }
       }

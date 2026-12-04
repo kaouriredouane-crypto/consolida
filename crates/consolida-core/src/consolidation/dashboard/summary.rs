@@ -128,7 +128,7 @@ pub struct SummaryReport {
 }
 
 /// Value of a statement line from the sums of families and system lines.
-fn line_value(by_line: &BTreeMap<String, i64>, line: &str) -> i64 {
+pub(super) fn line_value(by_line: &BTreeMap<String, i64>, line: &str) -> i64 {
     let get = |id: String| by_line.get(&id).copied().unwrap_or(0);
     if let Some(balance) = line.strip_prefix("S:") {
         let mut total: i64 = 0;
@@ -148,7 +148,7 @@ fn line_value(by_line: &BTreeMap<String, i64>, line: &str) -> i64 {
     get(line.to_owned())
 }
 
-fn ratio_bps(num: i64, den: i64) -> Option<i64> {
+pub(super) fn ratio_bps(num: i64, den: i64) -> Option<i64> {
     if den == 0 {
         return None;
     }
@@ -348,7 +348,7 @@ impl Context<'_> {
 /// Steps from a start to an end, the largest first, « Others » beyond
 /// [`WATERFALL_STEPS`]; any residual goes to « Others » so that the steps
 /// always add up.
-fn waterfall(start: i64, end: i64, mut deltas: Vec<(String, i64)>) -> Vec<BridgeStep> {
+pub(super) fn waterfall(start: i64, end: i64, mut deltas: Vec<(String, i64)>) -> Vec<BridgeStep> {
     deltas.retain(|(_, v)| *v != 0);
     deltas.sort_by(|a, b| b.1.unsigned_abs().cmp(&a.1.unsigned_abs()).then(a.0.cmp(&b.0)));
     let mut steps = vec![BridgeStep {
@@ -399,12 +399,12 @@ fn top(rows: &[TopVariance], favorable: bool) -> Vec<TopVariance> {
 }
 
 /// The engine keys a system line by its own code as family.
-fn is_system(family: &str) -> bool {
+pub(super) fn is_system(family: &str) -> bool {
     family == LINE_IC_DIFF || family == LINE_ALLOCATED
 }
 
 /// Row id of a family or system line of the engine.
-fn line_id(family: &str, account: &str) -> String {
+pub(super) fn line_id(family: &str, account: &str) -> String {
     if is_system(family) {
         format!("SYS:{account}")
     } else {

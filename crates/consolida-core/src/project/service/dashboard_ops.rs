@@ -7,7 +7,10 @@ use serde::{Deserialize, Serialize};
 
 use super::settings_ops::err_internal;
 use super::{err, store, ProjectService, ServiceResult, Target};
-use crate::consolidation::dashboard::{self, DashboardRequest, PnlStatement, SummaryReport};
+use crate::consolidation::dashboard::{
+    self, AxisReport, AxisRequest, BridgeReport, BridgeRequest, DashboardRequest, HeatmapReport,
+    HeatmapRequest, PnlStatement, SummaryReport, TrendReport, TrendRequest,
+};
 use crate::project::time::iso8601;
 use crate::security::permissions::{access, Access, Permission};
 
@@ -58,6 +61,30 @@ impl ProjectService {
     pub fn pnl_statement(&mut self, req: DashboardRequest, now_ms: i64) -> ServiceResult<PnlStatement> {
         let scope = self.view_scope(now_ms)?;
         dashboard::pnl_statement(self.dataset()?, &req, &scope)
+    }
+
+    /// Variance cascade (EX-D03).
+    pub fn bridge_report(&mut self, req: BridgeRequest, now_ms: i64) -> ServiceResult<BridgeReport> {
+        let scope = self.view_scope(now_ms)?;
+        dashboard::bridge_report(self.dataset()?, &req, &scope)
+    }
+
+    /// Heat map of the variances (EX-D04).
+    pub fn heatmap_report(&mut self, req: HeatmapRequest, now_ms: i64) -> ServiceResult<HeatmapReport> {
+        let scope = self.view_scope(now_ms)?;
+        dashboard::heatmap_report(self.dataset()?, &req, &scope)
+    }
+
+    /// Trends and projected landing (EX-D05).
+    pub fn trend_report(&mut self, req: TrendRequest, now_ms: i64) -> ServiceResult<TrendReport> {
+        let scope = self.view_scope(now_ms)?;
+        dashboard::trend_report(self.dataset()?, &req, &scope)
+    }
+
+    /// Values of a transverse axis (EX-D06).
+    pub fn axis_report(&mut self, req: AxisRequest, now_ms: i64) -> ServiceResult<AxisReport> {
+        let scope = self.view_scope(now_ms)?;
+        dashboard::axis_report(self.dataset()?, &req, &scope)
     }
 
     fn load_titles(&self) -> ServiceResult<Vec<DashboardTitle>> {

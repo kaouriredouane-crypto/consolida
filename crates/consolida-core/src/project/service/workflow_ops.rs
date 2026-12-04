@@ -30,7 +30,7 @@ impl ProjectService {
         Ok(set.into_iter().collect())
     }
 
-    fn find_version(&self, code: &str) -> ServiceResult<(Version, Vec<Version>)> {
+    pub(super) fn find_version(&self, code: &str) -> ServiceResult<(Version, Vec<Version>)> {
         let versions = self.load_settings()?.versions;
         let v = versions
             .iter()
@@ -130,7 +130,7 @@ impl ProjectService {
     }
 
     /// Accounts above their threshold, year to date, without a comment.
-    fn compute_pending(
+    pub(super) fn compute_pending(
         &mut self,
         v: &Version,
         versions: &[Version],

@@ -5,6 +5,11 @@ import {
   ScrollText,
   Users,
   ChartColumn,
+  ChartNoAxesColumnIncreasing,
+  ChartSpline,
+  Grid3x3,
+  Shapes,
+  ShieldCheck,
   Combine,
   GitPullRequestArrow,
   TrendingUpDown,
@@ -22,6 +27,11 @@ import {
 export type RoutePath =
   | '/'
   | '/pnl'
+  | '/bridge'
+  | '/heatmap'
+  | '/trends'
+  | '/axes'
+  | '/controls'
   | '/consolidation'
   | '/analysis'
   | '/versions'
@@ -38,6 +48,11 @@ export interface NavItem {
   key:
     | 'home'
     | 'pnl'
+    | 'bridge'
+    | 'heatmap'
+    | 'trends'
+    | 'axes'
+    | 'controls'
     | 'consolidation'
     | 'analysis'
     | 'versions'
@@ -69,8 +84,12 @@ export const NAV: NavGroup[] = [
     items: [
       { key: 'home', to: '/', icon: LayoutDashboard },
       { key: 'pnl', to: '/pnl', icon: ChartColumn },
-      { key: 'consolidation', to: '/consolidation', icon: Combine, requires: 'VIEW_DASHBOARDS' },
+      { key: 'bridge', to: '/bridge', icon: ChartNoAxesColumnIncreasing },
+      { key: 'heatmap', to: '/heatmap', icon: Grid3x3 },
+      { key: 'trends', to: '/trends', icon: ChartSpline },
+      { key: 'axes', to: '/axes', icon: Shapes },
       { key: 'analysis', to: '/analysis', icon: TrendingUpDown, requires: 'VIEW_DASHBOARDS' },
+      { key: 'consolidation', to: '/consolidation', icon: Combine, requires: 'VIEW_DASHBOARDS' },
       { key: 'kpi', icon: Target },
     ],
   },
@@ -79,6 +98,7 @@ export const NAV: NavGroup[] = [
     items: [
       { key: 'import', to: '/import', icon: FileSpreadsheet },
       { key: 'versions', to: '/versions', icon: GitPullRequestArrow, requires: 'VIEW_DASHBOARDS' },
+      { key: 'controls', to: '/controls', icon: ShieldCheck },
     ],
   },
   {

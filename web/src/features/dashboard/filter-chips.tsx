@@ -14,7 +14,16 @@ import { PerimeterField, PeriodFields, VersionFields, useFilterTexts } from './f
 import { useResolvedFilters } from './use-dashboard';
 
 /** Pages driven by the common period, versions and perimeter. */
-export const DASHBOARD_PATHS = ['/', '/pnl'];
+export const DASHBOARD_PATHS = [
+  '/',
+  '/pnl',
+  '/bridge',
+  '/heatmap',
+  '/trends',
+  '/axes',
+  '/controls',
+  '/analysis',
+];
 
 export function useOnDashboard(): boolean {
   const path = useRouterState({ select: (s) => s.location.pathname });

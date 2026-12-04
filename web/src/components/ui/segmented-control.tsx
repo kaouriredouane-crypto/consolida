@@ -42,7 +42,7 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={label}
       data-testid={testId}
-      className="inline-flex h-8 shrink-0 items-center gap-0.5 rounded-md border border-border bg-surface-2 p-0.5"
+      className="inline-flex h-8 max-w-full shrink-0 items-center gap-0.5 overflow-x-auto rounded-md border border-border bg-surface-2 p-0.5"
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
           event.preventDefault();

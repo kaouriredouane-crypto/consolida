@@ -13,13 +13,18 @@ import { ProjectGate } from '@/features/auth/project-gate';
 import { ImportPage } from '@/features/import/import-page';
 import { PedagogyPage } from '@/features/pedagogy/pedagogy-page';
 import { AnalysisPage } from '@/features/analysis/analysis-page';
+import { AxesPage } from '@/features/axes/axes-page';
+import { BridgePage } from '@/features/bridge/bridge-page';
+import { ControlsPage } from '@/features/controls/controls-page';
+import { HeatmapPage } from '@/features/heatmap/heatmap-page';
+import { TrendsPage } from '@/features/trends/trends-page';
 import { ConsolidationPage } from '@/features/consolidation/consolidation-page';
 import { VersionsWorkflowPage } from '@/features/versions/versions-page';
 import { PnlPage } from '@/features/pnl/pnl-page';
 import {
   AccountsPage,
   AllocationPage,
-  AxesPage,
+  AxesPage as AxesSettingsPage,
   DriversPage,
   HoldingPage,
   IntercompanyPage,
@@ -57,11 +62,16 @@ const settingsRoutes = [
   createRoute({ getParentRoute: inSettings, path: '/thresholds', component: ThresholdsPage }),
   createRoute({ getParentRoute: inSettings, path: '/allocation', component: AllocationPage }),
   createRoute({ getParentRoute: inSettings, path: '/intercompany', component: IntercompanyPage }),
-  createRoute({ getParentRoute: inSettings, path: '/axes', component: AxesPage }),
+  createRoute({ getParentRoute: inSettings, path: '/axes', component: AxesSettingsPage }),
 ] as const;
 const routes = [
   createRoute({ getParentRoute, path: '/', component: SummaryPage }),
   createRoute({ getParentRoute, path: '/pnl', component: PnlPage }),
+  createRoute({ getParentRoute, path: '/bridge', component: BridgePage }),
+  createRoute({ getParentRoute, path: '/heatmap', component: HeatmapPage }),
+  createRoute({ getParentRoute, path: '/trends', component: TrendsPage }),
+  createRoute({ getParentRoute, path: '/axes', component: AxesPage }),
+  createRoute({ getParentRoute, path: '/controls', component: ControlsPage }),
   createRoute({ getParentRoute, path: '/consolidation', component: ConsolidationPage }),
   createRoute({ getParentRoute, path: '/analysis', component: AnalysisPage }),
   createRoute({ getParentRoute, path: '/versions', component: VersionsWorkflowPage }),

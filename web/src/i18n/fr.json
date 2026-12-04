@@ -39,7 +39,12 @@
     "settings": "Référentiels",
     "consolidation": "Consolidation",
     "analysis": "Analyse des écarts",
-    "versions": "Versions et validation"
+    "versions": "Versions et validation",
+    "bridge": "Cascade des écarts",
+    "heatmap": "Carte de chaleur",
+    "trends": "Tendances",
+    "axes": "Axes transverses",
+    "controls": "Contrôles et qualité"
   },
   "topbar": {
     "theme": "Thème",
@@ -1711,7 +1716,8 @@
     "errors": {
       "trendMonths": "Le nombre de mois de tendance va de 1 à 12.",
       "sameVersion": "Choisissez deux versions différentes."
-    }
+    },
+    "measure": "Écarts par poste, effets volume, prix et mix, atterrissage"
   },
   "workflow": {
     "title": "Versions et validation",
@@ -1842,7 +1848,8 @@
     "errors": {
       "titleEmpty": "Le titre est vide.",
       "titleLength": "90 caractères au plus.",
-      "titleKey": "Page inconnue pour ce titre."
+      "titleKey": "Page inconnue pour ce titre.",
+      "trendMonths": "La fenêtre des tendances est de 12 ou 24 mois."
     },
     "source": {
       "prefix": "Source : Consolida, ",
@@ -1863,6 +1870,201 @@
       "sameBody": "La version analysée et sa référence doivent être différentes : ouvrez « Tous les filtres ».",
       "noDataTitle": "Aucun montant sur cette période",
       "noDataBody": "Changez de période ou de périmètre, ou importez les montants des versions choisies."
+    },
+    "bridge": {
+      "headline": {
+        "above": "Le résultat net dépasse la version {{reference}} de {{variance}} ({{pct}})",
+        "below": "Le résultat net est inférieur à la version {{reference}} de {{variance}} ({{pct}})",
+        "inLine": "Le résultat net est conforme à la version {{reference}}",
+        "aboveDriver": "Le résultat net dépasse la version {{reference}} de {{variance}} ({{pct}}), d'abord grâce à « {{driver}} »",
+        "belowDriver": "Le résultat net est inférieur à la version {{reference}} de {{variance}} ({{pct}}), d'abord à cause de « {{driver}} »",
+        "landingAbove": "L'atterrissage dépasse la version {{reference}} de {{variance}} ({{pct}})",
+        "landingBelow": "L'atterrissage est inférieur à la version {{reference}} de {{variance}} ({{pct}})",
+        "landingInLine": "L'atterrissage est conforme à la version {{reference}}",
+        "landingAboveDriver": "L'atterrissage dépasse la version {{reference}} de {{variance}} ({{pct}}), d'abord grâce à « {{driver}} »",
+        "landingBelowDriver": "L'atterrissage est inférieur à la version {{reference}} de {{variance}} ({{pct}}), d'abord à cause de « {{driver}} »"
+      }
+    },
+    "heatmap": {
+      "headline": {
+        "worstEntity": "{{count}} écarts dépassent leur seuil ; le plus défavorable : « {{line}} » chez {{row}} ({{variance}})",
+        "worstBu": "{{count}} écarts dépassent leur seuil ; le plus défavorable : « {{line}} » en {{row}} ({{variance}})",
+        "favorableOnly": "{{count}} écarts dépassent leur seuil, tous favorables",
+        "none": "Aucun écart ne dépasse son seuil de matérialité"
+      }
+    },
+    "trends": {
+      "headline": {
+        "above": "Atterrissage projeté du résultat net : {{landing}}, {{variance}} au-dessus de la version {{reference}} ({{pct}}), entre {{low}} et {{high}}",
+        "below": "Atterrissage projeté du résultat net : {{landing}}, {{variance}} en dessous de la version {{reference}} ({{pct}}), entre {{low}} et {{high}}",
+        "inLine": "Atterrissage projeté du résultat net : {{landing}}, conforme à la version {{reference}}, entre {{low}} et {{high}}",
+        "noActual": "La version {{compare}} n'est pas un réalisé : pas de projection d'atterrissage"
+      }
+    },
+    "axes": {
+      "headline": {
+        "spread": "« {{best}} » dégage la meilleure marge ({{bestPct}}), « {{worst}} » la plus faible ({{worstPct}})",
+        "single": "« {{value}} » dégage une marge de {{pct}}",
+        "noMargin": "Aucune valeur de l'axe n'a à la fois des produits et des charges : pas de marge calculable",
+        "noAxis": "Aucun axe transverse n'est paramétré"
+      }
+    },
+    "controls": {
+      "headline": {
+        "allGood": "Tous les contrôles sont conformes : les chiffres peuvent être diffusés",
+        "warnings": "{{count}} contrôles à vérifier avant diffusion",
+        "alerts": "{{count}} contrôles à traiter, dont {{alerts}} en alerte, avant diffusion"
+      }
     }
+  },
+  "bridge": {
+    "title": "Cascade des écarts",
+    "measure": "Résultat net",
+    "target": "Aboutissement de la cascade",
+    "view": "Décomposition",
+    "landing": "Atterrissage",
+    "byEffect": "Volume, prix, mix",
+    "chartLanding": "De la version {{reference}} à l'atterrissage de l'exercice",
+    "subtitle": "Effets sur le résultat net ; vert : favorable, rouge : défavorable (axe tronqué)",
+    "landingSubtitle": "Exercice complet : réalisé jusqu'à {{last}}, puis budget restant (axe tronqué)",
+    "landingNote": "L'atterrissage additionne le réalisé à date et le budget des mois restants : les lignes ci-dessous sont celles de chaque version.",
+    "stepsTitle": "Étapes de la cascade",
+    "vpmTitle": "Effets volume, prix et mix par poste",
+    "vpmHint": "Postes liés à un inducteur d'activité ; les autres postes forment « Autres postes ».",
+    "quantities": "Quantités",
+    "effects": {
+      "VOLUME": "Effet volume",
+      "MIX": "Effet mix",
+      "PRICE": "Effet prix",
+      "OTHER_LINES": "Autres postes"
+    }
+  },
+  "heatmap": {
+    "title": "Carte de chaleur des écarts",
+    "measure": "Écarts par poste",
+    "rows": "Lignes",
+    "byBu": "Par BU",
+    "total": "Résultat",
+    "cellLabel": "{{column}}, {{row}} : voir les lignes sources",
+    "hint": "Écart {{compare}} − {{reference}}, coloré selon les seuils de matérialité. Cliquez sur une case pour voir ses lignes, sur un en-tête pour trier.",
+    "legend": {
+      "title": "Légende",
+      "unfavorable2": "Défavorable, au-delà de 2 × le seuil",
+      "unfavorable": "Défavorable, au-delà du seuil",
+      "neutral": "Sous le seuil",
+      "favorable": "Favorable, au-delà du seuil",
+      "favorable2": "Favorable, au-delà de 2 × le seuil"
+    }
+  },
+  "trends": {
+    "title": "Tendances et atterrissage",
+    "measure": "Évolution mensuelle",
+    "indicator": "Indicateur",
+    "months": "Fenêtre",
+    "months12": "12 mois",
+    "months24": "24 mois",
+    "chartTitle": "{{indicator}} : réalisé, référence et atterrissage projeté",
+    "chartSubtitle": "{{months}} mois glissants, dernier mois réalisé : {{last}} ; zone : minimum et maximum des méthodes",
+    "projection": "Projection",
+    "band": "Zone d'incertitude",
+    "clickHint": "Cliquez sur un mois pour voir ses lignes sources.",
+    "balanceHint": "Un solde additionne plusieurs postes : ouvrez le compte de résultat pour remonter à ses lignes.",
+    "landingTitle": "Atterrissage de l'exercice",
+    "actualToDate": "Réalisé à date",
+    "referenceYear": "Version {{version}}, exercice",
+    "central": "Atterrissage (budget restant)",
+    "bandValue": "{{low}} à {{high}}",
+    "priorMethod": "Réalisé + mêmes mois N-1",
+    "showData": "Voir les données mois par mois",
+    "month": "Mois"
+  },
+  "axes": {
+    "title": "Axes transverses",
+    "measure": "Chiffre d'affaires, résultat et marge par valeur d'axe",
+    "unassigned": "Sans valeur",
+    "noneTitle": "Aucun axe transverse",
+    "noneBody": "Créez un axe (par exemple Formation santé, Soins…) et affectez-y vos BU pour comparer ses valeurs.",
+    "configure": "Paramétrer les axes",
+    "axis": "Axe",
+    "marginTitle": "Marge par valeur de l'axe {{axis}}",
+    "marginSubtitle": "Marge sur les BU avec produits et charges, en % du chiffre d'affaires",
+    "scatterTitle": "Marge et taille de chaque valeur",
+    "scatterSubtitle": "Chiffre d'affaires en abscisse, marge en ordonnée ; point creux : couverture partielle",
+    "margin": "Marge",
+    "tableTitle": "Valeurs de l'axe {{axis}}",
+    "value": "Valeur",
+    "result": "Résultat {{version}}",
+    "resultVariance": "Écart vs {{version}}",
+    "coverage": "Couverture",
+    "perUnit": "{{account}} par unité",
+    "bus": "{{count}} BU",
+    "coverageValue": "{{complete}} / {{total}} BU",
+    "coverageHint": "La marge n'est calculée que sur les BU qui ont des produits et des charges ; ⚠ signale une couverture partielle."
+  },
+  "controls": {
+    "title": "Contrôles et qualité",
+    "measure": "Contrôles de la version analysée",
+    "status": {
+      "OK": "Conforme",
+      "WARNING": "À vérifier",
+      "ALERT": "Alerte",
+      "UNAVAILABLE": "Non accessible"
+    },
+    "checks": {
+      "RECIPROCITY": {
+        "title": "Réciprocité intragroupe",
+        "count": "{{count}} flux avec écart",
+        "help": "Produits et charges déclarés entre entités ; l'écart reste visible sur sa ligne, jamais absorbé."
+      },
+      "COVERAGE": {
+        "title": "Couverture des BU",
+        "count": "{{count}} BU incomplètes",
+        "help": "BU qui n'ont que des produits ou que des charges : elles sont exclues du calcul des marges."
+      },
+      "TO_CLASSIFY": {
+        "title": "Lignes « à classer »",
+        "count": "{{count}} lignes",
+        "help": "Lignes importées sans poste groupe : elles ne sont pas dans les chiffres tant qu'elles ne sont pas classées."
+      },
+      "IMPORTS": {
+        "title": "Imports en anomalie",
+        "count": "{{count}} lots",
+        "help": "Lots actifs vides ou contenant des lignes « à classer »."
+      },
+      "VERSIONS": {
+        "title": "Versions non validées",
+        "count": "{{count}} versions",
+        "help": "Versions avec des montants, ni validées ni verrouillées ; alerte si la version analysée ou sa référence en fait partie."
+      },
+      "COMMENTS": {
+        "title": "Commentaires manquants",
+        "count": "{{count}} postes",
+        "help": "Postes au-delà de leur seuil, en cumul, sans commentaire : ils bloquent la validation de l'entité."
+      },
+      "AUDIT": {
+        "title": "Intégrité du journal",
+        "count": "{{count}} entrées",
+        "help": "Chaque entrée du journal contient l'empreinte de la précédente : toute modification est détectée."
+      }
+    },
+    "none": "Rien à signaler.",
+    "reciprocityNone": "Aucun flux intragroupe sur la période.",
+    "flow": "Flux (vendeur → acheteur)",
+    "complete": "BU avec produits et charges",
+    "chargesOnly": "Charges seules ({{value}})",
+    "revenueOnly": "Produits seuls ({{value}})",
+    "toClassify": "{{count}} lignes sans poste groupe, pour {{value}} : classez-les depuis l'historique des imports.",
+    "batch": "Lot n° {{id}} · {{file}}",
+    "reasons": {
+      "TO_CLASSIFY": "{{count}} lignes à classer",
+      "EMPTY": "Aucune ligne retenue ({{count}} lues)"
+    },
+    "openImports": "Ouvrir les imports",
+    "openVersions": "Ouvrir les versions",
+    "openAnalysis": "Ouvrir l'analyse",
+    "openAudit": "Ouvrir le journal",
+    "auditUnavailable": "Votre rôle ne permet pas de consulter le journal d'audit.",
+    "auditIntact": "Chaîne intacte : {{count}} entrées vérifiées.",
+    "auditBroken": "Chaîne rompue à l'entrée n° {{seq}} : contactez l'administrateur groupe."
   }
 }

@@ -15,7 +15,9 @@ use super::service::{
 use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
 use super::workflow::{DuplicateRequest, NewComment, StatusRequest};
-use crate::consolidation::dashboard::DashboardRequest;
+use crate::consolidation::dashboard::{
+    AxisRequest, BridgeRequest, DashboardRequest, HeatmapRequest, TrendRequest,
+};
 use crate::consolidation::{ConsolidationRequest, DrillRequest, LandingRequest, VarianceRequest};
 use crate::error::AppError;
 use crate::import::table::{TableConfig, TableKind};
@@ -124,6 +126,16 @@ pub enum Request {
     SummaryReport(DashboardRequest),
     /// Income statement by intermediate balances (EX-D02).
     PnlStatement(DashboardRequest),
+    /// Variance cascade (EX-D03).
+    BridgeReport(BridgeRequest),
+    /// Heat map of the variances (EX-D04).
+    HeatmapReport(HeatmapRequest),
+    /// Trends and projected landing (EX-D05).
+    TrendReport(TrendRequest),
+    /// Values of a transverse axis (EX-D06).
+    AxisReport(AxisRequest),
+    /// Controls and quality (EX-D09).
+    ControlsReport(DashboardRequest),
     /// Message titles edited by the controllers.
     ListTitles,
     SetTitle {
@@ -312,6 +324,11 @@ impl Workspace {
             Request::LandingReport(r) => to_value(self.service()?.landing_report(r, now_ms)?),
             Request::SummaryReport(r) => to_value(self.service()?.summary_report(r, now_ms)?),
             Request::PnlStatement(r) => to_value(self.service()?.pnl_statement(r, now_ms)?),
+            Request::BridgeReport(r) => to_value(self.service()?.bridge_report(r, now_ms)?),
+            Request::HeatmapReport(r) => to_value(self.service()?.heatmap_report(r, now_ms)?),
+            Request::TrendReport(r) => to_value(self.service()?.trend_report(r, now_ms)?),
+            Request::AxisReport(r) => to_value(self.service()?.axis_report(r, now_ms)?),
+            Request::ControlsReport(r) => to_value(self.service()?.controls_report(r, now_ms)?),
             Request::ListTitles => to_value(self.service()?.list_titles(now_ms)?),
             Request::SetTitle { key, text } => to_value(self.service()?.set_title(key, text, now_ms)?),
             Request::VersionsOverview => to_value(self.service()?.versions_overview(now_ms)?),

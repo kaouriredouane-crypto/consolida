@@ -39,7 +39,12 @@
     "settings": "Reference data",
     "consolidation": "Consolidation",
     "analysis": "Variance analysis",
-    "versions": "Versions and approval"
+    "versions": "Versions and approval",
+    "bridge": "Variance bridge",
+    "heatmap": "Heat map",
+    "trends": "Trends",
+    "axes": "Transverse axes",
+    "controls": "Controls and quality"
   },
   "topbar": {
     "theme": "Theme",
@@ -1711,7 +1716,8 @@
     "errors": {
       "trendMonths": "Trend months range from 1 to 12.",
       "sameVersion": "Choose two different versions."
-    }
+    },
+    "measure": "Variances by account, volume, price and mix effects, landing"
   },
   "workflow": {
     "title": "Versions and approval",
@@ -1842,7 +1848,8 @@
     "errors": {
       "titleEmpty": "The title is empty.",
       "titleLength": "90 characters at most.",
-      "titleKey": "Unknown page for this title."
+      "titleKey": "Unknown page for this title.",
+      "trendMonths": "The trend window is 12 or 24 months."
     },
     "source": {
       "prefix": "Source: Consolida, ",
@@ -1863,6 +1870,201 @@
       "sameBody": "The analysed version and its reference must differ: open « All filters ».",
       "noDataTitle": "No amount over this period",
       "noDataBody": "Change the period or scope, or import the amounts of the chosen versions."
+    },
+    "bridge": {
+      "headline": {
+        "above": "Net result is {{variance}} ({{pct}}) above {{reference}}",
+        "below": "Net result is {{variance}} ({{pct}}) below {{reference}}",
+        "inLine": "Net result is in line with {{reference}}",
+        "aboveDriver": "Net result is {{variance}} ({{pct}}) above {{reference}}, mainly thanks to “{{driver}}”",
+        "belowDriver": "Net result is {{variance}} ({{pct}}) below {{reference}}, mainly because of “{{driver}}”",
+        "landingAbove": "The landing is {{variance}} ({{pct}}) above {{reference}}",
+        "landingBelow": "The landing is {{variance}} ({{pct}}) below {{reference}}",
+        "landingInLine": "The landing is in line with {{reference}}",
+        "landingAboveDriver": "The landing is {{variance}} ({{pct}}) above {{reference}}, mainly thanks to “{{driver}}”",
+        "landingBelowDriver": "The landing is {{variance}} ({{pct}}) below {{reference}}, mainly because of “{{driver}}”"
+      }
+    },
+    "heatmap": {
+      "headline": {
+        "worstEntity": "{{count}} variances exceed their threshold; the most unfavourable: “{{line}}” at {{row}} ({{variance}})",
+        "worstBu": "{{count}} variances exceed their threshold; the most unfavourable: “{{line}}” in {{row}} ({{variance}})",
+        "favorableOnly": "{{count}} variances exceed their threshold, all favourable",
+        "none": "No variance exceeds its materiality threshold"
+      }
+    },
+    "trends": {
+      "headline": {
+        "above": "Projected net result landing: {{landing}}, {{variance}} above {{reference}} ({{pct}}), between {{low}} and {{high}}",
+        "below": "Projected net result landing: {{landing}}, {{variance}} below {{reference}} ({{pct}}), between {{low}} and {{high}}",
+        "inLine": "Projected net result landing: {{landing}}, in line with {{reference}}, between {{low}} and {{high}}",
+        "noActual": "{{compare}} is not an actual: no landing projection"
+      }
+    },
+    "axes": {
+      "headline": {
+        "spread": "“{{best}}” earns the best margin ({{bestPct}}), “{{worst}}” the lowest ({{worstPct}})",
+        "single": "“{{value}}” earns a {{pct}} margin",
+        "noMargin": "No axis value has both income and charges: no margin can be computed",
+        "noAxis": "No transverse axis is set up"
+      }
+    },
+    "controls": {
+      "headline": {
+        "allGood": "Every control passes: the figures can be released",
+        "warnings": "{{count}} controls to check before release",
+        "alerts": "{{count}} controls to handle, {{alerts}} of them alerts, before release"
+      }
     }
+  },
+  "bridge": {
+    "title": "Variance bridge",
+    "measure": "Net result",
+    "target": "End of the bridge",
+    "view": "Breakdown",
+    "landing": "Landing",
+    "byEffect": "Volume, price, mix",
+    "chartLanding": "From {{reference}} to the full-year landing",
+    "subtitle": "Effects on net result; green: favourable, red: unfavourable (truncated axis)",
+    "landingSubtitle": "Full year: actuals up to {{last}}, then remaining budget (truncated axis)",
+    "landingNote": "The landing adds the actuals to date and the budget of the remaining months: the lines below are those of each version.",
+    "stepsTitle": "Steps of the bridge",
+    "vpmTitle": "Volume, price and mix effects by account",
+    "vpmHint": "Accounts linked to an activity driver; the others make up “Other accounts”.",
+    "quantities": "Quantities",
+    "effects": {
+      "VOLUME": "Volume effect",
+      "MIX": "Mix effect",
+      "PRICE": "Price effect",
+      "OTHER_LINES": "Other accounts"
+    }
+  },
+  "heatmap": {
+    "title": "Variance heat map",
+    "measure": "Variances by account",
+    "rows": "Rows",
+    "byBu": "By BU",
+    "total": "Result",
+    "cellLabel": "{{column}}, {{row}}: see the source lines",
+    "hint": "Variance {{compare}} − {{reference}}, coloured by the materiality thresholds. Click a cell to see its lines, a header to sort.",
+    "legend": {
+      "title": "Legend",
+      "unfavorable2": "Unfavourable, beyond 2 × the threshold",
+      "unfavorable": "Unfavourable, beyond the threshold",
+      "neutral": "Below the threshold",
+      "favorable": "Favourable, beyond the threshold",
+      "favorable2": "Favourable, beyond 2 × the threshold"
+    }
+  },
+  "trends": {
+    "title": "Trends and landing",
+    "measure": "Monthly trend",
+    "indicator": "Indicator",
+    "months": "Window",
+    "months12": "12 months",
+    "months24": "24 months",
+    "chartTitle": "{{indicator}}: actual, reference and projected landing",
+    "chartSubtitle": "{{months}} rolling months, last actual month: {{last}}; band: lowest and highest method",
+    "projection": "Projection",
+    "band": "Uncertainty band",
+    "clickHint": "Click a month to see its source lines.",
+    "balanceHint": "A balance adds up several accounts: open the income statement to trace its lines.",
+    "landingTitle": "Full-year landing",
+    "actualToDate": "Actual to date",
+    "referenceYear": "{{version}}, full year",
+    "central": "Landing (remaining budget)",
+    "bandValue": "{{low}} to {{high}}",
+    "priorMethod": "Actual + same months last year",
+    "showData": "See the figures month by month",
+    "month": "Month"
+  },
+  "axes": {
+    "title": "Transverse axes",
+    "measure": "Revenue, result and margin by axis value",
+    "unassigned": "No value",
+    "noneTitle": "No transverse axis",
+    "noneBody": "Create an axis (for example Health training, Care…) and assign your BUs to compare its values.",
+    "configure": "Set up the axes",
+    "axis": "Axis",
+    "marginTitle": "Margin by value of the {{axis}} axis",
+    "marginSubtitle": "Margin on BUs with income and charges, as % of revenue",
+    "scatterTitle": "Margin and size of each value",
+    "scatterSubtitle": "Revenue across, margin up; hollow point: partial coverage",
+    "margin": "Margin",
+    "tableTitle": "Values of the {{axis}} axis",
+    "value": "Value",
+    "result": "Result {{version}}",
+    "resultVariance": "Variance vs {{version}}",
+    "coverage": "Coverage",
+    "perUnit": "{{account}} per unit",
+    "bus": "{{count}} BU",
+    "coverageValue": "{{complete}} / {{total}} BU",
+    "coverageHint": "The margin is computed only on BUs with income and charges; ⚠ flags partial coverage."
+  },
+  "controls": {
+    "title": "Controls and quality",
+    "measure": "Controls of the analysed version",
+    "status": {
+      "OK": "OK",
+      "WARNING": "To check",
+      "ALERT": "Alert",
+      "UNAVAILABLE": "Not available"
+    },
+    "checks": {
+      "RECIPROCITY": {
+        "title": "Intragroup reciprocity",
+        "count": "{{count}} flows with a gap",
+        "help": "Income and charges declared between entities; the gap stays visible on its own line, never absorbed."
+      },
+      "COVERAGE": {
+        "title": "BU coverage",
+        "count": "{{count}} incomplete BUs",
+        "help": "BUs with income only or charges only: they are left out of the margins."
+      },
+      "TO_CLASSIFY": {
+        "title": "Lines “to classify”",
+        "count": "{{count}} lines",
+        "help": "Lines imported without a group account: they are not in the figures until classified."
+      },
+      "IMPORTS": {
+        "title": "Imports with anomalies",
+        "count": "{{count}} batches",
+        "help": "Active batches that are empty or hold lines “to classify”."
+      },
+      "VERSIONS": {
+        "title": "Versions not approved",
+        "count": "{{count}} versions",
+        "help": "Versions with amounts, neither approved nor locked; flagged when the analysed version or its reference is one of them."
+      },
+      "COMMENTS": {
+        "title": "Missing comments",
+        "count": "{{count}} accounts",
+        "help": "Accounts beyond their threshold, year to date, without a comment: they block the entity's approval."
+      },
+      "AUDIT": {
+        "title": "Audit log integrity",
+        "count": "{{count}} entries",
+        "help": "Each log entry holds the fingerprint of the previous one: any change is detected."
+      }
+    },
+    "none": "Nothing to report.",
+    "reciprocityNone": "No intragroup flow over the period.",
+    "flow": "Flow (seller → buyer)",
+    "complete": "BUs with income and charges",
+    "chargesOnly": "Charges only ({{value}})",
+    "revenueOnly": "Income only ({{value}})",
+    "toClassify": "{{count}} lines without a group account, {{value}}: classify them from the import history.",
+    "batch": "Batch {{id}} · {{file}}",
+    "reasons": {
+      "TO_CLASSIFY": "{{count}} lines to classify",
+      "EMPTY": "No line kept ({{count}} read)"
+    },
+    "openImports": "Open imports",
+    "openVersions": "Open versions",
+    "openAnalysis": "Open the analysis",
+    "openAudit": "Open the log",
+    "auditUnavailable": "Your role cannot read the audit log.",
+    "auditIntact": "Chain intact: {{count}} entries checked.",
+    "auditBroken": "Chain broken at entry {{seq}}: contact the group administrator."
   }
 }
