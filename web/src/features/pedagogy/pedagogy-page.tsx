@@ -15,6 +15,7 @@ import { useToasts } from '@/components/ui/toast';
 import { ReadError } from '@/features/import/workbook';
 import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
+import { ConcordancePanel } from './concordance-panel';
 import { NominalView } from './nominal-view';
 import { StatView } from './stat-view';
 import { usePedagogyImport, usePedagogyOverview, usePedagogyRemove } from './use-pedagogy';
@@ -63,7 +64,14 @@ export function PedagogyPage() {
     importer.mutate(file, {
       onSuccess: (r) => {
         setChosen(r.kind);
-        push({ text: t('pedagogy.import.success', { method: methodName(r.kind), count: r.warnings }) });
+        push({
+          text: t('pedagogy.import.success', {
+            method: methodName(r.kind),
+            count: r.warnings,
+            gaps: r.concordance.gaps,
+            checked: r.concordance.checked,
+          }),
+        });
       },
       onError: (e) => setImportError(e instanceof ReadError ? tc(e.key) : errorMessage(t, e)),
     });
@@ -168,6 +176,9 @@ export function PedagogyPage() {
               ) : null}
             </div>
           </div>
+          {source?.concordance ? (
+            <ConcordancePanel key={source.importedAt} data={source.concordance} />
+          ) : null}
           {kind === 'STATISTICAL' && data.statistical ? <StatView data={data.statistical} /> : null}
           {kind === 'NOMINATIVE' && data.nominal ? (
             <NominalView data={data.nominal} filter={filter} onFilter={setFilter} />

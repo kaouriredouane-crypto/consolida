@@ -45,6 +45,10 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await expect(kpis).toContainText('3 000'.replace(' ', ' '));
     await expect(page.getByTestId('pedagogy-headline')).toContainText(/10.226.MAD/);
     await expect(page.getByTestId('stat-cohorts').locator('tbody tr')).toHaveCount(15);
+    // EX-PE70: the 92 totals of 06_Synthèse are found by the engine.
+    const check = page.getByTestId('pedagogy-concordance');
+    await expect(check).toHaveAttribute('data-gaps', '0');
+    await expect(check).toContainText(/92 totaux comparés, aucun écart/);
 
     await importWorkbook(page, 'Budget_Pedagogique_PoleArchitecture_ANONYMISE.xlsx');
     // DASHBOARD: full cash cost 1 371 428,57 MAD, valued 274 285,71 MAD.
@@ -57,6 +61,11 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await expect(page.getByTestId('nom-cohort-costs')).toContainText(/786.108/);
     await expect(page.getByTestId('nom-cohort-costs')).toContainText(/585.321/);
     await expect(page.getByTestId('warning-unknownTeacher')).toBeVisible();
+    await expect(check).toHaveAttribute('data-gaps', '0');
+    await expect(check).toContainText(/39 totaux comparés/);
+    await check.getByRole('button', { name: 'Voir le détail' }).click();
+    await expect(page.getByTestId('concordance-lines').locator('tbody tr')).toHaveCount(39);
+    await expect(page.getByTestId('concordance-lines')).toContainText('DASHBOARD!G19');
   });
 
   test('the direction sees aggregates but no detail by teacher', async ({ page, isMobile }) => {

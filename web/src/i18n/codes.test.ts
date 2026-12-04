@@ -62,6 +62,7 @@ describe('labels of the codes returned by the core', () => {
       'OTHER',
     ])
       keys.add(`pedagogy.stat.natures.${n}`);
+    for (const c of ['noSheet', 'noTable', 'filtered']) keys.add(`pedagogy.concordance.skipped.${c}`);
     snapshot.import.accounts.forEach((a) =>
       a.suggestions.forEach((s) => keys.add(`accounts.${s.accountCode}`)),
     );

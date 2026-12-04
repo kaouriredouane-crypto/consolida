@@ -712,12 +712,12 @@
     "import": {
       "button": "Importer un classeur",
       "reading": "Lecture du classeur…",
-      "success": "Classeur importé : {{method}}, {{count}} avertissement(s)",
+      "success": "Classeur importé : {{method}}, {{count}} avertissement(s), {{gaps}} écart(s) avec Excel sur {{checked}} totaux",
       "remove": "Retirer ce classeur",
       "removeTitle": "Retirer le classeur ?",
       "removeBody": "Les résultats de la {{method}} ne seront plus affichés. Vous pourrez importer de nouveau le classeur.",
       "removed": "Classeur retiré",
-      "hint": "Classeurs acceptés : méthode statistique (onglets 01_Paramètres à 04_Effectifs) ou nominative (onglets PARAMETRES et MAQUETTE). Seuls les onglets de saisie sont lus ; les formules ne sont jamais exécutées."
+      "hint": "Classeurs acceptés : méthode statistique (onglets 01_Paramètres à 04_Effectifs) ou nominative (onglets PARAMETRES et MAQUETTE). Les onglets de saisie sont recalculés, puis comparés aux totaux d'Excel (06_Synthèse ou DASHBOARD) ; les formules ne sont jamais exécutées."
     },
     "empty": {
       "title": "Aucun classeur pédagogique",
@@ -875,6 +875,22 @@
         "emptyCohort": "Promotion sans maquette correspondante"
       },
       "showAll": "Afficher tout"
+    },
+    "concordance": {
+      "ok": "Concordance avec Excel : {{count}} totaux comparés, aucun écart (tolérance 1 MAD et 0,1 h)",
+      "gaps": "Concordance avec Excel : {{gaps}} écart(s) sur {{count}} totaux comparés (tolérance 1 MAD et 0,1 h)",
+      "show": "Voir le détail",
+      "hide": "Masquer le détail",
+      "cell": "Cellule",
+      "label": "Indicateur",
+      "excel": "Excel",
+      "engine": "Consolida",
+      "diff": "Écart",
+      "skipped": {
+        "noSheet": "Concordance non vérifiée : l'onglet de synthèse calculé par Excel est absent du classeur.",
+        "noTable": "Concordance non vérifiée : le tableau des totaux n'a pas été trouvé dans l'onglet de synthèse.",
+        "filtered": "Concordance non vérifiée : le tableau de bord du classeur était filtré lors de son enregistrement (remettez « Tous » et réenregistrez)."
+      }
     }
   },
   "structure": {

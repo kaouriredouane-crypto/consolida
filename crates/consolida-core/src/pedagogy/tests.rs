@@ -10,10 +10,13 @@ use calamine::{open_workbook, Data, Reader, Xlsx};
 use rust_decimal::Decimal;
 use serde_json::Value;
 
+use super::concordance::{
+    check_nominative, check_statistical, dash_getters, stat_getters, CheckUnit as Kind,
+};
 use super::nominal::{self, TeacherStatus};
-use super::nominal_report::{cohort_costs, dashboard, DashColumn, NomFilter};
+use super::nominal_report::{cohort_costs, dashboard, NomFilter};
 use super::stat::{self, StatLine};
-use super::stat_report::{report, StatIndicators};
+use super::stat_report::report;
 use super::workbook::{detect, parse_number, read_nominative, read_statistical, Grid, Sheets, WorkbookKind};
 use super::{hours_dec, money_dec, HOUR};
 
@@ -53,13 +56,6 @@ fn load(file: &str) -> Sheets {
 fn expected() -> Value {
     let text = std::fs::read_to_string(fixtures().join("expected_results.json")).expect("json");
     serde_json::from_str(&text).expect("valid json")
-}
-
-#[derive(Clone, Copy)]
-enum Kind {
-    Money,
-    Hours,
-    Ratio,
 }
 
 struct Checker {
@@ -125,69 +121,6 @@ fn h(x: i64) -> Decimal {
 }
 fn r(x: i64) -> Decimal {
     Decimal::new(x, 6)
-}
-
-type Getter = fn(&StatIndicators) -> (Decimal, Kind);
-
-fn stat_getters() -> Vec<(&'static str, Getter)> {
-    vec![
-        ("Effectif", |i| (Decimal::from(i.headcount), Kind::Hours)),
-        ("Heures d'enseignement (CM, APP, TD, TP)", |i| {
-            (h(i.teaching_hours), Kind::Hours)
-        }),
-        ("Séances des stages exprimés en heures (÷ 20 h × 5)", |i| {
-            (h(i.converted_sessions), Kind::Hours)
-        }),
-        ("Séances de stage du programme", |i| {
-            (h(i.programme_sessions), Kind::Hours)
-        }),
-        ("Séances de stage d'initiation", |i| {
-            (h(i.initiation_sessions), Kind::Hours)
-        }),
-        ("Heures de surveillance", |i| {
-            (h(i.surveillance_hours), Kind::Hours)
-        }),
-        ("Heures vacataires", |i| (h(i.vac_hours), Kind::Hours)),
-        ("Heures permanents (valorisées à 0)", |i| {
-            (h(i.perm_hours), Kind::Hours)
-        }),
-        ("Coût des vacations", |i| (m(i.vacations), Kind::Money)),
-        ("Coût de l'encadrement des stages", |i| {
-            (m(i.internships), Kind::Money)
-        }),
-        ("Coût variable hors retenue", |i| (m(i.before_ras), Kind::Money)),
-        ("Retenue à la source", |i| (m(i.ras), Kind::Money)),
-        ("Autres charges", |i| (m(i.other_charges), Kind::Money)),
-        ("Coût variable total", |i| (m(i.variable_cost), Kind::Money)),
-        ("Coût des enseignants permanents (salaires)", |i| {
-            (m(i.permanents), Kind::Money)
-        }),
-        ("Coût complet (variable + permanents)", |i| {
-            (m(i.full_cost), Kind::Money)
-        }),
-        ("Coût variable par étudiant", |i| {
-            (m(i.cost_per_student), Kind::Money)
-        }),
-        (
-            "Coût moyen de l'heure d'enseignement (vacations ÷ heures)",
-            |i| (m(i.hour_cost), Kind::Money),
-        ),
-        ("Heures d'enseignement par étudiant", |i| {
-            (h(i.hours_per_student), Kind::Hours)
-        }),
-        ("Part vacataires (heures d'enseignement)", |i| {
-            (r(i.vac_share_ppm), Kind::Ratio)
-        }),
-        ("Poids des stages (hors retenue)", |i| {
-            (r(i.internship_weight_ppm), Kind::Ratio)
-        }),
-        ("Poids de la retenue dans le coût total", |i| {
-            (r(i.ras_weight_ppm), Kind::Ratio)
-        }),
-        ("Coût complet par étudiant", |i| {
-            (m(i.full_cost_per_student), Kind::Money)
-        }),
-    ]
 }
 
 fn check_sante(c: &mut Checker, exp: &Value) {
@@ -369,78 +302,6 @@ fn check_sante(c: &mut Checker, exp: &Value) {
     }
 }
 
-type DashGetter = fn(&DashColumn) -> (Decimal, Kind);
-
-fn dash_getters(valued: bool) -> Vec<(&'static str, DashGetter)> {
-    let mut v: Vec<(&'static str, DashGetter)> = vec![
-        ("Heures à dispenser (h)", |d| (h(d.hours), Kind::Hours)),
-        ("Heures permanents, y c. directrice pédagogique (h)", |d| {
-            (h(d.perm_hours), Kind::Hours)
-        }),
-        ("Heures vacataires (h)", |d| (h(d.vac_hours), Kind::Hours)),
-        ("dont directrice pédagogique (h)", |d| {
-            (h(d.director_hours), Kind::Hours)
-        }),
-        ("Coût vacataires (MAD)", |d| (m(d.vac_cost), Kind::Money)),
-        ("Étudiants concernés", |d| {
-            (Decimal::from(d.students), Kind::Hours)
-        }),
-        ("Heures par étudiant (h)", |d| {
-            (h(d.hours_per_student), Kind::Hours)
-        }),
-        ("Part des permanents : heures", |d| {
-            (r(d.perm_hours_share_ppm), Kind::Ratio)
-        }),
-        ("Part des permanents : valeur", |d| {
-            (r(d.perm_value_share_ppm), Kind::Ratio)
-        }),
-        ("Cible de part des permanents (heures)", |d| {
-            (r(d.target_ppm), Kind::Ratio)
-        }),
-        ("Écart à la cible (points)", |d| (r(d.gap_ppm), Kind::Ratio)),
-        ("Chiffre d'affaires (MAD)", |d| (m(d.revenue), Kind::Money)),
-    ];
-    if valued {
-        v.extend::<[(&'static str, DashGetter); 6]>([
-            ("Coût horaire moyen des permanents (MAD/h)", |d| {
-                (m(d.perm_hourly), Kind::Money)
-            }),
-            ("Coût permanents valorisé (MAD)", |d| {
-                (m(d.permanents), Kind::Money)
-            }),
-            ("Coût pédagogique valorisé (MAD)", |d| (m(d.cost), Kind::Money)),
-            ("Coût pédagogique par étudiant (MAD)", |d| {
-                (m(d.cost_per_student), Kind::Money)
-            }),
-            ("Coût pédagogique par heure dispensée (MAD/h)", |d| {
-                (m(d.cost_per_hour), Kind::Money)
-            }),
-            ("Marge sur coût pédagogique (MAD)", |d| {
-                (m(d.margin), Kind::Money)
-            }),
-        ]);
-    } else {
-        v.extend::<[(&'static str, DashGetter); 6]>([
-            (
-                "Quote-part des salaires (50 % par semestre, parts égales)",
-                |d| (r(d.salary_share_ppm), Kind::Ratio),
-            ),
-            ("Salaires des permanents, quote-part (MAD)", |d| {
-                (m(d.permanents), Kind::Money)
-            }),
-            ("Coût complet décaissé (MAD)", |d| (m(d.cost), Kind::Money)),
-            ("Coût complet par étudiant (MAD)", |d| {
-                (m(d.cost_per_student), Kind::Money)
-            }),
-            ("Coût complet par heure dispensée (MAD/h)", |d| {
-                (m(d.cost_per_hour), Kind::Money)
-            }),
-            ("Marge sur coût complet (MAD)", |d| (m(d.margin), Kind::Money)),
-        ]);
-    }
-    v
-}
-
 fn mad(s: &str) -> Value {
     serde_json::from_str(s).expect("number")
 }
@@ -599,4 +460,38 @@ fn pedagogy_matches_excel_fixtures() {
     check_sante(&mut c, &exp);
     check_architecture(&mut c, &exp);
     c.finish(300);
+}
+
+/// EX-PE70: the check of an import finds every cached total of the
+/// restitution sheets equal to the engine.
+#[test]
+fn import_concordance_matches_cached_excel_totals() {
+    let sheets = load("Budget_Pedagogique_PoleSante_ANONYMISE.xlsx");
+    let model = read_statistical(&sheets).expect("Santé model");
+    let rep = report(&model, &stat::run(&model));
+    let c = check_statistical(&sheets, &rep);
+    let gaps: Vec<_> = c.lines.iter().filter(|l| !l.ok).collect();
+    assert!(gaps.is_empty(), "Santé : {gaps:#?}");
+    assert_eq!(c.checked, 23 * 4, "23 indicateurs × 3 filières et le pôle");
+
+    let sheets = load("Budget_Pedagogique_PoleArchitecture_ANONYMISE.xlsx");
+    let model = read_nominative(&sheets).expect("Architecture model");
+    let run = nominal::run(&model);
+    let c = check_nominative(&sheets, &model, &run);
+    let gaps: Vec<_> = c.lines.iter().filter(|l| !l.ok).collect();
+    assert!(gaps.is_empty(), "Architecture : {gaps:#?}");
+    assert_eq!(
+        c.checked,
+        18 * 2 + 3,
+        "tableaux 1 et 2, puis 3 lignes de scénarios"
+    );
+
+    // A changed total is reported with its cell.
+    let mut sheets = sheets;
+    if let Some(grid) = sheets.get_mut("DASHBOARD") {
+        grid[18][6] = "1371500".to_owned();
+    }
+    let c = check_nominative(&sheets, &model, &run);
+    assert_eq!(c.gaps, 1);
+    assert!(c.lines.iter().any(|l| !l.ok && l.cell == "G19"));
 }

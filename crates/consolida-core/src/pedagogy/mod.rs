@@ -10,6 +10,7 @@
 //! - every total is the sum of the rounded lines it comes from, so that the
 //!   parts always add up to the total (invariant 4).
 
+pub mod concordance;
 pub mod nominal;
 pub mod nominal_report;
 pub mod stat;

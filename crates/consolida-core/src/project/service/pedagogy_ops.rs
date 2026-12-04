@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use super::settings_ops::err_internal;
 use super::{err, store, ProjectService, ServiceResult};
+use crate::pedagogy::concordance::{check_nominative, check_statistical, Concordance};
 use crate::pedagogy::nominal::{self, NomModel, PermanentRow, VacataireRow};
 use crate::pedagogy::nominal_report::{cohort_costs, dashboard, CohortCostReport, Dashboard, NomFilter};
 use crate::pedagogy::stat::{self, StatModel};
@@ -37,6 +38,9 @@ pub struct PedagogyRecord {
     pub author: String,
     pub stat: Option<StatModel>,
     pub nominal: Option<NomModel>,
+    /// Check against the totals cached by Excel, made at the import.
+    #[serde(default)]
+    pub concordance: Option<Concordance>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,6 +59,8 @@ pub struct PedagogySource {
     pub file_name: String,
     pub imported_at: String,
     pub author: String,
+    /// `None` for a record imported before v0.6.1 or generated (demo).
+    pub concordance: Option<Concordance>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -108,6 +114,7 @@ pub struct PedagogyImportResult {
     pub kind: WorkbookKind,
     /// Warnings of the engine (unknown teachers, uncovered groups…).
     pub warnings: usize,
+    pub concordance: Concordance,
 }
 
 fn key(kind: WorkbookKind) -> &'static str {
@@ -171,6 +178,7 @@ impl ProjectService {
             file_name: r.file_name.clone(),
             imported_at: r.imported_at.clone(),
             author: r.author.clone(),
+            concordance: r.concordance.clone(),
         };
         let statistical = self.load_pedagogy(WorkbookKind::Statistical)?.and_then(|r| {
             let model = r.stat.as_ref()?;
@@ -231,16 +239,18 @@ impl ProjectService {
         check_limits(&req)?;
         let names: Vec<&String> = req.sheets.keys().collect();
         let kind = detect(&names).ok_or_else(|| err("INVALID_INPUT", "pedagogy.errors.unknownLayout"))?;
-        let (stat, nominal, warnings) = match kind {
+        let (stat, nominal, warnings, concordance) = match kind {
             WorkbookKind::Statistical => {
                 let model = read_statistical(&req.sheets)?;
-                let w = stat::run(&model).warnings.len();
-                (Some(model), None, w)
+                let run = stat::run(&model);
+                let check = check_statistical(&req.sheets, &report(&model, &run));
+                (Some(model), None, run.warnings.len(), check)
             }
             WorkbookKind::Nominative => {
                 let model = read_nominative(&req.sheets)?;
-                let w = nominal::run(&model).warnings.len();
-                (None, Some(model), w)
+                let run = nominal::run(&model);
+                let check = check_nominative(&req.sheets, &model, &run);
+                (None, Some(model), run.warnings.len(), check)
             }
         };
         let file_name = req.file_name.trim().to_owned();
@@ -251,6 +261,7 @@ impl ProjectService {
             author: user.login.clone(),
             stat,
             nominal,
+            concordance: Some(concordance.clone()),
         };
         let before = self.load_pedagogy(kind)?.map(|r| r.file_name);
         self.store_pedagogy(&record)?;
@@ -263,7 +274,11 @@ impl ProjectService {
             before.as_ref(),
             Some(&file_name),
         )?;
-        Ok(PedagogyImportResult { kind, warnings })
+        Ok(PedagogyImportResult {
+            kind,
+            warnings,
+            concordance,
+        })
     }
 
     /// Removes the workbook of a method.

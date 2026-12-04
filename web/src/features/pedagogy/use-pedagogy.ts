@@ -6,7 +6,11 @@ import type { WorkbookKind } from '@/backend/generated/WorkbookKind';
 import { readWorkbook } from '@/features/import/workbook';
 import { rpc } from '@/project/use-project';
 
-/** Input sheets of each layout (`pedagogy::workbook`): the rest is recomputed. */
+/**
+ * Input sheets of each layout (`pedagogy::workbook`), recomputed by the
+ * engine, and the restitution sheets whose cached totals are compared with
+ * it (`pedagogy::concordance`, EX-PE70).
+ */
 const INPUT_SHEETS = [
   '01_Paramètres',
   '02_Hypothèses',
@@ -14,6 +18,8 @@ const INPUT_SHEETS = [
   '04_Effectifs',
   'PARAMETRES',
   'MAQUETTE',
+  '06_Synthèse',
+  'DASHBOARD',
 ];
 
 export function usePedagogyOverview(filter: NomFilter) {

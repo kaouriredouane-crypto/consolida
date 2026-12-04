@@ -712,12 +712,12 @@
     "import": {
       "button": "Import a workbook",
       "reading": "Reading the workbook…",
-      "success": "Workbook imported: {{method}}, {{count}} warning(s)",
+      "success": "Workbook imported: {{method}}, {{count}} warning(s), {{gaps}} gap(s) with Excel out of {{checked}} totals",
       "remove": "Remove this workbook",
       "removeTitle": "Remove the workbook?",
       "removeBody": "The results of the {{method}} will no longer be shown. You can import the workbook again.",
       "removed": "Workbook removed",
-      "hint": "Accepted workbooks: statistical method (sheets 01_Paramètres to 04_Effectifs) or nominative method (sheets PARAMETRES and MAQUETTE). Only input sheets are read; formulas are never executed."
+      "hint": "Accepted workbooks: statistical method (sheets 01_Paramètres to 04_Effectifs) or nominative method (sheets PARAMETRES and MAQUETTE). The input sheets are recomputed, then compared with Excel's totals (06_Synthèse or DASHBOARD); formulas are never executed."
     },
     "empty": {
       "title": "No teaching workbook",
@@ -875,6 +875,22 @@
         "emptyCohort": "Cohort without a matching curriculum"
       },
       "showAll": "Show all"
+    },
+    "concordance": {
+      "ok": "Match with Excel: {{count}} totals compared, no gap (tolerance 1 MAD and 0.1 h)",
+      "gaps": "Match with Excel: {{gaps}} gap(s) out of {{count}} totals compared (tolerance 1 MAD and 0.1 h)",
+      "show": "Show details",
+      "hide": "Hide details",
+      "cell": "Cell",
+      "label": "Indicator",
+      "excel": "Excel",
+      "engine": "Consolida",
+      "diff": "Gap",
+      "skipped": {
+        "noSheet": "Match not checked: the summary sheet computed by Excel is missing from the workbook.",
+        "noTable": "Match not checked: the table of totals was not found in the summary sheet.",
+        "filtered": "Match not checked: the workbook's dashboard was filtered when it was saved (set it back to “All” and save again)."
+      }
     }
   },
   "structure": {
