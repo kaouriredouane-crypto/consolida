@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use super::settings_ops::err_internal;
 use super::{err, store, ProjectService, ServiceResult};
+use crate::pedagogy::bridge::GatewaySettings;
 use crate::pedagogy::concordance::{check_nominative, check_statistical, Concordance};
 use crate::pedagogy::nominal::{self, NomModel, PermanentRow, VacataireRow};
 use crate::pedagogy::nominal_report::{cohort_costs, dashboard, CohortCostReport, Dashboard, NomFilter};
@@ -41,6 +42,9 @@ pub struct PedagogyRecord {
     /// Check against the totals cached by Excel, made at the import.
     #[serde(default)]
     pub concordance: Option<Concordance>,
+    /// Gateway settings (calendar, mapping, fees); kept by a new import.
+    #[serde(default)]
+    pub bridge: Option<GatewaySettings>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -117,7 +121,7 @@ pub struct PedagogyImportResult {
     pub concordance: Concordance,
 }
 
-fn key(kind: WorkbookKind) -> &'static str {
+pub(super) fn key(kind: WorkbookKind) -> &'static str {
     match kind {
         WorkbookKind::Statistical => "STAT",
         WorkbookKind::Nominative => "NOM",
@@ -142,7 +146,7 @@ fn check_limits(req: &PedagogyImportRequest) -> ServiceResult<()> {
 }
 
 impl ProjectService {
-    fn load_pedagogy(&self, kind: WorkbookKind) -> ServiceResult<Option<PedagogyRecord>> {
+    pub(super) fn load_pedagogy(&self, kind: WorkbookKind) -> ServiceResult<Option<PedagogyRecord>> {
         Ok(self
             .repo
             .catalog(KIND)
@@ -262,8 +266,14 @@ impl ProjectService {
             stat,
             nominal,
             concordance: Some(concordance.clone()),
+            bridge: None,
         };
-        let before = self.load_pedagogy(kind)?.map(|r| r.file_name);
+        let previous = self.load_pedagogy(kind)?;
+        let before = previous.as_ref().map(|r| r.file_name.clone());
+        let record = PedagogyRecord {
+            bridge: previous.and_then(|r| r.bridge),
+            ..record
+        };
         self.store_pedagogy(&record)?;
         // The journal keeps the file name, never the salaries it holds.
         self.audit(

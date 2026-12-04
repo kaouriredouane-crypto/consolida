@@ -9,8 +9,9 @@ use super::demo_project;
 use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
-    CommitRequest, NewProject, NewUser, PedagogyImportRequest, ProjectService, ProjectState, ProjectStatus,
-    SaveProfileRequest, SaveViewRequest, StageRequest, UserUpdate,
+    CommitRequest, GatewayRequest, GatewaySaveRequest, NewProject, NewUser, PedagogyImportRequest,
+    ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest, StageRequest,
+    UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
@@ -184,6 +185,11 @@ pub enum Request {
     PedagogyRemove {
         kind: WorkbookKind,
     },
+    /// Gateway to the full budget (EX-PE80, EX-PE81); a publication is
+    /// cancelled with `CancelImport`.
+    PedagogyBridge(GatewayRequest),
+    PedagogyBridgeSave(GatewaySaveRequest),
+    PedagogyPublish(GatewayRequest),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -351,6 +357,9 @@ impl Workspace {
             Request::PedagogyOverview(f) => to_value(self.service()?.pedagogy_overview(f, now_ms)?),
             Request::PedagogyImport(r) => to_value(self.service()?.pedagogy_import(r, now_ms)?),
             Request::PedagogyRemove { kind } => to_value(self.service()?.pedagogy_remove(kind, now_ms)?),
+            Request::PedagogyBridge(r) => to_value(self.service()?.pedagogy_bridge(r, now_ms)?),
+            Request::PedagogyBridgeSave(r) => to_value(self.service()?.pedagogy_bridge_save(r, now_ms)?),
+            Request::PedagogyPublish(r) => to_value(self.service()?.pedagogy_publish(r, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),

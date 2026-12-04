@@ -861,6 +861,7 @@ mod consolidation_ops;
 mod controls_ops;
 mod dashboard_ops;
 mod import_ops;
+mod pedagogy_bridge_ops;
 mod pedagogy_ops;
 mod settings_ops;
 mod table_ops;
@@ -872,6 +873,7 @@ pub use dashboard_ops::DashboardTitle;
 pub use import_ops::{
     BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult,
 };
+pub use pedagogy_bridge_ops::{GatewayRequest, GatewaySaveRequest, GatewayTarget, GatewayView};
 pub use pedagogy_ops::{
     CohortOption, NomOverview, PedagogyImportRequest, PedagogyImportResult, PedagogyOverview, PedagogyRecord,
     PedagogySource, StatOverview,

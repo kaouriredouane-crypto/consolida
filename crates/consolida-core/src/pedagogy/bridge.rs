@@ -28,7 +28,7 @@ use crate::money::{allocate_largest_remainder, Money};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub enum BridgeCategory {
+pub enum GatewayCategory {
     /// Vacations, net of the withholding tax.
     Vacations,
     /// Withholding tax on the fees (retenue à la source).
@@ -44,14 +44,14 @@ pub enum BridgeCategory {
     Revenue,
 }
 
-pub const CATEGORIES: [BridgeCategory; 7] = [
-    BridgeCategory::Vacations,
-    BridgeCategory::Withholding,
-    BridgeCategory::Internships,
-    BridgeCategory::Surveillance,
-    BridgeCategory::OtherCharges,
-    BridgeCategory::Permanents,
-    BridgeCategory::Revenue,
+pub const CATEGORIES: [GatewayCategory; 7] = [
+    GatewayCategory::Vacations,
+    GatewayCategory::Withholding,
+    GatewayCategory::Internships,
+    GatewayCategory::Surveillance,
+    GatewayCategory::OtherCharges,
+    GatewayCategory::Permanents,
+    GatewayCategory::Revenue,
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -69,7 +69,7 @@ pub enum PermanentsBasis {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub struct BridgeMonth {
+pub struct GatewayMonth {
     /// `AAAA-MM`.
     pub month: String,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -83,8 +83,8 @@ pub struct BridgeMonth {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub struct BridgeMapping {
-    pub category: BridgeCategory,
+pub struct GatewayMapping {
+    pub category: GatewayCategory,
     /// Account of the full budget; `None` = not mapped yet.
     pub account: Option<String>,
 }
@@ -102,9 +102,9 @@ pub struct TuitionFee {
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub struct BridgeSettings {
-    pub calendar: Vec<BridgeMonth>,
-    pub mapping: Vec<BridgeMapping>,
+pub struct GatewaySettings {
+    pub calendar: Vec<GatewayMonth>,
+    pub mapping: Vec<GatewayMapping>,
     pub tuition: Vec<TuitionFee>,
 }
 
@@ -112,8 +112,8 @@ pub struct BridgeSettings {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub struct BridgeLine {
-    pub category: BridgeCategory,
+pub struct GatewayLine {
+    pub category: GatewayCategory,
     pub account: Option<String>,
     /// `AAAA-MM`.
     pub period: String,
@@ -124,8 +124,8 @@ pub struct BridgeLine {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub struct BridgeTotal {
-    pub category: BridgeCategory,
+pub struct GatewayTotal {
+    pub category: GatewayCategory,
     pub account: Option<String>,
     /// Amount given by the engine.
     #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -138,15 +138,15 @@ pub struct BridgeTotal {
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub struct BridgePlan {
+pub struct GatewayPlan {
     /// Non-zero amounts by category and month, in calendar order.
-    pub lines: Vec<BridgeLine>,
-    pub totals: Vec<BridgeTotal>,
+    pub lines: Vec<GatewayLine>,
+    pub totals: Vec<GatewayTotal>,
 }
 
-impl BridgePlan {
+impl GatewayPlan {
     /// Categories with an amount but no account.
-    pub fn unmapped(&self) -> Vec<BridgeCategory> {
+    pub fn unmapped(&self) -> Vec<GatewayCategory> {
         self.totals
             .iter()
             .filter(|t| t.cents != 0 && t.account.is_none())
@@ -154,7 +154,7 @@ impl BridgePlan {
             .collect()
     }
 
-    pub fn unspread(&self) -> Vec<BridgeCategory> {
+    pub fn unspread(&self) -> Vec<GatewayCategory> {
         self.totals
             .iter()
             .filter(|t| t.unspread != 0)
@@ -180,13 +180,13 @@ fn spread(total: i64, weights: &[i64]) -> Option<Vec<i64>> {
 
 /// Accumulates amounts by category and month.
 struct Plan<'a> {
-    settings: &'a BridgeSettings,
+    settings: &'a GatewaySettings,
     months: Vec<String>,
-    amounts: BTreeMap<BridgeCategory, (Vec<i64>, i64, i64)>,
+    amounts: BTreeMap<GatewayCategory, (Vec<i64>, i64, i64)>,
 }
 
 impl<'a> Plan<'a> {
-    fn new(settings: &'a BridgeSettings, months: Vec<String>) -> Self {
+    fn new(settings: &'a GatewaySettings, months: Vec<String>) -> Self {
         Self {
             settings,
             months,
@@ -194,13 +194,13 @@ impl<'a> Plan<'a> {
         }
     }
 
-    fn entry(&mut self, c: BridgeCategory) -> &mut (Vec<i64>, i64, i64) {
+    fn entry(&mut self, c: GatewayCategory) -> &mut (Vec<i64>, i64, i64) {
         let n = self.months.len();
         self.amounts.entry(c).or_insert_with(|| (vec![0; n], 0, 0))
     }
 
     /// Adds an amount already split by month (same order as `months`).
-    fn add_months(&mut self, c: BridgeCategory, by_month: &[i64]) {
+    fn add_months(&mut self, c: GatewayCategory, by_month: &[i64]) {
         let e = self.entry(c);
         for (slot, v) in e.0.iter_mut().zip(by_month) {
             *slot += v;
@@ -210,7 +210,7 @@ impl<'a> Plan<'a> {
     }
 
     /// Adds an amount spread by one column of the calendar.
-    fn add_spread(&mut self, c: BridgeCategory, total: i64, weight: fn(&BridgeMonth) -> i64) {
+    fn add_spread(&mut self, c: GatewayCategory, total: i64, weight: fn(&GatewayMonth) -> i64) {
         let weights: Vec<i64> = self
             .months
             .iter()
@@ -232,8 +232,8 @@ impl<'a> Plan<'a> {
         }
     }
 
-    fn finish(self) -> BridgePlan {
-        let account = |c: BridgeCategory| {
+    fn finish(self) -> GatewayPlan {
+        let account = |c: GatewayCategory| {
             self.settings
                 .mapping
                 .iter()
@@ -241,7 +241,7 @@ impl<'a> Plan<'a> {
                 .and_then(|m| m.account.clone())
                 .filter(|a| !a.trim().is_empty())
         };
-        let mut plan = BridgePlan::default();
+        let mut plan = GatewayPlan::default();
         for c in CATEGORIES {
             let Some((_, total, unspread)) = self.amounts.get(&c) else {
                 continue;
@@ -249,7 +249,7 @@ impl<'a> Plan<'a> {
             if *total == 0 {
                 continue;
             }
-            plan.totals.push(BridgeTotal {
+            plan.totals.push(GatewayTotal {
                 category: c,
                 account: account(c),
                 cents: *total,
@@ -260,7 +260,7 @@ impl<'a> Plan<'a> {
             for t in &plan.totals {
                 let cents = self.amounts.get(&t.category).map_or(0, |a| a.0[i]);
                 if cents != 0 {
-                    plan.lines.push(BridgeLine {
+                    plan.lines.push(GatewayLine {
                         category: t.category,
                         account: t.account.clone(),
                         period: month.clone(),
@@ -273,30 +273,30 @@ impl<'a> Plan<'a> {
     }
 }
 
-fn calendar_months(settings: &BridgeSettings) -> Vec<String> {
+fn calendar_months(settings: &GatewaySettings) -> Vec<String> {
     settings.calendar.iter().map(|m| m.month.clone()).collect()
 }
 
 /// Statistical method: semester amounts spread by the S1 and S2 weights,
 /// tuition by the annual weights.
-pub fn stat_plan(run: &StatRun, settings: &BridgeSettings) -> BridgePlan {
+pub fn stat_plan(run: &StatRun, settings: &GatewaySettings) -> GatewayPlan {
     let mut plan = Plan::new(settings, calendar_months(settings));
     for (semester, weight) in [
         (
             BudgetSemester::S1,
-            (|m: &BridgeMonth| m.s1) as fn(&BridgeMonth) -> i64,
+            (|m: &GatewayMonth| m.s1) as fn(&GatewayMonth) -> i64,
         ),
-        (BudgetSemester::S2, |m: &BridgeMonth| m.s2),
+        (BudgetSemester::S2, |m: &GatewayMonth| m.s2),
     ] {
         let lines = run.lines.iter().filter(|l| l.semester == semester);
         let sum = |f: fn(&super::stat::StatLine) -> i64| lines.clone().map(f).sum::<i64>();
         for (c, total) in [
-            (BridgeCategory::Vacations, sum(|l| l.vacations)),
-            (BridgeCategory::Withholding, sum(|l| l.ras)),
-            (BridgeCategory::Internships, sum(|l| l.internships)),
-            (BridgeCategory::Surveillance, sum(|l| l.surveillance)),
-            (BridgeCategory::OtherCharges, sum(|l| l.other_charges)),
-            (BridgeCategory::Permanents, sum(|l| l.permanents)),
+            (GatewayCategory::Vacations, sum(|l| l.vacations)),
+            (GatewayCategory::Withholding, sum(|l| l.ras)),
+            (GatewayCategory::Internships, sum(|l| l.internships)),
+            (GatewayCategory::Surveillance, sum(|l| l.surveillance)),
+            (GatewayCategory::OtherCharges, sum(|l| l.other_charges)),
+            (GatewayCategory::Permanents, sum(|l| l.permanents)),
         ] {
             plan.add_spread(c, total, weight);
         }
@@ -315,7 +315,7 @@ pub fn stat_plan(run: &StatRun, settings: &BridgeSettings) -> BridgePlan {
             l.headcount * fee
         })
         .sum();
-    plan.add_spread(BridgeCategory::Revenue, revenue, |m| m.annual);
+    plan.add_spread(GatewayCategory::Revenue, revenue, |m| m.annual);
     plan.finish()
 }
 
@@ -325,9 +325,9 @@ pub fn stat_plan(run: &StatRun, settings: &BridgeSettings) -> BridgePlan {
 pub fn nom_plan(
     model: &NomModel,
     run: &NomRun,
-    settings: &BridgeSettings,
+    settings: &GatewaySettings,
     basis: PermanentsBasis,
-) -> BridgePlan {
+) -> GatewayPlan {
     let months: Vec<String> = model.calendar.iter().map(|m| m.month.clone()).collect();
     let n = months.len();
     let mut plan = Plan::new(settings, months);
@@ -350,10 +350,10 @@ pub fn nom_plan(
     // Vacations are valued gross (BRUT method): net + withholding = cost.
     let net: Vec<i64> = vac.iter().map(|v| to_cents(money_dec(*v) * rest)).collect();
     let withholding: Vec<i64> = vac.iter().zip(&net).map(|(v, n)| v - n).collect();
-    plan.add_months(BridgeCategory::Vacations, &net);
-    plan.add_months(BridgeCategory::Withholding, &withholding);
+    plan.add_months(GatewayCategory::Vacations, &net);
+    plan.add_months(GatewayCategory::Withholding, &withholding);
     if unspread_vac != 0 {
-        let e = plan.entry(BridgeCategory::Vacations);
+        let e = plan.entry(GatewayCategory::Vacations);
         e.1 += unspread_vac;
         e.2 += unspread_vac;
     }
@@ -367,29 +367,31 @@ pub fn nom_plan(
     );
     match basis {
         PermanentsBasis::Valued => {
-            plan.add_months(BridgeCategory::Permanents, &perm);
+            plan.add_months(GatewayCategory::Permanents, &perm);
             if unspread_perm != 0 {
-                let e = plan.entry(BridgeCategory::Permanents);
+                let e = plan.entry(GatewayCategory::Permanents);
                 e.1 += unspread_perm;
                 e.2 += unspread_perm;
             }
         }
-        PermanentsBasis::Cash => plan.add_spread(BridgeCategory::Permanents, d.cash.permanents, |m| m.annual),
+        PermanentsBasis::Cash => {
+            plan.add_spread(GatewayCategory::Permanents, d.cash.permanents, |m| m.annual)
+        }
     }
-    plan.add_spread(BridgeCategory::Revenue, d.cash.revenue, |m| m.annual);
+    plan.add_spread(GatewayCategory::Revenue, d.cash.revenue, |m| m.annual);
     plan.finish()
 }
 
 /// Calendar proposed before any setting: twelve months from `start`
 /// (`AAAA-MM`), S1 on the first four, S2 on the next five, the year on the
 /// nine teaching months. Every weight can then be changed.
-pub fn default_calendar(start: &str) -> Vec<BridgeMonth> {
+pub fn default_calendar(start: &str) -> Vec<GatewayMonth> {
     let (y, m) = parse_month(start).unwrap_or((2026, 10));
     (0..12)
         .map(|i| {
             let k = (m - 1 + i) % 12 + 1;
             let year = y + (m - 1 + i) / 12;
-            BridgeMonth {
+            GatewayMonth {
                 month: format!("{year:04}-{k:02}"),
                 s1: i64::from(i < 4),
                 s2: i64::from((4..9).contains(&i)),
@@ -400,11 +402,11 @@ pub fn default_calendar(start: &str) -> Vec<BridgeMonth> {
 }
 
 /// Calendar of a nominative workbook: its months, the year on each.
-pub fn nominal_calendar(model: &NomModel) -> Vec<BridgeMonth> {
+pub fn nominal_calendar(model: &NomModel) -> Vec<GatewayMonth> {
     model
         .calendar
         .iter()
-        .map(|m| BridgeMonth {
+        .map(|m| GatewayMonth {
             month: m.month.clone(),
             s1: 0,
             s2: 0,
@@ -426,10 +428,10 @@ mod tests {
     use crate::demo::pedagogy_models::{nominative, statistical};
     use crate::pedagogy::{nominal, stat};
 
-    fn mapped() -> Vec<BridgeMapping> {
+    fn mapped() -> Vec<GatewayMapping> {
         CATEGORIES
             .iter()
-            .map(|c| BridgeMapping {
+            .map(|c| GatewayMapping {
                 category: *c,
                 account: Some(format!("{c:?}")),
             })
@@ -460,7 +462,7 @@ mod tests {
     fn statistical_plan_keeps_every_semester_total() {
         let model = statistical();
         let run = stat::run(&model);
-        let settings = BridgeSettings {
+        let settings = GatewaySettings {
             calendar: default_calendar("2026-10"),
             mapping: mapped(),
             tuition: vec![TuitionFee {
@@ -473,7 +475,7 @@ mod tests {
         let costs: i64 = plan
             .lines
             .iter()
-            .filter(|l| l.category != BridgeCategory::Revenue)
+            .filter(|l| l.category != GatewayCategory::Revenue)
             .map(|l| l.cents)
             .sum();
         assert_eq!(costs, total, "Σ mois = coût variable + permanents");
@@ -483,7 +485,10 @@ mod tests {
             .filter(|l| l.semester == BudgetSemester::S1 && l.program == "Médecine")
             .map(|l| l.headcount)
             .sum();
-        let revenue = plan.totals.iter().find(|t| t.category == BridgeCategory::Revenue);
+        let revenue = plan
+            .totals
+            .iter()
+            .find(|t| t.category == GatewayCategory::Revenue);
         assert_eq!(revenue.map(|t| t.cents), Some(students * 5_000_000));
         // S1 lands on October to January only.
         assert!(plan.lines.iter().all(|l| l.period.as_str() < "2027-07"));
@@ -498,21 +503,21 @@ mod tests {
         calendar.iter_mut().for_each(|m| m.s2 = 0);
         let plan = stat_plan(
             &run,
-            &BridgeSettings {
+            &GatewaySettings {
                 calendar,
                 mapping: Vec::new(),
                 tuition: Vec::new(),
             },
         );
-        assert!(plan.unspread().contains(&BridgeCategory::Vacations));
-        assert!(plan.unmapped().contains(&BridgeCategory::Vacations));
+        assert!(plan.unspread().contains(&GatewayCategory::Vacations));
+        assert!(plan.unmapped().contains(&GatewayCategory::Vacations));
     }
 
     #[test]
     fn nominal_plan_follows_the_basis_of_the_permanents() {
         let model = nominative();
         let run = nominal::run(&model);
-        let settings = BridgeSettings {
+        let settings = GatewaySettings {
             calendar: nominal_calendar(&model),
             mapping: mapped(),
             tuition: Vec::new(),
@@ -525,16 +530,16 @@ mod tests {
                 semester: None,
             },
         );
-        let sum = |p: &BridgePlan, c: BridgeCategory| -> i64 {
+        let sum = |p: &GatewayPlan, c: GatewayCategory| -> i64 {
             p.lines.iter().filter(|l| l.category == c).map(|l| l.cents).sum()
         };
         let cash = nom_plan(&model, &run, &settings, PermanentsBasis::Cash);
-        let vac = sum(&cash, BridgeCategory::Vacations) + sum(&cash, BridgeCategory::Withholding);
+        let vac = sum(&cash, GatewayCategory::Vacations) + sum(&cash, GatewayCategory::Withholding);
         assert_eq!(vac, d.cash.vac_cost, "vacations + retenue = coût vacataires");
-        assert_eq!(sum(&cash, BridgeCategory::Permanents), d.cash.permanents);
-        assert_eq!(sum(&cash, BridgeCategory::Revenue), d.cash.revenue);
+        assert_eq!(sum(&cash, GatewayCategory::Permanents), d.cash.permanents);
+        assert_eq!(sum(&cash, GatewayCategory::Revenue), d.cash.revenue);
         let valued = nom_plan(&model, &run, &settings, PermanentsBasis::Valued);
-        assert_eq!(sum(&valued, BridgeCategory::Permanents), d.valued.permanents);
+        assert_eq!(sum(&valued, GatewayCategory::Permanents), d.valued.permanents);
         assert!(cash.unspread().is_empty() && valued.unspread().is_empty());
     }
 }
