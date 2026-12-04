@@ -68,13 +68,15 @@ export function FinancialTable(props: FinancialTableProps) {
   };
 
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card">
+    <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card lg:overflow-x-visible">
       <table
         className="w-full min-w-[760px] border-separate border-spacing-0 text-body"
         data-testid="financial-table"
       >
         <caption className="sr-only">{caption}</caption>
-        <thead className="sticky top-[var(--topbar-height)] z-10">
+        {/* Sticky under the top bar on wide screens; below `lg` the table scrolls
+            sideways in its own box, where the header stays at its top. */}
+        <thead className="sticky top-0 z-10 lg:top-[var(--topbar-height)]">
           <tr className="bg-surface">
             <th
               scope="col"

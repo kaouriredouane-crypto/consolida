@@ -87,6 +87,20 @@ export const router = createRouter({
 // reopens the same view).
 useFilters.setState(fromSearch(router.state.location.search as Record<string, unknown>));
 
+// An address typed or pasted while the app is open, or back / forward:
+// the filters follow it. In-app links use the history API and fire neither
+// `popstate` nor `hashchange`, so they keep the current filters.
+if (typeof window !== 'undefined') {
+  const follow = (url: string) => {
+    const query = new URL(url).hash.split('?')[1] ?? '';
+    useFilters.setState(fromSearch(Object.fromEntries(new URLSearchParams(query))));
+  };
+  // `popstate` comes first, before the router rewrites the address from
+  // the store; `hashchange` carries the address that was opened.
+  window.addEventListener('popstate', () => follow(window.location.href));
+  window.addEventListener('hashchange', (e) => follow(e.newURL));
+}
+
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router;
