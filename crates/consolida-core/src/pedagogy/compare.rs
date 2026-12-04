@@ -37,6 +37,9 @@ pub struct LevelComparison {
     /// `None` when the curriculum does not describe the level.
     pub a: Option<LevelFigures>,
     pub b: Option<LevelFigures>,
+    /// Variable cost of B minus A, when both describe the level.
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
+    pub cost_gap: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -52,6 +55,46 @@ pub struct CurriculumComparison {
     pub common_levels: Vec<i64>,
     pub common_a: StatIndicators,
     pub common_b: StatIndicators,
+    /// B minus A on the common levels.
+    pub gap: Gap,
+}
+
+/// Differences between two sets of indicators (second minus first).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct Gap {
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub headcount: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub teaching_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub vacations: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub internships: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub ras: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub variable_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub cost_per_student: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub vac_share_ppm: i64,
+}
+
+impl Gap {
+    pub fn between(a: &StatIndicators, b: &StatIndicators) -> Self {
+        Gap {
+            headcount: b.headcount - a.headcount,
+            teaching_hours: b.teaching_hours - a.teaching_hours,
+            vacations: b.vacations - a.vacations,
+            internships: b.internships - a.internships,
+            ras: b.ras - a.ras,
+            variable_cost: b.variable_cost - a.variable_cost,
+            cost_per_student: b.cost_per_student - a.cost_per_student,
+            vac_share_ppm: b.vac_share_ppm - a.vac_share_ppm,
+        }
+    }
 }
 
 /// Curricula of each program (in the order of their first line).
@@ -108,11 +151,20 @@ pub fn compare_curricula(model: &StatModel, program: &str, a: &str, b: &str) -> 
     };
     let levels = headcounts
         .iter()
-        .map(|(level, headcount)| LevelComparison {
-            level: *level,
-            headcount: *headcount,
-            a: figures(&lines_a, &levels_a, *level),
-            b: figures(&lines_b, &levels_b, *level),
+        .map(|(level, headcount)| {
+            let a = figures(&lines_a, &levels_a, *level);
+            let b = figures(&lines_b, &levels_b, *level);
+            let cost_gap = a
+                .as_ref()
+                .zip(b.as_ref())
+                .map(|(a, b)| b.variable_cost - a.variable_cost);
+            LevelComparison {
+                level: *level,
+                headcount: *headcount,
+                a,
+                b,
+                cost_gap,
+            }
         })
         .collect();
     let common: Vec<i64> = headcounts
@@ -121,13 +173,15 @@ pub fn compare_curricula(model: &StatModel, program: &str, a: &str, b: &str) -> 
         .filter(|l| levels_a.contains(l) && levels_b.contains(l))
         .collect();
     let on_common = |lines: &[StatLine]| indicators(lines.iter().filter(|l| common.contains(&l.level)));
+    let (common_a, common_b) = (on_common(&lines_a), on_common(&lines_b));
     CurriculumComparison {
         program: program.to_owned(),
         a: a.to_owned(),
         b: b.to_owned(),
         levels,
-        common_a: on_common(&lines_a),
-        common_b: on_common(&lines_b),
+        gap: Gap::between(&common_a, &common_b),
+        common_a,
+        common_b,
         common_levels: common,
     }
 }
@@ -141,6 +195,8 @@ pub struct ScenarioResult {
     pub active: bool,
     pub pole: StatIndicators,
     pub programs: Vec<ProgramSummary>,
+    /// Pole of this scenario minus pole of the active one.
+    pub gap: Gap,
 }
 
 fn run_scenario(model: &StatModel, scenario: &StatScenario, active: bool) -> ScenarioResult {
@@ -151,6 +207,7 @@ fn run_scenario(model: &StatModel, scenario: &StatScenario, active: bool) -> Sce
         code: scenario.code.clone(),
         active,
         pole: indicators(lines.iter()),
+        gap: Gap::default(),
         programs: model
             .programs
             .iter()
@@ -168,9 +225,17 @@ pub fn compare_scenarios(model: &StatModel) -> Vec<ScenarioResult> {
     if model.variants.is_empty() {
         return Vec::new();
     }
-    std::iter::once(run_scenario(model, &model.scenario, true))
-        .chain(model.variants.iter().map(|v| run_scenario(model, v, false)))
-        .collect()
+    let active = run_scenario(model, &model.scenario, true);
+    let variants: Vec<ScenarioResult> = model
+        .variants
+        .iter()
+        .map(|v| {
+            let mut r = run_scenario(model, v, false);
+            r.gap = Gap::between(&active.pole, &r.pole);
+            r
+        })
+        .collect();
+    std::iter::once(active).chain(variants).collect()
 }
 
 #[cfg(test)]
@@ -239,6 +304,12 @@ mod tests {
         let c = compare_curricula(&m, &program, "Nouveau", "Nouveau bis");
         assert!(c.common_b.teaching_hours > c.common_a.teaching_hours);
         assert!(c.common_b.variable_cost > c.common_a.variable_cost);
+        assert_eq!(
+            c.gap.variable_cost,
+            c.common_b.variable_cost - c.common_a.variable_cost
+        );
+        let level_gaps: i64 = c.levels.iter().filter_map(|l| l.cost_gap).sum();
+        assert_eq!(level_gaps, c.gap.variable_cost);
         assert!(curricula(&m)[&program].contains(&"Nouveau bis".to_owned()));
     }
 
@@ -256,6 +327,11 @@ mod tests {
         assert!(r[0].active && !r[1].active);
         assert_eq!(r[0].pole, indicators(stat::run(&m).lines.iter()));
         assert!(r[1].pole.headcount > r[0].pole.headcount);
+        assert_eq!(r[0].gap, Gap::default());
+        assert_eq!(
+            r[1].gap.variable_cost,
+            r[1].pole.variable_cost - r[0].pole.variable_cost
+        );
         let by_program: i64 = r[1].programs.iter().map(|p| p.indicators.variable_cost).sum();
         assert_eq!(by_program, r[1].pole.variable_cost);
     }

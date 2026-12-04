@@ -9,4 +9,8 @@ headcount: number,
 /**
  * `None` when the curriculum does not describe the level.
  */
-a: LevelFigures | null, b: LevelFigures | null, };
+a: LevelFigures | null, b: LevelFigures | null, 
+/**
+ * Variable cost of B minus A, when both describe the level.
+ */
+costGap: number | null, };
