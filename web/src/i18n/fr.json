@@ -1176,14 +1176,19 @@
     "edited": "modifié le {{date}} par {{author}}",
     "edit": {
       "title": "Hypothèses du budget",
-      "subtitle": "Modifiez les paramètres, les effectifs et les affectations sans repasser par Excel ; le budget est recalculé par le moteur à l'enregistrement.",
+      "subtitle": "Modifiez les paramètres, les scénarios, les effectifs, les descriptifs, les taux et les affectations sans repasser par Excel ; le budget est recalculé par le moteur à l'enregistrement.",
       "tabsLabel": "Partie",
       "tabs": {
         "params": "Paramètres",
         "headcounts": "Effectifs",
         "assignments": "Affectations",
         "teachers": "Enseignants",
-        "switch": "Bascule au nominatif"
+        "switch": "Bascule au nominatif",
+        "scenarios": "Scénarios",
+        "curricula": "Descriptifs",
+        "rates": "Taux horaires",
+        "natures": "Natures de séance",
+        "calendar": "Calendrier"
       },
       "save": "Enregistrer",
       "saved": "Hypothèses enregistrées",
@@ -1220,9 +1225,151 @@
         "year": "Une affectation vise une année sans promotion.",
         "groups": "Groupes ou semestre invalides.",
         "kind": "Les hypothèses ne correspondent pas à la méthode.",
-        "emptyProgram": "Cette filière n'a aucune heure dans ses descriptifs."
+        "emptyProgram": "Cette filière n'a aucune heure dans ses descriptifs.",
+        "curriculum": "Une promotion suit un descriptif qui n'existe pas dans sa filière.",
+        "curriculumName": "Un descriptif n'a pas de nom.",
+        "scenarioName": "Deux scénarios portent le même nom, ou un nom est vide.",
+        "natureName": "Deux natures portent le même nom, ou un nom est vide.",
+        "grade": "Un grade de la grille des taux n'a pas de nom."
       },
-      "unknown": "{{code}} (inconnu)"
+      "unknown": "{{code}} (inconnu)",
+      "names": {
+        "ok": "Valider",
+        "label": "Nom",
+        "taken": "Ce nom est vide ou déjà utilisé."
+      },
+      "curricula": {
+        "program": "Filière",
+        "curriculum": "Descriptif",
+        "followed_one": "Suivi par {{count}} promotion",
+        "followed_other": "Suivi par {{count}} promotions",
+        "draft": "Brouillon : aucune promotion",
+        "copy": "Nouvelle version",
+        "rename": "Renommer",
+        "delete": "Supprimer",
+        "addLine": "Ajouter une ligne",
+        "inUse": "Rattachez d'abord ses promotions à un autre descriptif (onglet Effectifs).",
+        "help": "Une nouvelle version copie les lignes du descriptif ; modifiez-la, puis comparez-la à l'actuelle dans le tableau de bord avant d'y rattacher des promotions (onglet Effectifs).",
+        "copyTitle": "Nouvelle version du descriptif",
+        "copyBody": "Les lignes de « {{name}} » sont copiées sous le nouveau nom. Aucune promotion ne la suit encore.",
+        "renameTitle": "Renommer le descriptif",
+        "renameBody": "Les promotions qui suivent ce descriptif suivent le nouveau nom.",
+        "deleteTitle": "Supprimer ce descriptif ?",
+        "deleteBody_one": "« {{name}} » et sa ligne seront retirés à l'enregistrement.",
+        "deleteBody_other": "« {{name}} » et ses {{count}} lignes seront retirés à l'enregistrement.",
+        "newLine": "nouvelle ligne",
+        "remove": "Supprimer la ligne",
+        "empty": "Ce descriptif n'a aucune ligne.",
+        "cols": {
+          "year": "Année",
+          "semester": "Semestre",
+          "code": "Code",
+          "label": "Module",
+          "cm": "CM (h)",
+          "app": "APP (h)",
+          "td": "TD (h)",
+          "tp": "TP (h)",
+          "stage": "Stage (h)",
+          "eval": "Éval. (h)",
+          "weeks": "Semaines",
+          "internship": "Stage valorisé en"
+        },
+        "semesters": {
+          "S1": "S1",
+          "S2": "S2",
+          "BOTH": "S1 + S2"
+        },
+        "internships": {
+          "NONE": "Pas un stage",
+          "PROGRAMME": "Séances (programme)",
+          "INITIATION": "Séances (initiation)",
+          "HOURS": "Heures"
+        }
+      },
+      "rates": {
+        "help": "Taux horaires nets des vacataires par grade ; « Non autorisé » exclut la nature pour ce grade. Le poids de chaque grade par filière sert au taux moyen retenu.",
+        "add": "Ajouter un grade",
+        "remove": "Supprimer le grade",
+        "notAllowed": "Non autorisé",
+        "weight": "Poids {{program}} (%)",
+        "cols": {
+          "grade": "Grade",
+          "attachment": "Rattachement",
+          "cm": "CM (MAD/h)",
+          "td": "TD (MAD/h)",
+          "tp": "TP (MAD/h)"
+        }
+      },
+      "scenarios": {
+        "help": "Le scénario actif alimente tous les tableaux ; les autres sont comparés côte à côte dans le tableau de bord. Les variations sont en pourcentage.",
+        "field": "Hypothèse",
+        "active": "Actif",
+        "activate": "Rendre actif",
+        "copy": "Copier en nouveau scénario",
+        "rename": "Renommer",
+        "remove": "Supprimer",
+        "cursor": "Curseur effectifs {{program}}",
+        "rateMode": "Mode des taux",
+        "modes": {
+          "AVERAGE": "Moyenne",
+          "MAXIMUM": "Maximum"
+        },
+        "copyTitle": "Nouveau scénario",
+        "renameTitle": "Renommer le scénario",
+        "nameBody": "Le nom identifie le scénario dans la comparaison."
+      },
+      "natures": {
+        "help": "Catalogue des natures de séance du budget nominatif : classe entière, ou groupes d'une taille donnée. Une nature utilisée par une affectation ne peut être ni renommée ni supprimée.",
+        "add": "Ajouter une nature",
+        "remove": "Supprimer la nature",
+        "inUse": "Utilisée par au moins une affectation.",
+        "cols": {
+          "code": "Nature",
+          "mode": "Groupes",
+          "size": "Taille"
+        },
+        "modes": {
+          "WHOLE": "Classe entière",
+          "BY_SIZE": "Par taille de groupe"
+        }
+      },
+      "calendar": {
+        "help": "Mois du calendrier pédagogique : semaines effectives, semestre (impair, pair) et poids des stages. Les heures et les salaires sont répartis selon ce calendrier.",
+        "add": "Ajouter un mois",
+        "remove": "Supprimer le mois",
+        "cols": {
+          "month": "Mois",
+          "weeks": "Semaines",
+          "parity": "Semestre",
+          "internship": "Poids des stages (%)"
+        },
+        "parity": {
+          "ODD": "Impair (S1, S3…)",
+          "EVEN": "Pair (S2, S4…)",
+          "NONE": "Aucun"
+        }
+      }
+    },
+    "compare": {
+      "title": "Comparateur de descriptifs",
+      "subtitle": "Deux descriptifs d'une filière, année par année, avec les effectifs actuels",
+      "a": "Descriptif A",
+      "b": "Descriptif B",
+      "level": "Année",
+      "levelN": "Année {{level}}",
+      "gap": "Écart B − A",
+      "notDescribed": "non décrite",
+      "common": "Années communes",
+      "headline": "Sur les années {{levels}}, un étudiant coûte {{perStudentA}} avec « {{a}} » et {{perStudentB}} avec « {{b}} ».",
+      "noCommon": "« {{a}} » et « {{b}} » ne décrivent aucune année commune : seule une comparaison année par année est possible.",
+      "detail": "« {{b}} » par rapport à « {{a}} » : {{hours}} d'enseignement, {{perStudent}} par étudiant.",
+      "unknown": "Descriptif inconnu."
+    },
+    "scenarios": {
+      "title": "Scénarios côte à côte",
+      "subtitle": "Le scénario actif et ses variantes, recalculés par le moteur ; écarts par rapport au scénario actif",
+      "indicator": "Indicateur",
+      "programCost": "Coût variable {{program}}"
     }
   },
   "structure": {

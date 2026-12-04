@@ -1,5 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { CurriculumComparison } from '@/backend/generated/CurriculumComparison';
 import type { NomFilter } from '@/backend/generated/NomFilter';
+import type { PedagogyCompareRequest } from '@/backend/generated/PedagogyCompareRequest';
 import type { PedagogyImportResult } from '@/backend/generated/PedagogyImportResult';
 import type { PedagogyOverview } from '@/backend/generated/PedagogyOverview';
 import type { WorkbookKind } from '@/backend/generated/WorkbookKind';
@@ -55,5 +57,15 @@ export function usePedagogyRemove() {
   return useMutation({
     mutationFn: (kind: WorkbookKind) => rpc<null>({ cmd: 'pedagogyRemove', args: { kind } }),
     onSuccess: () => client.invalidateQueries({ queryKey: ['pedagogy-overview'] }),
+  });
+}
+
+/** Two curricula of a program at identical headcounts (EX-PE12). */
+export function useCurriculumComparison(req: PedagogyCompareRequest | null) {
+  return useQuery({
+    queryKey: ['pedagogy-compare', req],
+    queryFn: () => rpc<CurriculumComparison>({ cmd: 'pedagogyCompare', args: req as PedagogyCompareRequest }),
+    enabled: req !== null,
+    placeholderData: keepPreviousData,
   });
 }

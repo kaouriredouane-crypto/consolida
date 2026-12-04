@@ -83,6 +83,10 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await page.getByTestId('pedagogy-method').getByText('Méthode nominative').click();
     await expect(page.getByTestId('nom-restricted')).toBeVisible();
     await expect(page.getByTestId('nom-permanents')).toHaveCount(0);
+    // The comparators show aggregates only: every reader sees them.
+    await page.getByTestId('pedagogy-method').getByText('Méthode statistique').click();
+    await expect(page.getByTestId('scenario-compare')).toBeVisible();
+    await expect(page.getByTestId('curriculum-compare')).toBeVisible();
   });
 
   test('gateway: settings, publication to the budget, cancellation (EX-PE80)', async ({ page }) => {
@@ -189,6 +193,107 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await page.getByTestId('hyp-tabs').getByText('Affectations').click();
     await page.getByTestId('hyp-only-empty').check();
     await expect(page.getByTestId('hyp-assignments').locator('tbody tr').first()).toContainText('À affecter');
+    expect(errors).toEqual([]);
+  });
+
+  test('curricula and scenarios compared on the dashboard (EX-PE12, EX-D08)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/pedagogy');
+    const scenarios = page.getByTestId('scenario-compare');
+    await expect(scenarios.locator('thead th')).toHaveCount(3);
+    await expect(scenarios).toContainText('Haut');
+    const compare = page.getByTestId('curriculum-compare');
+    await page.getByTestId('compare-a').selectOption('Nouveau');
+    await page.getByTestId('compare-b').selectOption('Nouveau 2027');
+    await expect(page.getByTestId('compare-headline')).toContainText('Nouveau 2027');
+    await expect(page.getByTestId('compare-gap')).toContainText('MAD');
+    // The levels a curriculum does not describe are shown as such.
+    await page.getByTestId('compare-b').selectOption('Ancien');
+    await expect(compare).toContainText('non décrite');
+    expect(errors).toEqual([]);
+  });
+
+  test('curricula, rates and scenarios edited in the statistical method (EX-PE10, EX-PE30)', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/pedagogy');
+    await page.getByTestId('pedagogy-view').getByText('Hypothèses').click();
+
+    // New version of a curriculum, with one line changed.
+    await page.getByTestId('hyp-tabs').getByText('Descriptifs').click();
+    await page.getByTestId('hyp-curricula-pick').selectOption('Nouveau');
+    await page.getByTestId('hyp-curricula-copy').click();
+    await page.getByTestId('hyp-curricula-copy-dialog-input').fill('Nouveau 2028');
+    await page.getByTestId('hyp-curricula-copy-dialog').getByRole('button', { name: 'Valider' }).click();
+    await expect(page.getByTestId('hyp-curricula-pick')).toHaveValue('Nouveau 2028');
+    await expect(page.getByText('Brouillon : aucune promotion')).toBeVisible();
+    const cm = page.getByTestId('hyp-curriculum-lines').locator('input[data-testid$="-cm"]').first();
+    await cm.fill('99');
+    await cm.blur();
+
+    // Rate grid: a nature not allowed for a grade.
+    await page.getByTestId('hyp-tabs').getByText('Taux horaires').click();
+    await page.getByTestId('hyp-rate-0-cm-na').check();
+
+    // A new scenario, copied from the active one.
+    await page.getByTestId('hyp-tabs').getByText('Scénarios').click();
+    await page.getByTestId('hyp-scenario-copy-0').click();
+    await page.getByTestId('hyp-scenario-dialog-input').fill('Bas');
+    await page.getByTestId('hyp-scenario-dialog').getByRole('button', { name: 'Valider' }).click();
+    await expect(page.getByTestId('hyp-scenario-name-2')).toHaveText('Bas');
+    const headcount = page.getByTestId('hyp-scenario-2-headcountVar');
+    await headcount.fill('-10');
+    await headcount.blur();
+
+    await page.getByTestId('hyp-save').click();
+    await expect(page.getByText('Hypothèses enregistrées')).toBeVisible();
+    await page.getByTestId('pedagogy-view').getByText('Tableau de bord').click();
+    await expect(page.getByTestId('scenario-compare').locator('thead th')).toHaveCount(4);
+    await page.getByTestId('compare-b').selectOption('Nouveau 2028');
+    await expect(page.getByTestId('compare-gap')).toContainText('MAD');
+
+    // A cohort attached to the new version follows it.
+    await page.getByTestId('pedagogy-view').getByText('Hypothèses').click();
+    await page.getByTestId('hyp-tabs').getByText('Effectifs').click();
+    await page.getByTestId('hyp-cohort-curriculum-0').selectOption('Nouveau 2028');
+    await page.getByTestId('hyp-save').click();
+    await expect(page.getByText('Hypothèses enregistrées').first()).toBeVisible();
+    await page.getByTestId('hyp-tabs').getByText('Descriptifs').click();
+    await page.getByTestId('hyp-curricula-pick').selectOption('Nouveau 2028');
+    await expect(page.getByText('Suivi par 1 promotion')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('session natures and calendar edited in the nominative method', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/pedagogy');
+    await page.getByTestId('pedagogy-method').getByText('Méthode nominative').click();
+    await page.getByTestId('pedagogy-view').getByText('Hypothèses').click();
+    await page.getByTestId('hyp-tabs').getByText('Natures de séance').click();
+    const natures = page.getByTestId('hyp-natures').locator('tbody tr');
+    const count = await natures.count();
+    await page.getByTestId('hyp-natures-add').click();
+    await natures.nth(count).locator('input').first().fill('Séminaire');
+
+    await page.getByTestId('hyp-tabs').getByText('Calendrier').click();
+    const months = page.getByTestId('hyp-calendar').locator('tbody tr');
+    const before = await months.count();
+    await page.getByTestId('hyp-calendar-add').click();
+    await expect(months).toHaveCount(before + 1);
+    await expect(months.nth(before).locator('input').first()).toHaveValue(/^\d{4}-\d{2}$/);
+    await page.getByTestId('hyp-save').click();
+    await expect(page.getByText('Hypothèses enregistrées')).toBeVisible();
+
+    // Two natures with the same name are refused by the core.
+    await page.getByTestId('hyp-tabs').getByText('Natures de séance').click();
+    await page.getByTestId('hyp-natures-add').click();
+    await natures.last().locator('input').first().fill('séminaire');
+    await page.getByTestId('hyp-save').click();
+    await expect(page.getByTestId('hyp-error')).toContainText('même nom');
     expect(errors).toEqual([]);
   });
 });

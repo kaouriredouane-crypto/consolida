@@ -77,6 +77,7 @@ fn stat_changes(a: &StatModel, b: &StatModel) -> Vec<Part> {
     changed(vec![
         ("params", j(&a.params), j(&b.params), 1),
         ("scenario", j(&a.scenario), j(&b.scenario), 1),
+        ("variants", j(&a.variants), j(&b.variants), b.variants.len()),
         ("programs", j(&a.programs), j(&b.programs), b.programs.len()),
         ("rates", j(&a.rates), j(&b.rates), b.rates.len()),
         ("curricula", j(&a.lines), j(&b.lines), b.lines.len()),

@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 
 use super::nominal::NomModel;
-use super::stat::StatModel;
+use super::stat::{StatModel, StatScenario, MAX_VARIANTS};
 use super::PPM;
 
 /// Upper bounds, aligned on the import limits.
@@ -46,8 +46,40 @@ fn month(m: &str) -> bool {
         && m[5..].parse::<u8>().is_ok_and(|n| (1..=12).contains(&n))
 }
 
+fn scenario(s: &StatScenario) -> Check {
+    ratios(
+        [
+            s.headcount_var_ppm,
+            s.vac_share_ppm,
+            s.rate_var_ppm,
+            s.internship_var_ppm,
+            s.size_var_ppm,
+            s.ras_rate_ppm,
+        ]
+        .into_iter()
+        .chain(s.cursors_ppm.values().copied()),
+    )
+}
+
+/// Names (curricula, scenarios, natures, grades): non empty and unique
+/// within their list, ignoring case and outer spaces.
+fn names<'a>(items: impl IntoIterator<Item = &'a str>, code: &'static str) -> Check {
+    let mut seen = BTreeSet::new();
+    for n in items {
+        let k = n.trim().to_lowercase();
+        if k.is_empty() || !seen.insert(k) {
+            return Err(code);
+        }
+    }
+    Ok(())
+}
+
 pub fn check_stat(m: &StatModel) -> Check {
-    if m.lines.len() > MAX_ITEMS || m.cohorts.len() > MAX_ITEMS || m.rates.len() > MAX_ITEMS {
+    if m.lines.len() > MAX_ITEMS
+        || m.cohorts.len() > MAX_ITEMS
+        || m.rates.len() > MAX_ITEMS
+        || m.variants.len() > MAX_VARIANTS
+    {
         return Err("tooMany");
     }
     let p = &m.params;
@@ -68,19 +100,18 @@ pub fn check_stat(m: &StatModel) -> Check {
     if !(0..=PPM).contains(&p.s1_key_ppm) {
         return Err("ratio");
     }
-    let s = &m.scenario;
-    ratios(
-        [
-            s.headcount_var_ppm,
-            s.vac_share_ppm,
-            s.rate_var_ppm,
-            s.internship_var_ppm,
-            s.size_var_ppm,
-            s.ras_rate_ppm,
-        ]
-        .into_iter()
-        .chain(s.cursors_ppm.values().copied()),
+    scenario(&m.scenario)?;
+    for v in &m.variants {
+        scenario(v)?;
+    }
+    names(
+        std::iter::once(m.scenario.code.as_str()).chain(m.variants.iter().map(|v| v.code.as_str())),
+        "scenarioName",
     )?;
+    ratios(m.rates.iter().flat_map(|r| r.weights.values().copied()))?;
+    if m.rates.iter().any(|r| r.grade.trim().is_empty()) {
+        return Err("grade");
+    }
     non_negative(m.cohorts.iter().map(|c| c.headcount))?;
     non_negative(m.cohorts.iter().map(|c| c.level))?;
     non_negative(
@@ -95,15 +126,36 @@ pub fn check_stat(m: &StatModel) -> Check {
             .flat_map(|x| [x.payroll_cents, x.hourly_cents]),
     )?;
     let programs: BTreeSet<&str> = m.programs.iter().map(|p| p.code.as_str()).collect();
-    if m.cohorts.iter().any(|c| !programs.contains(c.program.as_str())) {
+    if m.cohorts.iter().any(|c| !programs.contains(c.program.as_str()))
+        || m.lines.iter().any(|l| !programs.contains(l.program.as_str()))
+    {
         return Err("program");
+    }
+    if m.lines.iter().any(|l| l.curriculum.trim().is_empty()) {
+        return Err("curriculumName");
+    }
+    // A cohort follows a curriculum that exists in its program.
+    if m.cohorts.iter().any(|c| {
+        !m.lines
+            .iter()
+            .any(|l| l.program == c.program && l.curriculum == c.curriculum)
+    }) {
+        return Err("curriculum");
     }
     texts(
         m.cohorts
             .iter()
             .flat_map(|c| [c.label.as_str(), c.curriculum.as_str()])
             .chain(m.lines.iter().flat_map(|l| [l.code.as_str(), l.label.as_str()]))
-            .chain(m.programs.iter().map(|p| p.label.as_str())),
+            .chain(m.programs.iter().map(|p| p.label.as_str()))
+            .chain(m.lines.iter().map(|l| l.semester_cursus.as_str()))
+            .chain(
+                m.rates
+                    .iter()
+                    .flat_map(|r| [r.grade.as_str(), r.attachment.as_str()]),
+            )
+            .chain(m.variants.iter().map(|v| v.code.as_str()))
+            .chain(std::iter::once(m.scenario.code.as_str())),
     )
 }
 
@@ -137,6 +189,10 @@ pub fn check_nominal(m: &NomModel) -> Check {
     }
     non_negative(m.cohorts.iter().map(|c| c.headcount))?;
     non_negative(m.natures.iter().map(|n| n.size))?;
+    if m.natures.len() > 50 {
+        return Err("tooMany");
+    }
+    names(m.natures.iter().map(|n| n.code.as_str()), "natureName")?;
     non_negative(m.calendar.iter().map(|c| c.weeks))?;
     ratios(m.calendar.iter().map(|c| c.internship_weight_ppm))?;
     if m.calendar.len() > 24 || m.calendar.iter().any(|c| !month(&c.month)) {
@@ -187,7 +243,8 @@ pub fn check_nominal(m: &NomModel) -> Check {
                     .iter()
                     .flat_map(|t| [t.code.as_str(), t.grade.as_str(), t.contract.as_str()]),
             )
-            .chain(m.cohorts.iter().map(|c| c.label.as_str())),
+            .chain(m.cohorts.iter().map(|c| c.label.as_str()))
+            .chain(m.natures.iter().map(|n| n.code.as_str())),
     )
 }
 
@@ -219,5 +276,27 @@ mod tests {
         let mut n = nominative();
         n.assignments[0].group_to = 0;
         assert_eq!(check_nominal(&n), Err("groups"));
+    }
+
+    #[test]
+    fn edited_curricula_scenarios_and_natures_are_checked() {
+        let mut s = statistical();
+        s.cohorts[0].curriculum = "Inexistant".into();
+        assert_eq!(check_stat(&s), Err("curriculum"));
+        let mut s = statistical();
+        s.lines[0].curriculum = " ".into();
+        assert_eq!(check_stat(&s), Err("curriculumName"));
+        let mut s = statistical();
+        let mut v = s.scenario.clone();
+        v.code = format!(" {} ", s.scenario.code.to_uppercase());
+        s.variants.push(v);
+        assert_eq!(check_stat(&s), Err("scenarioName"));
+        let mut s = statistical();
+        s.rates[0].grade = String::new();
+        assert_eq!(check_stat(&s), Err("grade"));
+        let mut n = nominative();
+        let dup = n.natures[0].clone();
+        n.natures.push(dup);
+        assert_eq!(check_nominal(&n), Err("natureName"));
     }
 }

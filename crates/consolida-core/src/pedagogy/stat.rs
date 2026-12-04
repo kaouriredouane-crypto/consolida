@@ -230,8 +230,15 @@ pub struct StatModel {
     pub rates: Vec<RateRow>,
     pub lines: Vec<CurriculumLine>,
     pub cohorts: Vec<Cohort>,
+    /// Active scenario: the one every report uses.
     pub scenario: StatScenario,
+    /// Other scenarios, compared side by side with the active one (EX-D08).
+    #[serde(default)]
+    pub variants: Vec<StatScenario>,
 }
+
+/// Most scenarios kept besides the active one.
+pub const MAX_VARIANTS: usize = 12;
 
 /// Groups of a cohort for one semester (R-S08 to R-S10).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

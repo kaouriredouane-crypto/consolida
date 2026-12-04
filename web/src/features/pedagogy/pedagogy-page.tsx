@@ -163,7 +163,7 @@ export function PedagogyPage() {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
               <SegmentedControl
                 label={t('pedagogy.methodLabel')}
                 value={kind}

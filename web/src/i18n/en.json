@@ -1176,14 +1176,19 @@
     "edited": "changed on {{date}} by {{author}}",
     "edit": {
       "title": "Budget hypotheses",
-      "subtitle": "Change the parameters, headcounts and assignments without going back to Excel; the engine recomputes the budget when you save.",
+      "subtitle": "Change the parameters, scenarios, headcounts, curricula, rates and assignments without going back to Excel; the engine recalculates the budget on saving.",
       "tabsLabel": "Part",
       "tabs": {
         "params": "Parameters",
         "headcounts": "Headcounts",
         "assignments": "Assignments",
         "teachers": "Teachers",
-        "switch": "Switch to nominative"
+        "switch": "Switch to nominative",
+        "scenarios": "Scenarios",
+        "curricula": "Curricula",
+        "rates": "Hourly rates",
+        "natures": "Session types",
+        "calendar": "Calendar"
       },
       "save": "Save",
       "saved": "Hypotheses saved",
@@ -1220,9 +1225,151 @@
         "year": "An assignment targets a year without a cohort.",
         "groups": "Invalid groups or semester.",
         "kind": "The hypotheses do not match the method.",
-        "emptyProgram": "This program has no hours in its curricula."
+        "emptyProgram": "This program has no hours in its curricula.",
+        "curriculum": "A cohort follows a curriculum that does not exist in its program.",
+        "curriculumName": "A curriculum has no name.",
+        "scenarioName": "Two scenarios have the same name, or a name is empty.",
+        "natureName": "Two session types have the same name, or a name is empty.",
+        "grade": "A grade of the rate grid has no name."
       },
-      "unknown": "{{code}} (unknown)"
+      "unknown": "{{code}} (unknown)",
+      "names": {
+        "ok": "Confirm",
+        "label": "Name",
+        "taken": "This name is empty or already used."
+      },
+      "curricula": {
+        "program": "Program",
+        "curriculum": "Curriculum",
+        "followed_one": "Followed by {{count}} cohort",
+        "followed_other": "Followed by {{count}} cohorts",
+        "draft": "Draft: no cohort",
+        "copy": "New version",
+        "rename": "Rename",
+        "delete": "Delete",
+        "addLine": "Add a line",
+        "inUse": "First attach its cohorts to another curriculum (Headcounts tab).",
+        "help": "A new version copies the lines of the curriculum; edit it, then compare it with the current one on the dashboard before attaching cohorts to it (Headcounts tab).",
+        "copyTitle": "New version of the curriculum",
+        "copyBody": "The lines of “{{name}}” are copied under the new name. No cohort follows it yet.",
+        "renameTitle": "Rename the curriculum",
+        "renameBody": "The cohorts that follow this curriculum follow the new name.",
+        "deleteTitle": "Delete this curriculum?",
+        "deleteBody_one": "“{{name}}” and its line will be removed on saving.",
+        "deleteBody_other": "“{{name}}” and its {{count}} lines will be removed on saving.",
+        "newLine": "new line",
+        "remove": "Delete the line",
+        "empty": "This curriculum has no line.",
+        "cols": {
+          "year": "Year",
+          "semester": "Semester",
+          "code": "Code",
+          "label": "Module",
+          "cm": "Lectures (h)",
+          "app": "PBL (h)",
+          "td": "Tutorials (h)",
+          "tp": "Labs (h)",
+          "stage": "Internship (h)",
+          "eval": "Exams (h)",
+          "weeks": "Weeks",
+          "internship": "Internship valued in"
+        },
+        "semesters": {
+          "S1": "S1",
+          "S2": "S2",
+          "BOTH": "S1 + S2"
+        },
+        "internships": {
+          "NONE": "Not an internship",
+          "PROGRAMME": "Sessions (programme)",
+          "INITIATION": "Sessions (initiation)",
+          "HOURS": "Hours"
+        }
+      },
+      "rates": {
+        "help": "Net hourly rates of adjunct lecturers by grade; “Not allowed” excludes the session type for this grade. The weight of each grade by program gives the average rate used.",
+        "add": "Add a grade",
+        "remove": "Delete the grade",
+        "notAllowed": "Not allowed",
+        "weight": "Weight {{program}} (%)",
+        "cols": {
+          "grade": "Grade",
+          "attachment": "Attachment",
+          "cm": "Lectures (MAD/h)",
+          "td": "Tutorials (MAD/h)",
+          "tp": "Labs (MAD/h)"
+        }
+      },
+      "scenarios": {
+        "help": "The active scenario feeds every table; the others are compared side by side on the dashboard. Changes are in percent.",
+        "field": "Assumption",
+        "active": "Active",
+        "activate": "Make active",
+        "copy": "Copy as a new scenario",
+        "rename": "Rename",
+        "remove": "Delete",
+        "cursor": "Headcount cursor {{program}}",
+        "rateMode": "Rate mode",
+        "modes": {
+          "AVERAGE": "Average",
+          "MAXIMUM": "Maximum"
+        },
+        "copyTitle": "New scenario",
+        "renameTitle": "Rename the scenario",
+        "nameBody": "The name identifies the scenario in the comparison."
+      },
+      "natures": {
+        "help": "Session types of the nominative budget: whole class, or groups of a given size. A type used by an assignment can be neither renamed nor deleted.",
+        "add": "Add a session type",
+        "remove": "Delete the session type",
+        "inUse": "Used by at least one assignment.",
+        "cols": {
+          "code": "Type",
+          "mode": "Groups",
+          "size": "Size"
+        },
+        "modes": {
+          "WHOLE": "Whole class",
+          "BY_SIZE": "By group size"
+        }
+      },
+      "calendar": {
+        "help": "Months of the teaching calendar: effective weeks, semester (odd, even) and internship weight. Hours and salaries are spread along this calendar.",
+        "add": "Add a month",
+        "remove": "Delete the month",
+        "cols": {
+          "month": "Month",
+          "weeks": "Weeks",
+          "parity": "Semester",
+          "internship": "Internship weight (%)"
+        },
+        "parity": {
+          "ODD": "Odd (S1, S3…)",
+          "EVEN": "Even (S2, S4…)",
+          "NONE": "None"
+        }
+      }
+    },
+    "compare": {
+      "title": "Curriculum comparator",
+      "subtitle": "Two curricula of a program, year by year, with the current headcounts",
+      "a": "Curriculum A",
+      "b": "Curriculum B",
+      "level": "Year",
+      "levelN": "Year {{level}}",
+      "gap": "Gap B − A",
+      "notDescribed": "not described",
+      "common": "Common years",
+      "headline": "On years {{levels}}, a student costs {{perStudentA}} with “{{a}}” and {{perStudentB}} with “{{b}}”.",
+      "noCommon": "“{{a}}” and “{{b}}” describe no common year: only a year-by-year comparison is possible.",
+      "detail": "“{{b}}” compared with “{{a}}”: {{hours}} of teaching, {{perStudent}} per student.",
+      "unknown": "Unknown curriculum."
+    },
+    "scenarios": {
+      "title": "Scenarios side by side",
+      "subtitle": "The active scenario and its variants, recalculated by the engine; gaps to the active scenario",
+      "indicator": "Indicator",
+      "programCost": "Variable cost {{program}}"
     }
   },
   "structure": {
