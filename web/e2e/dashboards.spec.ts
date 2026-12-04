@@ -4,7 +4,7 @@ import { open, signInAs } from './helpers';
 /** `(1 234 567,89)` → -123456789 cents; whole amounts → cents too. */
 function toCents(text: string): number {
   const negative = text.includes('(');
-  const clean = text.replace(/[()\sMAD  ]/g, '');
+  const clean = text.replace(/[()\sMAD\u00a0\u202f]/g, '');
   const [whole = '0', decimals = '00'] = clean.split(',');
   const cents = Number(whole.replace(/\./g, '')) * 100 + Number(decimals.padEnd(2, '0').slice(0, 2));
   return negative ? -cents : cents;
