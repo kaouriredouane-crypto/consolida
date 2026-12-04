@@ -11,8 +11,8 @@ interface Props {
   value: number;
   unit: Unit;
   label: string;
-  disabled?: boolean;
-  negative?: boolean;
+  disabled?: boolean | undefined;
+  negative?: boolean | undefined;
   onChange: (value: number) => void;
   className?: string;
   testId?: string;

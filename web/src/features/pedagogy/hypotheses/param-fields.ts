@@ -8,7 +8,7 @@ export interface Field<M> {
   unit: Unit;
   get: (m: M) => number;
   set: (m: M, v: number) => M;
-  negative?: boolean;
+  negative?: boolean | undefined;
 }
 
 function param<K extends keyof StatModel['params']>(key: string, prop: K, unit: Unit): Field<StatModel> {
