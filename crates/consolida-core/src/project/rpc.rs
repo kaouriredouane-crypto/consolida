@@ -9,9 +9,10 @@ use super::demo_project;
 use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
-    CommitRequest, GatewayRequest, GatewaySaveRequest, NewProject, NewUser, PedagogyCompareRequest,
-    PedagogyImportRequest, PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState,
-    ProjectStatus, SaveProfileRequest, SaveViewRequest, StageRequest, UserUpdate,
+    CommitRequest, ExportRequest, GatewayRequest, GatewaySaveRequest, NewProject, NewUser,
+    PedagogyCompareRequest, PedagogyImportRequest, PedagogySwitchRequest, PedagogyUpdateRequest,
+    ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest, StageRequest,
+    UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
@@ -197,6 +198,7 @@ pub enum Request {
     PedagogyUpdate(Box<PedagogyUpdateRequest>),
     PedagogySwitch(PedagogySwitchRequest),
     PedagogyCompare(PedagogyCompareRequest),
+    ExportStart(ExportRequest),
     /// Gateway to the full budget (EX-PE80, EX-PE81); a publication is
     /// cancelled with `CancelImport`.
     PedagogyBridge(GatewayRequest),
@@ -374,6 +376,7 @@ impl Workspace {
             Request::PedagogyUpdate(r) => to_value(self.service()?.pedagogy_update(*r, now_ms)?),
             Request::PedagogySwitch(r) => to_value(self.service()?.pedagogy_switch(r, now_ms)?),
             Request::PedagogyCompare(r) => to_value(self.service()?.pedagogy_compare(r, now_ms)?),
+            Request::ExportStart(r) => to_value(self.service()?.export_start(r, now_ms)?),
             Request::PedagogyBridge(r) => to_value(self.service()?.pedagogy_bridge(r, now_ms)?),
             Request::PedagogyBridgeSave(r) => to_value(self.service()?.pedagogy_bridge_save(r, now_ms)?),
             Request::PedagogyPublish(r) => to_value(self.service()?.pedagogy_publish(r, now_ms)?),

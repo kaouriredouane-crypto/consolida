@@ -64,7 +64,7 @@ impl ProjectService {
         Ok(settings)
     }
 
-    fn holding(&self, meta: &ProjectMeta) -> ServiceResult<HoldingSettings> {
+    pub(super) fn holding(&self, meta: &ProjectMeta) -> ServiceResult<HoldingSettings> {
         let logo = self
             .repo
             .catalog(LOGO.0)

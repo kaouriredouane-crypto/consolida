@@ -523,7 +523,8 @@ impl ProjectService {
             after.and_then(json),
         );
         // Every write is journalled: drop the consolidation cache here.
-        if !action.starts_with("DENIED") {
+        // An export writes nothing but the journal: the cache stays.
+        if !action.starts_with("DENIED") && action != "EXPORT" {
             self.cache.clear();
         }
         self.repo.append_audit(&entry).map_err(store)
@@ -860,6 +861,7 @@ mod comment_ops;
 mod consolidation_ops;
 mod controls_ops;
 mod dashboard_ops;
+mod export_ops;
 mod import_ops;
 mod pedagogy_bridge_ops;
 mod pedagogy_edit_ops;
@@ -871,6 +873,7 @@ mod workflow_ops;
 
 pub use controls_ops::{ControlCheck, ControlsReport, ImportAnomaly};
 pub use dashboard_ops::DashboardTitle;
+pub use export_ops::{ExportContext, ExportFormat, ExportPage, ExportRequest};
 pub use import_ops::{
     BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult,
 };
