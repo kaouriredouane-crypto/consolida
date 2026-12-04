@@ -94,6 +94,8 @@ export function LandingChart({ points, names, unit, locale, label, className, co
             name: names.band,
             data: bandBase,
             stack: 'band',
+            // The band can sit below zero: stack its thickness on any sign.
+            stackStrategy: 'all',
             symbol: 'none',
             lineStyle: { opacity: 0 },
             itemStyle: { color: theme.accent },
@@ -105,6 +107,8 @@ export function LandingChart({ points, names, unit, locale, label, className, co
             name: names.band,
             data: bandSize,
             stack: 'band',
+            // The band can sit below zero: stack its thickness on any sign.
+            stackStrategy: 'all',
             symbol: 'none',
             lineStyle: { opacity: 0 },
             itemStyle: { color: theme.accent },

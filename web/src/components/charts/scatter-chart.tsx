@@ -42,8 +42,14 @@ export function ScatterChart({ points, xName, yName, unit, label, className }: P
         nameLocation: 'middle',
         nameGap: 24,
         nameTextStyle: { color: theme.text3, fontSize: 11 },
+        splitNumber: 4,
         splitLine: { lineStyle: { color: theme.grid } },
-        axisLabel: { color: theme.text3, fontSize: 11, formatter: (v: number) => formatAmount(v, unit) },
+        axisLabel: {
+          color: theme.text3,
+          fontSize: 11,
+          hideOverlap: true,
+          formatter: (v: number) => formatAmount(v, unit),
+        },
       },
       yAxis: {
         type: 'value',
@@ -58,6 +64,8 @@ export function ScatterChart({ points, xName, yName, unit, label, className }: P
           symbolSize: 14,
           data: points.map((p) => ({
             value: [p.x, p.y],
+            // Points on the right half are labelled on their left, inside the plot.
+            label: { position: p.x > Math.max(0, ...points.map((q) => q.x)) / 2 ? 'left' : 'right' },
             itemStyle: p.partial
               ? { color: theme.surface, borderColor: theme.accent, borderWidth: 2 }
               : { color: theme.accent },

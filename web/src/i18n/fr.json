@@ -1876,19 +1876,19 @@
         "above": "Le résultat net dépasse la version {{reference}} de {{variance}} ({{pct}})",
         "below": "Le résultat net est inférieur à la version {{reference}} de {{variance}} ({{pct}})",
         "inLine": "Le résultat net est conforme à la version {{reference}}",
-        "aboveDriver": "Le résultat net dépasse la version {{reference}} de {{variance}} ({{pct}}), d'abord grâce à « {{driver}} »",
-        "belowDriver": "Le résultat net est inférieur à la version {{reference}} de {{variance}} ({{pct}}), d'abord à cause de « {{driver}} »",
+        "aboveDriver": "Le résultat net dépasse la version {{reference}} de {{variance}} ({{pct}}), d'abord grâce à « {{driver}} »",
+        "belowDriver": "Le résultat net est inférieur à la version {{reference}} de {{variance}} ({{pct}}), d'abord à cause de « {{driver}} »",
         "landingAbove": "L'atterrissage dépasse la version {{reference}} de {{variance}} ({{pct}})",
         "landingBelow": "L'atterrissage est inférieur à la version {{reference}} de {{variance}} ({{pct}})",
         "landingInLine": "L'atterrissage est conforme à la version {{reference}}",
-        "landingAboveDriver": "L'atterrissage dépasse la version {{reference}} de {{variance}} ({{pct}}), d'abord grâce à « {{driver}} »",
-        "landingBelowDriver": "L'atterrissage est inférieur à la version {{reference}} de {{variance}} ({{pct}}), d'abord à cause de « {{driver}} »"
+        "landingAboveDriver": "L'atterrissage dépasse la version {{reference}} de {{variance}} ({{pct}}), d'abord grâce à « {{driver}} »",
+        "landingBelowDriver": "L'atterrissage est inférieur à la version {{reference}} de {{variance}} ({{pct}}), d'abord à cause de « {{driver}} »"
       }
     },
     "heatmap": {
       "headline": {
-        "worstEntity": "{{count}} écarts dépassent leur seuil ; le plus défavorable : « {{line}} » chez {{row}} ({{variance}})",
-        "worstBu": "{{count}} écarts dépassent leur seuil ; le plus défavorable : « {{line}} » en {{row}} ({{variance}})",
+        "worstEntity": "{{count}} écarts dépassent leur seuil ; le plus défavorable : « {{line}} » chez {{row}} ({{variance}})",
+        "worstBu": "{{count}} écarts dépassent leur seuil ; le plus défavorable : « {{line}} » en {{row}} ({{variance}})",
         "favorableOnly": "{{count}} écarts dépassent leur seuil, tous favorables",
         "none": "Aucun écart ne dépasse son seuil de matérialité"
       }
@@ -1903,8 +1903,8 @@
     },
     "axes": {
       "headline": {
-        "spread": "« {{best}} » dégage la meilleure marge ({{bestPct}}), « {{worst}} » la plus faible ({{worstPct}})",
-        "single": "« {{value}} » dégage une marge de {{pct}}",
+        "spread": "« {{best}} » dégage la meilleure marge ({{bestPct}}), « {{worst}} » la plus faible ({{worstPct}})",
+        "single": "« {{value}} » dégage une marge de {{pct}}",
         "noMargin": "Aucune valeur de l'axe n'a à la fois des produits et des charges : pas de marge calculable",
         "noAxis": "Aucun axe transverse n'est paramétré"
       }
@@ -1930,7 +1930,7 @@
     "landingNote": "L'atterrissage additionne le réalisé à date et le budget des mois restants : les lignes ci-dessous sont celles de chaque version.",
     "stepsTitle": "Étapes de la cascade",
     "vpmTitle": "Effets volume, prix et mix par poste",
-    "vpmHint": "Postes liés à un inducteur d'activité ; les autres postes forment « Autres postes ».",
+    "vpmHint": "Postes liés à un inducteur d'activité ; les autres postes forment « Autres postes ».",
     "quantities": "Quantités",
     "effects": {
       "VOLUME": "Effet volume",
@@ -2022,14 +2022,14 @@
         "help": "BU qui n'ont que des produits ou que des charges : elles sont exclues du calcul des marges."
       },
       "TO_CLASSIFY": {
-        "title": "Lignes « à classer »",
+        "title": "Lignes « à classer »",
         "count": "{{count}} lignes",
         "help": "Lignes importées sans poste groupe : elles ne sont pas dans les chiffres tant qu'elles ne sont pas classées."
       },
       "IMPORTS": {
         "title": "Imports en anomalie",
         "count": "{{count}} lots",
-        "help": "Lots actifs vides ou contenant des lignes « à classer »."
+        "help": "Lots actifs vides ou contenant des lignes « à classer »."
       },
       "VERSIONS": {
         "title": "Versions non validées",

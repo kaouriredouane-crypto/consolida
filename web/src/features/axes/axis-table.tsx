@@ -68,7 +68,7 @@ export function AxisTable({ report, labelOf, labels, unit, onOpen }: Props) {
                   data-testid="axes-row"
                   data-value={r.value}
                 >
-                  <th scope="row" className="px-3 py-2.5 text-start font-medium text-text">
+                  <th scope="row" className="min-w-48 px-3 py-2.5 text-start font-medium text-text">
                     <button
                       type="button"
                       className="text-start hover:underline focus-visible:outline-2 focus-visible:outline-accent"
