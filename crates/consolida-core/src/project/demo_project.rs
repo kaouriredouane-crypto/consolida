@@ -673,6 +673,7 @@ fn demo_pedagogy(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
         nominal: None,
         concordance: None,
         bridge: None,
+        edited: None,
     })?;
     service.store_pedagogy(&PedagogyRecord {
         kind: WorkbookKind::Nominative,
@@ -683,5 +684,6 @@ fn demo_pedagogy(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
         nominal: Some(nominative()),
         concordance: None,
         bridge: None,
+        edited: None,
     })
 }

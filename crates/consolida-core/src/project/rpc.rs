@@ -10,8 +10,8 @@ use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
     CommitRequest, GatewayRequest, GatewaySaveRequest, NewProject, NewUser, PedagogyImportRequest,
-    ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest, StageRequest,
-    UserUpdate,
+    PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus,
+    SaveProfileRequest, SaveViewRequest, StageRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
@@ -189,6 +189,13 @@ pub enum Request {
     PedagogyExport {
         kind: WorkbookKind,
     },
+    /// Editors of the hypotheses (EX-PE71) and switch of a program to the
+    /// nominative method (EX-PE02).
+    PedagogyModel {
+        kind: WorkbookKind,
+    },
+    PedagogyUpdate(Box<PedagogyUpdateRequest>),
+    PedagogySwitch(PedagogySwitchRequest),
     /// Gateway to the full budget (EX-PE80, EX-PE81); a publication is
     /// cancelled with `CancelImport`.
     PedagogyBridge(GatewayRequest),
@@ -362,6 +369,9 @@ impl Workspace {
             Request::PedagogyImport(r) => to_value(self.service()?.pedagogy_import(r, now_ms)?),
             Request::PedagogyRemove { kind } => to_value(self.service()?.pedagogy_remove(kind, now_ms)?),
             Request::PedagogyExport { kind } => to_value(self.service()?.pedagogy_export(kind, now_ms)?),
+            Request::PedagogyModel { kind } => to_value(self.service()?.pedagogy_model(kind, now_ms)?),
+            Request::PedagogyUpdate(r) => to_value(self.service()?.pedagogy_update(*r, now_ms)?),
+            Request::PedagogySwitch(r) => to_value(self.service()?.pedagogy_switch(r, now_ms)?),
             Request::PedagogyBridge(r) => to_value(self.service()?.pedagogy_bridge(r, now_ms)?),
             Request::PedagogyBridgeSave(r) => to_value(self.service()?.pedagogy_bridge_save(r, now_ms)?),
             Request::PedagogyPublish(r) => to_value(self.service()?.pedagogy_publish(r, now_ms)?),

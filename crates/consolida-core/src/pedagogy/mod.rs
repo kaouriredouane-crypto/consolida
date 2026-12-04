@@ -17,6 +17,8 @@ pub mod nominal;
 pub mod nominal_report;
 pub mod stat;
 pub mod stat_report;
+pub mod switch;
+pub mod validate;
 pub mod workbook;
 
 #[cfg(test)]

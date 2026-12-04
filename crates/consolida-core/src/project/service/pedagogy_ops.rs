@@ -45,6 +45,9 @@ pub struct PedagogyRecord {
     /// Gateway settings (calendar, mapping, fees); kept by a new import.
     #[serde(default)]
     pub bridge: Option<GatewaySettings>,
+    /// Last change made in the application (EX-PE71): date and login.
+    #[serde(default)]
+    pub edited: Option<(String, String)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -63,8 +66,12 @@ pub struct PedagogySource {
     pub file_name: String,
     pub imported_at: String,
     pub author: String,
-    /// `None` for a record imported before v0.6.1 or generated (demo).
+    /// `None` for a record imported before v0.6.1 or generated (demo), or
+    /// once the hypotheses were changed in the application.
     pub concordance: Option<Concordance>,
+    /// Date of the last change made in the application, if any.
+    pub edited_at: Option<String>,
+    pub edited_by: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -183,6 +190,8 @@ impl ProjectService {
             imported_at: r.imported_at.clone(),
             author: r.author.clone(),
             concordance: r.concordance.clone(),
+            edited_at: r.edited.as_ref().map(|e| e.0.clone()),
+            edited_by: r.edited.as_ref().map(|e| e.1.clone()),
         };
         let statistical = self.load_pedagogy(WorkbookKind::Statistical)?.and_then(|r| {
             let model = r.stat.as_ref()?;
@@ -267,6 +276,7 @@ impl ProjectService {
             nominal,
             concordance: Some(concordance.clone()),
             bridge: None,
+            edited: None,
         };
         let previous = self.load_pedagogy(kind)?;
         let before = previous.as_ref().map(|r| r.file_name.clone());

@@ -27,6 +27,8 @@ mod dashboard_tests;
 #[cfg(test)]
 mod pedagogy_bridge_tests;
 #[cfg(test)]
+mod pedagogy_edit_tests;
+#[cfg(test)]
 mod pedagogy_tests;
 #[cfg(test)]
 mod workflow_tests;
