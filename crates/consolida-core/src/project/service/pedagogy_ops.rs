@@ -8,11 +8,16 @@
 //! the detail by teacher require `ViewSalaries` (law 09-08); the other
 //! readers of the dashboards see the aggregates only.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use super::settings_ops::err_internal;
 use super::{err, store, ProjectService, ServiceResult};
 use crate::pedagogy::bridge::GatewaySettings;
+use crate::pedagogy::compare::{
+    compare_curricula, compare_scenarios, curricula, CurriculumComparison, ScenarioResult,
+};
 use crate::pedagogy::concordance::{check_nominative, check_statistical, Concordance};
 use crate::pedagogy::nominal::{self, NomModel, PermanentRow, VacataireRow};
 use crate::pedagogy::nominal_report::{cohort_costs, dashboard, CohortCostReport, Dashboard, NomFilter};
@@ -80,6 +85,20 @@ pub struct PedagogySource {
 pub struct StatOverview {
     pub source: PedagogySource,
     pub report: StatReport,
+    /// Curricula of each program, for the comparator (EX-PE12).
+    #[cfg_attr(feature = "ts", ts(type = "Record<string, Array<string>>"))]
+    pub curricula: BTreeMap<String, Vec<String>>,
+    /// Active scenario and its variants side by side (empty without variant).
+    pub scenarios: Vec<ScenarioResult>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct PedagogyCompareRequest {
+    pub program: String,
+    pub a: String,
+    pub b: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -199,6 +218,8 @@ impl ProjectService {
             Some(StatOverview {
                 source: source(&r),
                 report: report(model, &run),
+                curricula: curricula(model),
+                scenarios: compare_scenarios(model),
             })
         });
         let nominal = self.load_pedagogy(WorkbookKind::Nominative)?.and_then(|r| {
@@ -239,6 +260,31 @@ impl ProjectService {
             statistical,
             nominal,
         })
+    }
+
+    /// Compares two curricula of a program at identical headcounts
+    /// (EX-PE12): aggregates only, for every reader of the dashboards.
+    pub fn pedagogy_compare(
+        &mut self,
+        req: PedagogyCompareRequest,
+        now_ms: i64,
+    ) -> ServiceResult<CurriculumComparison> {
+        self.view_scope(now_ms)?;
+        let record = self
+            .load_pedagogy(WorkbookKind::Statistical)?
+            .ok_or_else(|| err("NOT_FOUND", "pedagogy.bridge.noWorkbook"))?;
+        let model = record
+            .stat
+            .as_ref()
+            .ok_or_else(|| err("NOT_FOUND", "pedagogy.bridge.noWorkbook"))?;
+        let known = curricula(model);
+        let ok = known
+            .get(&req.program)
+            .is_some_and(|list| list.contains(&req.a) && list.contains(&req.b));
+        if !ok {
+            return Err(err("INVALID_INPUT", "pedagogy.compare.unknown"));
+        }
+        Ok(compare_curricula(model, &req.program, &req.a, &req.b))
     }
 
     /// Imports a reference workbook (replaces the one of the same method).

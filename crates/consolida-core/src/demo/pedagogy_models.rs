@@ -136,6 +136,22 @@ pub fn statistical() -> StatModel {
             lines.push(stage);
         }
     }
+    // Draft of the next curriculum of the first program (no cohort follows
+    // it yet): compared with the current one in the curriculum comparator.
+    let draft: Vec<CurriculumLine> = lines
+        .iter()
+        .filter(|l| l.program == PROGRAMS[0] && l.curriculum == "Nouveau")
+        .map(|l| {
+            let mut x = l.clone();
+            x.curriculum = "Nouveau 2027".to_owned();
+            x.td = x.td * 3 / 2;
+            x.cm -= x.cm / 5;
+            x.source_row = row;
+            row += 1;
+            x
+        })
+        .collect();
+    lines.extend(draft);
     let cohorts = PROGRAMS
         .iter()
         .enumerate()
@@ -215,6 +231,20 @@ pub fn statistical() -> StatModel {
             size_var_ppm: 0,
             ras_rate_ppm: 300_000,
         },
+        variants: vec![StatScenario {
+            code: "Haut".to_owned(),
+            headcount_var_ppm: 100_000,
+            cursors_ppm: PROGRAMS
+                .iter()
+                .map(|p| ((*p).to_owned(), 0))
+                .collect::<BTreeMap<_, _>>(),
+            vac_share_ppm: 500_000,
+            rate_var_ppm: 50_000,
+            rate_mode: RateMode::Average,
+            internship_var_ppm: 0,
+            size_var_ppm: 0,
+            ras_rate_ppm: 300_000,
+        }],
     }
 }
 

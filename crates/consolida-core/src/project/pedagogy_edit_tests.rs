@@ -2,7 +2,7 @@
 //! to the nominative method (EX-PE02).
 
 use super::demo_project::{open_demo, DEMO_PASSWORD};
-use super::service::{PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService};
+use super::service::{PedagogyCompareRequest, PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService};
 use crate::pedagogy::nominal_report::NomFilter;
 use crate::pedagogy::workbook::WorkbookKind;
 
@@ -156,4 +156,86 @@ fn a_program_switches_to_the_nominative_method() {
         )
         .unwrap_err();
     assert_eq!(e.message_key, "pedagogy.edit.errors.program");
+}
+
+fn overview(s: &mut ProjectService) -> super::service::PedagogyOverview {
+    s.pedagogy_overview(
+        NomFilter {
+            year: None,
+            semester: None,
+        },
+        T,
+    )
+    .unwrap()
+}
+
+#[test]
+fn curricula_are_compared_by_every_reader_and_unknown_names_are_refused() {
+    // A reader without salary rights sees the aggregates of the comparator.
+    let mut s = demo_as("direction");
+    let stat = overview(&mut s).statistical.unwrap();
+    let (program, list) = stat.curricula.iter().find(|(_, l)| l.len() > 2).unwrap();
+    assert!(list.contains(&"Nouveau 2027".to_owned()));
+    let c = s
+        .pedagogy_compare(
+            PedagogyCompareRequest {
+                program: program.clone(),
+                a: "Nouveau".into(),
+                b: "Nouveau 2027".into(),
+            },
+            T,
+        )
+        .unwrap();
+    assert!(!c.common_levels.is_empty());
+    assert_ne!(c.common_a.variable_cost, c.common_b.variable_cost);
+    let refused = s.pedagogy_compare(
+        PedagogyCompareRequest {
+            program: program.clone(),
+            a: "Nouveau".into(),
+            b: "Inconnu".into(),
+        },
+        T,
+    );
+    assert!(refused.is_err());
+}
+
+#[test]
+fn a_new_variant_appears_side_by_side_with_the_active_scenario() {
+    let mut s = demo_as("cg.groupe");
+    assert_eq!(overview(&mut s).statistical.unwrap().scenarios.len(), 2);
+    let mut model = s
+        .pedagogy_model(WorkbookKind::Statistical, T)
+        .unwrap()
+        .stat
+        .unwrap();
+    let mut low = model.scenario.clone();
+    low.code = "Bas".into();
+    low.headcount_var_ppm = -100_000;
+    model.variants.push(low);
+    s.pedagogy_update(
+        PedagogyUpdateRequest {
+            kind: WorkbookKind::Statistical,
+            stat: Some(model.clone()),
+            nominal: None,
+        },
+        T,
+    )
+    .unwrap();
+    let scenarios = overview(&mut s).statistical.unwrap().scenarios;
+    assert_eq!(scenarios.len(), 3);
+    assert!(scenarios[0].active);
+    assert!(scenarios[2].pole.headcount < scenarios[0].pole.headcount);
+    // Two scenarios with the same name are refused.
+    let mut dup = model;
+    let again = dup.variants[0].clone();
+    dup.variants.push(again);
+    let refused = s.pedagogy_update(
+        PedagogyUpdateRequest {
+            kind: WorkbookKind::Statistical,
+            stat: Some(dup),
+            nominal: None,
+        },
+        T,
+    );
+    assert!(refused.is_err());
 }

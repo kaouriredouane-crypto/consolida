@@ -11,6 +11,7 @@
 //!   parts always add up to the total (invariant 4).
 
 pub mod bridge;
+pub mod compare;
 pub mod concordance;
 pub mod export;
 pub mod nominal;

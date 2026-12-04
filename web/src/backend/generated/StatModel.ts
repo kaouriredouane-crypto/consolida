@@ -6,4 +6,12 @@ import type { StatParams } from "./StatParams";
 import type { StatProgram } from "./StatProgram";
 import type { StatScenario } from "./StatScenario";
 
-export type StatModel = { programs: Array<StatProgram>, params: StatParams, rates: Array<RateRow>, lines: Array<CurriculumLine>, cohorts: Array<Cohort>, scenario: StatScenario, };
+export type StatModel = { programs: Array<StatProgram>, params: StatParams, rates: Array<RateRow>, lines: Array<CurriculumLine>, cohorts: Array<Cohort>, 
+/**
+ * Active scenario: the one every report uses.
+ */
+scenario: StatScenario, 
+/**
+ * Other scenarios, compared side by side with the active one (EX-D08).
+ */
+variants: Array<StatScenario>, };

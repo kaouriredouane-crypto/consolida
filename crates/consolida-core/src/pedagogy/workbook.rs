@@ -18,7 +18,7 @@ use super::nominal::{
 };
 use super::stat::{
     BudgetSemester, Cohort, CurriculumLine, InitiationMode, InternshipNature, PermanentMethod,
-    ProgramPermanents, RateMode, RateRow, StatModel, StatParams, StatProgram, StatScenario,
+    ProgramPermanents, RateMode, RateRow, StatModel, StatParams, StatProgram, StatScenario, MAX_VARIANTS,
 };
 use super::{to_cents, to_hours, to_ppm, RasMethod};
 
@@ -233,30 +233,45 @@ pub fn read_statistical(sheets: &Sheets) -> Result<StatModel, AppError> {
     let scen_header = (1..=h.rows())
         .find(|r| h.at("B", *r) == "Cas" && h.at("D", *r).starts_with("Var."))
         .ok_or_else(|| h.err("B", 65, "table des scénarios introuvable"))?;
-    let s = (scen_header + 1..=h.rows())
+    let read_scenario = |s: usize| -> Result<StatScenario, AppError> {
+        let mut cursors_ppm = BTreeMap::new();
+        for c in ["E", "F", "G"] {
+            if let Some(code) = h.at(c, scen_header).strip_prefix("Curseur ") {
+                cursors_ppm.insert(code.trim().to_owned(), h.ppm(c, s)?);
+            }
+        }
+        Ok(StatScenario {
+            code: h.at("B", s).to_owned(),
+            headcount_var_ppm: h.ppm("D", s)?,
+            cursors_ppm,
+            vac_share_ppm: h.ppm("H", s)?,
+            rate_var_ppm: h.ppm("I", s)?,
+            rate_mode: if h.at("J", s).eq_ignore_ascii_case("maximum") {
+                RateMode::Maximum
+            } else {
+                RateMode::Average
+            },
+            internship_var_ppm: h.ppm("K", s)?,
+            size_var_ppm: h.ppm("L", s)?,
+            ras_rate_ppm: h.ppm("M", s)?,
+        })
+    };
+    // Every row of the table: the active one, then the others as variants
+    // to compare side by side.
+    let scen_rows: Vec<usize> = (scen_header + 1..=h.rows())
+        .take_while(|r| !h.at("B", *r).is_empty())
+        .take(MAX_VARIANTS + 1)
+        .collect();
+    let s = scen_rows
+        .iter()
+        .copied()
         .find(|r| h.at("B", *r) == scen_name)
         .ok_or_else(|| p.err("C", 6, "scénario introuvable dans 02_Hypothèses"))?;
-    let mut cursors_ppm = BTreeMap::new();
-    for c in ["E", "F", "G"] {
-        if let Some(code) = h.at(c, scen_header).strip_prefix("Curseur ") {
-            cursors_ppm.insert(code.trim().to_owned(), h.ppm(c, s)?);
-        }
+    let scenario = read_scenario(s)?;
+    let mut variants = Vec::new();
+    for r in scen_rows.into_iter().filter(|r| *r != s) {
+        variants.push(read_scenario(r)?);
     }
-    let scenario = StatScenario {
-        code: scen_name.to_owned(),
-        headcount_var_ppm: h.ppm("D", s)?,
-        cursors_ppm,
-        vac_share_ppm: h.ppm("H", s)?,
-        rate_var_ppm: h.ppm("I", s)?,
-        rate_mode: if h.at("J", s).eq_ignore_ascii_case("maximum") {
-            RateMode::Maximum
-        } else {
-            RateMode::Average
-        },
-        internship_var_ppm: h.ppm("K", s)?,
-        size_var_ppm: h.ppm("L", s)?,
-        ras_rate_ppm: h.ppm("M", s)?,
-    };
 
     let mut permanents = Vec::new();
     for r in 25..=p.rows() {
@@ -365,6 +380,7 @@ pub fn read_statistical(sheets: &Sheets) -> Result<StatModel, AppError> {
         lines,
         cohorts,
         scenario,
+        variants,
     })
 }
 
