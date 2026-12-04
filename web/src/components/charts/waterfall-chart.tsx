@@ -11,6 +11,8 @@ interface WaterfallChartProps {
   compact?: boolean;
   /** Starts the vertical axis near the effects instead of 0. */
   truncate?: boolean;
+  /** Click on a bar (index in `steps`). */
+  onSelect?: (index: number) => void;
 }
 
 /**
@@ -25,6 +27,7 @@ export function WaterfallChart({
   className,
   compact = false,
   truncate = true,
+  onSelect,
 }: WaterfallChartProps) {
   const option = useCallback(
     (theme: ChartTheme) => {
@@ -133,5 +136,12 @@ export function WaterfallChart({
     },
     [steps, labelOf, compact, truncate],
   );
-  return <EChart option={option} label={label} className={className} />;
+  return (
+    <EChart
+      option={option}
+      label={label}
+      className={className}
+      onClick={onSelect ? (p) => onSelect(p.dataIndex) : undefined}
+    />
+  );
 }

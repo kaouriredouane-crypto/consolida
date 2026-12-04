@@ -3,4 +3,8 @@
 /**
  * Volume, mix and price effects of one account linked to a driver.
  */
-export type BridgeVpm = { family: string, account: string, driver: string, qtyReference: number, qtyCompare: number, reference: number, compare: number, volume: number, mix: number, price: number, };
+export type BridgeVpm = { family: string, account: string, driver: string, qtyReference: number, qtyCompare: number, reference: number, compare: number, 
+/**
+ * `compare − reference` (positive = favourable under the sign convention).
+ */
+variance: number, volume: number, mix: number, price: number, };

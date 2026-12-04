@@ -54,6 +54,9 @@ pub struct BridgeVpm {
     pub reference: i64,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub compare: i64,
+    /// `compare − reference` (positive = favourable under the sign convention).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub variance: i64,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub volume: i64,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -234,6 +237,7 @@ pub fn bridge_report(data: &Prepared, req: &BridgeRequest, scope: &Scope) -> Res
                     qty_compare: s.qty_compare,
                     reference: r.reference,
                     compare: r.compare,
+                    variance: r.compare - r.reference,
                     volume: s.volume,
                     mix: s.mix,
                     price: s.price,
@@ -313,6 +317,7 @@ mod unit_tests {
             qty_compare: 0,
             reference: 0,
             compare: 0,
+            variance: 0,
             volume,
             mix,
             price,

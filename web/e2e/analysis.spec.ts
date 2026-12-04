@@ -3,8 +3,10 @@ import { open, signInAs } from './helpers';
 
 /** Phase 3 (v0.4.1) acceptance: variances, effects, landing, comments, workflow. */
 
+/** The analysis follows the common filters: the scope goes through the address. */
 async function perimeter(page: Page, entity: string) {
-  await page.getByTestId('analysis-perimeter').selectOption(`E:${entity}`);
+  await page.goto(`/#/analysis?p=E:${entity}`);
+  await expect(page.getByTestId('analysis-page')).toBeVisible();
 }
 
 async function comment(page: Page, text: string, key = false) {
