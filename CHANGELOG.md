@@ -2,6 +2,31 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.5.1] — Phase 4 (partie 2/3) : écarts en cascade, carte de chaleur, tendances, axes, contrôles
+
+### Ajouté
+- **Cascade des écarts (D03)** : du résultat net de la référence à celui de la version analysée, par
+  poste, par entité ou par effet (volume, mix, prix, autres postes) ; variante **atterrissage** sur
+  l'exercice complet (réalisé à date + budget restant). Chaque étape remonte à ses lignes sources.
+- **Carte de chaleur des écarts (D04)** : postes × entités (ou × BU), couleur selon les seuils de
+  matérialité (au-delà du seuil, au-delà de 2 × le seuil), tri par colonne, clic sur une case pour voir
+  ses lignes.
+- **Tendances et atterrissage (D05)** : 12 ou 24 mois glissants pour le résultat net, le chiffre
+  d'affaires, l'EBITDA et les charges de personnel ; projection de fin d'exercice avec une **zone
+  d'incertitude** (minimum et maximum des méthodes budget restant, tendance, N-1).
+- **Axes transverses (D06)** : chiffre d'affaires, résultat et marge par valeur d'axe, nuage marge ×
+  taille, couverture des marges signalée, indicateur par unité d'inducteur.
+- **Contrôles et qualité (D09)** : 7 contrôles (réciprocité intragroupe, couverture des BU, lignes « à
+  classer », imports en anomalie, versions non validées, commentaires manquants, intégrité du journal
+  d'audit), chacun avec son statut et son détail.
+
+### Modifié
+- **Analyse des écarts** suit désormais la barre de filtres commune (période, versions, périmètre).
+- L'onglet « Écarts » de la barre mobile ouvre la cascade des écarts.
+
+### Corrigé
+- Sur téléphone, une barre de choix trop large faisait défiler toute la page horizontalement.
+
 ## [0.5.0] — Phase 4 (partie 1/3) : premiers tableaux de bord sur les vrais chiffres
 
 ### Ajouté
