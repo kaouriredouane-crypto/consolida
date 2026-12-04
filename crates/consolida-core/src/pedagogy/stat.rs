@@ -23,6 +23,7 @@ pub struct StatProgram {
     pub code: String,
     pub label: String,
     /// Teachers per APP group (`eAPPMed`…).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub app_teachers: i64,
 }
 
@@ -34,10 +35,14 @@ pub struct RateRow {
     pub grade: String,
     pub attachment: String,
     /// Hourly rates in cents; `None` = « Non autorisé ».
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub cm: Option<i64>,
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub td: Option<i64>,
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub tp: Option<i64>,
     /// Weight of the grade by program code, in millionths.
+    #[cfg_attr(feature = "ts", ts(type = "Record<string, number>"))]
     pub weights: BTreeMap<String, i64>,
 }
 
@@ -64,8 +69,11 @@ pub enum PermanentMethod {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct ProgramPermanents {
     pub program: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub payroll_cents: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub share_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hourly_cents: i64,
 }
 
@@ -73,24 +81,38 @@ pub struct ProgramPermanents {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct StatParams {
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub td_size: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub tp_size: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub app_size: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub internship_size: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub students_per_supervisor: i64,
     /// 0 = one lecture group per cohort.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub amphi_capacity: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub opening_threshold: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_share_max_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub session_rate_cents: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub sessions_per_week: i64,
     /// Hours per internship week, in ten-thousandths.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hours_per_week: i64,
     /// Share of S1 for the « S1+S2 » lines.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub s1_key_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub surveillance_rate_cents: i64,
     pub ras_method: RasMethod,
     pub ras_on_internships: bool,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub other_charges_ppm: i64,
     pub initiation_mode: InitiationMode,
     pub permanents_included: bool,
@@ -126,6 +148,7 @@ pub enum InternshipNature {
 pub struct CurriculumLine {
     pub program: String,
     pub curriculum: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub year: i64,
     /// Semester(s) of the cursus, as written (e.g. « 5+6 »).
     pub semester_cursus: String,
@@ -133,13 +156,20 @@ pub struct CurriculumLine {
     pub code: String,
     pub label: String,
     pub internship: bool,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub app: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub td: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub tp: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub stage: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub eval: i64,
     /// Internship weeks, in ten-thousandths.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub weeks: i64,
     pub nature: InternshipNature,
     /// Row of the imported sheet (traceability, invariant 8).
@@ -152,8 +182,10 @@ pub struct CurriculumLine {
 pub struct Cohort {
     pub label: String,
     pub program: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub level: i64,
     pub curriculum: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub headcount: i64,
 }
 
@@ -171,14 +203,21 @@ pub enum RateMode {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct StatScenario {
     pub code: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub headcount_var_ppm: i64,
     /// Headcount cursor by program code.
+    #[cfg_attr(feature = "ts", ts(type = "Record<string, number>"))]
     pub cursors_ppm: BTreeMap<String, i64>,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_share_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub rate_var_ppm: i64,
     pub rate_mode: RateMode,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub internship_var_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub size_var_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub ras_rate_ppm: i64,
 }
 
@@ -199,11 +238,17 @@ pub struct StatModel {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct Groups {
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub app: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub td: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub tp: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub internship: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub surveillance: i64,
 }
 
@@ -217,39 +262,69 @@ pub struct StatLine {
     pub cohort: String,
     pub program: String,
     pub curriculum: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub level: i64,
     /// `S1` or `S2`.
     pub semester: BudgetSemester,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub headcount: i64,
     pub groups: Groups,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cm_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub app_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub td_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub tp_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub teaching_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub surveillance_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub internship_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub programme_sessions: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub initiation_sessions: i64,
     /// Internships expressed in hours, converted to sessions (R-S19).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub converted_sessions: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub perm_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_cm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_app: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_td: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_tp: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vacations: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub converted_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub programme_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub initiation_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub internships: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub surveillance: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub before_ras: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub ras: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub other_charges: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub variable_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub permanents: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub full_cost: i64,
     /// Curriculum rows that feed this line (traceability).
     pub source_rows: Vec<u32>,

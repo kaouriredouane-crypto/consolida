@@ -15,30 +15,53 @@ use super::{per, ratio_ppm, to_cents, PedWarning, HOUR};
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct StatIndicators {
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub headcount: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub teaching_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub converted_sessions: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub programme_sessions: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub initiation_sessions: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub surveillance_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub perm_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vacations: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub internships: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub before_ras: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub ras: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub other_charges: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub variable_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub permanents: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub full_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost_per_student: i64,
     /// Vacations ÷ teaching hours (permanents included), in cents per hour.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hour_cost: i64,
     /// Ten-thousandths of an hour per student.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hours_per_student: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_share_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub internship_weight_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub ras_weight_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub full_cost_per_student: i64,
 }
 
@@ -84,9 +107,13 @@ pub enum VolumeUnit {
 pub struct NatureRow {
     pub nature: NatureKey,
     pub unit: VolumeUnit,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub volume: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub share_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub per_student: i64,
 }
 
@@ -98,14 +125,23 @@ pub struct CohortRow {
     pub cohort: String,
     pub program: String,
     pub curriculum: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub level: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub headcount: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub teaching_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub sessions: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost_s1: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost_s2: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost_year: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub ras: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub per_student: i64,
 }
 
@@ -115,10 +151,15 @@ pub struct CohortRow {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct CurriculumRow {
     pub curriculum: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub headcount: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub teaching_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub per_student: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub share_ppm: i64,
 }
 
@@ -127,15 +168,24 @@ pub struct CurriculumRow {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct LevelRow {
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub level: i64,
     pub curricula: Vec<String>,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub headcount: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub teaching_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub sessions: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub before_ras: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub ras: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub total: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub per_student: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub share_ppm: i64,
 }
 

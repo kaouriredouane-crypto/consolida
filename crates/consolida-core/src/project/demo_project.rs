@@ -127,6 +127,7 @@ pub fn open_demo(now_ms: i64) -> ServiceResult<ProjectService> {
     }
     demo_settings(&mut service, now_ms)?;
     demo_facts(&mut service, now_ms)?;
+    demo_pedagogy(&mut service, now_ms)?;
     if let Some(mut meta) = service.repository_mut().meta().ok().flatten() {
         meta.demo = true;
         meta.setup_done = true;
@@ -655,4 +656,28 @@ fn demo_facts(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()> {
             .map_err(super::service::store_error)?;
     }
     Ok(())
+}
+
+/// Generated pedagogical workbooks (one per method), as if imported.
+fn demo_pedagogy(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()> {
+    use super::service::PedagogyRecord;
+    use crate::demo::pedagogy_models::{nominative, statistical};
+    use crate::pedagogy::workbook::WorkbookKind;
+    let at = super::time::iso8601(now_ms);
+    service.store_pedagogy(&PedagogyRecord {
+        kind: WorkbookKind::Statistical,
+        file_name: "Budget_pedagogique_Sante_demo.xlsx".to_owned(),
+        imported_at: at.clone(),
+        author: "admin".to_owned(),
+        stat: Some(statistical()),
+        nominal: None,
+    })?;
+    service.store_pedagogy(&PedagogyRecord {
+        kind: WorkbookKind::Nominative,
+        file_name: "Budget_pedagogique_Architecture_demo.xlsx".to_owned(),
+        imported_at: at,
+        author: "admin".to_owned(),
+        stat: None,
+        nominal: Some(nominative()),
+    })
 }

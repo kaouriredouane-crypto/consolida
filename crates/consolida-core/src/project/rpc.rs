@@ -9,8 +9,8 @@ use super::demo_project;
 use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
-    CommitRequest, NewProject, NewUser, ProjectService, ProjectState, ProjectStatus, SaveProfileRequest,
-    SaveViewRequest, StageRequest, UserUpdate,
+    CommitRequest, NewProject, NewUser, PedagogyImportRequest, ProjectService, ProjectState, ProjectStatus,
+    SaveProfileRequest, SaveViewRequest, StageRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
@@ -23,6 +23,8 @@ use crate::consolidation::{ConsolidationRequest, DrillRequest, LandingRequest, V
 use crate::error::AppError;
 use crate::import::table::{TableConfig, TableKind};
 use crate::import::ImportConfig;
+use crate::pedagogy::nominal_report::NomFilter;
+use crate::pedagogy::workbook::WorkbookKind;
 use crate::security::crypto::KdfParams;
 use crate::security::password;
 
@@ -175,6 +177,12 @@ pub enum Request {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
         id: i64,
         resolved: bool,
+    },
+    /// Pedagogical budget (PRD §10): reports of the imported workbooks.
+    PedagogyOverview(NomFilter),
+    PedagogyImport(PedagogyImportRequest),
+    PedagogyRemove {
+        kind: WorkbookKind,
     },
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
@@ -340,6 +348,9 @@ impl Workspace {
             Request::AxisReport(r) => to_value(self.service()?.axis_report(r, now_ms)?),
             Request::ControlsReport(r) => to_value(self.service()?.controls_report(r, now_ms)?),
             Request::KpiReport(r) => to_value(self.service()?.kpi_report(r, now_ms)?),
+            Request::PedagogyOverview(f) => to_value(self.service()?.pedagogy_overview(f, now_ms)?),
+            Request::PedagogyImport(r) => to_value(self.service()?.pedagogy_import(r, now_ms)?),
+            Request::PedagogyRemove { kind } => to_value(self.service()?.pedagogy_remove(kind, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),

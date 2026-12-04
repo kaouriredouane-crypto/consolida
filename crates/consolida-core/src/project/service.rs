@@ -861,6 +861,7 @@ mod consolidation_ops;
 mod controls_ops;
 mod dashboard_ops;
 mod import_ops;
+mod pedagogy_ops;
 mod settings_ops;
 mod table_ops;
 mod views_ops;
@@ -870,6 +871,10 @@ pub use controls_ops::{ControlCheck, ControlsReport, ImportAnomaly};
 pub use dashboard_ops::DashboardTitle;
 pub use import_ops::{
     BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult,
+};
+pub use pedagogy_ops::{
+    CohortOption, NomOverview, PedagogyImportRequest, PedagogyImportResult, PedagogyOverview, PedagogyRecord,
+    PedagogySource, StatOverview,
 };
 pub use settings_ops::{ImportReport, SettingsView};
 pub use table_ops::TableResult;

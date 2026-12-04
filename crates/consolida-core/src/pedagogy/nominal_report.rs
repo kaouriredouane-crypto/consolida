@@ -17,8 +17,10 @@ fn ppm(x: i64) -> Decimal {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct NomFilter {
     /// Cohort year (1 = first year…).
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub year: Option<i64>,
     /// Semester of the cursus (1 = S1…).
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub semester: Option<i64>,
 }
 
@@ -27,30 +29,51 @@ pub struct NomFilter {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct DashColumn {
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub perm_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub director_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_cost: i64,
     /// Salary share (cash column) or 0.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub salary_share_ppm: i64,
     /// Salaries × share (cash) or valued permanent cost (valued).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub permanents: i64,
     /// Average hourly cost of the permanents (valued column).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub perm_hourly: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub students: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hours_per_student: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost_per_student: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost_per_hour: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub perm_hours_share_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub perm_value_share_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub target_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub gap_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub revenue: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub margin: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub margin_rate_ppm: i64,
     /// Withholding included in the cost (cost × rate).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub ras_included: i64,
 }
 
@@ -59,9 +82,13 @@ pub struct DashColumn {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct NatureCost {
     pub nature: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub share_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hourly: i64,
 }
 
@@ -70,13 +97,20 @@ pub struct NatureCost {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct ServiceSummary {
     /// Full-time equivalents, in ten-thousandths.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub fte: i64,
     /// Students per FTE, in ten-thousandths.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub supervision: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub contract_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub teaching_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub off_teaching_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub teaching_share_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub off_teaching_value: i64,
 }
 
@@ -272,19 +306,31 @@ fn students_all(model: &NomModel) -> i64 {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct CohortCost {
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub year: i64,
     pub label: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub students: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub perm_hours: i64,
     /// Net cost of the semi-permanents allocated to the cohort.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub semi_net: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_net: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub net: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub ras: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub full_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub revenue: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub margin: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub margin_rate_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost_per_student: i64,
 }
 
@@ -306,11 +352,15 @@ pub enum CostColumnKind {
 pub struct CostColumn {
     pub kind: CostColumnKind,
     /// Net hourly rate of a scenario.
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub rate_cents: Option<i64>,
     pub cohorts: Vec<CohortCost>,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub full_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub margin: i64,
     /// Full cost − full cost of the current situation (prorata).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub gap: i64,
 }
 
@@ -319,6 +369,7 @@ pub struct CostColumn {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct CohortCostReport {
     /// Net cost of the semi-permanents (`C18` total).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub semi_net: i64,
     pub columns: Vec<CostColumn>,
 }

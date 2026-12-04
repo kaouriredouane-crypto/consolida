@@ -31,6 +31,7 @@ pub enum GroupMode {
 pub struct Nature {
     pub code: String,
     pub mode: GroupMode,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub size: i64,
 }
 
@@ -38,9 +39,11 @@ pub struct Nature {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct NomCohort {
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub year: i64,
     pub label: String,
     pub active: bool,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub headcount: i64,
 }
 
@@ -61,8 +64,10 @@ pub struct CalendarMonth {
     /// `AAAA-MM`.
     pub month: String,
     /// Effective teaching weeks, in ten-thousandths.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub weeks: i64,
     pub parity: Parity,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub internship_weight_ppm: i64,
 }
 
@@ -83,10 +88,13 @@ pub enum TeacherStatus {
 pub struct Teacher {
     pub code: String,
     pub status: TeacherStatus,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub monthly_cents: i64,
     /// Net hourly rate; `None` or 0 → default rate.
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub hourly_cents: Option<i64>,
     /// Days per week, in ten-thousandths.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub days_per_week: i64,
     pub grade: String,
     /// Start of service `AAAA-MM-JJ`; `None` = first day of the calendar.
@@ -100,18 +108,23 @@ pub struct Teacher {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct Assignment {
     pub id: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub year: i64,
     /// Semester number of the cursus (1 = S1…).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub semester: i64,
     pub module_code: String,
     pub module_label: String,
     pub element: String,
     pub nature: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hours: i64,
     pub status: TeacherStatus,
     pub teacher: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub group_from: i64,
     /// 99 = up to the last group.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub group_to: i64,
     pub source_row: u32,
 }
@@ -120,24 +133,40 @@ pub struct Assignment {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct NomParams {
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub months_paid: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub charges_ppm: i64,
     /// Ten-thousandths of an hour.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hours_per_day: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub weeks_per_month: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub full_time_days: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub service_months: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub default_rate_cents: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub overtime_rate_cents: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub under_service_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub overtime_threshold_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub target_perm_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub semesters_per_year: i64,
     pub director_as_permanent: bool,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub odd_salary_share_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub ras_rate_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub tuition_cents: i64,
     /// Net hourly rates of the « semi-permanents become vacataires » scenarios.
+    #[cfg_attr(feature = "ts", ts(type = "Array<number>"))]
     pub scenario_rates_cents: Vec<i64>,
 }
 
@@ -168,34 +197,50 @@ pub enum MonthKey {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct NomLine {
     pub id: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub year: i64,
     pub cohort: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub semester: i64,
     pub module: String,
     pub element: String,
     pub nature: String,
     pub status: TeacherStatus,
     pub teacher: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub groups: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub groups_assured: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub curriculum_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub perm_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub director_hours: i64,
     pub key: MonthKey,
     /// Hours by month (sum = `hours`).
+    #[cfg_attr(feature = "ts", ts(type = "Array<number>"))]
     pub months: Vec<i64>,
     /// Valuation rate, retenue included, in cents per hour (display).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub rate_cents: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub vac_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub perm_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub total: i64,
     /// Cost by month (sum = `total`).
+    #[cfg_attr(feature = "ts", ts(type = "Array<number>"))]
     pub month_costs: Vec<i64>,
     pub unknown_teacher: bool,
     pub inconsistent_status: bool,
     /// On the first line of an element: groups assured − groups (R-N13).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub coverage_gap: i64,
     pub source_row: u32,
 }
@@ -218,18 +263,30 @@ pub struct PermanentRow {
     pub code: String,
     pub contract: String,
     pub start: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub monthly_cents: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub days_per_week: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub annual_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub contract_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hourly_cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "Array<number>"))]
     pub monthly_contract: Vec<i64>,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub teaching_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "Array<number>"))]
     pub monthly_teaching: Vec<i64>,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub off_teaching_hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub teaching_share_ppm: i64,
     pub status: ServiceStatus,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub off_teaching_value: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub overtime_value: i64,
 }
 
@@ -239,13 +296,20 @@ pub struct PermanentRow {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct VacataireRow {
     pub code: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub net_rate_cents: i64,
     /// Hours by cohort year.
+    #[cfg_attr(feature = "ts", ts(type = "Record<string, number>"))]
     pub hours_by_year: BTreeMap<i64, i64>,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hours: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub amount: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost_share_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub hours_share_ppm: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub ras: i64,
 }
 
