@@ -2,6 +2,29 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.5.2] — Phase 4 (partie 3/3) : KPI sectoriels, reporting par poste, constructeur de vues
+
+### Ajouté
+- **KPI sectoriels (D07)** : 15 indicateurs calculés par le moteur, regroupés par secteur (tous
+  secteurs, enseignement supérieur, santé), avec la valeur, la référence, l'écart et la tendance
+  mensuelle ; fiche de chaque indicateur (formule, interprétation, source, données lues) ; liste des
+  indicateurs non calculables et des inducteurs à importer.
+- **Reporting par poste (D12)** : un poste ou une famille dans tous ses détails (par poste, entité, BU,
+  axe et mois), avec la remontée aux lignes sources ; le poste choisi est inscrit dans l'adresse.
+- **Constructeur de vues (D11)** : lignes (1 ou 2 dimensions), colonnes (mesures ou mois), familles,
+  visuel (tableau, barres, courbes, cascade, carte de chaleur) ; **vues enregistrées** dans le fichier
+  projet, renommables et supprimables, journalisées.
+- **Palette de commandes complète** : entités et BU (change le périmètre), postes (ouvre leur reporting),
+  version comparée, vues enregistrées, en plus des pages et des actions.
+- Démonstration : heures d'enseignement, lits, journées d'hospitalisation et admissions.
+
+### Modifié
+- Sur téléphone, l'onglet **KPI** remplace « Pédago » (le budget pédagogique reste dans « Plus »).
+- Un écart arrondi à zéro s'affiche « 0,0 pts » au lieu de « −0,0 pts ».
+
+### Corrigé
+- Sur téléphone, la Synthèse débordait légèrement en largeur, ce qui décalait la barre d'onglets.
+
 ## [0.5.1] — Phase 4 (partie 2/3) : écarts en cascade, carte de chaleur, tendances, axes, contrôles
 
 ### Ajouté
