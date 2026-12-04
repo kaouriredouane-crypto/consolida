@@ -16,6 +16,7 @@ const desktopScreens = [
   { name: '4-budget-pedagogique-nominatif', path: '/pedagogy', nominal: true },
   { name: '4-budget-pedagogique-passerelle', path: '/pedagogy', gateway: true },
   { name: '4-budget-pedagogique-hypotheses', path: '/pedagogy', hypotheses: true },
+  { name: '4-budget-pedagogique-descriptifs', path: '/pedagogy', curricula: true },
   { name: '5-structure', path: '/structure' },
   { name: '7-charte', path: '/styleguide' },
   { name: '10-referentiels-holding', path: '/settings' },
@@ -55,8 +56,13 @@ for (const theme of ['light', 'dark'] as const) {
         if (screen.hypotheses) {
           await page.getByTestId('pedagogy-method').getByRole('radio').nth(1).click();
           await page.getByTestId('pedagogy-view').getByRole('radio').nth(1).click();
-          await page.getByTestId('hyp-tabs').getByRole('radio').nth(2).click();
+          await page.getByTestId('hyp-tabs').getByRole('radio', { name: 'Affectations' }).click();
           await expect(page.getByTestId('hyp-assignments')).toBeVisible();
+        }
+        if (screen.curricula) {
+          await page.getByTestId('pedagogy-view').getByRole('radio').nth(1).click();
+          await page.getByTestId('hyp-tabs').getByRole('radio', { name: 'Descriptifs' }).click();
+          await expect(page.getByTestId('hyp-curriculum-lines')).toBeVisible();
         }
         if (screen.gateway) {
           await page.getByTestId('pedagogy-view').getByRole('radio').nth(2).click();

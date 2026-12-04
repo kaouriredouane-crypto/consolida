@@ -9,7 +9,9 @@ import { ChartFrame } from '@/components/ui/chart-frame';
 import { formatCompact, formatInteger, formatMoney } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { DataTable, type Column } from './data-table';
+import { CurriculumCompare } from './curriculum-compare';
 import { count4, hours4, ppm } from './format';
+import { ScenarioCompare } from './scenario-compare';
 import { Stat } from './stat-card';
 import { WarningsPanel } from './warnings-panel';
 
@@ -179,6 +181,7 @@ export function StatView({ data }: { data: StatOverview }) {
           rowKey={(p) => p.program ?? ''}
         />
       </ChartFrame>
+      <ScenarioCompare scenarios={data.scenarios} source={source} />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <ChartFrame
           title={t('pedagogy.stat.naturesTitle')}
@@ -218,6 +221,7 @@ export function StatView({ data }: { data: StatOverview }) {
           />
         </ChartFrame>
       </div>
+      <CurriculumCompare curricula={data.curricula} source={source} />
       <ChartFrame
         title={t('pedagogy.stat.cohortsTitle')}
         subtitle={t('pedagogy.stat.cohortsSubtitle')}

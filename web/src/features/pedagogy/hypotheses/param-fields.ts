@@ -20,16 +20,6 @@ function param<K extends keyof StatModel['params']>(key: string, prop: K, unit: 
   };
 }
 
-function scenario<K extends keyof StatModel['scenario']>(key: string, prop: K): Field<StatModel> {
-  return {
-    key,
-    unit: 'ratio',
-    negative: true,
-    get: (m) => m.scenario[prop] as number,
-    set: (m, v) => ({ ...m, scenario: { ...m.scenario, [prop]: v } }),
-  };
-}
-
 export const STAT_FIELDS: Field<StatModel>[] = [
   param('tdSize', 'tdSize', 'int'),
   param('tpSize', 'tpSize', 'int'),
@@ -45,12 +35,6 @@ export const STAT_FIELDS: Field<StatModel>[] = [
   param('s1Key', 's1KeyPpm', 'ratio'),
   param('surveillanceRate', 'surveillanceRateCents', 'money'),
   param('otherCharges', 'otherChargesPpm', 'ratio'),
-  scenario('headcountVar', 'headcountVarPpm'),
-  scenario('vacShare', 'vacSharePpm'),
-  scenario('rateVar', 'rateVarPpm'),
-  scenario('internshipVar', 'internshipVarPpm'),
-  scenario('sizeVar', 'sizeVarPpm'),
-  scenario('rasRate', 'rasRatePpm'),
 ];
 
 function nom<K extends keyof NomParams>(key: string, prop: K, unit: Unit): Field<NomParams> {

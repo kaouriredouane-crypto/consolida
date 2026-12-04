@@ -10,19 +10,16 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToasts } from '@/components/ui/toast';
 import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
-import { AssignmentsEditor } from './assignments-editor';
-import { HeadcountsEditor } from './headcounts-editor';
-import { NOM_FIELDS, STAT_FIELDS } from './param-fields';
-import { ParamsEditor } from './params-editor';
+import { NominalPanels, type NominalTab } from './nominal-panels';
+import { StatPanels, type StatTab } from './stat-panels';
 import { SwitchPanel } from './switch-panel';
-import { TeachersEditor } from './teachers-editor';
 import { useModel, useUpdateModel } from './use-hypotheses';
 
-type Tab = 'params' | 'headcounts' | 'assignments' | 'teachers' | 'switch';
+type Tab = StatTab | NominalTab | 'switch';
 
 const TABS: Record<WorkbookKind, Tab[]> = {
-  STATISTICAL: ['params', 'headcounts', 'switch'],
-  NOMINATIVE: ['params', 'headcounts', 'assignments', 'teachers'],
+  STATISTICAL: ['params', 'scenarios', 'headcounts', 'curricula', 'rates', 'switch'],
+  NOMINATIVE: ['params', 'headcounts', 'natures', 'calendar', 'assignments', 'teachers'],
 };
 
 interface Props {
@@ -81,55 +78,11 @@ export function HypothesesView({ kind, hasNominal, onSwitched }: Props) {
           testId="hyp-tabs"
         />
       </div>
-      {s && tab === 'params' ? (
-        <ParamsEditor model={s} fields={STAT_FIELDS} disabled={off} onChange={setStat} />
+      {s && kind === 'STATISTICAL' && tab !== 'switch' ? (
+        <StatPanels tab={tab as StatTab} model={s} disabled={off} onChange={setStat} />
       ) : null}
-      {n && tab === 'params' ? (
-        <ParamsEditor
-          model={n.params}
-          fields={NOM_FIELDS}
-          disabled={off}
-          onChange={(params) => setNom({ ...n, params })}
-        />
-      ) : null}
-      {s && tab === 'headcounts' ? (
-        <HeadcountsEditor
-          rows={s.cohorts.map((c) => ({
-            label: c.label,
-            detail: `${c.program} · ${c.curriculum}`,
-            headcount: c.headcount,
-          }))}
-          disabled={off}
-          onChange={(i, headcount) =>
-            setStat({ ...s, cohorts: s.cohorts.map((c, k) => (k === i ? { ...c, headcount } : c)) })
-          }
-        />
-      ) : null}
-      {n && tab === 'headcounts' ? (
-        <HeadcountsEditor
-          rows={n.cohorts.map((c) => ({ label: c.label, detail: String(c.year), headcount: c.headcount }))}
-          disabled={off}
-          onChange={(i, headcount) =>
-            setNom({ ...n, cohorts: n.cohorts.map((c, k) => (k === i ? { ...c, headcount } : c)) })
-          }
-        />
-      ) : null}
-      {n && tab === 'assignments' ? (
-        <AssignmentsEditor
-          rows={n.assignments}
-          teachers={n.teachers}
-          disabled={off}
-          onChange={(i, row) =>
-            setNom({ ...n, assignments: n.assignments.map((a, k) => (k === i ? row : a)) })
-          }
-        />
-      ) : null}
-      {n && tab === 'teachers' ? (
-        <TeachersEditor
-          rows={n.teachers}
-          disabled={off}
-          onChange={(i, row) => setNom({ ...n, teachers: n.teachers.map((x, k) => (k === i ? row : x)) })}
-        />
+      {n && kind === 'NOMINATIVE' ? (
+        <NominalPanels tab={tab as NominalTab} model={n} disabled={off} onChange={setNom} />
       ) : null}
       {s && tab === 'switch' ? (
         <SwitchPanel model={s} hasNominal={hasNominal} canEdit={data.canEdit && !dirty} onDone={onSwitched} />

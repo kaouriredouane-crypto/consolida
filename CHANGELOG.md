@@ -2,6 +2,30 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.6.2] — Phase 5 (complément) : éditeurs pédagogiques et comparateurs
+
+### Ajouté
+- **Descriptifs versionnés** (Hypothèses › Descriptifs) : lignes modifiables (année, semestre, module,
+  heures par nature, semaines et valorisation des stages), ajout et suppression de lignes, **nouvelle
+  version** par copie, renommage, suppression d'un descriptif qu'aucune promotion ne suit.
+- **Rattachement des promotions** à un descriptif (Hypothèses › Effectifs).
+- **Comparateur de descriptifs** (tableau de bord) : deux descriptifs d'une filière, année par année, à
+  effectifs identiques ; totaux et écart sur les années communes ; années non décrites signalées.
+- **Grille des taux horaires** : grades, rattachement, taux CM, TD et TP (« Non autorisé » possible),
+  poids de chaque grade par filière.
+- **Scénarios** : le scénario actif et des variantes, modifiés côte à côte (copier, renommer, rendre
+  actif, supprimer) ; à l'import, toutes les lignes du tableau des scénarios d'Excel sont reprises.
+- **Scénarios côte à côte** (tableau de bord) : indicateurs de chaque scénario et écarts par rapport au
+  scénario actif, recalculés par le moteur.
+- **Natures de séance** et **calendrier** du budget nominatif modifiables.
+
+### Modifié
+- Les hypothèses du scénario quittent l'onglet Paramètres pour l'onglet Scénarios.
+- Les écarts des comparateurs sont calculés par le moteur, pas par l'interface.
+
+### Corrigé
+- Affichage mobile : la page Budget pédagogique ne déborde plus horizontalement.
+
 ## [0.6.1] — Phase 5 (partie 2/2) : passerelle, export Excel, hypothèses
 
 ### Ajouté
