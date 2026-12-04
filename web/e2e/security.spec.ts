@@ -27,7 +27,9 @@ test.describe('Projet chiffré et sécurité', () => {
     await page.getByTestId('setup-skip-all').click();
     await expect(page.getByTestId('setup-wizard')).toHaveCount(0);
     await expect(page.locator('main h1')).toHaveText('Synthèse pour la direction');
-    await expect(page.getByTestId('demo-data-banner')).toBeVisible();
+    // A new project has no amounts yet: an illustrated empty state, no demo figures.
+    await expect(page.getByTestId('dashboard-empty')).toBeVisible();
+    await expect(page.getByTestId('demo-data-banner')).toHaveCount(0);
   });
 
   test('wrong passwords impose a growing delay', async ({ page }) => {

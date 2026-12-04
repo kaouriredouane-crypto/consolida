@@ -10,6 +10,7 @@ const DIR = 'e2e/__screenshots__/current';
 
 const desktopScreens = [
   { name: '1-synthese', path: '/' },
+  { name: '1-synthese-remontee', path: '/', kpiDrill: true },
   { name: '3-compte-de-resultat', path: '/pnl', drill: true },
   { name: '4-budget-pedagogique', path: '/pedagogy' },
   { name: '5-structure', path: '/structure' },
@@ -36,10 +37,15 @@ for (const theme of ['light', 'dark'] as const) {
         test.skip(isMobile, 'desktop screens');
         await open(page, screen.path, theme);
         if (screen.drill) await page.locator('tr[data-row="A:6172"] td').nth(1).click();
+        if (screen.kpiDrill) {
+          await page.getByTestId('kpi-grid').getByTestId('kpi-details').first().click();
+          await page.getByTestId('drill-child').first().click();
+          await expect(page.getByTestId('drill-line').first()).toBeVisible();
+        }
         await settle(page);
         await page.screenshot({
           path: `${DIR}/${screen.name}-${info.project.name}-${theme}.png`,
-          fullPage: !screen.drill,
+          fullPage: !screen.drill && !screen.kpiDrill,
         });
       });
     }

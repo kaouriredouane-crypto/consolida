@@ -1,8 +1,10 @@
 //! Phase 3 acceptance criterion: a query « whole holding, 12 months,
 //! 3 versions » on one million facts answers in less than 1.5 s.
+//! Phase 4: each dashboard page is computed in less than 2 s.
 
 use std::time::Instant;
 
+use consolida_core::consolidation::dashboard::{pnl_statement, summary_report, DashboardRequest};
 use consolida_core::consolidation::{
     consolidate, ConsolidationMode, ConsolidationRequest, Dataset, Dim, Perimeter, Prepared,
 };
@@ -112,7 +114,12 @@ fn dataset() -> Dataset {
                 .iter()
                 .map(|v| Version {
                     code: (*v).into(),
-                    kind: "BUDGET_INITIAL".into(),
+                    kind: if *v == "R2027" {
+                        "REALISE"
+                    } else {
+                        "BUDGET_INITIAL"
+                    }
+                    .into(),
                     label: (*v).into(),
                     fiscal_year: 2027,
                     locked: false,
@@ -147,4 +154,34 @@ fn whole_holding_twelve_months_three_versions_on_a_million_facts() {
     println!("1 000 000 faits : {elapsed:?}, {} cellules", cube.cells.len());
     assert!(!cube.reciprocity.is_empty());
     assert!(elapsed.as_millis() < 1_500, "{elapsed:?}");
+}
+
+#[test]
+fn each_dashboard_page_is_computed_in_less_than_two_seconds() {
+    let data = Prepared::new(dataset());
+    let req = DashboardRequest {
+        perimeter: Perimeter::Holding,
+        from: "2026-09".into(),
+        to: "2027-02".into(),
+        reference: "B2027".into(),
+        compare: "R2027".into(),
+        prior: Some("A2027".into()),
+        fiscal_from: "2026-09".into(),
+        fiscal_to: "2027-08".into(),
+        mode: ConsolidationMode::Consolidated,
+        allocation: false,
+    };
+    let start = Instant::now();
+    let summary = summary_report(&data, &req, &Scope::all()).unwrap();
+    let summary_time = start.elapsed();
+    let start = Instant::now();
+    let pnl = pnl_statement(&data, &req, &Scope::all()).unwrap();
+    let pnl_time = start.elapsed();
+    println!(
+        "synthèse : {summary_time:?} ; compte de résultat : {pnl_time:?}, {} lignes",
+        pnl.rows.len()
+    );
+    assert_eq!(summary.kpis.len(), 6);
+    assert!(summary_time.as_millis() < 2_000, "{summary_time:?}");
+    assert!(pnl_time.as_millis() < 2_000, "{pnl_time:?}");
 }

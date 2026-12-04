@@ -15,6 +15,7 @@ use super::service::{
 use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
 use super::workflow::{DuplicateRequest, NewComment, StatusRequest};
+use crate::consolidation::dashboard::DashboardRequest;
 use crate::consolidation::{ConsolidationRequest, DrillRequest, LandingRequest, VarianceRequest};
 use crate::error::AppError;
 use crate::import::table::{TableConfig, TableKind};
@@ -119,6 +120,16 @@ pub enum Request {
     VarianceReport(VarianceRequest),
     /// Landing by the three methods.
     LandingReport(LandingRequest),
+    /// Executive summary (EX-D01).
+    SummaryReport(DashboardRequest),
+    /// Income statement by intermediate balances (EX-D02).
+    PnlStatement(DashboardRequest),
+    /// Message titles edited by the controllers.
+    ListTitles,
+    SetTitle {
+        key: String,
+        text: Option<String>,
+    },
     /// Versions with their status by entity.
     VersionsOverview,
     SetEntityStatus(StatusRequest),
@@ -299,6 +310,10 @@ impl Workspace {
             Request::Drill(r) => to_value(self.service()?.drill(r, now_ms)?),
             Request::VarianceReport(r) => to_value(self.service()?.variance_report(r, now_ms)?),
             Request::LandingReport(r) => to_value(self.service()?.landing_report(r, now_ms)?),
+            Request::SummaryReport(r) => to_value(self.service()?.summary_report(r, now_ms)?),
+            Request::PnlStatement(r) => to_value(self.service()?.pnl_statement(r, now_ms)?),
+            Request::ListTitles => to_value(self.service()?.list_titles(now_ms)?),
+            Request::SetTitle { key, text } => to_value(self.service()?.set_title(key, text, now_ms)?),
             Request::VersionsOverview => to_value(self.service()?.versions_overview(now_ms)?),
             Request::SetEntityStatus(r) => to_value(self.service()?.set_entity_status(r, now_ms)?),
             Request::PendingComments { version, entity } => {

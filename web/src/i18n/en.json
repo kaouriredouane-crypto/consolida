@@ -65,7 +65,26 @@
     "before": "Before",
     "after": "After",
     "unit": "Unit",
-    "search": "Search or jump to…"
+    "search": "Search or jump to…",
+    "periodKind": "Period analysed",
+    "periods": {
+      "MONTH": "Month",
+      "YTD": "Year to date",
+      "YEAR": "Full year",
+      "CUSTOM": "Custom"
+    },
+    "from": "First month",
+    "month": "Month",
+    "until": "Up to",
+    "monthHelp": "Default: the last month with actuals.",
+    "compare": "Analysed version",
+    "reference": "Compared with",
+    "prior": "Previous year (N-1)",
+    "priorHelp": "Actuals of the previous year, same months.",
+    "none": "None",
+    "versionsText": "{{compare}} vs {{reference}}",
+    "all": "All filters",
+    "reset": "Back to defaults"
   },
   "units": {
     "MAD": "MAD",
@@ -161,7 +180,12 @@
     "REVENUE_PER_STUDENT": "Tuition per student",
     "BED_OCCUPANCY": "Bed occupancy",
     "vsBudget": "vs budget {{value}}",
-    "trend": "12 months: actual (solid) and budget (dashed)"
+    "trend": "12 months: actual (solid) and budget (dashed)",
+    "EBITDA_MARGIN": "EBITDA margin",
+    "PAYROLL_RATIO": "Payroll / revenue",
+    "PER_UNIT": "{{account}} per {{driver}}",
+    "vsReference": "vs {{version}} {{value}}",
+    "trendVersions": "Fiscal year: analysed version (solid) and reference (dashed)"
   },
   "summary": {
     "title": "Executive summary",
@@ -179,7 +203,12 @@
     "topUnfavorable": "Largest unfavourable variances",
     "topFavorable": "Largest favourable variances",
     "topSubtitle": "Top 5 account × entity, k MAD, YTD March 2027",
-    "openPnl": "Open the income statement"
+    "openPnl": "Open the income statement",
+    "waterfallTitleVersions": "From {{reference}} net result to {{compare}} net result",
+    "bridgeMeasure": "Net result, effect of each line",
+    "topMeasure": "Variances by account × entity",
+    "topEmpty": "No variance in this direction over the period.",
+    "keyMessagesEmpty": "No key message yet: flag a comment as a key message in the variance analysis."
   },
   "messages": {
     "medicineStudents": "{{bu}}: {{students}} students above budget, i.e. {{amount}} of additional tuition",
@@ -200,7 +229,9 @@
     "icHint": "Visible in consolidation: never silently absorbed",
     "modeHint": "Aggregation: plain sum. Consolidation: intragroup flows eliminated.",
     "clickHint": "Click any amount to trace it back to its source",
-    "table": "Income statement"
+    "table": "Income statement",
+    "measure": "Management balances",
+    "priorColumn": "Prior year ({{version}})"
   },
   "drill": {
     "title": "Trace to source",
@@ -214,7 +245,11 @@
     "comments": "Comments",
     "noComment": "No comment on this cell.",
     "addComment": "Comment",
-    "back": "Back"
+    "back": "Back",
+    "version": "Version read",
+    "below": "Next level down",
+    "lines": "Source lines",
+    "balanceHint": "A balance adds several lines: pick one above to see its imported lines."
   },
   "import": {
     "title": "Data import",
@@ -1582,7 +1617,8 @@
       "partner": "partner {{entity}}",
       "key": "key {{key}}",
       "source": "Batch #{{batch}}, row {{row}}",
-      "fx": "rate {{pair}} {{rate}} ({{type}}, {{period}})"
+      "fx": "rate {{pair}} {{rate}} ({{type}}, {{period}})",
+      "batch": "{{file}} · imported by {{user}} on {{date}}"
     },
     "errors": {
       "version": "Unknown version.",
@@ -1767,6 +1803,66 @@
       "empty": "The comment is empty.",
       "tooLong": "2,000 characters at most.",
       "replyOnly": "Management replies to existing comments."
+    }
+  },
+  "dashboard": {
+    "summary": {
+      "headline": {
+        "above": "Net result is {{variance}} ({{pct}}) above {{reference}}",
+        "below": "Net result is {{variance}} ({{pct}}) below {{reference}}",
+        "inLine": "Net result is in line with {{reference}}",
+        "aboveDriver": "Net result is {{variance}} ({{pct}}) above {{reference}}, driven by “{{driver}}”",
+        "belowDriver": "Net result is {{variance}} ({{pct}}) below {{reference}}, held back by “{{driver}}”",
+        "inLineDriver": "Net result is in line with {{reference}}",
+        "aboveDriverEntity": "Net result is {{variance}} ({{pct}}) above {{reference}}, driven by “{{driver}}” at {{entity}}",
+        "belowDriverEntity": "Net result is {{variance}} ({{pct}}) below {{reference}}, held back by “{{driver}}” at {{entity}}",
+        "inLineDriverEntity": "Net result is in line with {{reference}}"
+      }
+    },
+    "pnl": {
+      "headline": {
+        "above": "Net result reaches {{result}}, {{variance}} above {{reference}} ({{pct}})",
+        "below": "Net result reaches {{result}}, {{variance}} below {{reference}} ({{pct}})",
+        "inLine": "Net result reaches {{result}}, in line with {{reference}}",
+        "aboveDriver": "Net result reaches {{result}}, {{variance}} above {{reference}} ({{pct}}), thanks to “{{driver}}”",
+        "belowDriver": "Net result reaches {{result}}, {{variance}} below {{reference}} ({{pct}}), because of “{{driver}}”",
+        "inLineDriver": "Net result reaches {{result}}, in line with {{reference}}"
+      }
+    },
+    "title": {
+      "label": "Page title",
+      "edit": "Edit the title",
+      "save": "Save",
+      "restore": "Back to the generated title",
+      "generated": "Title generated from the figures",
+      "editedBy": "Title edited by {{name}}",
+      "saved": "Title saved and logged.",
+      "restored": "Generated title restored."
+    },
+    "errors": {
+      "titleEmpty": "The title is empty.",
+      "titleLength": "90 characters at most.",
+      "titleKey": "Unknown page for this title."
+    },
+    "source": {
+      "prefix": "Source: Consolida, ",
+      "versionsOne": "version {{versions}}",
+      "versionsMany": "versions {{versions}}",
+      "and": " and ",
+      "batch": "batch #{{batch}}",
+      "batches": "batches #{{first}} to #{{last}}",
+      "noBatch": "no imported batch",
+      "extracted": "extracted on {{date}}"
+    },
+    "empty": {
+      "title": "No dashboard yet",
+      "body": "Create at least one entity and two versions (a budget and actuals), then import their amounts.",
+      "action": "Import amounts",
+      "subtitle": "Key indicators, bridge and significant variances",
+      "sameTitle": "Pick two different versions",
+      "sameBody": "The analysed version and its reference must differ: open « All filters ».",
+      "noDataTitle": "No amount over this period",
+      "noDataBody": "Change the period or scope, or import the amounts of the chosen versions."
     }
   }
 }

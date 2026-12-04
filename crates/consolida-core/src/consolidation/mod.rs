@@ -10,6 +10,7 @@ mod aggregate;
 mod allocate;
 mod analysis;
 mod coverage;
+pub mod dashboard;
 mod dataset;
 mod eliminate;
 mod fx;

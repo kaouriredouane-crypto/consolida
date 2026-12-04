@@ -814,6 +814,96 @@ tree["comments"] = {
     "replyOnly": T("La direction répond aux commentaires existants.","Management replies to existing comments.")},
 }
 
+# Phase 4 — v0.5.0: common filters, D01 and D02 on the engine, drill-down.
+merge(tree, {
+ "filters": {
+  "periodKind": T("Période analysée","Period analysed"),
+  "periods": {"MONTH": T("Mois","Month"), "YTD": T("Cumul","Year to date"), "YEAR": T("Exercice","Full year"), "CUSTOM": T("Libre","Custom")},
+  "from": T("Premier mois","First month"), "month": T("Mois","Month"), "until": T("Jusqu'au mois de","Up to"),
+  "monthHelp": T("Par défaut : le dernier mois avec du réalisé.","Default: the last month with actuals."),
+  "compare": T("Version analysée","Analysed version"), "reference": T("Comparée à","Compared with"),
+  "prior": T("Année précédente (N-1)","Previous year (N-1)"),
+  "priorHelp": T("Réalisé de l'exercice précédent, sur les mêmes mois.","Actuals of the previous year, same months."),
+  "none": T("Aucune","None"), "versionsText": T("{{compare}} vs {{reference}}","{{compare}} vs {{reference}}"),
+  "all": T("Tous les filtres","All filters"), "reset": T("Revenir aux choix par défaut","Back to defaults"),
+ },
+ "kpis": {
+  "EBITDA_MARGIN": T("Marge d'EBITDA","EBITDA margin"), "PAYROLL_RATIO": T("Masse salariale / CA","Payroll / revenue"),
+  "PER_UNIT": T("{{account}} par {{driver}}","{{account}} per {{driver}}"),
+  "vsReference": T("vs {{version}} {{value}}","vs {{version}} {{value}}"),
+  "trendVersions": T("Exercice : version analysée (trait plein) et référence (pointillés)","Fiscal year: analysed version (solid) and reference (dashed)"),
+ },
+ "summary": {
+  "waterfallTitleVersions": T("Du résultat net {{reference}} au résultat net {{compare}}","From {{reference}} net result to {{compare}} net result"),
+  "bridgeMeasure": T("Résultat net, effet de chaque ligne","Net result, effect of each line"),
+  "topMeasure": T("Écarts poste × entité","Variances by account × entity"),
+  "topEmpty": T("Aucun écart dans ce sens sur la période.","No variance in this direction over the period."),
+  "keyMessagesEmpty": T("Aucun message clé : marquez un commentaire « message clé » dans l'analyse des écarts.","No key message yet: flag a comment as a key message in the variance analysis."),
+ },
+ "pnl": {
+  "measure": T("Soldes intermédiaires de gestion","Management balances"),
+  "priorColumn": T("N-1 ({{version}})","Prior year ({{version}})"),
+ },
+ "drill": {
+  "back": T("Retour","Back"), "version": T("Version lue","Version read"),
+  "below": T("Détail du niveau inférieur","Next level down"), "lines": T("Lignes sources","Source lines"),
+  "balanceHint": T("Un solde additionne plusieurs lignes : choisissez-en une ci-dessus pour voir ses lignes importées.","A balance adds several lines: pick one above to see its imported lines."),
+ },
+ "consolidation": {"drill": {"batch": T("{{file}} · importé par {{user}} le {{date}}","{{file}} · imported by {{user}} on {{date}}")}},
+ "dashboard": {
+  "summary": {"headline": {
+    "above": T("Le résultat net dépasse la version {{reference}} de {{variance}} ({{pct}})","Net result is {{variance}} ({{pct}}) above {{reference}}"),
+    "below": T("Le résultat net est inférieur à la version {{reference}} de {{variance}} ({{pct}})","Net result is {{variance}} ({{pct}}) below {{reference}}"),
+    "inLine": T("Le résultat net est conforme à la version {{reference}}","Net result is in line with {{reference}}"),
+    "aboveDriver": T("Le résultat net dépasse la version {{reference}} de {{variance}} ({{pct}}), porté par « {{driver}} »","Net result is {{variance}} ({{pct}}) above {{reference}}, driven by “{{driver}}”"),
+    "belowDriver": T("Le résultat net est inférieur à la version {{reference}} de {{variance}} ({{pct}}), pénalisé par « {{driver}} »","Net result is {{variance}} ({{pct}}) below {{reference}}, held back by “{{driver}}”"),
+    "inLineDriver": T("Le résultat net est conforme à la version {{reference}}","Net result is in line with {{reference}}"),
+    "aboveDriverEntity": T("Le résultat net dépasse la version {{reference}} de {{variance}} ({{pct}}), porté par « {{driver}} » chez {{entity}}","Net result is {{variance}} ({{pct}}) above {{reference}}, driven by “{{driver}}” at {{entity}}"),
+    "belowDriverEntity": T("Le résultat net est inférieur à la version {{reference}} de {{variance}} ({{pct}}), pénalisé par « {{driver}} » chez {{entity}}","Net result is {{variance}} ({{pct}}) below {{reference}}, held back by “{{driver}}” at {{entity}}"),
+    "inLineDriverEntity": T("Le résultat net est conforme à la version {{reference}}","Net result is in line with {{reference}}")}},
+  "pnl": {"headline": {
+    "above": T("Le résultat net atteint {{result}}, {{variance}} au-dessus de la version {{reference}} ({{pct}})","Net result reaches {{result}}, {{variance}} above {{reference}} ({{pct}})"),
+    "below": T("Le résultat net atteint {{result}}, {{variance}} en dessous de la version {{reference}} ({{pct}})","Net result reaches {{result}}, {{variance}} below {{reference}} ({{pct}})"),
+    "inLine": T("Le résultat net atteint {{result}}, conforme à la version {{reference}}","Net result reaches {{result}}, in line with {{reference}}"),
+    "aboveDriver": T("Le résultat net atteint {{result}}, {{variance}} au-dessus de la version {{reference}} ({{pct}}), grâce à « {{driver}} »","Net result reaches {{result}}, {{variance}} above {{reference}} ({{pct}}), thanks to “{{driver}}”"),
+    "belowDriver": T("Le résultat net atteint {{result}}, {{variance}} en dessous de la version {{reference}} ({{pct}}), du fait de « {{driver}} »","Net result reaches {{result}}, {{variance}} below {{reference}} ({{pct}}), because of “{{driver}}”"),
+    "inLineDriver": T("Le résultat net atteint {{result}}, conforme à la version {{reference}}","Net result reaches {{result}}, in line with {{reference}}")}},
+  "title": {
+    "label": T("Titre de la page","Page title"), "edit": T("Modifier le titre","Edit the title"),
+    "save": T("Enregistrer","Save"), "restore": T("Revenir au titre généré","Back to the generated title"),
+    "generated": T("Titre généré à partir des chiffres","Title generated from the figures"),
+    "editedBy": T("Titre modifié par {{name}}","Title edited by {{name}}"),
+    "saved": T("Titre enregistré et journalisé.","Title saved and logged."),
+    "restored": T("Titre généré rétabli.","Generated title restored."),
+  },
+  "errors": {
+    "titleEmpty": T("Le titre est vide.","The title is empty."),
+    "titleLength": T("90 caractères au plus.","90 characters at most."),
+    "titleKey": T("Page inconnue pour ce titre.","Unknown page for this title."),
+  },
+  "source": {
+    "prefix": T("Source : Consolida, ","Source: Consolida, "),
+    "versionsOne": T("version {{versions}}","version {{versions}}"),
+    "versionsMany": T("versions {{versions}}","versions {{versions}}"),
+    "and": T(" et "," and "),
+    "batch": T("lot n° {{batch}}","batch #{{batch}}"),
+    "batches": T("lots n° {{first}} à {{last}}","batches #{{first}} to #{{last}}"),
+    "noBatch": T("aucun lot importé","no imported batch"),
+    "extracted": T("extraction du {{date}}","extracted on {{date}}"),
+  },
+  "empty": {
+    "title": T("Pas encore de tableau de bord","No dashboard yet"),
+    "body": T("Créez au moins une entité et deux versions (un budget et un réalisé), puis importez leurs montants.","Create at least one entity and two versions (a budget and actuals), then import their amounts."),
+    "action": T("Importer des montants","Import amounts"),
+    "subtitle": T("Indicateurs clés, cascade et écarts significatifs","Key indicators, bridge and significant variances"),
+    "sameTitle": T("Choisissez deux versions différentes","Pick two different versions"),
+    "sameBody": T("La version analysée et sa référence doivent être différentes : ouvrez « Tous les filtres ».","The analysed version and its reference must differ: open « All filters »."),
+    "noDataTitle": T("Aucun montant sur cette période","No amount over this period"),
+    "noDataBody": T("Changez de période ou de périmètre, ou importez les montants des versions choisies.","Change the period or scope, or import the amounts of the chosen versions."),
+  },
+ },
+})
+
 def split(node, i):
     if isinstance(node, tuple): return node[i]
     return {k: split(v, i) for k, v in node.items()}

@@ -23,4 +23,6 @@ mod import_tests;
 #[cfg(test)]
 mod consolidation_tests;
 #[cfg(test)]
+mod dashboard_tests;
+#[cfg(test)]
 mod workflow_tests;

@@ -3,8 +3,9 @@ import { EChart } from './echart';
 import type { ChartTheme } from './theme';
 
 interface SparklineProps {
-  actual: number[];
-  budget: number[];
+  /** `null` where there is no value yet (months after the last actual). */
+  actual: (number | null)[];
+  budget: (number | null)[];
   label: string;
 }
 

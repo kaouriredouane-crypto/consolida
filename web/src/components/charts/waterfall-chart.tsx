@@ -1,11 +1,10 @@
 import { useCallback } from 'react';
-import type { WaterfallStep } from '@/backend/generated/WaterfallStep';
 import { formatAmount, formatSignedCompact } from '@/lib/format';
 import { EChart, tooltipStyle } from './echart';
 import type { ChartTheme } from './theme';
 
 interface WaterfallChartProps {
-  steps: WaterfallStep[];
+  steps: { code: string; kind: 'START' | 'DELTA' | 'END'; amount: number }[];
   labelOf: (code: string) => string;
   label: string;
   className?: string;
@@ -85,9 +84,18 @@ export function WaterfallChart({
           data: steps.map((s) => labelOf(s.code)),
           axisLine: { lineStyle: { color: theme.border } },
           axisTick: { show: false },
-          axisLabel: compact
-            ? { color: theme.text2, fontSize: 10, interval: 0, rotate: 45, width: 96, overflow: 'truncate' }
-            : { color: theme.text2, fontSize: 11, interval: 0, width: 84, overflow: 'break' },
+          // Many bars: slanted labels instead of overlapping ones.
+          axisLabel:
+            compact || steps.length > 8
+              ? {
+                  color: theme.text2,
+                  fontSize: compact ? 10 : 11,
+                  interval: 0,
+                  rotate: compact ? 45 : 30,
+                  width: compact ? 96 : 120,
+                  overflow: 'truncate',
+                }
+              : { color: theme.text2, fontSize: 11, interval: 0, width: 84, overflow: 'break' },
         },
         yAxis: { type: 'value', show: false, min: axisMin, max: high + (high - low) * 0.12 },
         series: [
