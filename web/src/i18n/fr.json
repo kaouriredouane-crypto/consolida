@@ -31,7 +31,8 @@
       "pnl": "Résultat",
       "variances": "Écarts",
       "pedagogy": "Pédago",
-      "more": "Plus"
+      "more": "Plus",
+      "kpi": "KPI"
     },
     "users": "Utilisateurs",
     "audit": "Journal d'audit",
@@ -44,7 +45,9 @@
     "heatmap": "Carte de chaleur",
     "trends": "Tendances",
     "axes": "Axes transverses",
-    "controls": "Contrôles et qualité"
+    "controls": "Contrôles et qualité",
+    "lines": "Reporting par poste",
+    "views": "Constructeur de vues"
   },
   "topbar": {
     "theme": "Thème",
@@ -809,7 +812,11 @@
     "toggleMode": "Basculer agrégation / consolidation",
     "toggleDensity": "Basculer la densité compacte",
     "startImport": "Lancer un import",
-    "hint": "Ctrl K pour ouvrir · Entrée pour valider · Échap pour fermer"
+    "hint": "Ctrl K pour ouvrir · Entrée pour valider · Échap pour fermer",
+    "versions": "Version comparée",
+    "compareTo": "Comparer avec {{version}}",
+    "lines": "Reporting par poste",
+    "views": "Vues enregistrées"
   },
   "styleguide": {
     "title": "Charte de l'interface",
@@ -1849,7 +1856,9 @@
       "titleEmpty": "Le titre est vide.",
       "titleLength": "90 caractères au plus.",
       "titleKey": "Page inconnue pour ce titre.",
-      "trendMonths": "La fenêtre des tendances est de 12 ou 24 mois."
+      "trendMonths": "La fenêtre des tendances est de 12 ou 24 mois.",
+      "line": "Ce poste ou cette famille n'existe pas.",
+      "view": "La vue n'est pas valide ({{detail}})."
     },
     "source": {
       "prefix": "Source : Consolida, ",
@@ -1914,6 +1923,22 @@
         "allGood": "Tous les contrôles sont conformes : les chiffres peuvent être diffusés",
         "warnings": "{{count}} contrôles à vérifier avant diffusion",
         "alerts": "{{count}} contrôles à traiter, dont {{alerts}} en alerte, avant diffusion"
+      }
+    },
+    "kpis": {
+      "headline": {
+        "watch": "{{better}} indicateurs sur {{total}} font mieux que la version {{reference}} ; à surveiller : « {{kpi}} »",
+        "allBetter": "Les {{total}} indicateurs font mieux que la version {{reference}}",
+        "none": "Aucun indicateur n'est comparable sur la période"
+      }
+    },
+    "lines": {
+      "headline": {
+        "more": "« {{line}} » dépasse la version {{reference}} de {{variance}} ({{pct}})",
+        "less": "« {{line}} » est inférieur à la version {{reference}} de {{variance}} ({{pct}})",
+        "inLine": "« {{line}} » est conforme à la version {{reference}}",
+        "moreEntity": "« {{line}} » dépasse la version {{reference}} de {{variance}} ({{pct}}), d'abord chez {{entity}}",
+        "lessEntity": "« {{line}} » est inférieur à la version {{reference}} de {{variance}} ({{pct}}), d'abord chez {{entity}}"
       }
     }
   },
@@ -2066,5 +2091,209 @@
     "auditUnavailable": "Votre rôle ne permet pas de consulter le journal d'audit.",
     "auditIntact": "Chaîne intacte : {{count}} entrées vérifiées.",
     "auditBroken": "Chaîne rompue à l'entrée n° {{seq}} : contactez l'administrateur groupe."
+  },
+  "sectorKpis": {
+    "title": "Indicateurs sectoriels",
+    "measure": "Ratios calculés par le moteur",
+    "sections": {
+      "ALL": "Tous secteurs"
+    },
+    "entities_one": "{{count}} entité",
+    "entities_other": "{{count}} entités",
+    "unavailableTitle": "Indicateurs non calculables",
+    "unavailable": "{{kpi}} : importez d'abord {{drivers}}",
+    "targetsSoon": "Les cibles par indicateur et l'éditeur de KPI arrivent en v0.8.0.",
+    "fiche": "Fiche de l'indicateur",
+    "formula": "Formule",
+    "reading": "Interprétation",
+    "source": "Source",
+    "inputs": "Données lues",
+    "betterUp": "Une hausse est favorable.",
+    "betterDown": "Une baisse est favorable.",
+    "perUnit": "par {{unit}}",
+    "noneTitle": "Aucun indicateur calculable",
+    "noneBody": "Le périmètre n'a ni produits ni inducteurs sur la période.",
+    "inputLine": "Ligne {{line}}",
+    "inputDriver": "Inducteur {{driver}}",
+    "trend": "Évolution mensuelle"
+  },
+  "kpiLibrary": {
+    "GROSS_MARGIN": {
+      "label": "Taux de marge brute",
+      "formula": "Marge brute ÷ chiffre d'affaires",
+      "reading": "Part du chiffre d'affaires qui reste après les achats consommés.",
+      "source": "Plan comptable marocain (CGNC), soldes de gestion"
+    },
+    "EBITDA_MARGIN": {
+      "label": "Taux d'EBITDA",
+      "formula": "EBITDA ÷ chiffre d'affaires",
+      "reading": "Rentabilité de l'exploitation avant amortissements, frais financiers et impôts.",
+      "source": "Pratique d'analyse financière (soldes de gestion)"
+    },
+    "OPERATING_MARGIN": {
+      "label": "Taux de résultat d'exploitation",
+      "formula": "Résultat d'exploitation ÷ chiffre d'affaires",
+      "reading": "Rentabilité de l'activité après amortissements.",
+      "source": "Plan comptable marocain (CGNC), soldes de gestion"
+    },
+    "PAYROLL_RATIO": {
+      "label": "Poids de la masse salariale",
+      "formula": "Charges de personnel ÷ chiffre d'affaires",
+      "reading": "Part du chiffre d'affaires absorbée par les salaires et charges sociales ; une baisse est favorable.",
+      "source": "Pratique de contrôle de gestion"
+    },
+    "EXTERNAL_RATIO": {
+      "label": "Poids des charges externes",
+      "formula": "Charges externes ÷ chiffre d'affaires",
+      "reading": "Part du chiffre d'affaires consacrée aux achats de services et sous-traitance.",
+      "source": "Pratique de contrôle de gestion"
+    },
+    "COST_COVERAGE": {
+      "label": "Taux de couverture des charges",
+      "formula": "Produits ÷ charges",
+      "reading": "Au-dessus de 100 %, les produits couvrent toutes les charges.",
+      "source": "Pratique de contrôle de gestion"
+    },
+    "REVENUE_PER_STUDENT": {
+      "label": "Chiffre d'affaires par étudiant",
+      "formula": "Chiffre d'affaires ÷ effectif étudiant",
+      "reading": "Recette moyenne par étudiant inscrit.",
+      "source": "Indicateurs usuels de l'enseignement supérieur privé"
+    },
+    "COST_PER_STUDENT": {
+      "label": "Coût complet par étudiant",
+      "formula": "Charges ÷ effectif étudiant",
+      "reading": "Coût moyen d'un étudiant, toutes charges comprises ; une baisse est favorable.",
+      "source": "Indicateurs usuels de l'enseignement supérieur privé"
+    },
+    "PAYROLL_PER_STUDENT": {
+      "label": "Masse salariale par étudiant",
+      "formula": "Charges de personnel ÷ effectif étudiant",
+      "reading": "Coût du personnel rapporté à chaque étudiant.",
+      "source": "Indicateurs usuels de l'enseignement supérieur privé"
+    },
+    "PAYROLL_PER_HOUR": {
+      "label": "Coût du personnel par heure d'enseignement",
+      "formula": "Charges de personnel ÷ heures d'enseignement",
+      "reading": "Coût moyen d'une heure de cours, encadrement compris.",
+      "source": "Budget pédagogique (heures du moteur)"
+    },
+    "HOURS_PER_STUDENT": {
+      "label": "Heures d'enseignement par étudiant",
+      "formula": "Heures d'enseignement ÷ effectif étudiant",
+      "reading": "Volume d'enseignement reçu en moyenne par chaque étudiant.",
+      "source": "Budget pédagogique (heures du moteur)"
+    },
+    "OCCUPANCY": {
+      "label": "Taux d'occupation des lits",
+      "formula": "Journées d'hospitalisation ÷ (lits × jours calendaires)",
+      "reading": "Part de la capacité en lits effectivement utilisée.",
+      "source": "Indicateurs hospitaliers usuels (ministère de la Santé)"
+    },
+    "AVERAGE_STAY": {
+      "label": "Durée moyenne de séjour",
+      "formula": "Journées d'hospitalisation ÷ admissions",
+      "reading": "Nombre moyen de jours par patient admis ; une baisse est favorable.",
+      "source": "Indicateurs hospitaliers usuels (ministère de la Santé)"
+    },
+    "REVENUE_PER_DAY": {
+      "label": "Chiffre d'affaires par journée",
+      "formula": "Chiffre d'affaires ÷ journées d'hospitalisation",
+      "reading": "Recette moyenne d'une journée d'hospitalisation.",
+      "source": "Indicateurs hospitaliers usuels"
+    },
+    "COST_PER_DAY": {
+      "label": "Coût par journée",
+      "formula": "Charges ÷ journées d'hospitalisation",
+      "reading": "Coût complet moyen d'une journée d'hospitalisation ; une baisse est favorable.",
+      "source": "Indicateurs hospitaliers usuels"
+    }
+  },
+  "lines": {
+    "title": "Reporting par poste",
+    "measure": "Un poste ou une famille, dans tous ses détails",
+    "line": "Poste analysé",
+    "families": "Familles",
+    "accounts": "Postes",
+    "charge": "Charge : montants lus en valeur absolue, une hausse est défavorable.",
+    "monthsTitle": "{{line}} par mois",
+    "monthsSubtitle": "Version comparée et référence, exercice entier",
+    "byAccount": "Par poste",
+    "byEntity": "Par entité",
+    "byBu": "Par BU",
+    "byAxis": "Par {{axis}}",
+    "unassigned": "Sans valeur",
+    "emptyTitle": "Aucun montant sur ce poste",
+    "emptyBody": "Choisissez un autre poste, ou élargissez la période ou le périmètre.",
+    "openLine": "Ouvrir le reporting de {{line}}"
+  },
+  "views": {
+    "title": "Constructeur de vues",
+    "measure": "Lignes, colonnes et visuel au choix",
+    "rows": "Lignes",
+    "rows2": "Puis par",
+    "none": "Aucun",
+    "columns": "Colonnes",
+    "measures": "Mesures",
+    "columnsKinds": {
+      "MEASURES": "Mesures",
+      "PERIODS": "Mois"
+    },
+    "measureKinds": {
+      "REFERENCE": "Référence",
+      "COMPARE": "Comparée",
+      "VARIANCE": "Écart",
+      "VARIANCE_PCT": "Écart %"
+    },
+    "dims": {
+      "FAMILY": "Famille",
+      "ACCOUNT": "Poste",
+      "ENTITY": "Entité",
+      "BU": "BU",
+      "AXIS": "Axe {{axis}}"
+    },
+    "families": "Familles retenues",
+    "allFamilies": "Toutes les familles",
+    "visual": "Visuel",
+    "visuals": {
+      "TABLE": "Tableau",
+      "BARS": "Barres",
+      "LINES": "Courbes",
+      "WATERFALL": "Cascade",
+      "HEATMAP": "Carte de chaleur"
+    },
+    "waterfallHint": "La cascade demande une seule dimension en lignes et des mesures en colonnes.",
+    "truncated": "Seules les 2 000 premières lignes sont affichées : affinez la vue.",
+    "empty": "Aucune donnée pour cette vue.",
+    "saved": "Vues enregistrées",
+    "savedNone": "Aucune vue enregistrée pour l'instant.",
+    "save": "Enregistrer la vue",
+    "saveAs": "Enregistrer sous…",
+    "update": "Mettre à jour",
+    "rename": "Renommer",
+    "delete": "Supprimer",
+    "open": "Ouvrir",
+    "name": "Nom de la vue",
+    "namePlaceholder": "Ex. : Charges externes par BU",
+    "byAuthor": "par {{name}}, le {{date}}",
+    "savedToast": "Vue « {{name}} » enregistrée",
+    "deletedToast": "Vue « {{name}} » supprimée",
+    "confirmDelete": "Supprimer la vue « {{name}} » ? Cette action est journalisée.",
+    "readOnly": "Votre rôle permet de consulter les vues, pas de les enregistrer.",
+    "notOwner": "Seul l'auteur ou l'administrateur groupe peut modifier cette vue.",
+    "current": "Vue en cours",
+    "waterfallNeeds": "La cascade demande les mesures Référence, Comparée et Écart.",
+    "waterfallTooMany": "Plus de {{count}} lignes : la cascade serait illisible, affinez la vue ou choisissez un autre visuel.",
+    "heatmapNeeds": "La carte de chaleur demande l'écart % avec deux dimensions en lignes, ou l'écart % par mois.",
+    "chartAmounts": "Choisissez au moins une mesure en montant pour ce visuel.",
+    "chartRows": "Le graphe montre les {{count}} premières lignes ; le tableau les donne toutes.",
+    "errors": {
+      "nameEmpty": "Donnez un nom à la vue.",
+      "nameLength": "Le nom compte au plus 60 caractères.",
+      "nameChars": "Le nom contient des caractères non autorisés.",
+      "filters": "Les filtres de la vue ne sont pas valides.",
+      "notFound": "Cette vue n'existe plus.",
+      "tooMany": "Le fichier contient déjà 200 vues : supprimez-en avant d'en créer."
+    }
   }
 }

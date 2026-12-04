@@ -15,11 +15,13 @@ import {
   TrendingUpDown,
   FileSpreadsheet,
   GraduationCap,
+  ListTree,
   LayoutDashboard,
   Network,
   Palette,
   Share2,
   SlidersHorizontal,
+  Table2,
   Target,
   type LucideIcon,
 } from 'lucide-react';
@@ -32,6 +34,9 @@ export type RoutePath =
   | '/trends'
   | '/axes'
   | '/controls'
+  | '/kpi'
+  | '/lines'
+  | '/views'
   | '/consolidation'
   | '/analysis'
   | '/versions'
@@ -62,6 +67,8 @@ export interface NavItem {
     | 'settings'
     | 'styleguide'
     | 'kpi'
+    | 'lines'
+    | 'views'
     | 'share'
     | 'users'
     | 'audit'
@@ -90,7 +97,9 @@ export const NAV: NavGroup[] = [
       { key: 'axes', to: '/axes', icon: Shapes },
       { key: 'analysis', to: '/analysis', icon: TrendingUpDown, requires: 'VIEW_DASHBOARDS' },
       { key: 'consolidation', to: '/consolidation', icon: Combine, requires: 'VIEW_DASHBOARDS' },
-      { key: 'kpi', icon: Target },
+      { key: 'kpi', to: '/kpi', icon: Target },
+      { key: 'lines', to: '/lines', icon: ListTree },
+      { key: 'views', to: '/views', icon: Table2 },
     ],
   },
   {

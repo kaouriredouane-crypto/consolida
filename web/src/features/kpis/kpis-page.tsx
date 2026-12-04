@@ -1,0 +1,100 @@
+import { useState } from 'react';
+import type { KpiValue } from '@/backend/generated/KpiValue';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { DashboardContext } from '@/features/dashboard/dashboard-gate';
+import { DashboardPage } from '@/features/dashboard/dashboard-page';
+import { EditableHeadline, useHeadlineText } from '@/features/dashboard/headline';
+import { useSourceText } from '@/features/dashboard/source-note';
+import { useKpiReport } from '@/features/dashboard/use-analytics';
+import { titleKey } from '@/features/dashboard/use-dashboard';
+import { useCodeT } from '@/lib/i18n-helpers';
+import { useIsMobile } from '@/lib/use-media';
+import { KpiFiche } from './kpi-fiche';
+import { KpiSectionBlock } from './kpi-section';
+
+function KpisView({ ctx }: { ctx: DashboardContext }) {
+  const { t, i18n } = useCodeT();
+  const mobile = useIsMobile();
+  const query = useKpiReport(ctx.request);
+  const data = query.data;
+  const headlineText = useHeadlineText(ctx.labels);
+  const source = useSourceText(data?.sources, ctx.labels.version);
+  const [open, setOpen] = useState<string | null>(null);
+  const en = i18n.language === 'en';
+  const driverLabel = (code: string) => {
+    const d = ctx.view.settings.drivers.find((x) => x.code === code);
+    return d ? (en ? d.labelEn : d.labelFr) : code;
+  };
+
+  if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
+  if (!data) {
+    return (
+      <div className="flex flex-col gap-4" data-testid="kpis-loading">
+        <Skeleton className="h-16 w-full" />
+        <div className="grid gap-6 md:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-44 w-full" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+  const selected: KpiValue | null = data.sections.flatMap((s) => s.kpis).find((k) => k.code === open) ?? null;
+  const empty = data.sections.every((s) => s.kpis.length === 0);
+  return (
+    <>
+      <EditableHeadline
+        generated={headlineText(data.headline)}
+        titleKey={titleKey('kpis', ctx.request)}
+        testId="kpis-headline"
+      />
+      {empty ? (
+        <div className="rounded-md border border-border bg-surface shadow-card" data-testid="kpis-empty">
+          <EmptyState title={t('sectorKpis.noneTitle')} body={t('sectorKpis.noneBody')} />
+        </div>
+      ) : null}
+      {data.sections.map((section) => (
+        <KpiSectionBlock
+          key={section.sector}
+          section={section}
+          reference={data.reference}
+          driverLabel={driverLabel}
+          onDetails={(kpi) => setOpen(kpi.code)}
+          mobile={mobile}
+        />
+      ))}
+      <p className="text-small text-text-3" data-testid="kpis-targets-soon">
+        {t('sectorKpis.targetsSoon')}
+      </p>
+      <p className="text-caption text-text-3" data-testid="kpis-source">
+        {source}
+      </p>
+      <KpiFiche
+        kpi={selected}
+        report={data}
+        labels={ctx.labels}
+        driverLabel={driverLabel}
+        onClose={() => setOpen(null)}
+      />
+    </>
+  );
+}
+
+/** D07 — Sector indicators (PRD EX-D07). */
+export function KpisPage() {
+  const { t } = useCodeT();
+  return (
+    <DashboardPage
+      group="steering"
+      nav="kpi"
+      title={t('sectorKpis.title')}
+      measure={t('sectorKpis.measure')}
+      testId="kpis-page"
+      noUnit
+    >
+      {(ctx) => <KpisView ctx={ctx} />}
+    </DashboardPage>
+  );
+}

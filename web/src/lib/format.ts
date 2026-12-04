@@ -90,8 +90,10 @@ export function formatBps(bps: number | null | undefined, options: { signed?: bo
 /** Difference of two rates in points: -640 bps → `−6,4 pts`. */
 export function formatPoints(bps: number): string {
   if (!Number.isSafeInteger(bps)) return 'n.d.';
-  const body = `${fixed(divRound(Math.abs(bps), 10), 1)}${NBSP}pts`;
-  return bps === 0 ? body : `${bps > 0 ? '+' : MINUS}${body}`;
+  const tenths = divRound(Math.abs(bps), 10);
+  const body = `${fixed(tenths, 1)}${NBSP}pts`;
+  // A variance that rounds to zero carries no sign (not « −0,0 pts »).
+  return tenths === 0 ? body : `${bps > 0 ? '+' : MINUS}${body}`;
 }
 
 /** Signed compact variance: `+2,4 M MAD`, `−826 k MAD`. */

@@ -16,6 +16,9 @@ import { AnalysisPage } from '@/features/analysis/analysis-page';
 import { AxesPage } from '@/features/axes/axes-page';
 import { BridgePage } from '@/features/bridge/bridge-page';
 import { ControlsPage } from '@/features/controls/controls-page';
+import { KpisPage } from '@/features/kpis/kpis-page';
+import { LinesPage } from '@/features/lines/lines-page';
+import { ViewsPage } from '@/features/views/views-page';
 import { HeatmapPage } from '@/features/heatmap/heatmap-page';
 import { TrendsPage } from '@/features/trends/trends-page';
 import { ConsolidationPage } from '@/features/consolidation/consolidation-page';
@@ -72,6 +75,9 @@ const routes = [
   createRoute({ getParentRoute, path: '/trends', component: TrendsPage }),
   createRoute({ getParentRoute, path: '/axes', component: AxesPage }),
   createRoute({ getParentRoute, path: '/controls', component: ControlsPage }),
+  createRoute({ getParentRoute, path: '/kpi', component: KpisPage }),
+  createRoute({ getParentRoute, path: '/lines', component: LinesPage }),
+  createRoute({ getParentRoute, path: '/views', component: ViewsPage }),
   createRoute({ getParentRoute, path: '/consolidation', component: ConsolidationPage }),
   createRoute({ getParentRoute, path: '/analysis', component: AnalysisPage }),
   createRoute({ getParentRoute, path: '/versions', component: VersionsWorkflowPage }),

@@ -294,7 +294,7 @@ pub fn line_report(data: &Prepared, req: &LineReportRequest, scope: &Scope) -> R
     });
     headline = match &account {
         Some(a) => headline.account("line", a),
-        None => headline.line("line", &format!("F:{family}")),
+        None => headline.line("line", &family),
     };
     headline = headline
         .money("variance", total.variance.saturating_abs())

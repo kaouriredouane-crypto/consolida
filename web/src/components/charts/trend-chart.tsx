@@ -5,7 +5,7 @@ import type { ChartTheme } from './theme';
 
 export interface TrendSeries {
   name: string;
-  values: number[];
+  values: (number | null)[];
   role: 'actual' | 'budget' | 'prior';
 }
 
@@ -14,20 +14,23 @@ interface TrendChartProps {
   series: TrendSeries[];
   label: string;
   className?: string;
+  /** Formats axis and tooltip values (default: compact amounts). */
+  format?: ((value: number) => string) | undefined;
 }
 
 /**
  * Monthly trend (D05): actual in accent, budget in grey dashed, prior year
  * in light grey; direct label on the last point instead of a legend.
  */
-export function TrendChart({ periods, series, label, className }: TrendChartProps) {
+export function TrendChart({ periods, series, label, className, format }: TrendChartProps) {
   const option = useCallback(
     (theme: ChartTheme) => ({
       grid: { left: 8, right: 72, top: 16, bottom: 8, containLabel: true },
       tooltip: {
         ...tooltipStyle(theme),
         trigger: 'axis',
-        valueFormatter: (v: number) => formatCompact(v),
+        valueFormatter: (v: number | null) =>
+          v === null || v === undefined ? '—' : format ? format(v) : formatCompact(v),
       },
       xAxis: {
         type: 'category',
@@ -40,7 +43,11 @@ export function TrendChart({ periods, series, label, className }: TrendChartProp
       yAxis: {
         type: 'value',
         splitLine: { lineStyle: { color: theme.grid } },
-        axisLabel: { color: theme.text3, fontSize: 11, formatter: (v: number) => formatAmount(v, 'MMAD') },
+        axisLabel: {
+          color: theme.text3,
+          fontSize: 11,
+          formatter: (v: number) => (format ? format(v) : formatAmount(v, 'MMAD')),
+        },
       },
       series: series.map((s) => {
         const color = s.role === 'actual' ? theme.accent : theme.text3;
@@ -69,7 +76,7 @@ export function TrendChart({ periods, series, label, className }: TrendChartProp
         };
       }),
     }),
-    [periods, series],
+    [periods, series, format],
   );
   return <EChart option={option} label={label} className={className} />;
 }
