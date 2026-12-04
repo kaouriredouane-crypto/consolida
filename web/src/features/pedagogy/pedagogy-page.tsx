@@ -18,19 +18,26 @@ import { useCodeT } from '@/lib/i18n-helpers';
 import { ConcordancePanel } from './concordance-panel';
 import { ExportButton } from './export/export-button';
 import { GatewayView } from './gateway/gateway-view';
+import { HypothesesView } from './hypotheses/hypotheses-view';
 import { NominalView } from './nominal-view';
 import { StatView } from './stat-view';
 import { usePedagogyImport, usePedagogyOverview, usePedagogyRemove } from './use-pedagogy';
 
 function SourceLine({ source }: { source: PedagogySource }) {
   const { t, locale } = useCodeT();
-  const date = new Date(source.importedAt);
-  const when = Number.isNaN(date.getTime())
-    ? source.importedAt
-    : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
+  const format = (iso: string) => {
+    const date = new Date(iso);
+    return Number.isNaN(date.getTime())
+      ? iso
+      : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
+  };
+  const when = format(source.importedAt);
   return (
     <p className="text-caption text-text-3" data-testid="pedagogy-source">
       {t('pedagogy.source', { file: source.fileName, date: when, author: source.author })}
+      {source.editedAt
+        ? ` · ${t('pedagogy.edited', { date: format(source.editedAt), author: source.editedBy ?? '' })}`
+        : ''}
     </p>
   );
 }
@@ -48,7 +55,7 @@ export function PedagogyPage() {
   const [filter, setFilter] = useState<NomFilter>({ year: null, semester: null });
   const [chosen, setChosen] = useState<WorkbookKind | null>(null);
   const [removing, setRemoving] = useState(false);
-  const [view, setView] = useState<'report' | 'bridge'>('report');
+  const [view, setView] = useState<'report' | 'edit' | 'bridge'>('report');
   const [importError, setImportError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const overview = usePedagogyOverview(filter);
@@ -168,7 +175,7 @@ export function PedagogyPage() {
                 <SegmentedControl
                   label={t('pedagogy.viewLabel')}
                   value={view}
-                  options={(['report', 'bridge'] as const).map((v) => ({
+                  options={(['report', 'edit', 'bridge'] as const).map((v) => ({
                     value: v,
                     label: t(`pedagogy.views.${v}`),
                   }))}
@@ -196,6 +203,13 @@ export function PedagogyPage() {
           </div>
           {view === 'bridge' && data.canImport ? (
             <GatewayView key={kind} kind={kind} />
+          ) : view === 'edit' && data.canImport ? (
+            <HypothesesView
+              key={`${kind}-${source?.importedAt ?? ''}`}
+              kind={kind}
+              hasNominal={Boolean(data.nominal)}
+              onSwitched={() => setChosen('NOMINATIVE')}
+            />
           ) : (
             <>
               {source?.concordance ? (

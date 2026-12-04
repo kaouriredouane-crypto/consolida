@@ -894,7 +894,8 @@
     },
     "views": {
       "report": "Dashboard",
-      "bridge": "Gateway to the budget"
+      "bridge": "Gateway to the budget",
+      "edit": "Hypotheses"
     },
     "viewLabel": "View",
     "bridge": {
@@ -1171,6 +1172,57 @@
         "vacShareMax": "Maximum visiting share",
         "weeksPerMonth": "Weeks per month"
       }
+    },
+    "edited": "changed on {{date}} by {{author}}",
+    "edit": {
+      "title": "Budget hypotheses",
+      "subtitle": "Change the parameters, headcounts and assignments without going back to Excel; the engine recomputes the budget when you save.",
+      "tabsLabel": "Part",
+      "tabs": {
+        "params": "Parameters",
+        "headcounts": "Headcounts",
+        "assignments": "Assignments",
+        "teachers": "Teachers",
+        "switch": "Switch to nominative"
+      },
+      "save": "Save",
+      "saved": "Hypotheses saved",
+      "journal": "Each save is recorded in the audit log (changed parts, without amounts).",
+      "search": "Search a module, a teacher…",
+      "onlyEmpty": "Lines without a teacher",
+      "lines_one": "{{count}} line",
+      "lines_other": "{{count}} lines",
+      "toAssign": "To assign",
+      "previous": "Previous",
+      "next": "Next",
+      "status": {
+        "PERMANENT": "Permanent",
+        "VACATAIRE": "Visiting",
+        "NON_IMPUTE": "Not charged"
+      },
+      "noTeacher": "No teacher: import the nominative workbook or add them in Excel.",
+      "switchIntro": "Generate the nominative budget of a program from its curricula: each element becomes an assignment line, with no teacher, to complete in the Assignments tab.",
+      "switchStart": "First month of the calendar",
+      "switch": "Switch to nominative",
+      "programDetail": "{{cohorts}} cohorts · {{students}} students",
+      "switchTitle": "Replace the nominative budget?",
+      "switchBody": "The current nominative workbook will be replaced by the generated lines; its parameters, natures, calendar and teachers are kept.",
+      "switched": "{{count}} assignment lines generated: complete the teachers.",
+      "errors": {
+        "text": "A text exceeds 200 characters.",
+        "negative": "A value is negative or too large.",
+        "ratio": "A percentage is out of bounds.",
+        "tooMany": "Too many lines (5,000 at most).",
+        "program": "Unknown program.",
+        "params": "Parameter out of bounds (months paid, semesters).",
+        "calendar": "Invalid calendar: duplicate or malformed month.",
+        "nature": "An assignment uses an unknown session type.",
+        "year": "An assignment targets a year without a cohort.",
+        "groups": "Invalid groups or semester.",
+        "kind": "The hypotheses do not match the method.",
+        "emptyProgram": "This program has no hours in its curricula."
+      },
+      "unknown": "{{code}} (unknown)"
     }
   },
   "structure": {

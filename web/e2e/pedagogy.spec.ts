@@ -146,4 +146,49 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
       }
     }
   });
+
+  test('hypotheses edited in the application, then a program switched (EX-PE71, EX-PE02)', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/pedagogy');
+    const kpis = digits(await page.getByTestId('pedagogy-kpis').textContent());
+    await page.getByTestId('pedagogy-view').getByText('Hypothèses').click();
+    await page.getByTestId('hyp-tabs').getByText('Effectifs').click();
+    const cell = page.getByTestId('hyp-headcount-0');
+    const before = Number(await cell.inputValue());
+    await cell.fill(String(before + 40));
+    await cell.blur();
+    await page.getByTestId('hyp-save').click();
+    await expect(page.getByText('Hypothèses enregistrées')).toBeVisible();
+    await expect(page.getByTestId('pedagogy-source')).toContainText('modifié le');
+    await page.getByTestId('pedagogy-view').getByText('Tableau de bord').click();
+    await expect
+      .poll(async () => digits(await page.getByTestId('pedagogy-kpis').textContent()))
+      .not.toBe(kpis);
+    // The check against Excel no longer applies once the hypotheses changed.
+    await expect(page.getByTestId('pedagogy-concordance')).toHaveCount(0);
+
+    // A value out of bounds is refused by the core.
+    await page.getByTestId('pedagogy-view').getByText('Hypothèses').click();
+    await page.getByTestId('hyp-param-s1Key').fill('150');
+    await page.getByTestId('hyp-param-s1Key').blur();
+    await page.getByTestId('hyp-save').click();
+    await expect(page.getByTestId('hyp-error')).toContainText('hors bornes');
+    await page.getByRole('button', { name: 'Annuler' }).click();
+
+    // Switch of the first program: lines to complete in the nominative method.
+    await page.getByTestId('hyp-tabs').getByText('Bascule au nominatif').click();
+    await page.getByTestId('hyp-switch').getByRole('button', { name: 'Passer au nominatif' }).first().click();
+    await page.getByTestId('confirm-dialog').getByRole('button', { name: 'Passer au nominatif' }).click();
+    await expect(page.getByText(/lignes d'affectation générées/)).toBeVisible();
+    await expect(page.getByTestId('pedagogy-method').getByRole('radio', { checked: true })).toHaveText(
+      'Méthode nominative',
+    );
+    await page.getByTestId('hyp-tabs').getByText('Affectations').click();
+    await page.getByTestId('hyp-only-empty').check();
+    await expect(page.getByTestId('hyp-assignments').locator('tbody tr').first()).toContainText('À affecter');
+    expect(errors).toEqual([]);
+  });
 });

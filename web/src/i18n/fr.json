@@ -894,7 +894,8 @@
     },
     "views": {
       "report": "Tableau de bord",
-      "bridge": "Passerelle vers le budget"
+      "bridge": "Passerelle vers le budget",
+      "edit": "Hypothèses"
     },
     "viewLabel": "Affichage",
     "bridge": {
@@ -1171,6 +1172,57 @@
         "vacShareMax": "Part vacataires maximale",
         "weeksPerMonth": "Semaines par mois"
       }
+    },
+    "edited": "modifié le {{date}} par {{author}}",
+    "edit": {
+      "title": "Hypothèses du budget",
+      "subtitle": "Modifiez les paramètres, les effectifs et les affectations sans repasser par Excel ; le budget est recalculé par le moteur à l'enregistrement.",
+      "tabsLabel": "Partie",
+      "tabs": {
+        "params": "Paramètres",
+        "headcounts": "Effectifs",
+        "assignments": "Affectations",
+        "teachers": "Enseignants",
+        "switch": "Bascule au nominatif"
+      },
+      "save": "Enregistrer",
+      "saved": "Hypothèses enregistrées",
+      "journal": "Chaque enregistrement est inscrit au journal d'audit (parties modifiées, sans les montants).",
+      "search": "Rechercher un module, un enseignant…",
+      "onlyEmpty": "Lignes sans enseignant",
+      "lines_one": "{{count}} ligne",
+      "lines_other": "{{count}} lignes",
+      "toAssign": "À affecter",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "status": {
+        "PERMANENT": "Permanent",
+        "VACATAIRE": "Vacataire",
+        "NON_IMPUTE": "Non imputé"
+      },
+      "noTeacher": "Aucun enseignant : importez le classeur nominatif ou ajoutez-les dans Excel.",
+      "switchIntro": "Générez le budget nominatif d'une filière à partir de ses descriptifs : chaque élément devient une ligne d'affectation, sans enseignant, à compléter dans l'onglet Affectations.",
+      "switchStart": "Premier mois du calendrier",
+      "switch": "Passer au nominatif",
+      "programDetail": "{{cohorts}} promotions · {{students}} étudiants",
+      "switchTitle": "Remplacer le budget nominatif ?",
+      "switchBody": "Le classeur nominatif actuel sera remplacé par les lignes générées ; ses paramètres, natures, calendrier et enseignants sont conservés.",
+      "switched": "{{count}} lignes d'affectation générées : complétez les enseignants.",
+      "errors": {
+        "text": "Un texte dépasse 200 caractères.",
+        "negative": "Une valeur est négative ou trop grande.",
+        "ratio": "Un pourcentage est hors bornes.",
+        "tooMany": "Trop de lignes (5 000 au plus).",
+        "program": "Filière inconnue.",
+        "params": "Paramètre hors bornes (mois payés, semestres).",
+        "calendar": "Calendrier invalide : mois en double ou mal écrit.",
+        "nature": "Une affectation utilise une nature de séance inconnue.",
+        "year": "Une affectation vise une année sans promotion.",
+        "groups": "Groupes ou semestre invalides.",
+        "kind": "Les hypothèses ne correspondent pas à la méthode.",
+        "emptyProgram": "Cette filière n'a aucune heure dans ses descriptifs."
+      },
+      "unknown": "{{code}} (inconnu)"
     }
   },
   "structure": {

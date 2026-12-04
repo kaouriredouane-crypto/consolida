@@ -78,6 +78,24 @@ describe('labels of the codes returned by the core', () => {
     for (const e of ['version', 'entity', 'bu', 'calendar', 'account', 'fee', 'notSaved', 'blocking'])
       keys.add(`pedagogy.bridge.errors.${e}`);
     keys.add('pedagogy.bridge.noWorkbook');
+    for (const e of [
+      'text',
+      'negative',
+      'ratio',
+      'tooMany',
+      'program',
+      'params',
+      'calendar',
+      'nature',
+      'year',
+      'groups',
+      'kind',
+      'emptyProgram',
+    ])
+      keys.add(`pedagogy.edit.errors.${e}`);
+    for (const k of ['params', 'headcounts', 'assignments', 'teachers', 'switch'])
+      keys.add(`pedagogy.edit.tabs.${k}`);
+    for (const k of ['PERMANENT', 'VACATAIRE', 'NON_IMPUTE']) keys.add(`pedagogy.edit.status.${k}`);
     for (const k of ['STATISTICAL', 'NOMINATIVE']) {
       keys.add(`pedagogy.bridge.intro.${k}`);
       keys.add(`pedagogy.bridge.calendarSubtitle.${k}`);
