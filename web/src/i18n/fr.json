@@ -2928,6 +2928,8 @@
     "xlsxHint": "Un onglet par vue, valeurs et formats",
     "pptx": "PowerPoint (.pptx)",
     "pptxHint": "Une diapositive par vue, graphes natifs",
+    "pdfLabel": "PDF (.pdf)",
+    "pdfHint": "Rapport A4 paysage, page de garde et sommaire",
     "mask": "Remplacer les noms des personnes par des codes",
     "saved": "Export enregistré : {{file}}",
     "amount": "Montant (MAD)",
@@ -2971,6 +2973,19 @@
       "total": "Total",
       "up": "Hausse",
       "down": "Baisse"
+    },
+    "pdf": {
+      "scope": "Périmètre",
+      "period": "Période",
+      "versions": "Versions comparées",
+      "contents": "Sommaire",
+      "notes": "Commentaires",
+      "notesTitle": "Commentaires des écarts — {{version}}",
+      "notesSource": "Source : Consolida, commentaires saisis sur les écarts (périmètre de l'utilisateur)",
+      "author": "Auteur",
+      "allMonths": "Tous les mois",
+      "open": "Ouvert",
+      "page": "Page {{n}} sur {{total}}"
     }
   }
 }

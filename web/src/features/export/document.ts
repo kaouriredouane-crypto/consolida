@@ -42,6 +42,8 @@ export interface XSheet {
   labelCols: number;
   /** Rows kept on slides and PDF pages (all when absent; Excel keeps every row). */
   deckRows?: number[];
+  /** Relative column widths, when the default split does not suit. */
+  widths?: number[];
   /** Rows in bold (balances, totals). */
   bold?: number[];
   /** Chart shown on the slide and in the PDF, above or instead of the table. */

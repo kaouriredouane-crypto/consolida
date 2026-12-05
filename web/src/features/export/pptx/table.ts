@@ -18,6 +18,10 @@ export function tableChunks(rowCount: number, size = ROWS_PER_SLIDE): number[][]
 
 /** Column widths: label columns wider, figures sharing the rest. */
 export function columnWidths(sheet: XSheet, width: number): number[] {
+  if (sheet.widths && sheet.widths.length === sheet.header.length) {
+    const sum = sheet.widths.reduce((a, b) => a + b, 0);
+    return sheet.widths.map((w) => (width * w) / sum);
+  }
   const n = sheet.header.length;
   const labels = Math.min(sheet.labelCols, n);
   const figures = n - labels;
