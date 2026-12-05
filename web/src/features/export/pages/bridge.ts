@@ -24,6 +24,11 @@ export function bridgePage(r: BridgeReport, kit: Kit, key: string, source: strin
     header: [name, kit.tr('export.amount')],
     rows: list.map((s) => [text(stepLabel(kit, s.code, by, r.reference, end)), money(s.amount)]),
     labelCols: 1,
+    chart: {
+      kind: 'cascade',
+      labels: list.map((s) => stepLabel(kit, s.code, by, r.reference, end)),
+      steps: list,
+    },
   });
   const headline = kit.headline(r.headline, key);
   const sheets: XSheet[] = [

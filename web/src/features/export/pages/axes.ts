@@ -39,6 +39,14 @@ export function axesPage(r: AxisReport, kit: Kit, key: string, source: string): 
           return cells;
         }),
         labelCols: 1,
+        chart: {
+          kind: 'bar',
+          categories: r.rows.map((row) => row.label || kit.tr('axes.unassigned')),
+          series: [
+            { name: header[1] ?? '', values: r.rows.map((row) => row.compare.revenue) },
+            { name: header[2] ?? '', values: r.rows.map((row) => row.compare.result) },
+          ],
+        },
       },
     ],
   };

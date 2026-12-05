@@ -1,5 +1,5 @@
-import { FileDown, FileSpreadsheet, Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { FileDown, FileSpreadsheet, Loader2, Presentation } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { getBackend } from '@/backend';
 import type { ExportContext } from '@/backend/generated/ExportContext';
 import type { ExportFormat } from '@/backend/generated/ExportFormat';
@@ -10,6 +10,7 @@ import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { rpc, useCan } from '@/project/use-project';
 import { useExportStore } from './export-store';
+import { writePptx } from './write-pptx';
 import { fileName, writeXlsx } from './write-xlsx';
 
 /**
@@ -35,8 +36,10 @@ export function ExportMenu() {
         args: { pages: [entry.page], format, maskNames: mask },
       });
       const page = entry.build(ctx);
-      const name = fileName(ctx.holdingName, page.title, ctx.generatedAt, 'xlsx');
-      const bytes = await writeXlsx([page], ctx, (k, v) => tc(k, v));
+      const ext = format === 'PPTX' ? 'pptx' : 'xlsx';
+      const name = fileName(ctx.holdingName, page.title, ctx.generatedAt, ext);
+      const tr = (k: string, v?: Record<string, string>) => tc(k, v);
+      const bytes = format === 'PPTX' ? await writePptx([page], ctx, tr) : await writeXlsx([page], ctx, tr);
       const saved = await (await getBackend()).saveFile(name, bytes);
       if (saved) push({ text: t('export.saved', { file: name }) });
     } catch (e) {
@@ -49,7 +52,7 @@ export function ExportMenu() {
   return (
     <Popover
       label={t('export.title')}
-      className="w-72"
+      className="w-80"
       open={open}
       onOpenChange={setOpen}
       trigger={
@@ -61,19 +64,22 @@ export function ExportMenu() {
     >
       <div className="flex flex-col gap-3">
         <p className="text-small font-semibold text-text">{t('export.title')}</p>
-        <Button
-          variant="ghost"
-          className="justify-start"
-          data-testid="export-xlsx"
+        <FormatButton
+          id="export-xlsx"
+          icon={<FileSpreadsheet aria-hidden="true" />}
+          label={t('export.xlsx')}
+          hint={t('export.xlsxHint')}
           disabled={busy !== null}
           onClick={() => void run('XLSX')}
-        >
-          <FileSpreadsheet aria-hidden="true" />
-          <span className="flex flex-col items-start">
-            <span>{t('export.xlsx')}</span>
-            <span className="text-caption font-normal text-text-3">{t('export.xlsxHint')}</span>
-          </span>
-        </Button>
+        />
+        <FormatButton
+          id="export-pptx"
+          icon={<Presentation aria-hidden="true" />}
+          label={t('export.pptx')}
+          hint={t('export.pptxHint')}
+          disabled={busy !== null}
+          onClick={() => void run('PPTX')}
+        />
         <label className="flex items-start gap-2 border-t border-border pt-3 text-small text-text-2">
           <input
             type="checkbox"
@@ -86,5 +92,30 @@ export function ExportMenu() {
         </label>
       </div>
     </Popover>
+  );
+}
+
+function FormatButton(props: {
+  id: string;
+  icon: ReactNode;
+  label: string;
+  hint: string;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      className="h-auto justify-start whitespace-normal py-1.5 text-left"
+      data-testid={props.id}
+      disabled={props.disabled}
+      onClick={props.onClick}
+    >
+      {props.icon}
+      <span className="flex flex-col items-start">
+        <span>{props.label}</span>
+        <span className="text-caption font-normal text-text-3">{props.hint}</span>
+      </span>
+    </Button>
   );
 }

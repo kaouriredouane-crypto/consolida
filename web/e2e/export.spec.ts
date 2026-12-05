@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import JSZip from 'jszip';
 import * as XLSX from 'xlsx';
 import { open, signInAs } from './helpers';
 
@@ -86,6 +87,53 @@ test.describe('Exports Excel (EX-E03, EX-E04)', () => {
       if (path === '/heatmap') expect(all, path).toContain('Université Atlas');
       for (const other of ['Clinique Atlas Anfa', "École Atlas d'Architecture"])
         expect(all, path).not.toContain(other);
+    }
+  });
+});
+
+/** Exports the page shown as PowerPoint and lists the parts of the file. */
+async function exportPptx(page: Page): Promise<{ name: string; zip: JSZip; bytes: Buffer }> {
+  await page.getByTestId('export-menu').click();
+  const download = page.waitForEvent('download');
+  await page.getByTestId('export-pptx').click();
+  const file = await download;
+  const bytes = readFileSync(await file.path());
+  return { name: file.suggestedFilename(), zip: await JSZip.loadAsync(bytes), bytes };
+}
+
+const parts = (zip: JSZip, re: RegExp) => Object.keys(zip.files).filter((n) => re.test(n));
+
+test.describe('Exports PowerPoint (EX-E02)', () => {
+  test.skip(({ isMobile }) => isMobile, 'downloads are checked on the desktop');
+
+  test('each dashboard page exports slides: cover, message titles, native charts and tables', async ({
+    page,
+  }, info) => {
+    test.setTimeout(150_000);
+    for (const [path] of PAGES) {
+      await open(page, path);
+      await expect(page.getByTestId('export-menu')).toBeVisible({ timeout: 15_000 });
+      const { name, zip, bytes } = await exportPptx(page);
+      expect(name, path).toMatch(/^Groupe_Atlas_.+_\d{4}-\d{2}-\d{2}\.pptx$/);
+      writeFileSync(info.outputPath(name), bytes);
+      const slides = parts(zip, /^ppt\/slides\/slide\d+\.xml$/);
+      expect(slides.length, path).toBeGreaterThan(1);
+      for (const slide of slides) {
+        const xml = (await zip.file(slide)?.async('string')) ?? '';
+        for (const [, t] of xml.matchAll(/<a:t>([^<]*)<\/a:t>/g))
+          expect(t, `${path} ${slide}`).not.toMatch(/^[a-z]+(\.[a-zA-Z0-9_]+){1,4}$/);
+      }
+      const cover = (await zip.file('ppt/slides/slide1.xml')?.async('string')) ?? '';
+      expect(cover, path).toContain('Groupe Atlas');
+      expect(cover, path).toContain('U01');
+      const charts = parts(zip, /^ppt\/charts\/chart\d+\.xml$/);
+      if (['/', '/bridge', '/trends', '/axes'].includes(path)) expect(charts.length, path).toBeGreaterThan(0);
+      for (const chart of charts) {
+        const xml = (await zip.file(chart)?.async('string')) ?? '';
+        expect(xml, `${path} ${chart}`).not.toContain('<c:v></c:v>');
+        // Editable: the data of every chart is embedded as a workbook.
+        expect(xml, `${path} ${chart}`).toContain('<c:externalData');
+      }
     }
   });
 });

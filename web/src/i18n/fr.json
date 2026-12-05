@@ -2926,6 +2926,8 @@
     "title": "Exporter cette page",
     "xlsx": "Excel (.xlsx)",
     "xlsxHint": "Un onglet par vue, valeurs et formats",
+    "pptx": "PowerPoint (.pptx)",
+    "pptxHint": "Une diapositive par vue, graphes natifs",
     "mask": "Remplacer les noms des personnes par des codes",
     "saved": "Export enregistré : {{file}}",
     "amount": "Montant (MAD)",
@@ -2961,6 +2963,14 @@
       "no": "Non",
       "contents": "Contenu"
     },
-    "controlsSource": "Source : Consolida, contrôles des données, des lots d'import et du circuit des versions"
+    "controlsSource": "Source : Consolida, contrôles des données, des lots d'import et du circuit des versions",
+    "continued": "(suite)",
+    "unitNote": "Montants en {{unit}}",
+    "chart": {
+      "base": "Base",
+      "total": "Total",
+      "up": "Hausse",
+      "down": "Baisse"
+    }
   }
 }

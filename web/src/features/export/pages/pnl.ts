@@ -30,6 +30,9 @@ export function pnlPage(r: PnlStatement, kit: Kit, key: string, source: string):
         header,
         rows,
         labelCols: 1,
+        bold: r.rows.flatMap((row, i) => (row.level === 0 ? [i] : [])),
+        // Slides: balances and lines; the entity and BU detail stays in Excel.
+        deckRows: r.rows.flatMap((row, i) => (row.level <= 1 ? [i] : [])),
       },
     ],
   };

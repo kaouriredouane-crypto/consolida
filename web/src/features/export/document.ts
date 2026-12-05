@@ -14,6 +14,18 @@ export type XCell =
   | { k: 'qty'; v: number }
   | { k: 'empty' };
 
+/**
+ * Native chart of a view (EX-E02). Amounts in cents, as the core returns
+ * them; the writer scales them to the unit shown on the slide.
+ */
+export type XChart =
+  | { kind: 'cascade'; labels: string[]; steps: { kind: 'START' | 'DELTA' | 'END'; amount: number }[] }
+  | {
+      kind: 'bar' | 'line';
+      categories: string[];
+      series: { name: string; values: (number | null)[] }[];
+    };
+
 /** One view of a page: one sheet of the workbook, one slide, one PDF page. */
 export interface XSheet {
   /** Sheet name (shortened to 31 characters by the writer). */
@@ -28,6 +40,12 @@ export interface XSheet {
   rows: XCell[][];
   /** Leading label columns (frozen with the header). */
   labelCols: number;
+  /** Rows kept on slides and PDF pages (all when absent; Excel keeps every row). */
+  deckRows?: number[];
+  /** Rows in bold (balances, totals). */
+  bold?: number[];
+  /** Chart shown on the slide and in the PDF, above or instead of the table. */
+  chart?: XChart;
 }
 
 export interface XPage {

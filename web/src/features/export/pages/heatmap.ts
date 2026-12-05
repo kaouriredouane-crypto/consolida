@@ -23,6 +23,7 @@ export function heatmapPage(r: HeatmapReport, kit: Kit, key: string, source: str
       [text(kit.tr('common.total')), ...r.totals.map(cell), cell(r.total)],
     ],
     labelCols: 1,
+    bold: [r.rows.length],
   });
   return {
     page: 'HEATMAP',
