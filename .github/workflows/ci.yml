@@ -31,6 +31,12 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      # First, while the disk is still empty: the action installs its own Rust
+      # toolchain in a container, which no longer fits once target/ is built.
+      - name: cargo deny (licences, failles connues, sources)
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
       - name: Bibliothèques système de Tauri (Linux)
         run: |
           sudo apt-get update
@@ -57,10 +63,6 @@ jobs:
             echo "::error::Les types TypeScript générés depuis Rust ne sont pas à jour (cargo test -p consolida-core --features ts)."
             exit 1
           }
-      - name: cargo deny (licences, failles connues, sources)
-        uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          command: check
 
   web:
     name: Interface (lint, tests, Playwright, licences)
