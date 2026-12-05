@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 /// Section of the transversal indicators (every sector).
 pub const ALL_SECTORS: &str = "ALL";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub enum SectorKpiUnit {
@@ -45,6 +45,23 @@ pub struct LibraryKpi {
     pub direction: KpiDirection,
     pub formula: &'static str,
 }
+
+/// Units of a per-unit amount (`MONEY_PER_UNIT`).
+pub const PER_UNIT_CODES: [&str; 11] = [
+    "FTE",
+    "ACT",
+    "HOUR",
+    "DAY",
+    "PATIENT_DAY",
+    "BED",
+    "STORE",
+    "SQM",
+    "TICKET",
+    "UNIT",
+    "STUDENT",
+];
+/// Units of a quantity (`QUANTITY`).
+pub const QUANTITY_CODES: [&str; 5] = ["HOURS", "DAYS", "MONTHS", "COUNT", "RATIO"];
 
 /// A default group of accounts (`GRP`), set for the chart templates;
 /// members are account codes, prefixes (`61*`) or families (`FAM:…`).

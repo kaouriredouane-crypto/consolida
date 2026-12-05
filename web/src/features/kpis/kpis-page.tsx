@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import type { KpiValue } from '@/backend/generated/KpiValue';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -71,20 +72,28 @@ function KpisView({ ctx }: { ctx: DashboardContext }) {
           key={section.sector}
           section={section}
           reference={data.reference}
+          labels={ctx.labels}
           driverLabel={driverLabel}
           onDetails={(kpi) => setOpen(kpi.code)}
           mobile={mobile}
         />
       ))}
-      <p className="text-small text-text-3" data-testid="kpis-editor-soon">
-        {t('sectorKpis.editorSoon')}
-      </p>
+      {ctx.view.canEdit ? (
+        <p className="text-small text-text-3" data-testid="kpis-editor-link">
+          {t('sectorKpis.editorHint')}{' '}
+          <Link to="/settings/kpi" className="font-medium text-accent hover:underline">
+            {t('sectorKpis.editorLink')}
+          </Link>
+        </p>
+      ) : null}
       <p className="text-caption text-text-3" data-testid="kpis-source">
         {source}
       </p>
       <KpiFiche
         kpi={selected}
         report={data}
+        filters={ctx.request}
+        custom={ctx.view.settings.customKpis.find((k) => k.code === open) ?? null}
         labels={ctx.labels}
         driverLabel={driverLabel}
         groupLabel={groupLabel}

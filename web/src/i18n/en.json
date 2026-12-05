@@ -1818,7 +1818,15 @@
     "idleMinutes": "Lock between 1 and 240 minutes.",
     "unmappedPolicy": "Invalid option.",
     "unknownDriver": "Unknown driver.",
-    "kpiGroupMembers": "Invalid members: existing accounts, prefixes (61*) or families (FAM:…), 50 at most, no duplicates."
+    "kpiGroupMembers": "Invalid members: existing accounts, prefixes (61*) or families (FAM:…), 50 at most, no duplicates.",
+    "kpiCode": "Invalid code, or already used by a library KPI (capital letters, digits and _).",
+    "kpiReading": "The reading has 300 characters at most.",
+    "kpiPer": "Unit not compatible with the chosen value type.",
+    "kpiFormula": "The formula is invalid: fix it with the preview.",
+    "kpiUnknown": "Unknown KPI.",
+    "kpiTargetEmpty": "Enter a target or a benchmark.",
+    "kpiTolerance": "The tolerance is between 0 and 100%.",
+    "kpiSource": "The source has 120 characters at most."
   },
   "security": {
     "scope": {
@@ -1878,7 +1886,8 @@
       "sourceBu": "Allocated support BU",
       "cascadeOrder": "Order",
       "active": "Active",
-      "partner": "Partner entity"
+      "partner": "Partner entity",
+      "entity": "Entity"
     },
     "natures": {
       "PRODUIT": "Income",
@@ -2127,6 +2136,78 @@
       "emptyTitle": "No group",
       "emptyBody": "Group entities into poles (health, education…).",
       "members": "Member entities"
+    },
+    "kpi": {
+      "tab": "KPIs"
+    },
+    "customKpis": {
+      "title": "Custom KPIs",
+      "subtitle": "Your own indicators, written in the KPI language and computed by the engine like the library ones.",
+      "add": "Create a KPI",
+      "new": "New KPI",
+      "editTitle": "Edit KPI",
+      "emptyTitle": "No custom KPI",
+      "emptyBody": "Create an indicator from the project's families, accounts, account groups, balances and drivers.",
+      "customTag": "custom",
+      "formula": "Formula",
+      "syntaxTitle": "Writing help",
+      "syntaxBody": "Readers: FAM, ACC, GRP, RUB, DRV, with a code in quotes. Functions: SAFE_DIV, REF (reference version), PREV (previous year), YTD, AVG, ABS, DAYS, MONTHS. The decimal separator is the dot. Examples (click to use):",
+      "previewUnavailable": "Preview unavailable: at least two imported versions are needed.",
+      "previewEmpty": "Type a formula to check it.",
+      "previewChecking": "Checking…",
+      "position": "(character {{position}})",
+      "formulaOk": "Valid formula.",
+      "previewValue": "{{compare}}: {{compareValue}} · {{reference}}: {{referenceValue}}",
+      "previewScope_one": "Computed on {{count}} entity, with the dashboard filters.",
+      "previewScope_other": "Computed on {{count}} entities, with the dashboard filters.",
+      "missingDrivers": "Drivers with no data on this perimeter: {{drivers}}. The KPI will be \"not computable\" until they are imported.",
+      "sectorHelp": "The KPI is computed on the entities of this sector; \"All sectors\": on the whole perimeter.",
+      "units": {
+        "PERCENT": "Percentage",
+        "MONEY": "Amount (MAD)",
+        "MONEY_PER_UNIT": "Amount per unit",
+        "QUANTITY": "Quantity"
+      },
+      "per": "Unit",
+      "direction": "Favourable direction",
+      "directions": {
+        "UP": "An increase is favourable",
+        "DOWN": "A decrease is favourable",
+        "TARGET": "Read against a target"
+      },
+      "readingFr": "Reading (French)",
+      "readingEn": "Reading (English)"
+    },
+    "kpiGroups": {
+      "title": "Account groups",
+      "subtitle": "Named groups of accounts, read by the formulas with GRP(\"CODE\").",
+      "add": "Create a group",
+      "new": "New account group",
+      "editTitle": "Edit account group",
+      "emptyTitle": "No saved group",
+      "emptyBody": "The library groups keep their default setting until you save them here.",
+      "members": "Accounts of the group",
+      "membersHelp": "Comma-separated: an account (6136, with its sub-accounts), a prefix (61*) or a family (FAM:PURCHASES)."
+    },
+    "kpiTargets": {
+      "title": "Targets and benchmarks",
+      "subtitle": "One target for all entities, and entity targets that replace it.",
+      "add": "Add a target",
+      "new": "New target",
+      "editTitle": "Edit target",
+      "emptyTitle": "No target",
+      "emptyBody": "Set a target or an external benchmark to show it on the KPI card and fiche.",
+      "allEntities": "All entities",
+      "kpi": "KPI",
+      "entityHelp": "An entity target replaces the \"All entities\" target for that entity.",
+      "tolerance": "Tolerance",
+      "toleranceHelp": "For a KPI read against a target: within the tolerance, green; outside, orange.",
+      "source": "Benchmark source",
+      "sourceHelp": "For example: 2026 sector study, Ministry of Health.",
+      "unitHelp": "Values in the KPI's unit: 25 for 25%, an amount in MAD, 4.5 for 4.5 days. An amount target is annual and prorated over the months analysed.",
+      "target": "Target",
+      "targetHelp": "Leave empty to show a benchmark only.",
+      "benchmark": "External benchmark"
     }
   },
   "setup": {
@@ -2746,13 +2827,31 @@
     "inputDriver": "Driver {{driver}}",
     "trend": "Monthly trend",
     "target": "Read against a target: no variance is favourable or unfavourable in itself.",
-    "editorSoon": "The custom KPI editor, account groups and targets per entity arrive in v0.8.1.",
     "inputAccount": "Account {{account}}",
     "inputGroup": "Group {{group}}",
     "inputBalance": "Balance {{line}}",
     "formulaCode": "Formula in the KPI language",
     "inUnit": "in {{unit}}",
-    "library": "{{count}} cards in the library"
+    "library": "{{count}} cards in the library",
+    "targetStatus": {
+      "MET": "Met",
+      "MISSED": "Missed",
+      "WITHIN": "Within tolerance",
+      "OUTSIDE": "Outside tolerance"
+    },
+    "targetWithTolerance": "Target {{value}} (± {{tolerance}})",
+    "targetValue": "Target {{value}}",
+    "benchmarkWithSource": "Benchmark {{value}} · {{source}}",
+    "benchmarkValue": "Benchmark {{value}}",
+    "detail": "By entity and BU",
+    "detailEmpty": "No entity of the perimeter in this sector.",
+    "detailScope": "Entity / BU",
+    "targetHeader": "Target",
+    "benchmarkFrom": "Benchmark ({{source}})",
+    "benchmarkHeader": "Benchmark",
+    "customSource": "Custom KPI, defined in Settings › KPIs.",
+    "editorHint": "Create your own KPIs, edit the account groups and set targets:",
+    "editorLink": "Settings › KPIs"
   },
   "kpiLibrary": {
     "REVENUE_GROWTH": {

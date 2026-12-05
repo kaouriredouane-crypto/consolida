@@ -14,6 +14,7 @@ export const SETTINGS_SECTIONS = [
   { key: 'allocation', to: '/settings/allocation' },
   { key: 'intercompany', to: '/settings/intercompany' },
   { key: 'axes', to: '/settings/axes' },
+  { key: 'kpi', to: '/settings/kpi' },
 ] as const;
 
 /** Reference data pages (EX-P01, EX-P04, EX-P05, EX-P10 to EX-P23). */

@@ -6,6 +6,9 @@ import type { ControlsReport } from '@/backend/generated/ControlsReport';
 import type { DashboardRequest } from '@/backend/generated/DashboardRequest';
 import type { HeatmapReport } from '@/backend/generated/HeatmapReport';
 import type { HeatmapRows } from '@/backend/generated/HeatmapRows';
+import type { KpiDetail } from '@/backend/generated/KpiDetail';
+import type { KpiPreview } from '@/backend/generated/KpiPreview';
+import type { KpiPreviewRequest } from '@/backend/generated/KpiPreviewRequest';
 import type { KpiReport } from '@/backend/generated/KpiReport';
 import type { LineReport } from '@/backend/generated/LineReport';
 import type { SavedView } from '@/backend/generated/SavedView';
@@ -77,6 +80,29 @@ export function useKpiReport(filters: DashboardRequest | null) {
     queryKey: ['kpi-report', filters],
     queryFn: () => rpc<KpiReport>({ cmd: 'kpiReport', args: filters as DashboardRequest }),
     enabled: filters !== null,
+    ...options,
+  });
+}
+
+/** One KPI by entity and BU (KPI card). */
+export function useKpiDetail(filters: DashboardRequest | null, code: string | null) {
+  return useQuery({
+    queryKey: ['kpi-detail', filters, code],
+    queryFn: () =>
+      rpc<KpiDetail>({
+        cmd: 'kpiDetail',
+        args: { filters: filters as DashboardRequest, code: code ?? '' },
+      }),
+    enabled: filters !== null && code !== null,
+  });
+}
+
+/** Check and value of a formula being written (KPI editor). */
+export function useKpiPreview(req: KpiPreviewRequest | null) {
+  return useQuery({
+    queryKey: ['kpi-preview', req],
+    queryFn: () => rpc<KpiPreview>({ cmd: 'kpiPreview', args: req as KpiPreviewRequest }),
+    enabled: req !== null,
     ...options,
   });
 }

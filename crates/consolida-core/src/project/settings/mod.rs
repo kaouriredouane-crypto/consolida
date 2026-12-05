@@ -14,7 +14,9 @@ use std::collections::BTreeMap;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
-pub use validate::Context;
+use crate::consolidation::dashboard::{KpiDirection, SectorKpiUnit};
+
+pub use validate::{formula_known, Context};
 
 /// Management families (PRD EX-P10, SIG presentation).
 pub const FAMILIES: [&str; 11] = [
@@ -242,6 +244,54 @@ pub struct KpiGroup {
     pub members: Vec<String>,
 }
 
+/// A KPI created by the user (PRD EX-K03), computed like the cards of the
+/// library from its formula in the KPI language.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct CustomKpi {
+    pub code: String,
+    pub label_fr: String,
+    pub label_en: String,
+    /// `ALL` (every sector) or a sector code.
+    pub sector: String,
+    pub unit: SectorKpiUnit,
+    /// Unit of a per-unit amount or of a quantity (`kpiPer.<CODE>`).
+    pub per: Option<String>,
+    pub direction: KpiDirection,
+    pub formula: String,
+    #[serde(default)]
+    pub reading_fr: String,
+    #[serde(default)]
+    pub reading_en: String,
+}
+
+/// Target and external benchmark of a KPI (PRD EX-K03), for every entity
+/// (`entity` empty) or one entity. Values are in the unit of the KPI (basis
+/// points, cents, hundredths); an amount target is for the whole fiscal
+/// year and is prorated over the months analysed (decision of 05/12/2026).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct KpiTarget {
+    pub kpi: String,
+    pub entity: String,
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
+    pub target: Option<i64>,
+    /// Tolerance of a KPI read against a target, in basis points of the
+    /// target (500 = ±5 %).
+    pub tolerance_bps: i32,
+    /// External benchmark (sector average, public study…) and its source.
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
+    pub benchmark: Option<i64>,
+    #[serde(default)]
+    pub benchmark_source: String,
+}
+
+pub fn kpi_target_key(kpi: &str, entity: &str) -> String {
+    format!("{kpi}:{entity}")
+}
+
 /// Any savable record, tagged by kind (the IPC allow-list of settings).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", content = "data", rename_all = "SCREAMING_SNAKE_CASE")]
@@ -258,6 +308,8 @@ pub enum SettingRecord {
     Group(EntityGroup),
     Version(Version),
     KpiGroup(KpiGroup),
+    CustomKpi(CustomKpi),
+    KpiTarget(KpiTarget),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -275,10 +327,12 @@ pub enum SettingKind {
     Group,
     Version,
     KpiGroup,
+    CustomKpi,
+    KpiTarget,
 }
 
 impl SettingKind {
-    pub const ALL: [SettingKind; 11] = [
+    pub const ALL: [SettingKind; 13] = [
         SettingKind::Account,
         SettingKind::MappingRule,
         SettingKind::Rate,
@@ -290,6 +344,8 @@ impl SettingKind {
         SettingKind::Group,
         SettingKind::Version,
         SettingKind::KpiGroup,
+        SettingKind::CustomKpi,
+        SettingKind::KpiTarget,
     ];
 
     /// Storage name (catalog table) and audit object type.
@@ -306,6 +362,8 @@ impl SettingKind {
             SettingKind::Group => "entity_group",
             SettingKind::Version => "version",
             SettingKind::KpiGroup => "kpi_group",
+            SettingKind::CustomKpi => "custom_kpi",
+            SettingKind::KpiTarget => "kpi_target",
         }
     }
 }
@@ -324,6 +382,8 @@ impl SettingRecord {
             SettingRecord::Group(_) => SettingKind::Group,
             SettingRecord::Version(_) => SettingKind::Version,
             SettingRecord::KpiGroup(_) => SettingKind::KpiGroup,
+            SettingRecord::CustomKpi(_) => SettingKind::CustomKpi,
+            SettingRecord::KpiTarget(_) => SettingKind::KpiTarget,
         }
     }
 
@@ -341,6 +401,8 @@ impl SettingRecord {
             SettingRecord::Group(g) => g.code.clone(),
             SettingRecord::Version(v) => v.code.clone(),
             SettingRecord::KpiGroup(g) => g.code.clone(),
+            SettingRecord::CustomKpi(k) => k.code.clone(),
+            SettingRecord::KpiTarget(t) => kpi_target_key(&t.kpi, &t.entity),
         }
     }
 
@@ -385,6 +447,10 @@ pub struct ProjectSettings {
     pub versions: Vec<Version>,
     #[serde(default)]
     pub kpi_groups: Vec<KpiGroup>,
+    #[serde(default)]
+    pub custom_kpis: Vec<CustomKpi>,
+    #[serde(default)]
+    pub kpi_targets: Vec<KpiTarget>,
 }
 
 impl ProjectSettings {
@@ -443,6 +509,16 @@ impl ProjectSettings {
                 let code = g.code.clone();
                 upsert(&mut self.kpi_groups, g, |x| x.code == code);
             }
+            SettingRecord::CustomKpi(k) => {
+                let code = k.code.clone();
+                upsert(&mut self.custom_kpis, k, |x| x.code == code);
+            }
+            SettingRecord::KpiTarget(t) => {
+                let key = kpi_target_key(&t.kpi, &t.entity);
+                upsert(&mut self.kpi_targets, t, |x| {
+                    kpi_target_key(&x.kpi, &x.entity) == key
+                });
+            }
         }
     }
 
@@ -464,6 +540,9 @@ impl ProjectSettings {
         self.axes.sort_by(|a, b| a.code.cmp(&b.code));
         self.groups.sort_by(|a, b| a.code.cmp(&b.code));
         self.kpi_groups.sort_by(|a, b| a.code.cmp(&b.code));
+        self.custom_kpis.sort_by(|a, b| a.code.cmp(&b.code));
+        self.kpi_targets
+            .sort_by(|a, b| (&a.kpi, &a.entity).cmp(&(&b.kpi, &b.entity)));
         self.versions
             .sort_by(|a, b| (b.fiscal_year, &a.kind, &a.code).cmp(&(a.fiscal_year, &b.kind, &b.code)));
         self

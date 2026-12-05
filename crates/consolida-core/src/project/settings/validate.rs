@@ -5,11 +5,15 @@ use std::collections::BTreeSet;
 
 use super::mapping;
 use super::{
-    parse_rate, Account, AllocationKey, Axis, CurrencyRate, DriverUnit, EntityGroup, IcRule, KpiGroup,
-    MappingRule, ProjectSettings, SettingKind, SettingRecord, Threshold, Version, AGG_MODES,
-    ALLOCATION_METHODS, FAMILIES, LOGICS, MATCH_ON, MATCH_TYPES, MAX_ACCOUNT_LEVEL, MAX_AXES, NATURES,
-    RATE_TYPES, THRESHOLD_SCOPES, VERSION_KINDS,
+    parse_rate, Account, AllocationKey, Axis, CurrencyRate, CustomKpi, DriverUnit, EntityGroup, IcRule,
+    KpiGroup, KpiTarget, MappingRule, ProjectSettings, SettingKind, SettingRecord, Threshold, Version,
+    AGG_MODES, ALLOCATION_METHODS, FAMILIES, LOGICS, MATCH_ON, MATCH_TYPES, MAX_ACCOUNT_LEVEL, MAX_AXES,
+    NATURES, RATE_TYPES, THRESHOLD_SCOPES, VERSION_KINDS,
 };
+use crate::consolidation::dashboard::{
+    SectorKpiUnit, ALL_SECTORS, DEFAULT_GROUPS, LIBRARY, PER_UNIT_CODES, QUANTITY_CODES,
+};
+use crate::consolidation::formula::{check, parse, Known, Selector};
 use crate::project::model::{BusinessUnit, Entity};
 
 pub(crate) fn code_ok(code: &str) -> bool {
@@ -37,6 +41,18 @@ fn period_ok(period: &str) -> bool {
     year.chars().all(|c| c.is_ascii_digit())
         && month.parse::<u32>().is_ok_and(|m| (1..=12).contains(&m))
         && year.parse::<u32>().is_ok_and(|y| (2000..=2100).contains(&y))
+}
+
+/// Codes a KPI formula may read in this project.
+pub fn formula_known(s: &ProjectSettings) -> Known<'_> {
+    let mut groups: Vec<&str> = DEFAULT_GROUPS.iter().map(|g| g.code).collect();
+    groups.extend(s.kpi_groups.iter().map(|g| g.code.as_str()));
+    Known {
+        families: &FAMILIES,
+        accounts: s.accounts.iter().map(|a| a.code.as_str()).collect(),
+        groups,
+        drivers: Some(s.drivers.iter().map(|d| d.code.as_str()).collect()),
+    }
 }
 
 /// What a record is checked against.
@@ -72,6 +88,8 @@ impl Context<'_> {
             SettingRecord::Axis(a) => self.axis_ok(a),
             SettingRecord::Group(g) => self.group_ok(g),
             SettingRecord::KpiGroup(g) => self.kpi_group_ok(g),
+            SettingRecord::CustomKpi(k) => self.custom_kpi_ok(k),
+            SettingRecord::KpiTarget(t) => self.kpi_target_ok(t),
             SettingRecord::Version(v) => version_ok(v),
         }
     }
@@ -357,6 +375,70 @@ impl Context<'_> {
         Ok(())
     }
 
+    fn formula_known(&self) -> Known<'_> {
+        formula_known(self.settings)
+    }
+
+    fn custom_kpi_ok(&self, k: &CustomKpi) -> Result<(), &'static str> {
+        if !code_ok(&k.code) || LIBRARY.iter().any(|l| l.code == k.code) {
+            return Err("validation.kpiCode");
+        }
+        if !text_ok(&k.label_fr, 80) || !text_ok(&k.label_en, 80) {
+            return Err("validation.name");
+        }
+        let reading_ok = |t: &str| t.chars().count() <= 300 && !t.chars().any(char::is_control);
+        if !reading_ok(&k.reading_fr) || !reading_ok(&k.reading_en) {
+            return Err("validation.kpiReading");
+        }
+        if k.sector != ALL_SECTORS && !text_ok(&k.sector, 40) {
+            return Err("validation.sector");
+        }
+        let allowed: &[&str] = match k.unit {
+            SectorKpiUnit::MoneyPerUnit => &PER_UNIT_CODES,
+            SectorKpiUnit::Quantity => &QUANTITY_CODES,
+            _ => &[],
+        };
+        let per_ok = match &k.per {
+            Some(p) => allowed.contains(&p.as_str()),
+            None => allowed.is_empty(),
+        };
+        if !per_ok {
+            return Err("validation.kpiPer");
+        }
+        let expr = parse(&k.formula).map_err(|_| "validation.kpiFormula")?;
+        check(&expr, &self.formula_known()).map_err(|_| "validation.kpiFormula")
+    }
+
+    fn kpi_target_ok(&self, t: &KpiTarget) -> Result<(), &'static str> {
+        let known = LIBRARY.iter().any(|l| l.code == t.kpi)
+            || self.settings.custom_kpis.iter().any(|k| k.code == t.kpi);
+        if !known {
+            return Err("validation.kpiUnknown");
+        }
+        if !t.entity.is_empty() && !self.entity(&t.entity) {
+            return Err("validation.entity");
+        }
+        if t.target.is_none() && t.benchmark.is_none() {
+            return Err("validation.kpiTargetEmpty");
+        }
+        if !(0..=10_000).contains(&t.tolerance_bps) {
+            return Err("validation.kpiTolerance");
+        }
+        if t.benchmark_source.chars().count() > 120 || t.benchmark_source.chars().any(char::is_control) {
+            return Err("validation.kpiSource");
+        }
+        Ok(())
+    }
+
+    /// Whether a custom KPI formula reads this selector.
+    fn custom_reads(&self, wanted: &Selector) -> bool {
+        self.settings
+            .custom_kpis
+            .iter()
+            .filter_map(|k| parse(&k.formula).ok())
+            .any(|e| e.selectors().contains(wanted))
+    }
+
     /// Referential integrity: a record still used elsewhere cannot go.
     pub fn can_delete(&self, kind: SettingKind, key: &str) -> Result<(), &'static str> {
         let s = self.settings;
@@ -368,11 +450,19 @@ impl Context<'_> {
                     || s.thresholds
                         .iter()
                         .any(|t| t.scope == "ACCOUNT" && t.target == key)
+                    || self.custom_reads(&Selector::Account(key.to_owned()))
             }
             SettingKind::Driver => {
                 s.allocation_keys.iter().any(|k| k.driver.as_deref() == Some(key))
                     || s.accounts.iter().any(|a| a.driver.as_deref() == Some(key))
+                    || self.custom_reads(&Selector::Driver(key.to_owned()))
             }
+            // A library group falls back to its default when deleted.
+            SettingKind::KpiGroup => {
+                !DEFAULT_GROUPS.iter().any(|g| g.code == key)
+                    && self.custom_reads(&Selector::Group(key.to_owned()))
+            }
+            SettingKind::CustomKpi => s.kpi_targets.iter().any(|t| t.kpi == key),
             _ => false,
         };
         if used {

@@ -10,6 +10,8 @@ mod axes;
 mod bridge;
 mod controls;
 mod heatmap;
+mod kpi_context;
+mod kpi_detail;
 mod kpi_figures;
 mod kpi_library;
 mod kpis;
@@ -34,8 +36,13 @@ pub use controls::{data_controls, ControlStatus, DataControls};
 pub use heatmap::{
     heatmap_report, HeatRow, HeatStatus, HeatmapCell, HeatmapReport, HeatmapRequest, HeatmapRows,
 };
+pub use kpi_context::KpiTargetStatus;
+pub use kpi_detail::{
+    kpi_detail, kpi_preview, KpiDetail, KpiDetailRequest, KpiDetailRow, KpiPreview, KpiPreviewRequest,
+};
 pub use kpi_library::{
     DefaultGroup, KpiDirection, LibraryKpi, SectorKpiUnit, ALL_SECTORS, DEFAULT_GROUPS, LIBRARY,
+    PER_UNIT_CODES, QUANTITY_CODES,
 };
 pub use kpis::{kpi_report, KpiReport, KpiSection, KpiValue};
 pub use lines::{line_report, LineAxis, LineFigures, LineMonth, LineReport, LineReportRequest, LineRow};

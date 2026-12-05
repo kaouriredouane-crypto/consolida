@@ -1,13 +1,16 @@
 import type { KpiSection as Section } from '@/backend/generated/KpiSection';
 import type { KpiValue } from '@/backend/generated/KpiValue';
+import type { Labels } from '@/features/consolidation/use-consolidation';
 import { KpiCard } from '@/components/ui/kpi-card';
 import { formatBps } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { formatKpi, formatKpiVariance } from './format';
+import { KpiTargetLines } from './kpi-target';
 
 interface Props {
   section: Section;
   reference: string;
+  labels: Labels;
   /** Label of a driver (import list of the unavailable indicators). */
   driverLabel: (code: string) => string;
   onDetails: (kpi: KpiValue) => void;
@@ -15,7 +18,7 @@ interface Props {
 }
 
 /** One sector: its indicators as cards (carousel on mobile), then what cannot be computed. */
-export function KpiSectionBlock({ section, reference, driverLabel, onDetails, mobile }: Props) {
+export function KpiSectionBlock({ section, reference, labels, driverLabel, onDetails, mobile }: Props) {
   const { t, tc } = useCodeT();
   const title = section.sector === 'ALL' ? t('sectorKpis.sections.ALL') : tc(`sectorsList.${section.sector}`);
   const titleId = `kpi-section-${section.sector}`;
@@ -42,7 +45,7 @@ export function KpiSectionBlock({ section, reference, driverLabel, onDetails, mo
             <KpiCard
               key={kpi.code}
               className={mobile ? 'w-[78%] shrink-0 snap-start' : ''}
-              label={tc(`kpiLibrary.${kpi.code}.label`)}
+              label={labels.kpi(kpi.code)}
               value={formatKpi(kpi, kpi.compare)}
               variance={formatKpiVariance(kpi)}
               variancePct={kpi.unit === 'PERCENT' ? undefined : formatBps(kpi.varianceBps, { signed: true })}
@@ -52,6 +55,7 @@ export function KpiSectionBlock({ section, reference, driverLabel, onDetails, mo
               referenceLabel={reference}
               sparkActual={kpi.sparkCompare}
               sparkBudget={kpi.sparkReference}
+              extra={<KpiTargetLines kpi={kpi} />}
               onDetails={() => onDetails(kpi)}
             />
           ))}
@@ -67,7 +71,7 @@ export function KpiSectionBlock({ section, reference, driverLabel, onDetails, mo
             {section.unavailable.map(([code, drivers]) => (
               <li key={code}>
                 {t('sectorKpis.unavailable', {
-                  kpi: tc(`kpiLibrary.${code}.label`),
+                  kpi: labels.kpi(code),
                   drivers: drivers.map(driverLabel).join(', '),
                 })}
               </li>

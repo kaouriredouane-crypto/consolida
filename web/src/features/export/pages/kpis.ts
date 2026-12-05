@@ -32,7 +32,7 @@ export function kpisPage(r: KpiReport, kit: Kit, key: string, source: string): X
             kit.tr('common.variancePct'),
           ],
           rows: s.kpis.map((k) => [
-            text(kit.tr(`kpiLibrary.${k.code}.label`)),
+            text(kit.labels.kpi(k.code)),
             kpiCell(k, k.reference),
             kpiCell(k, k.compare),
             kpiCell(k, k.variance),

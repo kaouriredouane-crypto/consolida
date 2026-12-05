@@ -52,7 +52,7 @@ export function useHeadlineText(labels: Labels) {
             values[p.name] = p.value || tc('axes.unassigned');
             break;
           case 'KPI':
-            values[p.name] = tc(`kpiLibrary.${p.code}.label`);
+            values[p.name] = labels.kpi(p.code);
             break;
         }
       }

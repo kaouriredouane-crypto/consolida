@@ -26,6 +26,7 @@ const desktopScreens = [
   { name: '10-referentiels-correspondances', path: '/settings/mapping' },
   { name: '10-referentiels-repartition', path: '/settings/allocation' },
   { name: '10-referentiels-axes', path: '/settings/axes' },
+  { name: '10-referentiels-kpi', path: '/settings/kpi' },
   { name: '12-consolidation', path: '/consolidation' },
   { name: '13-analyse', path: '/analysis' },
   { name: '14-versions', path: '/versions' },

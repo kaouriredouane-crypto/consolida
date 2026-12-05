@@ -9,8 +9,8 @@ use super::settings_ops::err_internal;
 use super::{err, store, ProjectService, ServiceResult, Target};
 use crate::consolidation::dashboard::{
     self, AxisReport, AxisRequest, BridgeReport, BridgeRequest, DashboardRequest, HeatmapReport,
-    HeatmapRequest, KpiReport, LineReport, LineReportRequest, PnlStatement, SummaryReport, TrendReport,
-    TrendRequest, ViewRequest, ViewResult,
+    HeatmapRequest, KpiDetail, KpiDetailRequest, KpiPreview, KpiPreviewRequest, KpiReport, LineReport,
+    LineReportRequest, PnlStatement, SummaryReport, TrendReport, TrendRequest, ViewRequest, ViewResult,
 };
 use crate::project::time::iso8601;
 use crate::security::permissions::{access, Access, Permission};
@@ -92,6 +92,18 @@ impl ProjectService {
     pub fn kpi_report(&mut self, req: DashboardRequest, now_ms: i64) -> ServiceResult<KpiReport> {
         let scope = self.view_scope(now_ms)?;
         dashboard::kpi_report(self.dataset()?, &req, &scope)
+    }
+
+    /// One KPI by entity and BU (KPI card).
+    pub fn kpi_detail(&mut self, req: KpiDetailRequest, now_ms: i64) -> ServiceResult<KpiDetail> {
+        let scope = self.view_scope(now_ms)?;
+        dashboard::kpi_detail(self.dataset()?, &req, &scope)
+    }
+
+    /// Check and value of a formula being written (KPI editor, EX-K03).
+    pub fn kpi_preview(&mut self, req: KpiPreviewRequest, now_ms: i64) -> ServiceResult<KpiPreview> {
+        let scope = self.view_scope(now_ms)?;
+        dashboard::kpi_preview(self.dataset()?, &req, &scope)
     }
 
     /// Reporting on one account or family (EX-D12).

@@ -2,6 +2,21 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.8.1] — Phase 7 (partie 2/3) : éditeur de KPI, cibles et références
+
+### Ajouté
+- **KPI personnalisés** (Paramètres › KPI) : code, libellés, secteur, unité, sens favorable, formule et
+  interprétation ; la formule est vérifiée pendant la saisie, avec la position de l'erreur ou la valeur obtenue
+  sur les filtres des tableaux de bord.
+- **Cibles et références** par KPI, pour toutes les entités ou pour une entité ; tolérance (±5 % par défaut) ;
+  une cible en montant est annuelle et ramenée aux mois analysés.
+- Cartes KPI : cible, statut (atteinte, non atteinte, dans ou hors tolérance) et référence externe avec sa source.
+- Fiche KPI : tableau **par entité et par BU**, avec la cible de chaque entité (marge par filière).
+- Groupes de postes modifiables dans Paramètres › KPI.
+
+### Corrigé
+- Après une modification des paramètres, les tableaux de bord affichent les valeurs recalculées.
+
 ## [0.8.0] — Phase 7 (partie 1/3) : langage de formules et bibliothèque de KPI
 
 ### Ajouté
