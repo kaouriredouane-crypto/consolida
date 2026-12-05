@@ -2,6 +2,22 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.7.2] — Phase 6 (partie 3/3) : export PDF
+
+### Ajouté
+- **Export PDF** (EX-E01) dans le menu « Exporter » : rapport A4 paysage au style cabinet.
+- **Page de garde** (holding, logo, titre, périmètre, période, versions comparées, auteur, date, devise)
+  et **sommaire** avec numéros de page.
+- Une page par vue : titre-message, sous-titre, unité, **graphe vectoriel** ou tableau paginé,
+  **source sous chaque visuel**, pied de page avec logo et « Page n sur N ».
+- **Commentaires** de la version, des mois et du périmètre exportés en fin de rapport (auteurs remplacés
+  par des codes si le masquage est actif).
+- Exemples d'exports PDF et PowerPoint de la démonstration, et aperçus des pages PDF, joints à chaque
+  Release.
+
+### Corrigé
+- Titres des versions 0.7.0 et 0.6.2 dans ce journal.
+
 ## [0.7.1] — Phase 6 (partie 2/3) : export PowerPoint
 
 ### Ajouté
@@ -14,7 +30,7 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
 ### Corrigé
 - Un nom de holding contenant « & » ne rend plus le fichier PowerPoint illisible.
 
- — Phase 6 (partie 1/3) : export Excel des tableaux de bord
+## [0.7.0] — Phase 6 (partie 1/3) : export Excel des tableaux de bord
 
 ### Ajouté
 - **Menu « Exporter »** sur les pages de tableau de bord (synthèse, compte de résultat, cascade des
@@ -27,7 +43,7 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
   périmètre de l'utilisateur respecté, chaque export inscrit au journal d'audit ; noms des personnes
   remplacés par des codes (`U01`…), option cochée par défaut.
 
- — Phase 5 (complément) : éditeurs pédagogiques et comparateurs
+## [0.6.2] — Phase 5 (complément) : éditeurs pédagogiques et comparateurs
 
 ### Ajouté
 - **Descriptifs versionnés** (Hypothèses › Descriptifs) : lignes modifiables (année, semestre, module,
