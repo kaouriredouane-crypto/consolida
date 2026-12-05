@@ -3462,5 +3462,49 @@
       "unknownBalance": "Unknown balance: {{detail}}.",
       "unknownDriver": "Unknown driver: {{detail}}."
     }
+  },
+  "kpiSearch": {
+    "button": "Search for best practices",
+    "title": "Search for best practices",
+    "consent": "Your browser will open on web searches. No Consolida data is sent.",
+    "lang": {
+      "fr": "Search in French",
+      "en": "Search in English"
+    },
+    "open": "Open in the browser",
+    "backTitle": "Come back with a KPI file",
+    "backBody": "Describe the KPIs you keep in the blank model (documented JSON format), then import it: each formula is checked before import.",
+    "importLink": "Import in Settings › KPIs",
+    "errors": {
+      "open": "The browser could not be opened."
+    }
+  },
+  "kpiFile": {
+    "template": "Blank model (JSON)",
+    "export": "Export KPIs",
+    "import": "Import a file",
+    "previewTitle": "Import preview",
+    "previewBody": "Nothing is saved before you click \"Import\". Invalid items are never imported.",
+    "group": "Account group",
+    "kpi": "KPI",
+    "status": {
+      "NEW": "New",
+      "SAME": "Identical",
+      "DIFFERENT": "Different",
+      "INVALID": "Invalid"
+    },
+    "replace": "Replace the project's version",
+    "apply_one": "Import {{count}} item",
+    "apply_other": "Import {{count}} items",
+    "done": "Import done: {{added}} added, {{replaced}} replaced, {{kept}} unchanged, {{invalid}} refused.",
+    "errors": {
+      "tooLarge": "File too large (1 MB at most).",
+      "unreadable": "This file is not readable JSON, or a field does not follow the KPI file format.",
+      "format": "This file is not a Consolida KPI file (\"format\" field).",
+      "version": "Unsupported format version (version 1 expected).",
+      "tooMany": "Too many items (500 at most).",
+      "empty": "The file contains no KPI and no account group.",
+      "duplicate": "Code found twice in the file."
+    }
   }
 }

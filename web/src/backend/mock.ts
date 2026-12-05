@@ -1,6 +1,7 @@
 import init, { appInfo, allocateLargestRemainder, demoSnapshot, rpc } from '@/wasm/pkg/consolida_core';
 import wasmUrl from '@/wasm/pkg/consolida_core_bg.wasm?url';
 import type { AppError } from './generated/AppError';
+import type { KpiSearch } from './generated/KpiSearch';
 import type {
   AppInfo,
   Backend,
@@ -80,9 +81,7 @@ export class MockBackend implements Backend {
   }
 
   saveFile(name: string, bytes: Uint8Array): Promise<boolean> {
-    const blob = new Blob([bytes as BlobPart], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    });
+    const blob = new Blob([bytes as BlobPart], { type: mimeOf(name) });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -91,6 +90,27 @@ export class MockBackend implements Backend {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     return Promise.resolve(true);
   }
+
+  /** In the browser demo, a new tab without access to this page. */
+  async openKpiSearch(sector: string, index: number): Promise<void> {
+    const searches = await this.rpc<KpiSearch[]>({ cmd: 'kpiSearches', args: { sector } });
+    const url = searches[index]?.url;
+    if (!url?.startsWith('https://www.google.com/search?q=')) {
+      throw new BackendError('INVALID_INPUT', 'validation.sector');
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+}
+
+const MIME: Record<string, string> = {
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  pdf: 'application/pdf',
+  json: 'application/json',
+};
+
+function mimeOf(name: string): string {
+  return MIME[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream';
 }
 
 function call<T>(fn: () => T): Promise<T> {

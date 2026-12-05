@@ -3462,5 +3462,49 @@
       "unknownBalance": "Solde inconnu : {{detail}}.",
       "unknownDriver": "Inducteur inconnu : {{detail}}."
     }
+  },
+  "kpiSearch": {
+    "button": "Rechercher les meilleures pratiques",
+    "title": "Rechercher les meilleures pratiques",
+    "consent": "Votre navigateur va s'ouvrir sur des recherches web. Aucune donnée de Consolida n'est transmise.",
+    "lang": {
+      "fr": "Recherche en français",
+      "en": "Recherche en anglais"
+    },
+    "open": "Ouvrir dans le navigateur",
+    "backTitle": "Revenir avec un fichier de KPI",
+    "backBody": "Décrivez les KPI retenus dans le modèle vierge (format JSON documenté), puis importez-le : chaque formule est contrôlée avant l'import.",
+    "importLink": "Importer dans Paramètres › KPI",
+    "errors": {
+      "open": "Le navigateur n'a pas pu être ouvert."
+    }
+  },
+  "kpiFile": {
+    "template": "Modèle vierge (JSON)",
+    "export": "Exporter les KPI",
+    "import": "Importer un fichier",
+    "previewTitle": "Aperçu de l'import",
+    "previewBody": "Rien n'est enregistré avant de cliquer sur « Importer ». Les éléments invalides ne sont jamais importés.",
+    "group": "Groupe de postes",
+    "kpi": "KPI",
+    "status": {
+      "NEW": "Nouveau",
+      "SAME": "Identique",
+      "DIFFERENT": "Différent",
+      "INVALID": "Invalide"
+    },
+    "replace": "Remplacer la version du projet",
+    "apply_one": "Importer {{count}} élément",
+    "apply_other": "Importer {{count}} éléments",
+    "done": "Import terminé : {{added}} ajoutés, {{replaced}} remplacés, {{kept}} inchangés, {{invalid}} refusés.",
+    "errors": {
+      "tooLarge": "Fichier trop volumineux (1 Mo au plus).",
+      "unreadable": "Ce fichier n'est pas un JSON lisible, ou un champ ne respecte pas le format des fichiers de KPI.",
+      "format": "Ce fichier n'est pas un fichier de KPI Consolida (champ « format »).",
+      "version": "Version du format non prise en charge (version 1 attendue).",
+      "tooMany": "Trop d'éléments (500 au plus).",
+      "empty": "Le fichier ne contient aucun KPI ni groupe de postes.",
+      "duplicate": "Code présent deux fois dans le fichier."
+    }
   }
 }

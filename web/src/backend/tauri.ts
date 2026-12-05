@@ -70,6 +70,10 @@ export class TauriBackend implements Backend {
   saveFile(name: string, bytes: Uint8Array): Promise<boolean> {
     return command<boolean>('file_save', { name, bytes: Array.from(bytes) });
   }
+
+  openKpiSearch(sector: string, index: number): Promise<void> {
+    return command<null>('kpi_search_open', { sector, index }).then(() => undefined);
+  }
 }
 
 async function command<T>(name: string, args?: Record<string, unknown>): Promise<T> {
