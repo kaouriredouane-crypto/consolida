@@ -15,6 +15,7 @@ const kit: Kit = {
     account: (c) => `A-${c}`,
     family: (c) => `F-${c}`,
     version: (c) => c,
+    kpi: (c) => `K-${c}`,
   },
   headline: () => 'Le résultat dépasse le budget',
   scope: (m) => m,

@@ -26,7 +26,8 @@ export function useSettingsMutation<V, R = unknown>(
   return useMutation({
     mutationFn: run,
     onSuccess: () => {
-      void client.invalidateQueries({ queryKey: SETTINGS_KEY });
+      // Reports read the settings too (KPI, targets, groups, accounts).
+      void client.invalidateQueries();
       push({ text: tc(toastKey) });
     },
   });

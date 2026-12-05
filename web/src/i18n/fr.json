@@ -1818,7 +1818,15 @@
     "idleMinutes": "Verrouillage entre 1 et 240 minutes.",
     "unmappedPolicy": "Option invalide.",
     "unknownDriver": "Inducteur inconnu.",
-    "kpiGroupMembers": "Membres invalides : postes existants, préfixes (61*) ou familles (FAM:…), 50 au plus, sans doublon."
+    "kpiGroupMembers": "Membres invalides : postes existants, préfixes (61*) ou familles (FAM:…), 50 au plus, sans doublon.",
+    "kpiCode": "Code invalide, ou déjà utilisé par un KPI de la bibliothèque (lettres majuscules, chiffres et _).",
+    "kpiReading": "L'interprétation compte 300 caractères au plus.",
+    "kpiPer": "Unité incompatible avec le type de valeur choisi.",
+    "kpiFormula": "La formule est invalide : corrigez-la à l'aide de l'aperçu.",
+    "kpiUnknown": "KPI inconnu.",
+    "kpiTargetEmpty": "Saisissez une cible ou une référence.",
+    "kpiTolerance": "La tolérance est comprise entre 0 et 100 %.",
+    "kpiSource": "La source compte 120 caractères au plus."
   },
   "security": {
     "scope": {
@@ -1878,7 +1886,8 @@
       "sourceBu": "BU support répartie",
       "cascadeOrder": "Ordre",
       "active": "Active",
-      "partner": "Entité partenaire"
+      "partner": "Entité partenaire",
+      "entity": "Entité"
     },
     "natures": {
       "PRODUIT": "Produit",
@@ -2127,6 +2136,78 @@
       "emptyTitle": "Aucun regroupement",
       "emptyBody": "Regroupez des entités en pôles (santé, éducation…).",
       "members": "Entités membres"
+    },
+    "kpi": {
+      "tab": "KPI"
+    },
+    "customKpis": {
+      "title": "KPI personnalisés",
+      "subtitle": "Vos propres indicateurs, écrits dans le langage des KPI et calculés par le moteur comme ceux de la bibliothèque.",
+      "add": "Créer un KPI",
+      "new": "Nouveau KPI",
+      "editTitle": "Modifier le KPI",
+      "emptyTitle": "Aucun KPI personnalisé",
+      "emptyBody": "Créez un indicateur à partir des familles, postes, groupes de postes, soldes et inducteurs du projet.",
+      "customTag": "personnalisé",
+      "formula": "Formule",
+      "syntaxTitle": "Aide à l'écriture",
+      "syntaxBody": "Lecteurs : FAM, ACC, GRP, RUB, DRV, avec un code entre guillemets. Fonctions : SAFE_DIV, REF (version de référence), PREV (année précédente), YTD, AVG, ABS, DAYS, MONTHS. Le séparateur décimal est le point. Exemples (cliquez pour reprendre) :",
+      "previewUnavailable": "Aperçu indisponible : il faut au moins deux versions importées.",
+      "previewEmpty": "Saisissez une formule pour la vérifier.",
+      "previewChecking": "Vérification…",
+      "position": "(caractère {{position}})",
+      "formulaOk": "Formule valide.",
+      "previewValue": "{{compare}} : {{compareValue}} · {{reference}} : {{referenceValue}}",
+      "previewScope_one": "Calculé sur {{count}} entité, avec les filtres des tableaux de bord.",
+      "previewScope_other": "Calculé sur {{count}} entités, avec les filtres des tableaux de bord.",
+      "missingDrivers": "Inducteurs sans données sur ce périmètre : {{drivers}}. Le KPI sera « non calculable » tant qu'ils ne sont pas importés.",
+      "sectorHelp": "Le KPI est calculé sur les entités de ce secteur ; « Tous secteurs » : sur tout le périmètre.",
+      "units": {
+        "PERCENT": "Pourcentage",
+        "MONEY": "Montant (MAD)",
+        "MONEY_PER_UNIT": "Montant par unité",
+        "QUANTITY": "Quantité"
+      },
+      "per": "Unité",
+      "direction": "Sens favorable",
+      "directions": {
+        "UP": "Une hausse est favorable",
+        "DOWN": "Une baisse est favorable",
+        "TARGET": "À lire par rapport à une cible"
+      },
+      "readingFr": "Interprétation (français)",
+      "readingEn": "Interprétation (anglais)"
+    },
+    "kpiGroups": {
+      "title": "Groupes de postes",
+      "subtitle": "Regroupements nommés de postes, lus par les formules avec GRP(\"CODE\").",
+      "add": "Créer un groupe",
+      "new": "Nouveau groupe de postes",
+      "editTitle": "Modifier le groupe de postes",
+      "emptyTitle": "Aucun groupe enregistré",
+      "emptyBody": "Les groupes de la bibliothèque gardent leur réglage par défaut tant que vous ne les enregistrez pas ici.",
+      "members": "Postes du groupe",
+      "membersHelp": "Séparés par des virgules : un poste (6136, avec ses sous-postes), un préfixe (61*) ou une famille (FAM:PURCHASES)."
+    },
+    "kpiTargets": {
+      "title": "Cibles et références",
+      "subtitle": "Une cible pour toutes les entités, et des cibles propres à une entité qui la remplacent.",
+      "add": "Ajouter une cible",
+      "new": "Nouvelle cible",
+      "editTitle": "Modifier la cible",
+      "emptyTitle": "Aucune cible",
+      "emptyBody": "Fixez une cible ou une référence externe pour qu'elle apparaisse sur la carte et dans la fiche du KPI.",
+      "allEntities": "Toutes entités",
+      "kpi": "KPI",
+      "entityHelp": "Une cible d'entité remplace la cible « Toutes entités » pour cette entité.",
+      "tolerance": "Tolérance",
+      "toleranceHelp": "Pour un KPI « à lire par rapport à une cible » : dans la tolérance, vert ; en dehors, orange.",
+      "source": "Source de la référence",
+      "sourceHelp": "Par exemple : étude sectorielle 2026, ministère de la Santé.",
+      "unitHelp": "Valeurs dans l'unité du KPI : 25 pour 25 %, un montant en MAD, 4,5 pour 4,5 jours. Une cible en montant est annuelle et ramenée aux mois analysés.",
+      "target": "Cible",
+      "targetHelp": "Laissez vide pour n'afficher qu'une référence.",
+      "benchmark": "Référence externe"
     }
   },
   "setup": {
@@ -2746,13 +2827,31 @@
     "inputDriver": "Inducteur {{driver}}",
     "trend": "Évolution mensuelle",
     "target": "À lire par rapport à une cible : aucun écart n'est favorable ou défavorable en soi.",
-    "editorSoon": "L'éditeur de KPI personnalisés, les groupes de postes et les cibles par entité arrivent en v0.8.1.",
     "inputAccount": "Poste {{account}}",
     "inputGroup": "Groupe {{group}}",
     "inputBalance": "Solde {{line}}",
     "formulaCode": "Formule dans le langage des KPI",
     "inUnit": "en {{unit}}",
-    "library": "{{count}} fiches dans la bibliothèque"
+    "library": "{{count}} fiches dans la bibliothèque",
+    "targetStatus": {
+      "MET": "Atteinte",
+      "MISSED": "Non atteinte",
+      "WITHIN": "Dans la tolérance",
+      "OUTSIDE": "Hors tolérance"
+    },
+    "targetWithTolerance": "Cible {{value}} (± {{tolerance}})",
+    "targetValue": "Cible {{value}}",
+    "benchmarkWithSource": "Référence {{value}} · {{source}}",
+    "benchmarkValue": "Référence {{value}}",
+    "detail": "Par entité et par BU",
+    "detailEmpty": "Aucune entité du périmètre dans ce secteur.",
+    "detailScope": "Entité / BU",
+    "targetHeader": "Cible",
+    "benchmarkFrom": "Référence ({{source}})",
+    "benchmarkHeader": "Référence",
+    "customSource": "KPI personnalisé, défini dans Paramètres › KPI.",
+    "editorHint": "Créez vos propres KPI, modifiez les groupes de postes et fixez des cibles :",
+    "editorLink": "Paramètres › KPI"
   },
   "kpiLibrary": {
     "REVENUE_GROWTH": {

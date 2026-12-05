@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkline } from '@/components/charts/sparkline';
 import { cn } from '@/lib/cn';
@@ -17,6 +18,8 @@ interface KpiCardProps {
   sparkBudget: (number | null)[];
   /** Code of the reference version; « budget » when not given. */
   referenceLabel?: string | undefined;
+  /** Extra lines under the variance (target, benchmark). */
+  extra?: ReactNode;
   onDetails?: (() => void) | undefined;
   className?: string | undefined;
 }
@@ -41,6 +44,7 @@ export function KpiCard(props: KpiCardProps) {
     onDetails,
     className,
     referenceLabel,
+    extra,
   } = props;
   return (
     <article
@@ -65,6 +69,7 @@ export function KpiCard(props: KpiCardProps) {
             : t('kpis.vsBudget', { value: budget })}
         </span>
       </div>
+      {extra}
       <div className="mt-3 mb-1">
         <Sparkline
           actual={sparkActual}

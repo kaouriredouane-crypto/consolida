@@ -38,7 +38,7 @@ test.describe('Bibliothèque de KPI (D07)', () => {
     await expect(fiche).toContainText('À lire par rapport à une cible');
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('kpi-section-ALL-unavailable')).toContainText('Créances clients');
-    await expect(page.getByTestId('kpis-editor-soon')).toBeVisible();
+    await expect(page.getByTestId('kpis-editor-link')).toBeVisible();
   });
 
   test("an entity controller sees only the sectors of the entity's scope", async ({ page, isMobile }) => {

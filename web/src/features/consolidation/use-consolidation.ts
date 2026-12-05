@@ -37,6 +37,8 @@ export interface Labels {
   account: (code: string) => string;
   family: (code: string) => string;
   version: (code: string) => string;
+  /** Name of a KPI: the library card, or a custom KPI of the settings. */
+  kpi: (code: string) => string;
 }
 
 /** Display labels of the codes returned by the core. */
@@ -70,5 +72,13 @@ export function useLabels(view: SettingsView, structure: StructureView): Labels 
     (code: string) => view.settings.versions.find((v) => v.code === code)?.label ?? code,
     [view],
   );
-  return { entity, bu, account, family, version };
+  const kpi = useCallback(
+    (code: string) => {
+      const k = view.settings.customKpis.find((x) => x.code === code);
+      if (k) return en ? k.labelEn : k.labelFr;
+      return tc(`kpiLibrary.${code}.label`, { defaultValue: code });
+    },
+    [view, en, tc],
+  );
+  return { entity, bu, account, family, version, kpi };
 }

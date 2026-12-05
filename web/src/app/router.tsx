@@ -28,6 +28,7 @@ import {
   AccountsPage,
   AllocationPage,
   AxesPage as AxesSettingsPage,
+  KpiSettingsPage,
   DriversPage,
   HoldingPage,
   IntercompanyPage,
@@ -66,6 +67,7 @@ const settingsRoutes = [
   createRoute({ getParentRoute: inSettings, path: '/allocation', component: AllocationPage }),
   createRoute({ getParentRoute: inSettings, path: '/intercompany', component: IntercompanyPage }),
   createRoute({ getParentRoute: inSettings, path: '/axes', component: AxesSettingsPage }),
+  createRoute({ getParentRoute: inSettings, path: '/kpi', component: KpiSettingsPage }),
 ] as const;
 const routes = [
   createRoute({ getParentRoute, path: '/', component: SummaryPage }),
