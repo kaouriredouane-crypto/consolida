@@ -83,10 +83,12 @@ test.describe('Recherche assistée et fichier de KPI', () => {
     );
     await panel.getByTestId('kpi-research-open').nth(1).click();
     const opened = () => page.evaluate(() => (window as unknown as { opened: string[] }).opened);
-    await expect.poll(opened).toEqual([
-      'https://www.google.com/search?q=KPI+reporting+Big+Four+enseignement+sup%C3%A9rieur',
-      'https://www.google.com/search?q=healthcare+clinic+KPI+reporting+Big+Four',
-    ]);
+    await expect
+      .poll(opened)
+      .toEqual([
+        'https://www.google.com/search?q=KPI+reporting+Big+Four+enseignement+sup%C3%A9rieur',
+        'https://www.google.com/search?q=healthcare+clinic+KPI+reporting+Big+Four',
+      ]);
     // The blank model downloads from the same window.
     const download = page.waitForEvent('download');
     await panel.getByTestId('kpi-template').click();
