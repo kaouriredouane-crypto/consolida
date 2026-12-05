@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { formatAmount, formatSignedCompact } from '@/lib/format';
 import { EChart, tooltipStyle } from './echart';
 import type { ChartTheme } from './theme';
+import { cascadeGeometry, cascadeRange } from './waterfall-geometry';
 
 interface WaterfallChartProps {
   steps: { code: string; kind: 'START' | 'DELTA' | 'END'; amount: number }[];
@@ -31,26 +32,14 @@ export function WaterfallChart({
 }: WaterfallChartProps) {
   const option = useCallback(
     (theme: ChartTheme) => {
-      let running = 0;
-      const base: number[] = [];
-      const bars: { value: number; itemStyle: { color: string }; signed: number }[] = [];
-      for (const step of steps) {
-        const amount = step.amount;
-        if (step.kind === 'START' || step.kind === 'END') {
-          base.push(0);
-          bars.push({ value: amount, itemStyle: { color: theme.graphite }, signed: amount });
-          running = amount;
-        } else {
-          const next = running + amount;
-          base.push(Math.min(running, next));
-          bars.push({
-            value: Math.abs(amount),
-            itemStyle: { color: amount >= 0 ? theme.positive : theme.negative },
-            signed: amount,
-          });
-          running = next;
-        }
-      }
+      const geometry = cascadeGeometry(steps);
+      const base = geometry.map((g) => g.base);
+      const color = { total: theme.graphite, up: theme.positive, down: theme.negative };
+      const bars = geometry.map((g) => ({
+        value: g.value,
+        itemStyle: { color: color[g.tone] },
+        signed: g.signed,
+      }));
       const tops = bars.map((b, i) => (base[i] ?? 0) + b.value);
       const connectors = steps.slice(0, -1).map((step, i) => {
         const level = step.kind === 'DELTA' ? ((bars[i]?.signed ?? 0) >= 0 ? tops[i] : base[i]) : tops[i];
@@ -60,15 +49,7 @@ export function WaterfallChart({
         ];
       });
       const mmad = (v: number) => formatAmount(v, 'MMAD');
-      // Truncated axis so that the effects stay readable next to the
-      // totals (stated in the chart subtitle).
-      const levels = steps.map((_, i) => [base[i] ?? 0, tops[i] ?? 0]).flat();
-      const deltaLevels = steps.flatMap((s, i) =>
-        s.kind === 'DELTA' ? [base[i] ?? 0, tops[i] ?? 0] : [tops[i] ?? 0],
-      );
-      const low = Math.min(...deltaLevels);
-      const high = Math.max(...levels);
-      const axisMin = truncate && low > 0 ? Math.max(0, low - (high - low) * 0.8) : undefined;
+      const range = cascadeRange(steps, geometry, truncate);
       return {
         grid: { left: 8, right: 8, top: 28, bottom: compact ? 8 : 40, containLabel: true },
         tooltip: {
@@ -100,7 +81,7 @@ export function WaterfallChart({
                 }
               : { color: theme.text2, fontSize: 11, interval: 0, width: 84, overflow: 'break' },
         },
-        yAxis: { type: 'value', show: false, min: axisMin, max: high + (high - low) * 0.12 },
+        yAxis: { type: 'value', show: false, min: range.min, max: range.max },
         series: [
           { type: 'bar', stack: 'w', silent: true, itemStyle: { color: 'transparent' }, data: base },
           {

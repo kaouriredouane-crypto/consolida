@@ -31,6 +31,11 @@ export function summaryPage(r: SummaryReport, kit: Kit, key: string, source: str
     header: [kit.tr(by === 'line' ? 'summary.byFamily' : 'summary.byEntity'), kit.tr('export.amount')],
     rows: steps.map((s) => [text(stepLabel(kit, s.code, by, r.reference, r.compare)), money(s.amount)]),
     labelCols: 1,
+    chart: {
+      kind: 'cascade',
+      labels: steps.map((s) => stepLabel(kit, s.code, by, r.reference, r.compare)),
+      steps,
+    },
   });
   const top = (name: string, items: TopVariance[]): XSheet => ({
     name,

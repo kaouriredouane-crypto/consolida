@@ -2926,6 +2926,8 @@
     "title": "Export this page",
     "xlsx": "Excel (.xlsx)",
     "xlsxHint": "One sheet per view, values and formats",
+    "pptx": "PowerPoint (.pptx)",
+    "pptxHint": "One slide per view, native charts",
     "mask": "Replace people's names with codes",
     "saved": "Export saved: {{file}}",
     "amount": "Amount (MAD)",
@@ -2961,6 +2963,14 @@
       "no": "No",
       "contents": "Contents"
     },
-    "controlsSource": "Source: Consolida, checks of the data, import batches and version workflow"
+    "controlsSource": "Source: Consolida, checks of the data, import batches and version workflow",
+    "continued": "(continued)",
+    "unitNote": "Amounts in {{unit}}",
+    "chart": {
+      "base": "Base",
+      "total": "Total",
+      "up": "Increase",
+      "down": "Decrease"
+    }
   }
 }

@@ -2,7 +2,19 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
-## [0.7.0] — Phase 6 (partie 1/3) : export Excel des tableaux de bord
+## [0.7.1] — Phase 6 (partie 2/3) : export PowerPoint
+
+### Ajouté
+- **Export PowerPoint** (EX-E02) dans le menu « Exporter » : page de garde, puis une diapositive par
+  vue avec titre-message, sous-titre, unité, source, logo et numéro de page, aux couleurs du holding.
+- **Graphes natifs modifiables** : cascades (synthèse, cascade des écarts), courbes (tendances), barres
+  (axes transverses) ; données modifiables dans PowerPoint.
+- **Tableaux natifs** paginés, chiffres en k MAD alignés à droite, soldes et totaux en gras.
+
+### Corrigé
+- Un nom de holding contenant « & » ne rend plus le fichier PowerPoint illisible.
+
+ — Phase 6 (partie 1/3) : export Excel des tableaux de bord
 
 ### Ajouté
 - **Menu « Exporter »** sur les pages de tableau de bord (synthèse, compte de résultat, cascade des

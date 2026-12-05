@@ -46,6 +46,7 @@ export function viewsPage(
           ],
         ],
         labelCols: dims.length,
+        bold: [r.rows.length],
       },
     ],
   };

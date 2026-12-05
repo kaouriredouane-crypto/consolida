@@ -23,6 +23,16 @@ export function trendsPage(r: TrendReport, kit: Kit, key: string, source: string
         return cells;
       }),
       labelCols: 1,
+      chart: {
+        kind: 'line',
+        categories: s.points.map((p) => kit.period(p.period)),
+        series: [
+          { name: r.reference, values: s.points.map((p) => p.reference) },
+          { name: r.compare, values: s.points.map((p) => p.compare) },
+          ...(r.prior ? [{ name: r.prior, values: s.points.map((p) => p.prior) }] : []),
+          { name: kit.tr('trends.projection'), values: s.points.map((p) => p.projection) },
+        ],
+      },
     };
   });
   const landing: XSheet = {
