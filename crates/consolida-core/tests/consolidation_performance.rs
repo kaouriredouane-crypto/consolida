@@ -2,6 +2,7 @@
 //! 3 versions » on one million facts answers in less than 1.5 s.
 //! Phase 4: each dashboard page is computed in less than 2 s.
 
+use std::sync::Mutex;
 use std::time::Instant;
 
 use consolida_core::consolidation::dashboard::{
@@ -19,6 +20,10 @@ use consolida_core::project::settings::{Account, IcRule, ProjectSettings, Versio
 use consolida_core::security::permissions::Scope;
 
 const FACTS: usize = 1_000_000;
+
+/// The timed tests run one at a time: run in parallel, each one's dataset
+/// generation competes for the CPU with the other's measured section.
+static SERIAL: Mutex<()> = Mutex::new(());
 
 fn account(code: &str, nature: &str) -> Account {
     Account {
@@ -142,6 +147,7 @@ fn dataset() -> Dataset {
 
 #[test]
 fn whole_holding_twelve_months_three_versions_on_a_million_facts() {
+    let _serial = SERIAL.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     let data = Prepared::new(dataset());
     assert_eq!(data.fact_count(), FACTS);
     let req = ConsolidationRequest {
@@ -163,6 +169,7 @@ fn whole_holding_twelve_months_three_versions_on_a_million_facts() {
 
 #[test]
 fn each_dashboard_page_is_computed_in_less_than_two_seconds() {
+    let _serial = SERIAL.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     let data = Prepared::new(dataset());
     let req = DashboardRequest {
         perimeter: Perimeter::Holding,
