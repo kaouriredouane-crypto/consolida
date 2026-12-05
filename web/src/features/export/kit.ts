@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import type { Headline } from '@/backend/generated/Headline';
 import type { DashboardContext } from '@/features/dashboard/dashboard-gate';
 import { useFilterTexts } from '@/features/dashboard/filter-fields';
@@ -8,6 +8,8 @@ import type { Labels } from '@/features/consolidation/use-consolidation';
 import { formatPeriod } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
+import { notesSheet } from './pages/notes';
+import { useReportStore } from './report-store';
 
 /** Texts and labels shared by the builders of the exported pages. */
 export interface Kit {
@@ -60,8 +62,31 @@ export function useExportKit(ctx: DashboardContext): Kit {
     [t, mode, texts.months, texts.perimeter],
   );
   const period = useCallback((p: string) => formatPeriod(p, locale, 'short'), [locale]);
-  return useMemo(
+  const kit = useMemo(
     () => ({ tr: tc, labels: ctx.labels, headline, scope, driver, period }),
     [tc, ctx.labels, headline, scope, driver, period],
   );
+  // Cover and comments of the PDF report, from the filters of the page.
+  const setReport = useReportStore((s) => s.set);
+  const { request } = ctx;
+  useEffect(() => {
+    const notesScope = {
+      version: request.compare,
+      from: request.from,
+      to: request.to,
+      perimeter: request.perimeter,
+    };
+    setReport({
+      cover: {
+        scope: texts.perimeter,
+        period: texts.months,
+        versions: `${ctx.labels.version(request.reference)} → ${ctx.labels.version(request.compare)}`,
+      },
+      scope: notesScope,
+      notes: (comments, exportCtx) =>
+        notesSheet(comments, notesScope, kit, exportCtx, t('export.pdf.notesSource')),
+    });
+    return () => setReport(null);
+  }, [setReport, request, texts.perimeter, texts.months, ctx.labels, kit, t]);
+  return kit;
 }

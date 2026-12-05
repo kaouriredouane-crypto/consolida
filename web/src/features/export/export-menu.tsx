@@ -1,7 +1,8 @@
-import { FileDown, FileSpreadsheet, Loader2, Presentation } from 'lucide-react';
+import { FileDown, FileSpreadsheet, FileText, Loader2, Presentation } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { getBackend } from '@/backend';
 import type { ExportContext } from '@/backend/generated/ExportContext';
+import type { Comment } from '@/backend/generated/Comment';
 import type { ExportFormat } from '@/backend/generated/ExportFormat';
 import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
@@ -9,7 +10,12 @@ import { useToasts } from '@/components/ui/toast';
 import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { rpc, useCan } from '@/project/use-project';
+import type { XPage } from './document';
 import { useExportStore } from './export-store';
+
+type Translate = (key: string, values?: Record<string, string>) => string;
+import { useReportStore } from './report-store';
+import { renderPdf } from './pdf/render';
 import { writePptx } from './write-pptx';
 import { fileName, writeXlsx } from './write-xlsx';
 
@@ -27,6 +33,14 @@ export function ExportMenu() {
   const [open, setOpen] = useState(false);
   if (!entry || !allowed) return null;
 
+  /** PDF report: the page, its cover and the comments of its scope. */
+  const pdf = async (page: XPage, ctx: ExportContext, tr: Translate) => {
+    const info = useReportStore.getState().info;
+    if (!info) return renderPdf([page], ctx, tr, {});
+    const comments = await rpc<Comment[]>({ cmd: 'listComments', args: { version: info.scope.version } });
+    return renderPdf([page], ctx, tr, { cover: info.cover, notes: info.notes(comments, ctx) });
+  };
+
   const run = async (format: ExportFormat) => {
     setBusy(format);
     setOpen(false);
@@ -36,10 +50,15 @@ export function ExportMenu() {
         args: { pages: [entry.page], format, maskNames: mask },
       });
       const page = entry.build(ctx);
-      const ext = format === 'PPTX' ? 'pptx' : 'xlsx';
+      const ext = format.toLowerCase();
       const name = fileName(ctx.holdingName, page.title, ctx.generatedAt, ext);
       const tr = (k: string, v?: Record<string, string>) => tc(k, v);
-      const bytes = format === 'PPTX' ? await writePptx([page], ctx, tr) : await writeXlsx([page], ctx, tr);
+      const bytes =
+        format === 'PPTX'
+          ? await writePptx([page], ctx, tr)
+          : format === 'PDF'
+            ? await pdf(page, ctx, tr)
+            : await writeXlsx([page], ctx, tr);
       const saved = await (await getBackend()).saveFile(name, bytes);
       if (saved) push({ text: t('export.saved', { file: name }) });
     } catch (e) {
@@ -79,6 +98,14 @@ export function ExportMenu() {
           hint={t('export.pptxHint')}
           disabled={busy !== null}
           onClick={() => void run('PPTX')}
+        />
+        <FormatButton
+          id="export-pdf"
+          icon={<FileText aria-hidden="true" />}
+          label={t('export.pdfLabel')}
+          hint={t('export.pdfHint')}
+          disabled={busy !== null}
+          onClick={() => void run('PDF')}
         />
         <label className="flex items-start gap-2 border-t border-border pt-3 text-small text-text-2">
           <input

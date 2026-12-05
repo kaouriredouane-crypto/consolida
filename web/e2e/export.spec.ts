@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import JSZip from 'jszip';
+import { PDFDocument } from 'pdf-lib';
 import * as XLSX from 'xlsx';
 import { open, signInAs } from './helpers';
 
@@ -134,6 +135,34 @@ test.describe('Exports PowerPoint (EX-E02)', () => {
         // Editable: the data of every chart is embedded as a workbook.
         expect(xml, `${path} ${chart}`).toContain('<c:externalData');
       }
+    }
+  });
+});
+
+test.describe('Exports PDF (EX-E01)', () => {
+  test.skip(({ isMobile }) => isMobile, 'downloads are checked on the desktop');
+
+  test('each dashboard page exports an A4 landscape report: cover, contents, pages, page numbers', async ({
+    page,
+  }, info) => {
+    test.setTimeout(150_000);
+    for (const [path] of PAGES) {
+      await open(page, path);
+      await expect(page.getByTestId('export-menu')).toBeVisible({ timeout: 15_000 });
+      await page.getByTestId('export-menu').click();
+      const download = page.waitForEvent('download');
+      await page.getByTestId('export-pdf').click();
+      const file = await download;
+      const name = file.suggestedFilename();
+      expect(name, path).toMatch(/^Groupe_Atlas_.+_\d{4}-\d{2}-\d{2}\.pdf$/);
+      const bytes = readFileSync(await file.path());
+      writeFileSync(info.outputPath(name), bytes);
+      const doc = await PDFDocument.load(bytes);
+      expect(doc.getPageCount(), path).toBeGreaterThan(2);
+      const first = doc.getPage(0);
+      expect(first.getWidth(), path).toBeGreaterThan(first.getHeight());
+      expect(doc.getAuthor(), path).toBe('U01');
+      expect(doc.getTitle(), path).toContain('Groupe Atlas');
     }
   });
 });

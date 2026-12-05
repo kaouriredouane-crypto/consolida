@@ -1,0 +1,163 @@
+import type { PDFDocument, PDFImage } from 'pdf-lib';
+import type { ExportContext } from '@/backend/generated/ExportContext';
+import type { XPage, XSheet } from './document';
+import { drawChart } from './pdf/chart';
+import { MARGIN, PAGE_H, PAGE_W, Painter, type Fonts } from './pdf/painter';
+import { drawTable, paginate } from './pdf/table';
+import { woffToSfnt } from './pdf/woff';
+import { contents, cover, footers, type Entry } from './pdf/frame';
+import { INK, TEXT_2, TEXT_3, hex } from './pptx/palette';
+import { moneyAmounts, tableUnitFor } from './pptx/units';
+
+type Translate = (key: string, values?: Record<string, string>) => string;
+
+/** Fonts as shipped (WOFF), converted for the PDF. */
+export interface FontFiles {
+  regular: Uint8Array;
+  bold: Uint8Array;
+}
+
+/** What the report says about itself on its cover (EX-E01). */
+export interface ReportCover {
+  scope: string;
+  period: string;
+  versions: string;
+}
+
+export interface PdfExtras {
+  cover?: ReportCover;
+  /** Comments of the variances, as a table (last pages). */
+  notes?: XSheet | null;
+}
+
+/** What the PDF worker receives: the report and its texts (pdf/translations.ts). */
+export interface PdfJob {
+  pages: XPage[];
+  ctx: ExportContext;
+  dict: Record<string, string>;
+  extras: PdfExtras;
+}
+
+const W = PAGE_W - 2 * MARGIN;
+const VISUAL_Y = 112;
+const VISUAL_BOTTOM = 528;
+
+/** Breadcrumb, message title and subtitle; returns nothing, the layout is fixed. */
+function header(p: Painter, group: string, sheet: XSheet, accent: string, title: string) {
+  p.text(group.toUpperCase(), MARGIN, 26, W, { size: 7, color: TEXT_3, bold: true });
+  p.rect(MARGIN, 42, 3, 34, accent);
+  p.paragraph(title, MARGIN + 12, 41, W - 12, { size: 15, color: INK, bold: true }, 1.2, 2);
+  p.text(sheet.subtitle, MARGIN, 84, W, { size: 8.5, color: TEXT_2 });
+}
+
+function unitNote(p: Painter, text: string) {
+  p.text(text, MARGIN, VISUAL_Y - 12, W, { size: 7, color: TEXT_3, align: 'right' });
+}
+
+function source(p: Painter, text: string, y: number) {
+  p.paragraph(text, MARGIN, y + 6, W, { size: 7, color: TEXT_3 }, 1.25, 2);
+}
+
+/** Pages of one view: the chart page, or the table split over as many pages as needed. */
+function sheetPages(
+  doc: PDFDocument,
+  fonts: Fonts,
+  group: string,
+  sheet: XSheet,
+  accent: string,
+  tr: Translate,
+): number {
+  const first = doc.getPageCount() + 2; // + cover and contents
+  const page = () => new Painter(doc.addPage([PAGE_W, PAGE_H]), fonts);
+  if (sheet.chart) {
+    const p = page();
+    header(p, group, sheet, accent, sheet.title);
+    const unit = drawChart(
+      p,
+      sheet.chart,
+      { x: MARGIN, y: VISUAL_Y, w: W, h: VISUAL_BOTTOM - VISUAL_Y - 20 },
+      accent,
+    );
+    unitNote(p, tr('export.unitNote', { unit: tr(`units.${unit}`) }));
+    source(p, sheet.source, VISUAL_BOTTOM - 14);
+    return first;
+  }
+  const unit = tableUnitFor(moneyAmounts(sheet.rows));
+  const kept = sheet.deckRows ?? sheet.rows.map((_, i) => i);
+  const probe = new Painter(doc.addPage([PAGE_W, PAGE_H]), fonts);
+  const chunks = paginate(probe, sheet, kept, W, VISUAL_BOTTOM - VISUAL_Y - 20, unit);
+  doc.removePage(doc.getPageCount() - 1);
+  chunks.forEach((rows, i) => {
+    const p = page();
+    header(p, group, sheet, accent, i > 0 ? `${sheet.title} ${tr('export.continued')}` : sheet.title);
+    unitNote(p, tr('export.unitNote', { unit: tr(`units.${unit}`) }));
+    const h = drawTable(p, sheet, rows, { x: MARGIN, y: VISUAL_Y, w: W, h: 0 }, unit, accent);
+    source(p, sheet.source, VISUAL_Y + h);
+  });
+  return first;
+}
+
+async function embedLogo(doc: PDFDocument, logo: string | null): Promise<PDFImage | null> {
+  if (!logo?.startsWith('data:image/png;base64,')) return null;
+  try {
+    return await doc.embedPng(logo);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Writes the pages as an A4 landscape report (EX-E01): cover, contents,
+ * one page per view (message title, subtitle, vector chart or table,
+ * source under the visual), the comments, and page numbers.
+ */
+export async function writePdf(
+  pages: XPage[],
+  ctx: ExportContext,
+  tr: Translate,
+  files: FontFiles,
+  extras: PdfExtras = {},
+): Promise<Uint8Array> {
+  const [{ PDFDocument, rgb }, { default: fontkit }] = await Promise.all([
+    import('pdf-lib'),
+    import('@pdf-lib/fontkit'),
+  ]);
+  const doc = await PDFDocument.create();
+  doc.registerFontkit(fontkit);
+  // Whole fonts: subsetting with fontkit drops glyphs of some lines. No
+  // contextual alternates: Inter's turn « (+ » into glyphs PDF viewers lose.
+  const options = { subset: false, features: { calt: false } };
+  const fonts: Fonts = {
+    regular: await doc.embedFont(woffToSfnt(files.regular), options),
+    bold: await doc.embedFont(woffToSfnt(files.bold), options),
+    rgb,
+  };
+  const title = pages.map((p) => p.title).join(' · ');
+  doc.setTitle(`${ctx.holdingName} — ${title}`);
+  doc.setAuthor(ctx.author);
+  doc.setCreator('Consolida');
+  doc.setProducer('Consolida');
+  doc.setCreationDate(new Date(ctx.generatedAt));
+  const accent = hex(ctx.accent);
+  const logo = await embedLogo(doc, ctx.logo);
+  cover(doc, fonts, pages, ctx, extras, accent, logo, tr);
+  const entries: Entry[] = [];
+  for (const page of pages)
+    for (const sheet of page.sheets)
+      entries.push({
+        title: sheet.title,
+        group: page.title,
+        page: sheetPages(doc, fonts, page.title, sheet, accent, tr),
+      });
+  if (extras.notes && extras.notes.rows.length > 0) {
+    const group = tr('export.pdf.notes');
+    entries.push({
+      title: extras.notes.title,
+      group,
+      page: sheetPages(doc, fonts, group, extras.notes, accent, tr),
+    });
+  }
+  contents(doc, fonts, entries, accent, tr);
+  footers(doc, fonts, ctx, logo, tr);
+  return doc.save();
+}

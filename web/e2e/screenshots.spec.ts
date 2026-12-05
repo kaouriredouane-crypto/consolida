@@ -240,3 +240,25 @@ for (const theme of ['light', 'dark'] as const) {
     });
   });
 }
+
+/**
+ * Examples of the exports of the demo project (phase 6 acceptance): the PDF
+ * report and the PowerPoint deck of the summary and of the bridge, attached
+ * to the Release; the workflow renders previews of the PDF pages.
+ */
+test('23-exemples-exports', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1440', 'one set of files');
+  test.setTimeout(90_000);
+  for (const [path, name] of [
+    ['/', 'synthese'],
+    ['/bridge', 'cascade'],
+  ] as const) {
+    await open(page, path);
+    for (const format of ['pdf', 'pptx'] as const) {
+      await page.getByTestId('export-menu').click();
+      const download = page.waitForEvent('download');
+      await page.getByTestId(`export-${format}`).click();
+      await (await download).saveAs(`${DIR}/exemple-${name}.${format}`);
+    }
+  }
+});

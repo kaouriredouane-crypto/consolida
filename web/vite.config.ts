@@ -26,7 +26,15 @@ export default defineConfig(({ mode }) => ({
         ? [
             {
               find: /^\.\/spawn-worker$/,
-              replacement: fileURLToPath(new URL('./src/features/import/spawn-worker.prototype.ts', import.meta.url)),
+              replacement: fileURLToPath(
+                new URL('./src/features/import/spawn-worker.prototype.ts', import.meta.url),
+              ),
+            },
+            {
+              find: /^\.\/spawn-pdf-worker$/,
+              replacement: fileURLToPath(
+                new URL('./src/features/export/pdf/spawn-pdf-worker.prototype.ts', import.meta.url),
+              ),
             },
           ]
         : []),
