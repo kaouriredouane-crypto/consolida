@@ -5,10 +5,10 @@ use std::collections::BTreeSet;
 
 use super::mapping;
 use super::{
-    parse_rate, Account, AllocationKey, Axis, CurrencyRate, DriverUnit, EntityGroup, IcRule, MappingRule,
-    ProjectSettings, SettingKind, SettingRecord, Threshold, Version, AGG_MODES, ALLOCATION_METHODS, FAMILIES,
-    LOGICS, MATCH_ON, MATCH_TYPES, MAX_ACCOUNT_LEVEL, MAX_AXES, NATURES, RATE_TYPES, THRESHOLD_SCOPES,
-    VERSION_KINDS,
+    parse_rate, Account, AllocationKey, Axis, CurrencyRate, DriverUnit, EntityGroup, IcRule, KpiGroup,
+    MappingRule, ProjectSettings, SettingKind, SettingRecord, Threshold, Version, AGG_MODES,
+    ALLOCATION_METHODS, FAMILIES, LOGICS, MATCH_ON, MATCH_TYPES, MAX_ACCOUNT_LEVEL, MAX_AXES, NATURES,
+    RATE_TYPES, THRESHOLD_SCOPES, VERSION_KINDS,
 };
 use crate::project::model::{BusinessUnit, Entity};
 
@@ -71,6 +71,7 @@ impl Context<'_> {
             SettingRecord::IcRule(r) => self.ic_ok(r),
             SettingRecord::Axis(a) => self.axis_ok(a),
             SettingRecord::Group(g) => self.group_ok(g),
+            SettingRecord::KpiGroup(g) => self.kpi_group_ok(g),
             SettingRecord::Version(v) => version_ok(v),
         }
     }
@@ -322,6 +323,36 @@ impl Context<'_> {
                 .any(|m| !self.entity(m) || !seen.insert(m.as_str()))
         {
             return Err("validation.members");
+        }
+        Ok(())
+    }
+
+    /// Members: an account of the chart, a prefix of one (`61*`) or a
+    /// family (`FAM:PURCHASES`); a group may be empty (not used yet).
+    fn kpi_group_ok(&self, g: &KpiGroup) -> Result<(), &'static str> {
+        if !code_ok(&g.code) {
+            return Err("validation.code");
+        }
+        if !text_ok(&g.label_fr, 80) || !text_ok(&g.label_en, 80) {
+            return Err("validation.name");
+        }
+        let mut seen = BTreeSet::new();
+        let member_ok = |m: &str| match m.strip_prefix("FAM:") {
+            Some(f) => FAMILIES.contains(&f),
+            None => {
+                let prefix = m.strip_suffix('*');
+                self.settings.accounts.iter().any(|a| match prefix {
+                    Some(p) => !p.is_empty() && a.code.starts_with(p),
+                    None => a.code == m,
+                })
+            }
+        };
+        if g.members.len() > 50
+            || g.members
+                .iter()
+                .any(|m| !seen.insert(m.as_str()) || !member_ok(m))
+        {
+            return Err("validation.kpiGroupMembers");
         }
         Ok(())
     }

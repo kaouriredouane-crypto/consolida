@@ -7,6 +7,7 @@ export function formatKpi(kpi: Pick<KpiValue, 'unit'>, value: number | null): st
   switch (kpi.unit) {
     case 'PERCENT':
       return formatBps(value);
+    case 'MONEY':
     case 'MONEY_PER_UNIT':
       return formatMoney(value);
     default:

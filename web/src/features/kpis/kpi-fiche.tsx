@@ -12,20 +12,37 @@ interface Props {
   report: KpiReport;
   labels: Labels;
   driverLabel: (code: string) => string;
+  groupLabel: (code: string) => string;
   onClose: () => void;
 }
 
 /** Card of an indicator: formula, reading, source, data read and monthly trend. */
-export function KpiFiche({ kpi, report, labels, driverLabel, onClose }: Props) {
+export function KpiFiche({ kpi, report, labels, driverLabel, groupLabel, onClose }: Props) {
   const { t, tc, i18n } = useCodeT();
   if (!kpi) return null;
   const inputLabel = (input: string) => {
-    const [kind, code = ''] = input.split(':');
+    const kind = input.slice(0, 1);
+    const code = input.slice(2);
     if (kind === 'D') return t('sectorKpis.inputDriver', { driver: driverLabel(code) });
+    if (kind === 'G') return t('sectorKpis.inputGroup', { group: groupLabel(code) });
+    if (kind === 'A') return t('sectorKpis.inputAccount', { account: `${code} ${labels.account(code)}` });
     if (kind === 'S')
-      return t('sectorKpis.inputLine', { line: tc(`subtotals.${code}`, { defaultValue: code }) });
+      return t('sectorKpis.inputBalance', { line: tc(`subtotals.${code}`, { defaultValue: code }) });
     return t('sectorKpis.inputLine', { line: labels.family(code) });
   };
+  const unit = kpi.per ? tc(`kpiPer.${kpi.per}`) : '';
+  const unitNote =
+    kpi.unit === 'MONEY_PER_UNIT'
+      ? t('sectorKpis.perUnit', { unit })
+      : kpi.unit === 'QUANTITY' && kpi.per !== 'RATIO' && kpi.per !== 'COUNT'
+        ? t('sectorKpis.inUnit', { unit })
+        : null;
+  const direction =
+    kpi.direction === 'UP'
+      ? t('sectorKpis.betterUp')
+      : kpi.direction === 'DOWN'
+        ? t('sectorKpis.betterDown')
+        : t('sectorKpis.target');
   const row = (label: string, value: string, testId?: string) => (
     <div className="flex items-baseline justify-between gap-4 py-1.5">
       <dt className="text-small text-text-2">{label}</dt>
@@ -50,18 +67,19 @@ export function KpiFiche({ kpi, report, labels, driverLabel, onClose }: Props) {
         <section>
           <h3 className="caption-label text-text-2">{t('sectorKpis.formula')}</h3>
           <p className="mt-1 text-body text-text">{tc(`kpiLibrary.${kpi.code}.formula`)}</p>
-          {kpi.per ? (
-            <p className="mt-1 text-small text-text-3">
-              {t('sectorKpis.perUnit', { unit: driverLabel(kpi.per).toLowerCase() })}
-            </p>
-          ) : null}
+          {unitNote ? <p className="mt-1 text-small text-text-3">{unitNote}</p> : null}
+          <code
+            className="mt-2 block break-words rounded-sm bg-surface-2 px-2 py-1.5 font-mono text-small text-text-2"
+            aria-label={t('sectorKpis.formulaCode')}
+            data-testid="kpi-fiche-formula"
+          >
+            {kpi.formula}
+          </code>
         </section>
         <section>
           <h3 className="caption-label text-text-2">{t('sectorKpis.reading')}</h3>
           <p className="mt-1 text-body text-text">{tc(`kpiLibrary.${kpi.code}.reading`)}</p>
-          <p className="mt-1 text-small text-text-3">
-            {kpi.betterUp ? t('sectorKpis.betterUp') : t('sectorKpis.betterDown')}
-          </p>
+          <p className="mt-1 text-small text-text-3">{direction}</p>
         </section>
         <section>
           <h3 className="caption-label text-text-2">{t('sectorKpis.inputs')}</h3>

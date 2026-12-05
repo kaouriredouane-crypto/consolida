@@ -168,7 +168,11 @@
     "EBITDA": "Excédent brut d'exploitation (EBITDA)",
     "OPERATING_RESULT": "Résultat d'exploitation",
     "CURRENT_RESULT": "Résultat courant",
-    "NET_RESULT": "Résultat net"
+    "NET_RESULT": "Résultat net",
+    "GROSS_MARGIN": "Marge brute",
+    "INCOME": "Total des produits",
+    "CHARGES": "Total des charges",
+    "SUPPORT_CHARGES": "Charges des BU support"
   },
   "system": {
     "IC_DIFF": "Écart de réciprocité intragroupe",
@@ -1813,7 +1817,8 @@
     "logo": "Logo PNG ou SVG de 360 Ko au plus.",
     "idleMinutes": "Verrouillage entre 1 et 240 minutes.",
     "unmappedPolicy": "Option invalide.",
-    "unknownDriver": "Inducteur inconnu."
+    "unknownDriver": "Inducteur inconnu.",
+    "kpiGroupMembers": "Membres invalides : postes existants, préfixes (61*) ou familles (FAM:…), 50 au plus, sans doublon."
   },
   "security": {
     "scope": {
@@ -2718,8 +2723,8 @@
     "auditBroken": "Chaîne rompue à l'entrée n° {{seq}} : contactez l'administrateur groupe."
   },
   "sectorKpis": {
-    "title": "Indicateurs sectoriels",
-    "measure": "Ratios calculés par le moteur",
+    "title": "Indicateurs (KPI)",
+    "measure": "Bibliothèque de KPI, calculée par le moteur",
     "sections": {
       "ALL": "Tous secteurs"
     },
@@ -2727,7 +2732,6 @@
     "entities_other": "{{count}} entités",
     "unavailableTitle": "Indicateurs non calculables",
     "unavailable": "{{kpi}} : importez d'abord {{drivers}}",
-    "targetsSoon": "Les cibles par indicateur et l'éditeur de KPI arrivent en v0.8.0.",
     "fiche": "Fiche de l'indicateur",
     "formula": "Formule",
     "reading": "Interprétation",
@@ -2740,98 +2744,430 @@
     "noneBody": "Le périmètre n'a ni produits ni inducteurs sur la période.",
     "inputLine": "Ligne {{line}}",
     "inputDriver": "Inducteur {{driver}}",
-    "trend": "Évolution mensuelle"
+    "trend": "Évolution mensuelle",
+    "target": "À lire par rapport à une cible : aucun écart n'est favorable ou défavorable en soi.",
+    "editorSoon": "L'éditeur de KPI personnalisés, les groupes de postes et les cibles par entité arrivent en v0.8.1.",
+    "inputAccount": "Poste {{account}}",
+    "inputGroup": "Groupe {{group}}",
+    "inputBalance": "Solde {{line}}",
+    "formulaCode": "Formule dans le langage des KPI",
+    "inUnit": "en {{unit}}",
+    "library": "{{count}} fiches dans la bibliothèque"
   },
   "kpiLibrary": {
-    "GROSS_MARGIN": {
+    "REVENUE_GROWTH": {
+      "label": "Croissance du chiffre d'affaires",
+      "formula": "(CA − CA N-1) ÷ CA N-1",
+      "reading": "Évolution du CA par rapport aux mêmes mois de N-1",
+      "source": "CGNC, soldes de gestion ; pratique de reporting des cabinets"
+    },
+    "GROSS_MARGIN_RATE": {
       "label": "Taux de marge brute",
       "formula": "Marge brute ÷ chiffre d'affaires",
-      "reading": "Part du chiffre d'affaires qui reste après les achats consommés.",
-      "source": "Plan comptable marocain (CGNC), soldes de gestion"
+      "reading": "Part du CA qui reste après les achats consommés",
+      "source": "CGNC / PCG, soldes intermédiaires de gestion"
+    },
+    "VALUE_ADDED_RATE": {
+      "label": "Taux de valeur ajoutée",
+      "formula": "Valeur ajoutée ÷ chiffre d'affaires",
+      "reading": "Richesse créée par l'activité, rapportée au CA",
+      "source": "CGNC / PCG, SIG"
+    },
+    "EBITDA": {
+      "label": "EBITDA (EBE)",
+      "formula": "Solde EBITDA du compte de résultat",
+      "reading": "Résultat d'exploitation avant amortissements",
+      "source": "CGNC (EBE) ; usage IFRS des indicateurs alternatifs (ESMA, orientations APM)"
     },
     "EBITDA_MARGIN": {
-      "label": "Taux d'EBITDA",
+      "label": "Marge d'EBITDA",
       "formula": "EBITDA ÷ chiffre d'affaires",
-      "reading": "Rentabilité de l'exploitation avant amortissements, frais financiers et impôts.",
-      "source": "Pratique d'analyse financière (soldes de gestion)"
+      "reading": "Rentabilité opérationnelle avant amortissements",
+      "source": "ESMA, orientations sur les indicateurs alternatifs de performance"
+    },
+    "OPERATING_RESULT": {
+      "label": "Résultat d'exploitation",
+      "formula": "Solde résultat d'exploitation",
+      "reading": "Résultat de l'activité, après amortissements",
+      "source": "CGNC / PCG, SIG"
     },
     "OPERATING_MARGIN": {
-      "label": "Taux de résultat d'exploitation",
+      "label": "Marge d'exploitation",
       "formula": "Résultat d'exploitation ÷ chiffre d'affaires",
-      "reading": "Rentabilité de l'activité après amortissements.",
-      "source": "Plan comptable marocain (CGNC), soldes de gestion"
+      "reading": "Rentabilité de l'activité, après amortissements",
+      "source": "CGNC / PCG, SIG"
+    },
+    "NET_MARGIN": {
+      "label": "Marge nette",
+      "formula": "Résultat net ÷ chiffre d'affaires",
+      "reading": "Ce qui reste au groupe pour 100 MAD de CA",
+      "source": "CGNC / PCG"
     },
     "PAYROLL_RATIO": {
-      "label": "Poids de la masse salariale",
+      "label": "Charges de personnel / CA",
       "formula": "Charges de personnel ÷ chiffre d'affaires",
-      "reading": "Part du chiffre d'affaires absorbée par les salaires et charges sociales ; une baisse est favorable.",
+      "reading": "Poids de la masse salariale",
       "source": "Pratique de contrôle de gestion"
     },
     "EXTERNAL_RATIO": {
-      "label": "Poids des charges externes",
+      "label": "Charges externes / CA",
       "formula": "Charges externes ÷ chiffre d'affaires",
-      "reading": "Part du chiffre d'affaires consacrée aux achats de services et sous-traitance.",
+      "reading": "Poids des achats de services et de la sous-traitance",
       "source": "Pratique de contrôle de gestion"
+    },
+    "OVERHEAD_RATIO": {
+      "label": "Frais de structure / CA",
+      "formula": "Charges des BU support ÷ chiffre d'affaires",
+      "reading": "Poids des BU support (services centraux)",
+      "source": "Pratique des cabinets (analyse des coûts de structure)"
     },
     "COST_COVERAGE": {
       "label": "Taux de couverture des charges",
       "formula": "Produits ÷ charges",
-      "reading": "Au-dessus de 100 %, les produits couvrent toutes les charges.",
+      "reading": "Au-dessus de 100 %, les produits couvrent toutes les charges",
+      "source": "Pratique de contrôle de gestion"
+    },
+    "BREAK_EVEN": {
+      "label": "Point mort (CA)",
+      "formula": "(Charges − charges variables) ÷ (1 − charges variables ÷ CA)",
+      "reading": "CA à atteindre pour couvrir toutes les charges (charges variables : groupe de postes « Charges variables »)",
+      "source": "Analyse coût-volume-profit (manuels de contrôle de gestion)"
+    },
+    "BUDGET_VARIANCE": {
+      "label": "Écart budgétaire global",
+      "formula": "Résultat net − résultat net de la référence",
+      "reading": "Écart du résultat net avec la version de référence",
+      "source": "Pratique budgétaire"
+    },
+    "REVENUE_VARIANCE": {
+      "label": "Écart de CA en %",
+      "formula": "(CA − CA de la référence) ÷ CA de la référence",
+      "reading": "Avance ou retard du CA sur le budget",
+      "source": "Pratique budgétaire"
+    },
+    "BUDGET_EXECUTION": {
+      "label": "Taux d'exécution budgétaire (charges)",
+      "formula": "Charges ÷ charges de la référence",
+      "reading": "Part du budget de charges consommée ; à lire par rapport à 100 %",
+      "source": "Pratique budgétaire, secteur public et associatif"
+    },
+    "FORECAST_ACCURACY": {
+      "label": "Précision des prévisions",
+      "formula": "1 − |résultat net − référence| ÷ |référence|",
+      "reading": "À lire en comparant une version d'atterrissage (référence) au réalisé",
+      "source": "Pratique de prévision (FP&A)"
+    },
+    "DSO": {
+      "label": "Délai de recouvrement clients",
+      "formula": "Créances clients ÷ CA × jours de la période",
+      "reading": "Nombre de jours de CA en attente d'encaissement (si l'inducteur existe)",
+      "source": "Analyse financière (BFR)"
+    },
+    "REVENUE_PER_FTE": {
+      "label": "Chiffre d'affaires par ETP",
+      "formula": "Chiffre d'affaires ÷ ETP",
+      "reading": "Productivité apparente du personnel",
       "source": "Pratique de contrôle de gestion"
     },
     "REVENUE_PER_STUDENT": {
       "label": "Chiffre d'affaires par étudiant",
-      "formula": "Chiffre d'affaires ÷ effectif étudiant",
-      "reading": "Recette moyenne par étudiant inscrit.",
-      "source": "Indicateurs usuels de l'enseignement supérieur privé"
+      "formula": "Chiffre d'affaires ÷ effectif étudiants",
+      "reading": "Recette moyenne par étudiant inscrit",
+      "source": "OCDE, Regards sur l'éducation (dépense par étudiant)"
     },
     "COST_PER_STUDENT": {
       "label": "Coût complet par étudiant",
-      "formula": "Charges ÷ effectif étudiant",
-      "reading": "Coût moyen d'un étudiant, toutes charges comprises ; une baisse est favorable.",
-      "source": "Indicateurs usuels de l'enseignement supérieur privé"
+      "formula": "Charges ÷ effectif étudiants",
+      "reading": "Toutes les charges rapportées à l'effectif",
+      "source": "OCDE, Regards sur l'éducation"
     },
-    "PAYROLL_PER_STUDENT": {
-      "label": "Masse salariale par étudiant",
-      "formula": "Charges de personnel ÷ effectif étudiant",
-      "reading": "Coût du personnel rapporté à chaque étudiant.",
-      "source": "Indicateurs usuels de l'enseignement supérieur privé"
+    "PEDAGOGICAL_COST_PER_STUDENT": {
+      "label": "Coût pédagogique par étudiant",
+      "formula": "Coût pédagogique ÷ effectif étudiants",
+      "reading": "Enseignants permanents et vacataires, par étudiant",
+      "source": "Pratique des établissements (connaissance des coûts)"
     },
-    "PAYROLL_PER_HOUR": {
-      "label": "Coût du personnel par heure d'enseignement",
-      "formula": "Charges de personnel ÷ heures d'enseignement",
-      "reading": "Coût moyen d'une heure de cours, encadrement compris.",
-      "source": "Budget pédagogique (heures du moteur)"
+    "COST_PER_TEACHING_HOUR": {
+      "label": "Coût par heure dispensée",
+      "formula": "Coût pédagogique ÷ heures d'enseignement",
+      "reading": "Coût moyen d'une heure d'enseignement",
+      "source": "Pratique des établissements"
     },
     "HOURS_PER_STUDENT": {
-      "label": "Heures d'enseignement par étudiant",
-      "formula": "Heures d'enseignement ÷ effectif étudiant",
-      "reading": "Volume d'enseignement reçu en moyenne par chaque étudiant.",
-      "source": "Budget pédagogique (heures du moteur)"
+      "label": "Heures par étudiant",
+      "formula": "Heures d'enseignement ÷ effectif étudiants",
+      "reading": "Volume d'enseignement reçu par étudiant ; à lire par rapport au descriptif",
+      "source": "Descriptifs de formation"
     },
-    "OCCUPANCY": {
+    "STUDENTS_PER_TEACHER": {
+      "label": "Étudiants par enseignant (ETP)",
+      "formula": "Effectif étudiants ÷ ETP enseignants permanents",
+      "reading": "Taux d'encadrement ; à lire par rapport à une cible",
+      "source": "OCDE, Regards sur l'éducation (ratio élèves/enseignant)"
+    },
+    "PERMANENT_HOURS_SHARE": {
+      "label": "Part des heures assurées par des permanents",
+      "formula": "Heures des permanents ÷ heures d'enseignement",
+      "reading": "Dépendance aux vacataires",
+      "source": "Référentiels d'évaluation de l'enseignement supérieur (HCERES, ANEAQ)"
+    },
+    "VACATION_COST_SHARE": {
+      "label": "Part des vacations dans le coût pédagogique",
+      "formula": "Vacations ÷ coût pédagogique",
+      "reading": "Poids des vacations dans le coût pédagogique ; à lire par rapport à une cible",
+      "source": "Pratique des établissements"
+    },
+    "FILL_RATE": {
+      "label": "Taux de remplissage des promotions",
+      "formula": "Effectif étudiants ÷ places ouvertes",
+      "reading": "Effectif rapporté aux places ouvertes",
+      "source": "Pratique des établissements"
+    },
+    "NEW_ENROLMENT_SHARE": {
+      "label": "Part des nouveaux inscrits",
+      "formula": "Nouveaux inscrits ÷ effectif étudiants",
+      "reading": "Renouvellement de l'effectif ; à lire par rapport à une cible",
+      "source": "Pratique des établissements"
+    },
+    "RETENTION_RATE": {
+      "label": "Taux de rétention",
+      "formula": "Réinscrits ÷ étudiants pouvant se réinscrire",
+      "reading": "Étudiants qui poursuivent l'année suivante",
+      "source": "OCDE ; référentiels HCERES, ANEAQ"
+    },
+    "SUCCESS_RATE": {
+      "label": "Taux de réussite",
+      "formula": "Diplômés ÷ candidats aux examens",
+      "reading": "Diplômés rapportés aux candidats",
+      "source": "OCDE ; référentiels HCERES, ANEAQ"
+    },
+    "PROGRAM_MARGIN": {
+      "label": "Marge par filière",
+      "formula": "EBITDA ÷ chiffre d'affaires",
+      "reading": "Même formule que la marge d'EBITDA, à lire par BU (filière) ; cette page la montre pour l'ensemble du secteur",
+      "source": "Pratique des cabinets (rentabilité par programme)"
+    },
+    "TUITION_COLLECTION_RATE": {
+      "label": "Taux de recouvrement des frais de scolarité",
+      "formula": "Frais encaissés ÷ frais de scolarité facturés",
+      "reading": "Part des frais facturés effectivement encaissée",
+      "source": "Pratique des établissements"
+    },
+    "BED_OCCUPANCY": {
       "label": "Taux d'occupation des lits",
-      "formula": "Journées d'hospitalisation ÷ (lits × jours calendaires)",
-      "reading": "Part de la capacité en lits effectivement utilisée.",
-      "source": "Indicateurs hospitaliers usuels (ministère de la Santé)"
+      "formula": "Journées d'hospitalisation ÷ (lits × jours de la période)",
+      "reading": "Journées réalisées rapportées aux journées possibles",
+      "source": "OMS ; ANAP, Hospi Diag"
     },
-    "AVERAGE_STAY": {
+    "AVERAGE_LENGTH_OF_STAY": {
       "label": "Durée moyenne de séjour",
       "formula": "Journées d'hospitalisation ÷ admissions",
-      "reading": "Nombre moyen de jours par patient admis ; une baisse est favorable.",
-      "source": "Indicateurs hospitaliers usuels (ministère de la Santé)"
+      "reading": "Durée moyenne d'une hospitalisation",
+      "source": "OMS ; OCDE, Panorama de la santé"
     },
-    "REVENUE_PER_DAY": {
+    "BED_TURNOVER": {
+      "label": "Taux de rotation des lits",
+      "formula": "Admissions ÷ lits",
+      "reading": "Nombre de patients accueillis par lit sur la période",
+      "source": "OMS"
+    },
+    "REVENUE_PER_BED": {
+      "label": "Chiffre d'affaires par lit",
+      "formula": "Chiffre d'affaires ÷ lits",
+      "reading": "Productivité de la capacité installée",
+      "source": "ANAP, Hospi Diag"
+    },
+    "REVENUE_PER_PATIENT_DAY": {
       "label": "Chiffre d'affaires par journée",
       "formula": "Chiffre d'affaires ÷ journées d'hospitalisation",
-      "reading": "Recette moyenne d'une journée d'hospitalisation.",
-      "source": "Indicateurs hospitaliers usuels"
+      "reading": "Recette moyenne d'une journée d'hospitalisation",
+      "source": "Pratique des cliniques"
     },
-    "COST_PER_DAY": {
-      "label": "Coût par journée",
+    "COST_PER_PATIENT_DAY": {
+      "label": "Coût par journée d'hospitalisation",
       "formula": "Charges ÷ journées d'hospitalisation",
-      "reading": "Coût complet moyen d'une journée d'hospitalisation ; une baisse est favorable.",
-      "source": "Indicateurs hospitaliers usuels"
+      "reading": "Coût complet d'une journée",
+      "source": "ATIH, études nationales de coûts (ENC)"
+    },
+    "REVENUE_PER_CARE_ACT": {
+      "label": "CA par consultation ou acte",
+      "formula": "Produits des soins ÷ (consultations + actes)",
+      "reading": "Recette moyenne des consultations et actes",
+      "source": "Pratique des cliniques"
+    },
+    "CONSUMABLES_RATIO": {
+      "label": "Consommables médicaux / CA",
+      "formula": "Consommables médicaux ÷ chiffre d'affaires",
+      "reading": "Poids des médicaments et consommables",
+      "source": "ANAP, Hospi Diag"
+    },
+    "NURSING_PAYROLL_RATIO": {
+      "label": "Personnel soignant / CA",
+      "formula": "Masse salariale soignante ÷ chiffre d'affaires",
+      "reading": "Poids de la masse salariale soignante",
+      "source": "ANAP, Hospi Diag"
+    },
+    "FTE_PER_BED": {
+      "label": "ETP par lit",
+      "formula": "ETP ÷ lits",
+      "reading": "Intensité en personnel de la capacité installée ; à lire par rapport à une cible",
+      "source": "OMS ; ANAP"
+    },
+    "ER_VISITS_PER_DAY": {
+      "label": "Passages aux urgences par jour",
+      "formula": "Passages aux urgences ÷ jours de la période",
+      "reading": "Activité quotidienne des urgences",
+      "source": "Pratique des cliniques"
+    },
+    "THIRD_PARTY_SHARE": {
+      "label": "Part des tiers payants",
+      "formula": "CA tiers payants ÷ chiffre d'affaires",
+      "reading": "Dépendance aux organismes payeurs (AMO, mutuelles, assurances)",
+      "source": "ANAM, rapports sur l'assurance maladie obligatoire"
+    },
+    "UTILIZATION_RATE": {
+      "label": "Taux d'activité facturable",
+      "formula": "Heures facturables ÷ heures disponibles",
+      "reading": "Part du temps disponible facturée",
+      "source": "Pratique des sociétés de conseil"
+    },
+    "AVERAGE_DAILY_RATE": {
+      "label": "Taux journalier moyen",
+      "formula": "Chiffre d'affaires ÷ jours facturés",
+      "reading": "Prix moyen d'une journée facturée",
+      "source": "Pratique des sociétés de conseil"
+    },
+    "PAYROLL_PER_BILLABLE_HOUR": {
+      "label": "Coût salarial par heure facturable",
+      "formula": "Charges de personnel ÷ heures facturables",
+      "reading": "Coût de production d'une heure vendue",
+      "source": "Pratique des sociétés de services"
+    },
+    "SUBCONTRACTING_RATIO": {
+      "label": "Sous-traitance / CA",
+      "formula": "Sous-traitance ÷ chiffre d'affaires",
+      "reading": "Dépendance à la sous-traitance ; à lire par rapport à une cible",
+      "source": "Pratique de contrôle de gestion"
+    },
+    "BACKLOG_COVER": {
+      "label": "Couverture du carnet de commandes",
+      "formula": "Carnet de commandes ÷ CA mensuel moyen",
+      "reading": "Mois d'activité déjà sécurisés",
+      "source": "Pratique des cabinets"
+    },
+    "VALUE_ADDED_PER_FTE": {
+      "label": "Valeur ajoutée par ETP",
+      "formula": "Valeur ajoutée ÷ ETP",
+      "reading": "Richesse créée par salarié",
+      "source": "CGNC / PCG, SIG"
+    },
+    "COMMERCIAL_MARGIN_RATE": {
+      "label": "Taux de marge commerciale",
+      "formula": "Marge brute ÷ chiffre d'affaires",
+      "reading": "Marge sur les marchandises vendues",
+      "source": "CGNC / PCG, SIG"
+    },
+    "REVENUE_PER_SQM": {
+      "label": "CA par m²",
+      "formula": "Chiffre d'affaires ÷ surface",
+      "reading": "Productivité des surfaces de vente",
+      "source": "Pratique de la distribution"
+    },
+    "AVERAGE_BASKET": {
+      "label": "Panier moyen",
+      "formula": "Chiffre d'affaires ÷ tickets de caisse",
+      "reading": "Montant moyen d'un achat",
+      "source": "Pratique de la distribution"
+    },
+    "REVENUE_PER_STORE": {
+      "label": "CA par point de vente",
+      "formula": "Chiffre d'affaires ÷ points de vente",
+      "reading": "Performance moyenne du réseau",
+      "source": "Pratique de la distribution"
+    },
+    "STOCK_TURNOVER": {
+      "label": "Rotation des stocks",
+      "formula": "Achats consommés ÷ stock moyen",
+      "reading": "Nombre de renouvellements du stock sur la période",
+      "source": "Analyse financière (BFR)"
+    },
+    "DAYS_OF_INVENTORY": {
+      "label": "Stock en jours d'achats",
+      "formula": "Stock moyen ÷ achats × jours de la période",
+      "reading": "Durée de couverture du stock",
+      "source": "Analyse financière (BFR)"
+    },
+    "MATERIAL_COST_RATIO": {
+      "label": "Coût matière / CA",
+      "formula": "Achats consommés ÷ chiffre d'affaires",
+      "reading": "Poids des consommations de matières",
+      "source": "Pratique industrielle"
+    },
+    "UNIT_COST": {
+      "label": "Coût de revient unitaire",
+      "formula": "Charges ÷ unités produites",
+      "reading": "Coût complet d'une unité produite",
+      "source": "Comptabilité analytique (méthode des coûts complets)"
+    },
+    "CAPACITY_UTILIZATION": {
+      "label": "Taux d'utilisation des capacités",
+      "formula": "Unités produites ÷ capacité",
+      "reading": "Production rapportée à la capacité",
+      "source": "Pratique industrielle (TRS)"
+    },
+    "SCRAP_RATE": {
+      "label": "Taux de rebut",
+      "formula": "Rebuts ÷ unités produites",
+      "reading": "Part de la production non conforme",
+      "source": "Pratique qualité (Lean, Six Sigma)"
+    },
+    "ENERGY_RATIO": {
+      "label": "Énergie / CA",
+      "formula": "Énergie ÷ chiffre d'affaires",
+      "reading": "Poids de la facture énergétique",
+      "source": "Pratique industrielle"
+    },
+    "VALUE_ADDED_PER_FTE_IND": {
+      "label": "Valeur ajoutée par ETP (industrie)",
+      "formula": "Valeur ajoutée ÷ ETP",
+      "reading": "Productivité du travail",
+      "source": "CGNC / PCG, SIG"
+    },
+    "FINANCIAL_OCCUPANCY": {
+      "label": "Taux d'occupation financier",
+      "formula": "Loyers facturés ÷ loyers potentiels",
+      "reading": "Loyers facturés rapportés aux loyers possibles",
+      "source": "EPRA, Best Practices Recommendations"
+    },
+    "PHYSICAL_OCCUPANCY": {
+      "label": "Taux d'occupation physique",
+      "formula": "Surface louée ÷ surface totale",
+      "reading": "Surface louée rapportée à la surface totale",
+      "source": "EPRA"
+    },
+    "RENT_PER_SQM": {
+      "label": "Loyer moyen au m²",
+      "formula": "Loyers ÷ surface louée",
+      "reading": "Niveau de loyer obtenu",
+      "source": "EPRA"
+    },
+    "NON_RECOVERABLE_RATIO": {
+      "label": "Charges non récupérées / loyers",
+      "formula": "Charges non récupérables ÷ loyers",
+      "reading": "Charges restant à la charge du bailleur",
+      "source": "EPRA (ratio de coûts)"
+    },
+    "MAINTENANCE_PER_SQM": {
+      "label": "Maintenance au m²",
+      "formula": "Entretien ÷ surface",
+      "reading": "Effort d'entretien du patrimoine ; à lire par rapport à une cible",
+      "source": "Pratique de la gestion immobilière"
+    },
+    "NOI_MARGIN": {
+      "label": "Marge d'exploitation immobilière",
+      "formula": "EBITDA ÷ loyers",
+      "reading": "Revenu net d'exploitation rapporté aux loyers",
+      "source": "EPRA"
     }
   },
   "lines": {
@@ -2986,6 +3322,46 @@
       "allMonths": "Tous les mois",
       "open": "Ouvert",
       "page": "Page {{n}} sur {{total}}"
+    }
+  },
+  "kpiPer": {
+    "FTE": "ETP",
+    "ACT": "acte",
+    "HOUR": "heure",
+    "DAY": "jour",
+    "PATIENT_DAY": "journée",
+    "BED": "lit",
+    "STORE": "point de vente",
+    "SQM": "m²",
+    "TICKET": "ticket",
+    "UNIT": "unité",
+    "STUDENT": "étudiant",
+    "HOURS": "heures",
+    "DAYS": "jours",
+    "MONTHS": "mois",
+    "COUNT": "nombre",
+    "RATIO": "ratio"
+  },
+  "kpiFormula": {
+    "errors": {
+      "tooLong": "Formule trop longue (1 000 caractères au plus).",
+      "unclosedText": "Texte entre guillemets non fermé.",
+      "badNumber": "Nombre invalide : {{detail}} (le séparateur décimal est le point).",
+      "unexpectedChar": "Caractère inattendu : {{detail}}.",
+      "empty": "La formule est vide.",
+      "missingParen": "Parenthèse fermante manquante.",
+      "missingOpenParen": "Parenthèse ouvrante manquante après {{detail}}.",
+      "unexpected": "Élément inattendu : {{detail}}.",
+      "unexpectedEnd": "La formule s'arrête trop tôt.",
+      "unknownFunction": "Fonction inconnue : {{detail}}.",
+      "arity": "Nombre d'arguments incorrect : {{detail}}.",
+      "expectedCode": "Un code entre guillemets est attendu, par exemple FAM(\"REVENUE\").",
+      "tooDeep": "Formule trop imbriquée.",
+      "unknownFamily": "Famille inconnue : {{detail}}.",
+      "unknownAccount": "Poste inconnu : {{detail}}.",
+      "unknownGroup": "Groupe de postes inconnu : {{detail}}.",
+      "unknownBalance": "Solde inconnu : {{detail}}.",
+      "unknownDriver": "Inducteur inconnu : {{detail}}."
     }
   }
 }

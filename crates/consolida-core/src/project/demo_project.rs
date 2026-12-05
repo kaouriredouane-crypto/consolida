@@ -7,7 +7,7 @@ use super::model::{BusinessUnit, Entity, ProjectMode, User};
 use super::service::{NewProject, ProjectService, ServiceResult};
 use super::settings::templates;
 use super::settings::{
-    Account, AllocationKey, AllocationTarget, Axis, AxisValue, CurrencyRate, EntityGroup, IcRule,
+    Account, AllocationKey, AllocationTarget, Axis, AxisValue, CurrencyRate, EntityGroup, IcRule, KpiGroup,
     MappingRule, SettingRecord, Threshold, Version,
 };
 use crate::demo::data::{BuRole, BudgetType, Sector, BUS, ENTITIES, HOLDING_NAME};
@@ -493,6 +493,24 @@ fn demo_settings(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
         name: "Pôle Enseignement".into(),
         members: vec!["UA".into(), "UB".into()],
     }));
+    // Account groups of the KPI library, set for the demo chart.
+    for g in &crate::consolidation::dashboard::DEFAULT_GROUPS {
+        let members: &[&str] = match g.code {
+            "TUITION" => &["7111"],
+            "PEDAGOGICAL_COST" => &["6171", "6136"],
+            "VACATIONS" => &["6136"],
+            "MEDICAL_CONSUMABLES" => &["6121"],
+            "NURSING_PAYROLL" => &["6172"],
+            "CARE_REVENUE" => &["7122"],
+            _ => g.members,
+        };
+        records.push(SettingRecord::KpiGroup(KpiGroup {
+            code: g.code.into(),
+            label_fr: g.label_fr.into(),
+            label_en: g.label_en.into(),
+            members: members.iter().map(|m| (*m).to_owned()).collect(),
+        }));
+    }
     for (code, kind, label) in [
         ("B2027", "BUDGET_INITIAL", "Budget initial 2027"),
         ("R2027", "REALISE", "Réalisé 2027"),

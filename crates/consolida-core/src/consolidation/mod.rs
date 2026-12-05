@@ -13,6 +13,7 @@ mod coverage;
 pub mod dashboard;
 mod dataset;
 mod eliminate;
+pub mod formula;
 mod fx;
 mod rows;
 mod types;

@@ -4,10 +4,11 @@ import { bps, money, qty, text, type XCell, type XPage } from '../document';
 import type { Kit } from '../kit';
 
 function kpiCell(kpi: KpiValue, v: number | null): XCell {
-  return kpi.unit === 'PERCENT' ? bps(v) : kpi.unit === 'MONEY_PER_UNIT' ? money(v) : qty(v);
+  if (kpi.unit === 'PERCENT') return bps(v);
+  return kpi.unit === 'QUANTITY' ? qty(v) : money(v);
 }
 
-/** D07 — sector indicators, one sheet per section (all sectors, then each sector). */
+/** D07 — indicators of the KPI library, one sheet per section (all sectors, then each sector). */
 export function kpisPage(r: KpiReport, kit: Kit, key: string, source: string): XPage {
   const headline = kit.headline(r.headline, key);
   return {

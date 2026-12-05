@@ -2,6 +2,27 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.8.0] — Phase 7 (partie 1/3) : langage de formules et bibliothèque de KPI
+
+### Ajouté
+- **Langage de formules des KPI** dans le moteur : familles, postes (ou préfixes), groupes de postes, soldes,
+  inducteurs ; fonctions `REF`, `PREV` (N-1), `YTD`, `AVG`, `ABS`, `SAFE_DIV`, `DAYS`, `MONTHS` ; une division
+  par zéro affiche « n.d. » ; une formule invalide est refusée avec un message clair et la position de l'erreur.
+- **Bibliothèque de 69 KPI** validée (`docs/KPI_LIBRARY.md`) : 19 transversaux, 14 enseignement supérieur,
+  12 santé, 6 pour chacun des secteurs services, commerce, industrie et immobilier.
+- **Groupes de postes** (frais de scolarité, coût pédagogique, vacations, consommables médicaux, masse salariale
+  soignante, produits des soins, charges variables…), préréglés pour les plans types et la démonstration.
+- 21 nouveaux inducteurs au catalogue type (créances clients, places ouvertes, heures facturables, tickets,
+  unités produites, loyers potentiels…).
+- Fiche de chaque KPI : formule en clair et dans le langage des KPI, unité, sens favorable (ou lecture par
+  rapport à une cible), données lues, source méthodologique.
+
+### Modifié
+- La page **Indicateurs (KPI)** est calculée à partir des fiches de la bibliothèque ; nouveaux indicateurs en
+  montant (EBITDA, résultat d'exploitation, point mort, écart budgétaire).
+- « Masse salariale par étudiant » et « par heure » remplacés par le **coût pédagogique** par étudiant et par
+  heure d'enseignement.
+
 ## [0.7.2] — Phase 6 (partie 3/3) : export PDF
 
 ### Ajouté

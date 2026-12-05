@@ -228,6 +228,20 @@ pub struct EntityGroup {
     pub members: Vec<String>,
 }
 
+/// A named group of accounts read by the KPI formulas (`GRP`, PRD EX-K01):
+/// vacations, medical consumables… whose codes differ from a chart to
+/// another. Members: account codes, prefixes (`61*`) or families
+/// (`FAM:PURCHASES`). A library group not saved here keeps its default.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct KpiGroup {
+    pub code: String,
+    pub label_fr: String,
+    pub label_en: String,
+    pub members: Vec<String>,
+}
+
 /// Any savable record, tagged by kind (the IPC allow-list of settings).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", content = "data", rename_all = "SCREAMING_SNAKE_CASE")]
@@ -243,6 +257,7 @@ pub enum SettingRecord {
     Axis(Axis),
     Group(EntityGroup),
     Version(Version),
+    KpiGroup(KpiGroup),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -259,10 +274,11 @@ pub enum SettingKind {
     Axis,
     Group,
     Version,
+    KpiGroup,
 }
 
 impl SettingKind {
-    pub const ALL: [SettingKind; 10] = [
+    pub const ALL: [SettingKind; 11] = [
         SettingKind::Account,
         SettingKind::MappingRule,
         SettingKind::Rate,
@@ -273,6 +289,7 @@ impl SettingKind {
         SettingKind::Axis,
         SettingKind::Group,
         SettingKind::Version,
+        SettingKind::KpiGroup,
     ];
 
     /// Storage name (catalog table) and audit object type.
@@ -288,6 +305,7 @@ impl SettingKind {
             SettingKind::Axis => "axis",
             SettingKind::Group => "entity_group",
             SettingKind::Version => "version",
+            SettingKind::KpiGroup => "kpi_group",
         }
     }
 }
@@ -305,6 +323,7 @@ impl SettingRecord {
             SettingRecord::Axis(_) => SettingKind::Axis,
             SettingRecord::Group(_) => SettingKind::Group,
             SettingRecord::Version(_) => SettingKind::Version,
+            SettingRecord::KpiGroup(_) => SettingKind::KpiGroup,
         }
     }
 
@@ -321,6 +340,7 @@ impl SettingRecord {
             SettingRecord::Axis(a) => a.code.clone(),
             SettingRecord::Group(g) => g.code.clone(),
             SettingRecord::Version(v) => v.code.clone(),
+            SettingRecord::KpiGroup(g) => g.code.clone(),
         }
     }
 
@@ -363,6 +383,8 @@ pub struct ProjectSettings {
     pub groups: Vec<EntityGroup>,
     #[serde(default)]
     pub versions: Vec<Version>,
+    #[serde(default)]
+    pub kpi_groups: Vec<KpiGroup>,
 }
 
 impl ProjectSettings {
@@ -417,6 +439,10 @@ impl ProjectSettings {
                 let code = v.code.clone();
                 upsert(&mut self.versions, v, |x| x.code == code);
             }
+            SettingRecord::KpiGroup(g) => {
+                let code = g.code.clone();
+                upsert(&mut self.kpi_groups, g, |x| x.code == code);
+            }
         }
     }
 
@@ -437,6 +463,7 @@ impl ProjectSettings {
             .sort_by(|a, b| (&a.entity, &a.account).cmp(&(&b.entity, &b.account)));
         self.axes.sort_by(|a, b| a.code.cmp(&b.code));
         self.groups.sort_by(|a, b| a.code.cmp(&b.code));
+        self.kpi_groups.sort_by(|a, b| a.code.cmp(&b.code));
         self.versions
             .sort_by(|a, b| (b.fiscal_year, &a.kind, &a.code).cmp(&(a.fiscal_year, &b.kind, &b.code)));
         self
