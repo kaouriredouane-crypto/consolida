@@ -12,6 +12,25 @@ pub fn app_info() -> Result<AppInfo, AppError> {
     Ok(consolida_core::app_info())
 }
 
+/// Opens the system browser on one prepared search of the KPI library
+/// (EX-K04). The interface gives only the sector and the index of the
+/// search: the URL is built by the core from fixed words, so no other
+/// address can be opened (ARCHITECTURE §6, allow-list).
+#[tauri::command]
+pub fn kpi_search_open(app: tauri::AppHandle, sector: String, index: usize) -> Result<(), AppError> {
+    use consolida_core::project::settings::kpi_file::kpi_searches;
+    use tauri_plugin_opener::OpenerExt;
+    let invalid = || AppError::new("INVALID_INPUT", "validation.sector", None);
+    let url = kpi_searches(&sector)
+        .and_then(|s| s.into_iter().nth(index))
+        .map(|s| s.url)
+        .filter(|u| u.starts_with("https://www.google.com/search?q="))
+        .ok_or_else(invalid)?;
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| AppError::new("IO", "kpiSearch.errors.open", Some(e.to_string())))
+}
+
 /// Demo data of the fictitious holding (mock-up, EX-F05).
 #[tauri::command]
 pub fn demo_snapshot() -> Result<DemoSnapshot, AppError> {

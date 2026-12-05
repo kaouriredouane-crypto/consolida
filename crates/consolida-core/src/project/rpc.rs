@@ -15,7 +15,7 @@ use super::service::{
     UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
-use super::settings::{HoldingSettings, SettingKind, SettingRecord};
+use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
 use super::workflow::{DuplicateRequest, NewComment, StatusRequest};
 use crate::consolidation::dashboard::{
     AxisRequest, BridgeRequest, DashboardRequest, HeatmapRequest, KpiDetailRequest, KpiPreviewRequest,
@@ -145,6 +145,21 @@ pub enum Request {
     KpiReport(DashboardRequest),
     /// One KPI by entity and BU.
     KpiDetail(KpiDetailRequest),
+    /// Prepared web searches of a sector (EX-K04).
+    KpiSearches {
+        sector: String,
+    },
+    /// Blank KPI file and export of the custom KPIs (EX-K04).
+    KpiTemplate,
+    KpiExport,
+    /// Preview, then import, of a KPI file.
+    KpiImportPreview {
+        text: String,
+    },
+    KpiImportApply {
+        text: String,
+        replace: Vec<String>,
+    },
     /// Check and value of a KPI formula being written.
     KpiPreview(KpiPreviewRequest),
     /// Reporting on one account or family (EX-D12).
@@ -372,6 +387,18 @@ impl Workspace {
             Request::AxisReport(r) => to_value(self.service()?.axis_report(r, now_ms)?),
             Request::ControlsReport(r) => to_value(self.service()?.controls_report(r, now_ms)?),
             Request::KpiReport(r) => to_value(self.service()?.kpi_report(r, now_ms)?),
+            Request::KpiSearches { sector } => to_value(
+                kpi_file::kpi_searches(&sector)
+                    .ok_or_else(|| AppError::new("INVALID_INPUT", "validation.sector", None))?,
+            ),
+            Request::KpiTemplate => to_value(kpi_file::kpi_template()),
+            Request::KpiExport => to_value(self.service()?.kpi_export(now_ms)?),
+            Request::KpiImportPreview { text } => {
+                to_value(self.service()?.kpi_import_preview(&text, now_ms)?)
+            }
+            Request::KpiImportApply { text, replace } => {
+                to_value(self.service()?.kpi_import_apply(&text, &replace, now_ms)?)
+            }
             Request::KpiDetail(r) => to_value(self.service()?.kpi_detail(r, now_ms)?),
             Request::KpiPreview(r) => to_value(self.service()?.kpi_preview(r, now_ms)?),
             Request::PedagogyOverview(f) => to_value(self.service()?.pedagogy_overview(f, now_ms)?),
