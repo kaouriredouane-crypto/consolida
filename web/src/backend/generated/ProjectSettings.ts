@@ -3,10 +3,12 @@ import type { Account } from "./Account";
 import type { AllocationKey } from "./AllocationKey";
 import type { Axis } from "./Axis";
 import type { CurrencyRate } from "./CurrencyRate";
+import type { CustomKpi } from "./CustomKpi";
 import type { DriverUnit } from "./DriverUnit";
 import type { EntityGroup } from "./EntityGroup";
 import type { IcRule } from "./IcRule";
 import type { KpiGroup } from "./KpiGroup";
+import type { KpiTarget } from "./KpiTarget";
 import type { MappingRule } from "./MappingRule";
 import type { Threshold } from "./Threshold";
 import type { Version } from "./Version";
@@ -14,4 +16,4 @@ import type { Version } from "./Version";
 /**
  * All reference data, as sent to the interface.
  */
-export type ProjectSettings = { accounts: Array<Account>, mappingRules: Array<MappingRule>, rates: Array<CurrencyRate>, drivers: Array<DriverUnit>, thresholds: Array<Threshold>, allocationKeys: Array<AllocationKey>, icRules: Array<IcRule>, axes: Array<Axis>, groups: Array<EntityGroup>, versions: Array<Version>, kpiGroups: Array<KpiGroup>, };
+export type ProjectSettings = { accounts: Array<Account>, mappingRules: Array<MappingRule>, rates: Array<CurrencyRate>, drivers: Array<DriverUnit>, thresholds: Array<Threshold>, allocationKeys: Array<AllocationKey>, icRules: Array<IcRule>, axes: Array<Axis>, groups: Array<EntityGroup>, versions: Array<Version>, kpiGroups: Array<KpiGroup>, customKpis: Array<CustomKpi>, kpiTargets: Array<KpiTarget>, };

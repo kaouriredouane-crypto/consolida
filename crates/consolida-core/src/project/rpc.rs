@@ -18,8 +18,8 @@ use super::settings::templates::ChartTemplate;
 use super::settings::{HoldingSettings, SettingKind, SettingRecord};
 use super::workflow::{DuplicateRequest, NewComment, StatusRequest};
 use crate::consolidation::dashboard::{
-    AxisRequest, BridgeRequest, DashboardRequest, HeatmapRequest, LineReportRequest, TrendRequest,
-    ViewRequest,
+    AxisRequest, BridgeRequest, DashboardRequest, HeatmapRequest, KpiDetailRequest, KpiPreviewRequest,
+    LineReportRequest, TrendRequest, ViewRequest,
 };
 use crate::consolidation::{ConsolidationRequest, DrillRequest, LandingRequest, VarianceRequest};
 use crate::error::AppError;
@@ -143,6 +143,10 @@ pub enum Request {
     ControlsReport(DashboardRequest),
     /// Sector indicators (EX-D07).
     KpiReport(DashboardRequest),
+    /// One KPI by entity and BU.
+    KpiDetail(KpiDetailRequest),
+    /// Check and value of a KPI formula being written.
+    KpiPreview(KpiPreviewRequest),
     /// Reporting on one account or family (EX-D12).
     LineReport(LineReportRequest),
     /// View builder (EX-D11) and its saved views.
@@ -368,6 +372,8 @@ impl Workspace {
             Request::AxisReport(r) => to_value(self.service()?.axis_report(r, now_ms)?),
             Request::ControlsReport(r) => to_value(self.service()?.controls_report(r, now_ms)?),
             Request::KpiReport(r) => to_value(self.service()?.kpi_report(r, now_ms)?),
+            Request::KpiDetail(r) => to_value(self.service()?.kpi_detail(r, now_ms)?),
+            Request::KpiPreview(r) => to_value(self.service()?.kpi_preview(r, now_ms)?),
             Request::PedagogyOverview(f) => to_value(self.service()?.pedagogy_overview(f, now_ms)?),
             Request::PedagogyImport(r) => to_value(self.service()?.pedagogy_import(r, now_ms)?),
             Request::PedagogyRemove { kind } => to_value(self.service()?.pedagogy_remove(kind, now_ms)?),

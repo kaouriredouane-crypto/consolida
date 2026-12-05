@@ -27,6 +27,8 @@ mod dashboard_tests;
 #[cfg(test)]
 mod export_tests;
 #[cfg(test)]
+mod kpi_editor_tests;
+#[cfg(test)]
 mod pedagogy_bridge_tests;
 #[cfg(test)]
 mod pedagogy_edit_tests;

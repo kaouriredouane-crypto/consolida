@@ -113,6 +113,8 @@ impl ProjectService {
             SettingRecord::Group(x) => serde_json::to_string(x),
             SettingRecord::Version(x) => serde_json::to_string(x),
             SettingRecord::KpiGroup(x) => serde_json::to_string(x),
+            SettingRecord::CustomKpi(x) => serde_json::to_string(x),
+            SettingRecord::KpiTarget(x) => serde_json::to_string(x),
         }
         .map_err(|e| err_internal(&e))?;
         self.repo
@@ -443,6 +445,18 @@ fn find(settings: &ProjectSettings, kind: SettingKind, key: &str) -> Option<Sett
             .iter()
             .cloned()
             .map(SettingRecord::KpiGroup)
+            .find_map(hit),
+        SettingKind::CustomKpi => s
+            .custom_kpis
+            .iter()
+            .cloned()
+            .map(SettingRecord::CustomKpi)
+            .find_map(hit),
+        SettingKind::KpiTarget => s
+            .kpi_targets
+            .iter()
+            .cloned()
+            .map(SettingRecord::KpiTarget)
             .find_map(hit),
     }
 }
