@@ -172,7 +172,7 @@ fn the_analysis_pages_agree_with_the_engine_on_the_demo() {
 
 #[test]
 fn the_sector_indicators_are_computed_on_their_sector() {
-    use crate::consolidation::dashboard::{SectorKpiUnit, ALL_SECTORS};
+    use crate::consolidation::dashboard::{KpiDirection, SectorKpiUnit, ALL_SECTORS};
     let mut s = open_demo(T).unwrap();
     let req = request(ConsolidationMode::Consolidated);
     let report = s.kpi_report(req.clone(), T).unwrap();
@@ -199,19 +199,47 @@ fn the_sector_indicators_are_computed_on_their_sector() {
     assert_eq!(margin.compare, i64::try_from(expected).ok());
     // Occupancy of the clinic: 7 months × 2 958 actual patient days over
     // 120 beds × 212 calendar days (September → March).
-    let occupancy = kpi("HEALTH", "OCCUPANCY");
+    let occupancy = kpi("HEALTH", "BED_OCCUPANCY");
     assert_eq!(
         occupancy.compare,
         Some((7 * 2_958 * 10_000 + 120 * 212 / 2) / (120 * 212))
     );
     assert!(occupancy.favorable);
     // Average stay: 20 706 days ÷ (7 × 640) admissions = 4,62 days.
-    assert_eq!(kpi("HEALTH", "AVERAGE_STAY").compare, Some(462));
+    assert_eq!(kpi("HEALTH", "AVERAGE_LENGTH_OF_STAY").compare, Some(462));
     let per_student = kpi("HIGHER_EDUCATION", "REVENUE_PER_STUDENT");
     assert_eq!(per_student.unit, SectorKpiUnit::MoneyPerUnit);
-    assert_eq!(per_student.per.as_deref(), Some("STUDENTS"));
+    assert_eq!(per_student.per.as_deref(), Some("STUDENT"));
     assert!(per_student.compare.is_some_and(|v| v > 0));
     assert_eq!(per_student.spark_compare.len(), 12);
+    assert!(per_student.inputs.contains(&"D:STUDENTS".to_owned()));
+    // Account groups of the demo chart: the teaching cost (teachers' pay and
+    // visiting lecturers) per student is part of the cost per student.
+    let teaching = kpi("HIGHER_EDUCATION", "PEDAGOGICAL_COST_PER_STUDENT");
+    let cost = kpi("HIGHER_EDUCATION", "COST_PER_STUDENT");
+    assert!(teaching.compare.is_some_and(|v| v > 0 && Some(v) < cost.compare));
+    let vacations = kpi("HIGHER_EDUCATION", "VACATION_COST_SHARE");
+    assert!(vacations.compare.is_some_and(|v| v > 0 && v < 10_000));
+    assert_eq!(vacations.direction, KpiDirection::Target);
+    assert!(vacations.favorable);
+    // Money indicators and comparisons with the reference.
+    let ebitda = kpi(ALL_SECTORS, "EBITDA");
+    assert_eq!(ebitda.unit, SectorKpiUnit::Money);
+    assert_eq!(ebitda.compare, Some(row("S:EBITDA").compare));
+    // Growth against the previous year's actual (N-1 requested).
+    assert!(kpi(ALL_SECTORS, "REVENUE_GROWTH").compare.is_some_and(|v| v > 0));
+    let variance = kpi(ALL_SECTORS, "BUDGET_VARIANCE");
+    assert_eq!(variance.reference, Some(0));
+    assert_eq!(
+        variance.compare,
+        Some(row("S:NET_RESULT").compare - row("S:NET_RESULT").reference)
+    );
+    // The headcount drivers of a sector that is not in the demo are missing.
+    let all = report.sections.iter().find(|x| x.sector == ALL_SECTORS).unwrap();
+    assert!(all
+        .unavailable
+        .iter()
+        .any(|(code, d)| code == "DSO" && d == &["RECEIVABLES"]));
     // An entity controller sees the university sector only.
     s.lock(T);
     s.login("ctrl.ua", DEMO_PASSWORD, T).unwrap();

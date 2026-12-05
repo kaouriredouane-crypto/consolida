@@ -12,7 +12,7 @@ async function openPalette(page: Page) {
   return search;
 }
 
-test.describe('Indicateurs sectoriels (D07)', () => {
+test.describe('Bibliothèque de KPI (D07)', () => {
   test('sections by sector, cards and an indicator card with its formula', async ({ page, isMobile }) => {
     await open(page, '/kpi');
     await expect(page.getByTestId('kpis-headline')).toContainText('indicateurs');
@@ -22,9 +22,23 @@ test.describe('Indicateurs sectoriels (D07)', () => {
     await expect(cards.getByRole('article', { name: "Taux d'occupation des lits" })).toContainText('%');
     await cards.getByRole('article', { name: "Taux d'occupation des lits" }).getByRole('button').click();
     const fiche = page.getByTestId('kpi-fiche');
-    await expect(fiche).toContainText("Journées d'hospitalisation ÷ (lits × jours calendaires)");
+    await expect(fiche).toContainText("Journées d'hospitalisation ÷ (lits × jours de la période)");
+    await expect(fiche).toContainText('SAFE_DIV(DRV("PATIENT_DAYS"), DRV("BEDS") * DAYS())');
     await expect(fiche).toContainText('Inducteur');
-    await expect(page.getByTestId('kpis-targets-soon')).toBeVisible();
+    await expect(fiche).toContainText('Une hausse est favorable.');
+    await page.keyboard.press('Escape');
+    // Cards of the library that read account groups and other versions.
+    const higher = page.getByTestId(`kpi-section-HIGHER_EDUCATION-${isMobile ? 'carousel' : 'grid'}`);
+    await expect(higher.getByRole('article', { name: 'Coût pédagogique par étudiant' })).toContainText('MAD');
+    await higher
+      .getByRole('article', { name: 'Part des vacations dans le coût pédagogique' })
+      .getByRole('button')
+      .click();
+    await expect(fiche).toContainText('Groupe Vacations');
+    await expect(fiche).toContainText('À lire par rapport à une cible');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('kpi-section-ALL-unavailable')).toContainText('Créances clients');
+    await expect(page.getByTestId('kpis-editor-soon')).toBeVisible();
   });
 
   test("an entity controller sees only the sectors of the entity's scope", async ({ page, isMobile }) => {
@@ -123,7 +137,7 @@ test.describe('Mobile (D13)', () => {
     test.skip(!isMobile, 'phone layout');
     await open(page, '/');
     await page.getByTestId('tab-kpi').click();
-    await expect(page.locator('main h1')).toHaveText('Indicateurs sectoriels');
+    await expect(page.locator('main h1')).toHaveText('Indicateurs (KPI)');
     await expect(page.getByTestId('kpi-section-ALL-carousel')).toBeVisible();
   });
 });

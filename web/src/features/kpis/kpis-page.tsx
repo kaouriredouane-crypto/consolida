@@ -34,6 +34,10 @@ function KpisView({ ctx }: { ctx: DashboardContext }) {
     const d = ctx.view.settings.drivers.find((x) => x.code === code);
     return d ? (en ? d.labelEn : d.labelFr) : code;
   };
+  const groupLabel = (code: string) => {
+    const g = ctx.view.settings.kpiGroups.find((x) => x.code === code);
+    return g ? (en ? g.labelEn : g.labelFr) : code;
+  };
 
   if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
   if (!data) {
@@ -72,8 +76,8 @@ function KpisView({ ctx }: { ctx: DashboardContext }) {
           mobile={mobile}
         />
       ))}
-      <p className="text-small text-text-3" data-testid="kpis-targets-soon">
-        {t('sectorKpis.targetsSoon')}
+      <p className="text-small text-text-3" data-testid="kpis-editor-soon">
+        {t('sectorKpis.editorSoon')}
       </p>
       <p className="text-caption text-text-3" data-testid="kpis-source">
         {source}
@@ -83,13 +87,14 @@ function KpisView({ ctx }: { ctx: DashboardContext }) {
         report={data}
         labels={ctx.labels}
         driverLabel={driverLabel}
+        groupLabel={groupLabel}
         onClose={() => setOpen(null)}
       />
     </>
   );
 }
 
-/** D07 — Sector indicators (PRD EX-D07). */
+/** D07 — Indicators of the KPI library (PRD EX-D07, EX-K01, EX-K02). */
 export function KpisPage() {
   const { t } = useCodeT();
   return (

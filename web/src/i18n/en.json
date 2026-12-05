@@ -168,7 +168,11 @@
     "EBITDA": "EBITDA",
     "OPERATING_RESULT": "Operating result",
     "CURRENT_RESULT": "Current result",
-    "NET_RESULT": "Net result"
+    "NET_RESULT": "Net result",
+    "GROSS_MARGIN": "Gross margin",
+    "INCOME": "Total income",
+    "CHARGES": "Total costs",
+    "SUPPORT_CHARGES": "Costs of the support BUs"
   },
   "system": {
     "IC_DIFF": "Intragroup reciprocity gap",
@@ -1813,7 +1817,8 @@
     "logo": "PNG or SVG logo, 360 KB max.",
     "idleMinutes": "Lock between 1 and 240 minutes.",
     "unmappedPolicy": "Invalid option.",
-    "unknownDriver": "Unknown driver."
+    "unknownDriver": "Unknown driver.",
+    "kpiGroupMembers": "Invalid members: existing accounts, prefixes (61*) or families (FAM:…), 50 at most, no duplicates."
   },
   "security": {
     "scope": {
@@ -2718,8 +2723,8 @@
     "auditBroken": "Chain broken at entry {{seq}}: contact the group administrator."
   },
   "sectorKpis": {
-    "title": "Sector indicators",
-    "measure": "Ratios computed by the engine",
+    "title": "Indicators (KPIs)",
+    "measure": "KPI library, computed by the engine",
     "sections": {
       "ALL": "All sectors"
     },
@@ -2727,7 +2732,6 @@
     "entities_other": "{{count}} entities",
     "unavailableTitle": "Indicators not available",
     "unavailable": "{{kpi}}: import {{drivers}} first",
-    "targetsSoon": "Targets per indicator and the KPI editor come in v0.8.0.",
     "fiche": "Indicator card",
     "formula": "Formula",
     "reading": "How to read it",
@@ -2740,98 +2744,430 @@
     "noneBody": "The perimeter has neither income nor drivers over the period.",
     "inputLine": "Line {{line}}",
     "inputDriver": "Driver {{driver}}",
-    "trend": "Monthly trend"
+    "trend": "Monthly trend",
+    "target": "Read against a target: no variance is favourable or unfavourable in itself.",
+    "editorSoon": "The custom KPI editor, account groups and targets per entity arrive in v0.8.1.",
+    "inputAccount": "Account {{account}}",
+    "inputGroup": "Group {{group}}",
+    "inputBalance": "Balance {{line}}",
+    "formulaCode": "Formula in the KPI language",
+    "inUnit": "in {{unit}}",
+    "library": "{{count}} cards in the library"
   },
   "kpiLibrary": {
-    "GROSS_MARGIN": {
+    "REVENUE_GROWTH": {
+      "label": "Revenue growth",
+      "formula": "(Revenue − prior-year revenue) ÷ prior-year revenue",
+      "reading": "Change in revenue against the same months of the previous year",
+      "source": "Moroccan GAAP (CGNC) intermediate balances; consulting reporting practice"
+    },
+    "GROSS_MARGIN_RATE": {
       "label": "Gross margin rate",
       "formula": "Gross margin ÷ revenue",
-      "reading": "Share of revenue left after purchases consumed.",
-      "source": "Moroccan chart of accounts (CGNC), management balances"
+      "reading": "Share of revenue left after purchases consumed",
+      "source": "CGNC / French GAAP (PCG), intermediate management balances"
+    },
+    "VALUE_ADDED_RATE": {
+      "label": "Value added rate",
+      "formula": "Value added ÷ revenue",
+      "reading": "Wealth created by the business, relative to revenue",
+      "source": "CGNC / PCG, intermediate management balances"
+    },
+    "EBITDA": {
+      "label": "EBITDA",
+      "formula": "EBITDA balance of the income statement",
+      "reading": "Operating result before depreciation",
+      "source": "CGNC (EBE); IFRS use of alternative performance measures (ESMA APM guidelines)"
     },
     "EBITDA_MARGIN": {
       "label": "EBITDA margin",
       "formula": "EBITDA ÷ revenue",
-      "reading": "Operating profitability before depreciation, finance costs and taxes.",
-      "source": "Financial analysis practice (management balances)"
+      "reading": "Operating profitability before depreciation",
+      "source": "ESMA guidelines on alternative performance measures"
+    },
+    "OPERATING_RESULT": {
+      "label": "Operating result",
+      "formula": "Operating result balance",
+      "reading": "Result of the business, after depreciation",
+      "source": "CGNC / PCG, intermediate management balances"
     },
     "OPERATING_MARGIN": {
       "label": "Operating margin",
       "formula": "Operating result ÷ revenue",
-      "reading": "Profitability of the business after depreciation.",
-      "source": "Moroccan chart of accounts (CGNC), management balances"
+      "reading": "Profitability of the business, after depreciation",
+      "source": "CGNC / PCG, intermediate management balances"
+    },
+    "NET_MARGIN": {
+      "label": "Net margin",
+      "formula": "Net result ÷ revenue",
+      "reading": "What the group keeps out of 100 MAD of revenue",
+      "source": "CGNC / PCG"
     },
     "PAYROLL_RATIO": {
-      "label": "Payroll ratio",
+      "label": "Payroll to revenue",
       "formula": "Personnel costs ÷ revenue",
-      "reading": "Share of revenue absorbed by salaries and social charges; a decrease is favourable.",
+      "reading": "Weight of the payroll",
       "source": "Management control practice"
     },
     "EXTERNAL_RATIO": {
-      "label": "External costs ratio",
+      "label": "External costs to revenue",
       "formula": "External costs ÷ revenue",
-      "reading": "Share of revenue spent on purchased services and subcontracting.",
+      "reading": "Weight of purchased services and subcontracting",
       "source": "Management control practice"
     },
+    "OVERHEAD_RATIO": {
+      "label": "Overheads to revenue",
+      "formula": "Costs of the support BUs ÷ revenue",
+      "reading": "Weight of the support BUs (central services)",
+      "source": "Consulting practice (overhead cost analysis)"
+    },
     "COST_COVERAGE": {
-      "label": "Cost coverage",
-      "formula": "Income ÷ charges",
-      "reading": "Above 100%, income covers all charges.",
+      "label": "Cost coverage ratio",
+      "formula": "Income ÷ costs",
+      "reading": "Above 100 %, income covers every cost",
+      "source": "Management control practice"
+    },
+    "BREAK_EVEN": {
+      "label": "Break-even revenue",
+      "formula": "(Costs − variable costs) ÷ (1 − variable costs ÷ revenue)",
+      "reading": "Revenue needed to cover every cost (variable costs: account group « Variable costs »)",
+      "source": "Cost-volume-profit analysis (management control textbooks)"
+    },
+    "BUDGET_VARIANCE": {
+      "label": "Overall budget variance",
+      "formula": "Net result − reference net result",
+      "reading": "Variance of the net result against the reference version",
+      "source": "Budgeting practice"
+    },
+    "REVENUE_VARIANCE": {
+      "label": "Revenue variance",
+      "formula": "(Revenue − reference revenue) ÷ reference revenue",
+      "reading": "Revenue ahead of or behind the budget",
+      "source": "Budgeting practice"
+    },
+    "BUDGET_EXECUTION": {
+      "label": "Budget execution rate (costs)",
+      "formula": "Costs ÷ reference costs",
+      "reading": "Share of the cost budget used; read against 100 %",
+      "source": "Budgeting practice, public and non-profit sector"
+    },
+    "FORECAST_ACCURACY": {
+      "label": "Forecast accuracy",
+      "formula": "1 − |net result − reference| ÷ |reference|",
+      "reading": "Read by comparing a landing version (reference) with the actual",
+      "source": "Forecasting practice (FP&A)"
+    },
+    "DSO": {
+      "label": "Days sales outstanding",
+      "formula": "Trade receivables ÷ revenue × days of the period",
+      "reading": "Days of revenue waiting to be collected (if the driver is imported)",
+      "source": "Financial analysis (working capital)"
+    },
+    "REVENUE_PER_FTE": {
+      "label": "Revenue per FTE",
+      "formula": "Revenue ÷ FTE",
+      "reading": "Apparent staff productivity",
       "source": "Management control practice"
     },
     "REVENUE_PER_STUDENT": {
       "label": "Revenue per student",
       "formula": "Revenue ÷ student headcount",
-      "reading": "Average revenue per enrolled student.",
-      "source": "Usual private higher-education indicators"
+      "reading": "Average revenue per enrolled student",
+      "source": "OECD, Education at a Glance (expenditure per student)"
     },
     "COST_PER_STUDENT": {
       "label": "Full cost per student",
-      "formula": "Charges ÷ student headcount",
-      "reading": "Average cost of a student, all charges included; a decrease is favourable.",
-      "source": "Usual private higher-education indicators"
+      "formula": "Costs ÷ student headcount",
+      "reading": "Every cost relative to the headcount",
+      "source": "OECD, Education at a Glance"
     },
-    "PAYROLL_PER_STUDENT": {
-      "label": "Payroll per student",
-      "formula": "Personnel costs ÷ student headcount",
-      "reading": "Personnel cost for each student.",
-      "source": "Usual private higher-education indicators"
+    "PEDAGOGICAL_COST_PER_STUDENT": {
+      "label": "Teaching cost per student",
+      "formula": "Teaching cost ÷ student headcount",
+      "reading": "Permanent teachers and visiting lecturers, per student",
+      "source": "Higher-education practice (cost knowledge)"
     },
-    "PAYROLL_PER_HOUR": {
-      "label": "Personnel cost per teaching hour",
-      "formula": "Personnel costs ÷ teaching hours",
-      "reading": "Average cost of a teaching hour, supervision included.",
-      "source": "Teaching budget (engine hours)"
+    "COST_PER_TEACHING_HOUR": {
+      "label": "Cost per teaching hour",
+      "formula": "Teaching cost ÷ teaching hours",
+      "reading": "Average cost of one teaching hour",
+      "source": "Higher-education practice"
     },
     "HOURS_PER_STUDENT": {
-      "label": "Teaching hours per student",
+      "label": "Hours per student",
       "formula": "Teaching hours ÷ student headcount",
-      "reading": "Teaching volume each student receives on average.",
-      "source": "Teaching budget (engine hours)"
+      "reading": "Teaching volume received per student; read against the programme",
+      "source": "Programme descriptions"
     },
-    "OCCUPANCY": {
+    "STUDENTS_PER_TEACHER": {
+      "label": "Students per teacher (FTE)",
+      "formula": "Student headcount ÷ permanent teaching FTE",
+      "reading": "Supervision ratio; read against a target",
+      "source": "OECD, Education at a Glance (student-teacher ratio)"
+    },
+    "PERMANENT_HOURS_SHARE": {
+      "label": "Share of hours taught by permanent staff",
+      "formula": "Hours taught by permanent staff ÷ teaching hours",
+      "reading": "Dependence on visiting lecturers",
+      "source": "Higher-education evaluation frameworks (HCERES, ANEAQ)"
+    },
+    "VACATION_COST_SHARE": {
+      "label": "Visiting lecturers' share of teaching cost",
+      "formula": "Visiting lecturers ÷ teaching cost",
+      "reading": "Weight of visiting lecturers in the teaching cost; read against a target",
+      "source": "Higher-education practice"
+    },
+    "FILL_RATE": {
+      "label": "Class fill rate",
+      "formula": "Student headcount ÷ open places",
+      "reading": "Headcount relative to the places opened",
+      "source": "Higher-education practice"
+    },
+    "NEW_ENROLMENT_SHARE": {
+      "label": "Share of new enrolments",
+      "formula": "New enrolments ÷ student headcount",
+      "reading": "Renewal of the headcount; read against a target",
+      "source": "Higher-education practice"
+    },
+    "RETENTION_RATE": {
+      "label": "Retention rate",
+      "formula": "Re-enrolled students ÷ students eligible to re-enrol",
+      "reading": "Students who continue the following year",
+      "source": "OECD; HCERES, ANEAQ frameworks"
+    },
+    "SUCCESS_RATE": {
+      "label": "Success rate",
+      "formula": "Graduates ÷ exam candidates",
+      "reading": "Graduates relative to candidates",
+      "source": "OECD; HCERES, ANEAQ frameworks"
+    },
+    "PROGRAM_MARGIN": {
+      "label": "Programme margin",
+      "formula": "EBITDA ÷ revenue",
+      "reading": "Same formula as the EBITDA margin, meant to be read per BU (programme); this page shows it for the whole sector",
+      "source": "Consulting practice (profitability by programme)"
+    },
+    "TUITION_COLLECTION_RATE": {
+      "label": "Tuition collection rate",
+      "formula": "Fees collected ÷ tuition fees billed",
+      "reading": "Share of the fees billed that was actually collected",
+      "source": "Higher-education practice"
+    },
+    "BED_OCCUPANCY": {
       "label": "Bed occupancy rate",
-      "formula": "Patient days ÷ (beds × calendar days)",
-      "reading": "Share of bed capacity actually used.",
-      "source": "Usual hospital indicators (Ministry of Health)"
+      "formula": "Patient days ÷ (beds × days of the period)",
+      "reading": "Days delivered relative to the days possible",
+      "source": "WHO; ANAP, Hospi Diag"
     },
-    "AVERAGE_STAY": {
+    "AVERAGE_LENGTH_OF_STAY": {
       "label": "Average length of stay",
       "formula": "Patient days ÷ admissions",
-      "reading": "Average days per admitted patient; a decrease is favourable.",
-      "source": "Usual hospital indicators (Ministry of Health)"
+      "reading": "Average duration of a hospital stay",
+      "source": "WHO; OECD, Health at a Glance"
     },
-    "REVENUE_PER_DAY": {
+    "BED_TURNOVER": {
+      "label": "Bed turnover",
+      "formula": "Admissions ÷ beds",
+      "reading": "Patients admitted per bed over the period",
+      "source": "WHO"
+    },
+    "REVENUE_PER_BED": {
+      "label": "Revenue per bed",
+      "formula": "Revenue ÷ beds",
+      "reading": "Productivity of the installed capacity",
+      "source": "ANAP, Hospi Diag"
+    },
+    "REVENUE_PER_PATIENT_DAY": {
       "label": "Revenue per patient day",
       "formula": "Revenue ÷ patient days",
-      "reading": "Average revenue of a patient day.",
-      "source": "Usual hospital indicators"
+      "reading": "Average revenue of one patient day",
+      "source": "Clinic practice"
     },
-    "COST_PER_DAY": {
+    "COST_PER_PATIENT_DAY": {
       "label": "Cost per patient day",
-      "formula": "Charges ÷ patient days",
-      "reading": "Average full cost of a patient day; a decrease is favourable.",
-      "source": "Usual hospital indicators"
+      "formula": "Costs ÷ patient days",
+      "reading": "Full cost of one patient day",
+      "source": "ATIH, national cost studies (ENC)"
+    },
+    "REVENUE_PER_CARE_ACT": {
+      "label": "Revenue per consultation or procedure",
+      "formula": "Care revenue ÷ (consultations + procedures)",
+      "reading": "Average revenue of consultations and procedures",
+      "source": "Clinic practice"
+    },
+    "CONSUMABLES_RATIO": {
+      "label": "Medical consumables to revenue",
+      "formula": "Medical consumables ÷ revenue",
+      "reading": "Weight of drugs and consumables",
+      "source": "ANAP, Hospi Diag"
+    },
+    "NURSING_PAYROLL_RATIO": {
+      "label": "Nursing payroll to revenue",
+      "formula": "Nursing payroll ÷ revenue",
+      "reading": "Weight of the nursing payroll",
+      "source": "ANAP, Hospi Diag"
+    },
+    "FTE_PER_BED": {
+      "label": "FTE per bed",
+      "formula": "FTE ÷ beds",
+      "reading": "Staff intensity of the installed capacity; read against a target",
+      "source": "WHO; ANAP"
+    },
+    "ER_VISITS_PER_DAY": {
+      "label": "Emergency visits per day",
+      "formula": "Emergency visits ÷ days of the period",
+      "reading": "Daily activity of the emergency department",
+      "source": "Clinic practice"
+    },
+    "THIRD_PARTY_SHARE": {
+      "label": "Third-party payers' share",
+      "formula": "Revenue billed to third-party payers ÷ revenue",
+      "reading": "Dependence on paying bodies (AMO, mutual funds, insurers)",
+      "source": "ANAM, reports on compulsory health insurance"
+    },
+    "UTILIZATION_RATE": {
+      "label": "Billable utilisation rate",
+      "formula": "Billable hours ÷ available hours",
+      "reading": "Share of the available time that is billed",
+      "source": "Consulting firm practice"
+    },
+    "AVERAGE_DAILY_RATE": {
+      "label": "Average daily rate",
+      "formula": "Revenue ÷ billed days",
+      "reading": "Average price of a billed day",
+      "source": "Consulting firm practice"
+    },
+    "PAYROLL_PER_BILLABLE_HOUR": {
+      "label": "Payroll per billable hour",
+      "formula": "Personnel costs ÷ billable hours",
+      "reading": "Production cost of an hour sold",
+      "source": "Service company practice"
+    },
+    "SUBCONTRACTING_RATIO": {
+      "label": "Subcontracting to revenue",
+      "formula": "Subcontracting ÷ revenue",
+      "reading": "Dependence on subcontracting; read against a target",
+      "source": "Management control practice"
+    },
+    "BACKLOG_COVER": {
+      "label": "Backlog cover",
+      "formula": "Order backlog ÷ average monthly revenue",
+      "reading": "Months of activity already secured",
+      "source": "Consulting practice"
+    },
+    "VALUE_ADDED_PER_FTE": {
+      "label": "Value added per FTE",
+      "formula": "Value added ÷ FTE",
+      "reading": "Wealth created per employee",
+      "source": "CGNC / PCG, intermediate management balances"
+    },
+    "COMMERCIAL_MARGIN_RATE": {
+      "label": "Commercial margin rate",
+      "formula": "Gross margin ÷ revenue",
+      "reading": "Margin on the goods sold",
+      "source": "CGNC / PCG, intermediate management balances"
+    },
+    "REVENUE_PER_SQM": {
+      "label": "Revenue per m²",
+      "formula": "Revenue ÷ floor area",
+      "reading": "Productivity of the sales area",
+      "source": "Retail practice"
+    },
+    "AVERAGE_BASKET": {
+      "label": "Average basket",
+      "formula": "Revenue ÷ till receipts",
+      "reading": "Average amount of a purchase",
+      "source": "Retail practice"
+    },
+    "REVENUE_PER_STORE": {
+      "label": "Revenue per store",
+      "formula": "Revenue ÷ stores",
+      "reading": "Average performance of the network",
+      "source": "Retail practice"
+    },
+    "STOCK_TURNOVER": {
+      "label": "Stock turnover",
+      "formula": "Purchases consumed ÷ average inventory",
+      "reading": "Number of times the stock is renewed over the period",
+      "source": "Financial analysis (working capital)"
+    },
+    "DAYS_OF_INVENTORY": {
+      "label": "Days of inventory",
+      "formula": "Average inventory ÷ purchases × days of the period",
+      "reading": "How long the stock lasts",
+      "source": "Financial analysis (working capital)"
+    },
+    "MATERIAL_COST_RATIO": {
+      "label": "Material cost to revenue",
+      "formula": "Purchases consumed ÷ revenue",
+      "reading": "Weight of materials consumed",
+      "source": "Industrial practice"
+    },
+    "UNIT_COST": {
+      "label": "Unit cost",
+      "formula": "Costs ÷ units produced",
+      "reading": "Full cost of one unit produced",
+      "source": "Cost accounting (full cost method)"
+    },
+    "CAPACITY_UTILIZATION": {
+      "label": "Capacity utilisation",
+      "formula": "Units produced ÷ capacity",
+      "reading": "Output relative to capacity",
+      "source": "Industrial practice (OEE)"
+    },
+    "SCRAP_RATE": {
+      "label": "Scrap rate",
+      "formula": "Scrapped units ÷ units produced",
+      "reading": "Share of non-compliant output",
+      "source": "Quality practice (Lean, Six Sigma)"
+    },
+    "ENERGY_RATIO": {
+      "label": "Energy to revenue",
+      "formula": "Energy ÷ revenue",
+      "reading": "Weight of the energy bill",
+      "source": "Industrial practice"
+    },
+    "VALUE_ADDED_PER_FTE_IND": {
+      "label": "Value added per FTE (industry)",
+      "formula": "Value added ÷ FTE",
+      "reading": "Labour productivity",
+      "source": "CGNC / PCG, intermediate management balances"
+    },
+    "FINANCIAL_OCCUPANCY": {
+      "label": "Financial occupancy rate",
+      "formula": "Rent billed ÷ potential rent",
+      "reading": "Rent billed relative to the rent possible",
+      "source": "EPRA Best Practices Recommendations"
+    },
+    "PHYSICAL_OCCUPANCY": {
+      "label": "Physical occupancy rate",
+      "formula": "Let area ÷ total area",
+      "reading": "Area let relative to the total area",
+      "source": "EPRA"
+    },
+    "RENT_PER_SQM": {
+      "label": "Average rent per m²",
+      "formula": "Rent ÷ let area",
+      "reading": "Rent level achieved",
+      "source": "EPRA"
+    },
+    "NON_RECOVERABLE_RATIO": {
+      "label": "Non-recovered costs to rent",
+      "formula": "Non-recoverable costs ÷ rent",
+      "reading": "Costs left with the landlord",
+      "source": "EPRA (cost ratio)"
+    },
+    "MAINTENANCE_PER_SQM": {
+      "label": "Maintenance per m²",
+      "formula": "Maintenance ÷ floor area",
+      "reading": "Upkeep effort on the portfolio; read against a target",
+      "source": "Property management practice"
+    },
+    "NOI_MARGIN": {
+      "label": "Net operating income margin",
+      "formula": "EBITDA ÷ rent",
+      "reading": "Net operating income relative to rent",
+      "source": "EPRA"
     }
   },
   "lines": {
@@ -2986,6 +3322,46 @@
       "allMonths": "All months",
       "open": "Open",
       "page": "Page {{n}} of {{total}}"
+    }
+  },
+  "kpiPer": {
+    "FTE": "FTE",
+    "ACT": "procedure",
+    "HOUR": "hour",
+    "DAY": "day",
+    "PATIENT_DAY": "patient day",
+    "BED": "bed",
+    "STORE": "store",
+    "SQM": "m²",
+    "TICKET": "receipt",
+    "UNIT": "unit",
+    "STUDENT": "student",
+    "HOURS": "hours",
+    "DAYS": "days",
+    "MONTHS": "months",
+    "COUNT": "count",
+    "RATIO": "ratio"
+  },
+  "kpiFormula": {
+    "errors": {
+      "tooLong": "Formula too long (1,000 characters at most).",
+      "unclosedText": "Quoted text is not closed.",
+      "badNumber": "Invalid number: {{detail}} (the decimal separator is the point).",
+      "unexpectedChar": "Unexpected character: {{detail}}.",
+      "empty": "The formula is empty.",
+      "missingParen": "Missing closing parenthesis.",
+      "missingOpenParen": "Missing opening parenthesis after {{detail}}.",
+      "unexpected": "Unexpected item: {{detail}}.",
+      "unexpectedEnd": "The formula ends too early.",
+      "unknownFunction": "Unknown function: {{detail}}.",
+      "arity": "Wrong number of arguments: {{detail}}.",
+      "expectedCode": "A quoted code is expected, e.g. FAM(\"REVENUE\").",
+      "tooDeep": "Formula nested too deeply.",
+      "unknownFamily": "Unknown family: {{detail}}.",
+      "unknownAccount": "Unknown account: {{detail}}.",
+      "unknownGroup": "Unknown account group: {{detail}}.",
+      "unknownBalance": "Unknown balance: {{detail}}.",
+      "unknownDriver": "Unknown driver: {{detail}}."
     }
   }
 }

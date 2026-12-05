@@ -514,7 +514,7 @@ dependencies = [
 
 [[package]]
 name = "consolida"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "consolida-core",
  "consolida-store",
@@ -529,7 +529,7 @@ dependencies = [
 
 [[package]]
 name = "consolida-core"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "argon2",
  "calamine",
@@ -550,7 +550,7 @@ dependencies = [
 
 [[package]]
 name = "consolida-store"
-version = "0.7.2"
+version = "0.8.0"
 dependencies = [
  "consolida-core",
  "data-encoding",

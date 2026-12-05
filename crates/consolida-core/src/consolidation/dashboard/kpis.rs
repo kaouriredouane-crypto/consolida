@@ -1,191 +1,27 @@
-//! EX-D07 (first version): sector indicators computed from the statement
-//! lines and the activity drivers already imported. Transversal indicators
-//! are computed on the whole perimeter, sector indicators on the entities
-//! of the perimeter that belong to that sector. Targets per entity and the
-//! formula editor come with the KPI library (phase 7).
+//! EX-D07: the indicators of the KPI library (`kpi_library`, validated by
+//! the owner on 05/12/2026), each computed from its formula in the KPI
+//! language (`consolidation::formula`). Transversal indicators are computed
+//! on the whole perimeter, sector indicators on the entities of the
+//! perimeter that belong to that sector.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use rust_decimal::{Decimal, RoundingStrategy};
 use serde::{Deserialize, Serialize};
 
-use super::super::allocate::driver_weight;
 use super::super::analysis::variance_bps;
 use super::super::dataset::{format_period, parse_period, Prepared};
+use super::super::formula::{evaluate, parse, Expr, Figures, Frame, Selector, Slot};
 use super::super::rows::Query;
 use super::super::types::{Dim, EngineWarning};
 use super::super::{consolidate, invalid};
+use super::kpi_figures::{Book, Chart, Entry, GroupFigures};
+use super::kpi_library::{KpiDirection, LibraryKpi, SectorKpiUnit, ALL_SECTORS, LIBRARY};
 use super::message::Headline;
 use super::sources::{collect, SourceInfo};
-use super::summary::{line_id, line_value};
 use super::DashboardRequest;
 use crate::error::AppError;
 use crate::security::permissions::Scope;
-
-/// Section of the transversal indicators (every sector).
-pub const ALL_SECTORS: &str = "ALL";
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub enum SectorKpiUnit {
-    /// Basis points.
-    Percent,
-    /// Cents per unit of a driver.
-    MoneyPerUnit,
-    /// Hundredths of a unit (days, hours per student…).
-    Quantity,
-}
-
-/// A term of a formula, read on the sector's figures.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Term {
-    /// Statement line (`F:…`, `S:…`); `true`: read as a magnitude.
-    Line(&'static str, bool),
-    /// Revenue and other income.
-    Income,
-    /// Every charge: income minus net result (system lines included).
-    Charges,
-    /// Driver quantity (hundredths).
-    Driver(&'static str),
-    /// Bed capacity: beds × calendar days of each month (hundredths).
-    BedDays,
-}
-
-/// `numerator / denominator`, in the unit of the indicator.
-struct Def {
-    code: &'static str,
-    sector: &'static str,
-    unit: SectorKpiUnit,
-    num: Term,
-    den: Term,
-    better_up: bool,
-}
-
-/// The catalog of this version (definitions in the i18n files: formula,
-/// reading and methodological source of each code).
-const CATALOG: [Def; 15] = [
-    Def {
-        code: "GROSS_MARGIN",
-        sector: ALL_SECTORS,
-        unit: SectorKpiUnit::Percent,
-        num: Term::Line("S:GROSS_MARGIN", false),
-        den: Term::Line("F:REVENUE", false),
-        better_up: true,
-    },
-    Def {
-        code: "EBITDA_MARGIN",
-        sector: ALL_SECTORS,
-        unit: SectorKpiUnit::Percent,
-        num: Term::Line("S:EBITDA", false),
-        den: Term::Line("F:REVENUE", false),
-        better_up: true,
-    },
-    Def {
-        code: "OPERATING_MARGIN",
-        sector: ALL_SECTORS,
-        unit: SectorKpiUnit::Percent,
-        num: Term::Line("S:OPERATING_RESULT", false),
-        den: Term::Line("F:REVENUE", false),
-        better_up: true,
-    },
-    Def {
-        code: "PAYROLL_RATIO",
-        sector: ALL_SECTORS,
-        unit: SectorKpiUnit::Percent,
-        num: Term::Line("F:PERSONNEL", true),
-        den: Term::Line("F:REVENUE", false),
-        better_up: false,
-    },
-    Def {
-        code: "EXTERNAL_RATIO",
-        sector: ALL_SECTORS,
-        unit: SectorKpiUnit::Percent,
-        num: Term::Line("F:EXTERNAL", true),
-        den: Term::Line("F:REVENUE", false),
-        better_up: false,
-    },
-    Def {
-        code: "COST_COVERAGE",
-        sector: ALL_SECTORS,
-        unit: SectorKpiUnit::Percent,
-        num: Term::Income,
-        den: Term::Charges,
-        better_up: true,
-    },
-    Def {
-        code: "REVENUE_PER_STUDENT",
-        sector: "HIGHER_EDUCATION",
-        unit: SectorKpiUnit::MoneyPerUnit,
-        num: Term::Line("F:REVENUE", false),
-        den: Term::Driver("STUDENTS"),
-        better_up: true,
-    },
-    Def {
-        code: "COST_PER_STUDENT",
-        sector: "HIGHER_EDUCATION",
-        unit: SectorKpiUnit::MoneyPerUnit,
-        num: Term::Charges,
-        den: Term::Driver("STUDENTS"),
-        better_up: false,
-    },
-    Def {
-        code: "PAYROLL_PER_STUDENT",
-        sector: "HIGHER_EDUCATION",
-        unit: SectorKpiUnit::MoneyPerUnit,
-        num: Term::Line("F:PERSONNEL", true),
-        den: Term::Driver("STUDENTS"),
-        better_up: false,
-    },
-    Def {
-        code: "PAYROLL_PER_HOUR",
-        sector: "HIGHER_EDUCATION",
-        unit: SectorKpiUnit::MoneyPerUnit,
-        num: Term::Line("F:PERSONNEL", true),
-        den: Term::Driver("TEACHING_HOURS"),
-        better_up: false,
-    },
-    Def {
-        code: "HOURS_PER_STUDENT",
-        sector: "HIGHER_EDUCATION",
-        unit: SectorKpiUnit::Quantity,
-        num: Term::Driver("TEACHING_HOURS"),
-        den: Term::Driver("STUDENTS"),
-        better_up: true,
-    },
-    Def {
-        code: "OCCUPANCY",
-        sector: "HEALTH",
-        unit: SectorKpiUnit::Percent,
-        num: Term::Driver("PATIENT_DAYS"),
-        den: Term::BedDays,
-        better_up: true,
-    },
-    Def {
-        code: "AVERAGE_STAY",
-        sector: "HEALTH",
-        unit: SectorKpiUnit::Quantity,
-        num: Term::Driver("PATIENT_DAYS"),
-        den: Term::Driver("ADMISSIONS"),
-        better_up: false,
-    },
-    Def {
-        code: "REVENUE_PER_DAY",
-        sector: "HEALTH",
-        unit: SectorKpiUnit::MoneyPerUnit,
-        num: Term::Line("F:REVENUE", false),
-        den: Term::Driver("PATIENT_DAYS"),
-        better_up: true,
-    },
-    Def {
-        code: "COST_PER_DAY",
-        sector: "HEALTH",
-        unit: SectorKpiUnit::MoneyPerUnit,
-        num: Term::Charges,
-        den: Term::Driver("PATIENT_DAYS"),
-        better_up: false,
-    },
-];
 
 /// One indicator, computed for the reference and the compared version.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -194,9 +30,11 @@ const CATALOG: [Def; 15] = [
 pub struct KpiValue {
     pub code: String,
     pub unit: SectorKpiUnit,
-    /// Driver of the denominator (unit of a `MONEY_PER_UNIT` value).
+    /// Unit of a per-unit amount or of a quantity (i18n `kpiPer.<CODE>`).
     pub per: Option<String>,
-    /// Statement lines and drivers the formula reads (indicator card).
+    /// Formula of the card, in the KPI language.
+    pub formula: String,
+    /// What the formula reads (`F:`, `A:`, `G:`, `S:`, `D:` + code).
     pub inputs: Vec<String>,
     #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub reference: Option<i64>,
@@ -207,7 +45,9 @@ pub struct KpiValue {
     pub variance: Option<i64>,
     /// Relative variance (not for percentages, read in points).
     pub variance_bps: Option<i32>,
-    pub better_up: bool,
+    pub direction: KpiDirection,
+    /// No variance, or a variance in the favourable direction (always for
+    /// an indicator read against a target).
     pub favorable: bool,
     #[cfg_attr(feature = "ts", ts(type = "(number | null)[]"))]
     pub spark_reference: Vec<Option<i64>>,
@@ -244,148 +84,106 @@ pub struct KpiReport {
     pub sources: SourceInfo,
 }
 
-/// Line id → cents, for the reference and the compared version.
-type Lines = [BTreeMap<String, i64>; 2];
-
-fn days_in_month(n: i32) -> i64 {
-    let (y, m) = (n.div_euclid(12), n.rem_euclid(12) + 1);
-    match m {
-        2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
-        2 => 28,
-        4 | 6 | 9 | 11 => 30,
-        _ => 31,
-    }
-}
-
 fn round(x: Decimal) -> Option<i64> {
     i64::try_from(x.round_dp_with_strategy(0, RoundingStrategy::MidpointAwayFromZero)).ok()
 }
 
-/// `num / den` scaled: basis points, cents per unit (driver quantities are
-/// in hundredths) or hundredths of a unit.
-fn divide(unit: SectorKpiUnit, num: Decimal, den: Decimal) -> Option<i64> {
-    if den.is_zero() {
-        return None;
-    }
+/// A formula value in the unit of the indicator: basis points, cents (per
+/// unit) or hundredths of a unit.
+fn scaled(unit: SectorKpiUnit, x: Decimal) -> Option<i64> {
     let scale = match unit {
         SectorKpiUnit::Percent => 10_000,
-        SectorKpiUnit::MoneyPerUnit | SectorKpiUnit::Quantity => 100,
+        SectorKpiUnit::Money | SectorKpiUnit::MoneyPerUnit | SectorKpiUnit::Quantity => 100,
     };
-    round(num.checked_mul(Decimal::from(scale))? / den)
+    round(x.checked_mul(Decimal::from(scale))?)
 }
 
-fn drivers_of(d: &Def) -> Vec<&'static str> {
-    [d.num, d.den]
+fn drivers_of(expr: &Expr) -> Vec<String> {
+    expr.selectors()
         .into_iter()
-        .filter_map(|t| match t {
-            Term::Driver(code) => Some(code),
-            Term::BedDays => Some("BEDS"),
+        .filter_map(|s| match s {
+            Selector::Driver(code) => Some(code),
             _ => None,
         })
         .collect()
 }
 
-fn inputs_of(d: &Def) -> Vec<String> {
-    [d.num, d.den]
-        .into_iter()
-        .flat_map(|t| match t {
-            Term::Line(l, _) => vec![l.to_owned()],
-            Term::Income => vec!["F:REVENUE".to_owned(), "F:OTHER_INCOME".to_owned()],
-            Term::Charges => vec![
-                "F:REVENUE".to_owned(),
-                "F:OTHER_INCOME".to_owned(),
-                "S:NET_RESULT".to_owned(),
-            ],
-            Term::Driver(c) => vec![format!("D:{c}")],
-            Term::BedDays => vec!["D:BEDS".to_owned()],
-        })
-        .collect()
+/// Months of the evaluation, and the version slots that are read.
+struct Span {
+    from: i32,
+    to: i32,
+    fiscal_from: i32,
 }
 
-/// Figures of one group of BUs (the perimeter, or a sector of it).
-struct Group<'a> {
-    data: &'a Prepared,
-    versions: [u16; 2],
-    bus: Vec<u32>,
-    totals: Lines,
-    monthly: BTreeMap<i32, Lines>,
+fn value(card: &LibraryKpi, expr: &Expr, fig: &dyn Figures, slot: Slot, span: &Span) -> Option<i64> {
+    let frame = Frame {
+        slot,
+        from: span.from,
+        to: span.to,
+        fiscal_from: span.fiscal_from,
+    };
+    scaled(card.unit, evaluate(expr, fig, &frame)?)
 }
 
-impl Group<'_> {
-    fn line(lines: &BTreeMap<String, i64>, id: &str, magnitude: bool) -> i64 {
-        // `S:GROSS_MARGIN`: revenue and other income less purchases.
-        let v = if id == "S:GROSS_MARGIN" {
-            ["F:REVENUE", "F:OTHER_INCOME", "F:PURCHASES"]
-                .iter()
-                .fold(0i64, |acc, l| acc.saturating_add(line_value(lines, l)))
-        } else {
-            line_value(lines, id)
+/// Statement amounts by BU, family, account and month, for the reference
+/// and the compared version over `months`, and for the previous year
+/// twelve months earlier.
+fn book(
+    data: &Prepared,
+    req: &DashboardRequest,
+    scope: &Scope,
+    months: (i32, i32),
+) -> Result<(Book, super::super::types::ResultCube), AppError> {
+    let dims = vec![Dim::Bu, Dim::Family, Dim::Account, Dim::Period];
+    let mut q = req.query(vec![req.reference.clone(), req.compare.clone()], dims.clone());
+    q.from = format_period(months.0);
+    q.to = format_period(months.1);
+    let main = consolidate(data, &q, scope)?;
+    let mut out: Book = BTreeMap::new();
+    let mut push = |key: &[String], slot: usize, values: &[i64]| {
+        let at = |i: usize| key.get(i).cloned().unwrap_or_default();
+        let (Some(&bu), Some(m)) = (data.bu_ix.get(&at(0)), parse_period(&at(3))) else {
+            return;
         };
-        if magnitude {
-            v.saturating_abs()
-        } else {
-            v
+        let mut cents = [0i64; 3];
+        for (i, v) in values.iter().enumerate() {
+            if let Some(c) = cents.get_mut(slot + i) {
+                *c = *v;
+            }
+        }
+        out.entry(m).or_default().push(Entry {
+            bu,
+            family: at(1),
+            account: at(2),
+            cents,
+        });
+    };
+    for c in &main.cells {
+        push(&c.key, 0, &c.values[..c.values.len().min(2)]);
+    }
+    if let Some(prior) = &req.prior {
+        let mut pq = req.query(vec![prior.clone()], dims);
+        pq.from = format_period(months.0 - 12);
+        pq.to = format_period(months.1 - 12);
+        for c in consolidate(data, &pq, scope)?.cells {
+            push(&c.key, 2, &c.values[..c.values.len().min(1)]);
         }
     }
-
-    fn driver(&self, v: usize, code: &str, months: (i32, i32)) -> Option<Decimal> {
-        let d = *self.data.driver_ix.get(code)?;
-        let q: Decimal = self
-            .bus
-            .iter()
-            .map(|bu| driver_weight(self.data, self.versions[v], *bu, d, months))
-            .sum();
-        Some(q)
-    }
-
-    fn bed_days(&self, v: usize, months: (i32, i32)) -> Option<Decimal> {
-        let mut total = Decimal::ZERO;
-        for m in months.0..=months.1 {
-            total += self.driver(v, "BEDS", (m, m))? * Decimal::from(days_in_month(m));
-        }
-        Some(total)
-    }
-
-    fn term(&self, t: Term, v: usize, lines: &BTreeMap<String, i64>, months: (i32, i32)) -> Option<Decimal> {
-        let income = |l: &BTreeMap<String, i64>| {
-            line_value(l, "F:REVENUE").saturating_add(line_value(l, "F:OTHER_INCOME"))
-        };
-        Some(match t {
-            Term::Line(id, magnitude) => Decimal::from(Self::line(lines, id, magnitude)),
-            Term::Income => Decimal::from(income(lines)),
-            Term::Charges => Decimal::from(income(lines).saturating_sub(line_value(lines, "S:NET_RESULT"))),
-            Term::Driver(code) => self.driver(v, code, months)?,
-            Term::BedDays => self.bed_days(v, months)?,
-        })
-    }
-
-    fn value(&self, d: &Def, v: usize, lines: &BTreeMap<String, i64>, months: (i32, i32)) -> Option<i64> {
-        let num = self.term(d.num, v, lines, months)?;
-        let den = self.term(d.den, v, lines, months)?;
-        divide(d.unit, num, den)
-    }
-
-    fn has_driver(&self, code: &str) -> bool {
-        let Some(&d) = self.data.driver_ix.get(code) else {
-            return false;
-        };
-        let bus: std::collections::BTreeSet<u32> = self.bus.iter().copied().collect();
-        self.data.drivers.iter().any(|f| {
-            f.driver == d && self.versions.contains(&f.version) && bus.contains(&f.bu) && f.value != 0
-        })
-    }
+    Ok((out, main))
 }
 
-/// Sector indicators of the dashboard filters (EX-D07, first version).
+/// Indicators of the KPI library on the dashboard filters (EX-D07).
 pub fn kpi_report(data: &Prepared, req: &DashboardRequest, scope: &Scope) -> Result<KpiReport, AppError> {
     if req.reference == req.compare {
         return Err(invalid("consolidation.errors.versions", req.compare.clone()));
     }
-    let versions = vec![req.reference.clone(), req.compare.clone()];
-    let q = Query::new(data, &req.query(versions.clone(), vec![]), scope)?;
+    let mut versions = vec![req.reference.clone(), req.compare.clone()];
+    versions.extend(req.prior.clone());
+    let q = Query::new(data, &req.query(versions, vec![]), scope)?;
     let (Some(&r), Some(&c)) = (q.versions.first(), q.versions.get(1)) else {
         return Err(invalid("consolidation.errors.versions", req.compare.clone()));
     };
+    let prior = q.versions.get(2).copied();
     let fy_from = parse_period(&req.fiscal_from)
         .ok_or_else(|| invalid("consolidation.errors.period", req.fiscal_from.clone()))?;
     let fy_to = parse_period(&req.fiscal_to)
@@ -398,21 +196,16 @@ pub fn kpi_report(data: &Prepared, req: &DashboardRequest, scope: &Scope) -> Res
         ));
     }
 
-    // Sector of each entity of the perimeter, from its BUs in the query.
-    let sector_of = |bu: u32| -> String {
+    // Statement amounts over the analysed months and the fiscal year (the
+    // sparklines, `YTD`).
+    let (book, range) = book(data, req, scope, (q.from.min(fy_from), q.to.max(fy_to)))?;
+    let chart = Chart::new(data);
+    let entity_of = |bu: u32| {
         data.bu_entity
             .get(bu as usize)
             .and_then(|e| data.entities.get(*e as usize))
-            .map(|e| e.sector.clone())
-            .unwrap_or_default()
     };
-    let entity_code = |bu: u32| -> String {
-        data.bu_entity
-            .get(bu as usize)
-            .and_then(|e| data.entities.get(*e as usize))
-            .map(|e| e.code.clone())
-            .unwrap_or_default()
-    };
+    let sector_of = |bu: u32| entity_of(bu).map(|e| e.sector.clone()).unwrap_or_default();
     let bus: Vec<u32> = q
         .bu_in
         .iter()
@@ -421,109 +214,66 @@ pub fn kpi_report(data: &Prepared, req: &DashboardRequest, scope: &Scope) -> Res
         .filter_map(|(i, _)| u32::try_from(i).ok())
         .collect();
 
-    // Sums by sector: totals over the analysed months, monthly over the
-    // fiscal year.
-    let range = consolidate(
-        data,
-        &req.query(versions.clone(), vec![Dim::Entity, Dim::Family, Dim::Account]),
-        scope,
-    )?;
-    let mut spark_query = req.query(
-        versions,
-        vec![Dim::Entity, Dim::Family, Dim::Account, Dim::Period],
-    );
-    spark_query.from = format_period(fy_from);
-    spark_query.to = format_period(fy_to);
-    let spark = consolidate(data, &spark_query, scope)?;
-    let entity_sector: BTreeMap<String, String> = data
-        .entities
-        .iter()
-        .map(|e| (e.code.clone(), e.sector.clone()))
-        .collect();
-    let mut totals: BTreeMap<String, Lines> = BTreeMap::new();
-    for cell in &range.cells {
-        let at = |i: usize| cell.key.get(i).cloned().unwrap_or_default();
-        let id = line_id(&at(1), &at(2));
-        let sector = entity_sector.get(&at(0)).cloned().unwrap_or_default();
-        for key in [ALL_SECTORS.to_owned(), sector] {
-            let lines = totals.entry(key).or_default();
-            for (i, x) in cell.values.iter().take(2).enumerate() {
-                let e = lines[i].entry(id.clone()).or_default();
-                *e = e.saturating_add(*x);
-            }
-        }
-    }
-    let mut monthly: BTreeMap<String, BTreeMap<i32, Lines>> = BTreeMap::new();
-    let mut last_compare: Option<i32> = None;
-    for cell in &spark.cells {
-        let at = |i: usize| cell.key.get(i).cloned().unwrap_or_default();
-        let Some(m) = parse_period(&at(3)) else {
-            continue;
-        };
-        let id = line_id(&at(1), &at(2));
-        let sector = entity_sector.get(&at(0)).cloned().unwrap_or_default();
-        for key in [ALL_SECTORS.to_owned(), sector] {
-            let lines = monthly.entry(key).or_default().entry(m).or_default();
-            for (i, x) in cell.values.iter().take(2).enumerate() {
-                let e = lines[i].entry(id.clone()).or_default();
-                *e = e.saturating_add(*x);
-            }
-        }
-        if cell.values.get(1).is_some_and(|v| *v != 0) {
-            last_compare = last_compare.max(Some(m));
-        }
-    }
+    // Last month of an actual compared version: no sparkline point after.
     let compare_is_actual = data
         .settings
         .versions
         .iter()
         .any(|v| v.code == req.compare && v.kind == "REALISE");
-    let last_compare = if compare_is_actual { last_compare } else { None };
+    let last_compare = book
+        .iter()
+        .filter(|(m, entries)| **m >= fy_from && **m <= fy_to && entries.iter().any(|e| e.cents[1] != 0))
+        .map(|(m, _)| *m)
+        .next_back()
+        .filter(|_| compare_is_actual);
     let months: Vec<i32> = (fy_from..=fy_to).collect();
+    let cards: Vec<(&LibraryKpi, Expr)> = LIBRARY
+        .iter()
+        .filter_map(|k| parse(k.formula).ok().map(|e| (k, e)))
+        .collect();
 
-    // Sections: transversal first, then each sector present in the
-    // perimeter that has indicators in the catalog.
+    // Sections: transversal first, then each sector of the perimeter that
+    // has cards in the library.
     let mut sectors: Vec<String> = vec![ALL_SECTORS.to_owned()];
     for bu in &bus {
         let s = sector_of(*bu);
-        if CATALOG.iter().any(|d| d.sector == s) && !sectors.contains(&s) {
+        if LIBRARY.iter().any(|k| k.sector == s) && !sectors.contains(&s) {
             sectors.push(s);
         }
     }
-    let empty = Lines::default();
+    let range_span = Span {
+        from: q.from,
+        to: q.to,
+        fiscal_from: fy_from,
+    };
     let mut sections = Vec::new();
     for sector in sectors {
-        let group_bus: Vec<u32> = bus
+        let group_bus: HashSet<u32> = bus
             .iter()
             .copied()
             .filter(|b| sector == ALL_SECTORS || sector_of(*b) == sector)
             .collect();
-        let mut entities: Vec<String> = group_bus.iter().map(|b| entity_code(*b)).collect();
+        let mut entities: Vec<String> = group_bus
+            .iter()
+            .filter_map(|b| entity_of(*b).map(|e| e.code.clone()))
+            .collect();
         entities.sort();
         entities.dedup();
-        let group = Group {
-            data,
-            versions: [r, c],
-            bus: group_bus,
-            totals: totals.get(&sector).cloned().unwrap_or_default(),
-            monthly: monthly.get(&sector).cloned().unwrap_or_default(),
-        };
+        let fig = GroupFigures::new(data, &chart, &book, &group_bus, [Some(r), Some(c), prior]);
         let mut kpis = Vec::new();
         let mut unavailable = Vec::new();
-        for d in CATALOG.iter().filter(|d| d.sector == sector) {
-            let missing: Vec<String> = drivers_of(d)
+        for (card, expr) in cards.iter().filter(|(k, _)| k.sector == sector) {
+            let missing: Vec<String> = drivers_of(expr)
                 .into_iter()
-                .filter(|code| !group.has_driver(code))
-                .map(str::to_owned)
+                .filter(|code| !fig.has_driver(code))
                 .collect();
             if !missing.is_empty() {
-                unavailable.push((d.code.to_owned(), missing));
+                unavailable.push((card.code.to_owned(), missing));
                 continue;
             }
-            let range = (q.from, q.to);
             let values = [
-                group.value(d, 0, &group.totals[0], range),
-                group.value(d, 1, &group.totals[1], range),
+                value(card, expr, &fig, Slot::Reference, &range_span),
+                value(card, expr, &fig, Slot::Compare, &range_span),
             ];
             let variance = match values {
                 [Some(a), Some(b)] => Some(b.saturating_sub(a)),
@@ -532,32 +282,38 @@ pub fn kpi_report(data: &Prepared, req: &DashboardRequest, scope: &Scope) -> Res
             let mut spark_reference = Vec::new();
             let mut spark_compare = Vec::new();
             for m in &months {
-                let lines = group.monthly.get(m).unwrap_or(&empty);
-                spark_reference.push(group.value(d, 0, &lines[0], (*m, *m)));
+                let span = Span {
+                    from: *m,
+                    to: *m,
+                    fiscal_from: fy_from,
+                };
+                spark_reference.push(value(card, expr, &fig, Slot::Reference, &span));
                 spark_compare.push(if last_compare.is_some_and(|last| *m > last) {
                     None
                 } else {
-                    group.value(d, 1, &lines[1], (*m, *m))
+                    value(card, expr, &fig, Slot::Compare, &span)
                 });
             }
             kpis.push(KpiValue {
-                code: d.code.to_owned(),
-                unit: d.unit,
-                per: match d.den {
-                    Term::Driver(code) if d.unit == SectorKpiUnit::MoneyPerUnit => Some(code.to_owned()),
-                    _ => None,
-                },
-                inputs: inputs_of(d),
+                code: card.code.to_owned(),
+                unit: card.unit,
+                per: card.per.map(str::to_owned),
+                formula: card.formula.to_owned(),
+                inputs: expr.selectors().iter().map(Selector::input).collect(),
                 reference: values[0],
                 compare: values[1],
                 variance,
-                variance_bps: match (d.unit, values[0], variance) {
+                variance_bps: match (card.unit, values[0], variance) {
                     (SectorKpiUnit::Percent, ..) => None,
                     (_, Some(a), Some(v)) => variance_bps(a, v),
                     _ => None,
                 },
-                better_up: d.better_up,
-                favorable: variance.is_none_or(|v| v == 0 || (v > 0) == d.better_up),
+                direction: card.direction,
+                favorable: match card.direction {
+                    KpiDirection::Target => true,
+                    KpiDirection::Up => variance.is_none_or(|v| v >= 0),
+                    KpiDirection::Down => variance.is_none_or(|v| v <= 0),
+                },
                 spark_reference,
                 spark_compare,
             });
@@ -572,8 +328,12 @@ pub fn kpi_report(data: &Prepared, req: &DashboardRequest, scope: &Scope) -> Res
 
     // Title: how many indicators beat the reference, and the one to watch
     // (largest unfavourable relative variance; percentages in points).
+    // Indicators read against a target are not counted.
     let all: Vec<&KpiValue> = sections.iter().flat_map(|s| s.kpis.iter()).collect();
-    let compared: Vec<&&KpiValue> = all.iter().filter(|k| k.variance.is_some()).collect();
+    let compared: Vec<&&KpiValue> = all
+        .iter()
+        .filter(|k| k.variance.is_some() && k.direction != KpiDirection::Target)
+        .collect();
     let better = compared
         .iter()
         .filter(|k| k.favorable && k.variance != Some(0))
@@ -614,48 +374,25 @@ mod unit_tests {
     use super::*;
 
     #[test]
-    fn divides_in_the_unit_of_the_indicator() {
-        // 1 234,56 MAD over 3 students (300 hundredths) → 411,52 MAD each.
-        assert_eq!(
-            divide(
-                SectorKpiUnit::MoneyPerUnit,
-                Decimal::from(123_456),
-                Decimal::from(300)
-            ),
-            Some(41_152)
-        );
-        assert_eq!(
-            divide(SectorKpiUnit::Percent, Decimal::from(1), Decimal::from(3)),
-            Some(3_333)
-        );
-        assert_eq!(
-            divide(SectorKpiUnit::Quantity, Decimal::from(950), Decimal::from(200)),
-            Some(475)
-        );
-        assert_eq!(
-            divide(SectorKpiUnit::Percent, Decimal::from(5), Decimal::ZERO),
-            None
-        );
+    fn scales_in_the_unit_of_the_indicator() {
+        let d = |s: &str| s.parse::<Decimal>().unwrap_or_default();
+        // 411,52 MAD per student → cents.
+        assert_eq!(scaled(SectorKpiUnit::MoneyPerUnit, d("411.52")), Some(41_152));
+        assert_eq!(scaled(SectorKpiUnit::Percent, d("0.33333")), Some(3_333));
+        assert_eq!(scaled(SectorKpiUnit::Quantity, d("4.75")), Some(475));
+        assert_eq!(scaled(SectorKpiUnit::Money, d("-12.345")), Some(-1_235));
     }
 
     #[test]
-    fn counts_calendar_days() {
-        let p = |s: &str| parse_period(s).unwrap_or_default();
-        assert_eq!(days_in_month(p("2027-02")), 28);
-        assert_eq!(days_in_month(p("2028-02")), 29);
-        assert_eq!(days_in_month(p("2026-09")), 30);
-        assert_eq!(days_in_month(p("2026-12")), 31);
-    }
-
-    #[test]
-    fn every_driver_of_the_catalog_exists_in_the_templates() {
+    fn every_driver_of_the_library_exists_in_the_templates() {
         let known: Vec<String> = crate::project::settings::templates::drivers(None)
             .into_iter()
             .map(|d| d.code)
             .collect();
-        for d in &CATALOG {
-            for code in drivers_of(d) {
-                assert!(known.iter().any(|k| k == code), "{code}");
+        for k in &LIBRARY {
+            let expr = parse(k.formula).unwrap_or_else(|e| panic!("{}: {e:?}", k.code));
+            for code in drivers_of(&expr) {
+                assert!(known.contains(&code), "{}: {code}", k.code);
             }
         }
     }
