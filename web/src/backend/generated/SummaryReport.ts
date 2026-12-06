@@ -4,6 +4,7 @@ import type { EngineWarning } from "./EngineWarning";
 import type { Headline } from "./Headline";
 import type { KpiCard } from "./KpiCard";
 import type { MarginCoverage } from "./MarginCoverage";
+import type { ResultFlows } from "./ResultFlows";
 import type { SourceInfo } from "./SourceInfo";
 import type { TopVariance } from "./TopVariance";
 
@@ -11,4 +12,8 @@ export type SummaryReport = { currency: string, reference: string, compare: stri
 /**
  * Months of the sparklines (the fiscal year, at most 12).
  */
-sparkPeriods: Array<string>, waterfallByLine: Array<BridgeStep>, waterfallByEntity: Array<BridgeStep>, topUnfavorable: Array<TopVariance>, topFavorable: Array<TopVariance>, coverage: MarginCoverage | null, warnings: Array<EngineWarning>, sources: SourceInfo, };
+sparkPeriods: Array<string>, waterfallByLine: Array<BridgeStep>, waterfallByEntity: Array<BridgeStep>, 
+/**
+ * Flows from the income to the net result (compared version).
+ */
+flows: ResultFlows, topUnfavorable: Array<TopVariance>, topFavorable: Array<TopVariance>, coverage: MarginCoverage | null, warnings: Array<EngineWarning>, sources: SourceInfo, };
