@@ -2,6 +2,20 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.9.0] — Phase 8 (partie 1/3) : partage par fichier HTML chiffré
+
+### Ajouté
+- **Bouton « Partager »** sur la synthèse, le compte de résultat et les tableaux de bord : chaque page est ajoutée
+  avec ses filtres au prochain partage (20 pages au plus).
+- **Fichier de partage HTML chiffré** : un seul fichier, lisible hors ligne dans n'importe quel navigateur (PC ou
+  téléphone), ouvert avec un **code de 12 caractères** affiché une seule fois ; expiration au choix (1 heure,
+  24 heures, 7 jours ou une date) ; noms remplacés par des codes par défaut. Les chiffres sont figés tels qu'ils
+  étaient affichés.
+- **Visualiseur** adapté au mobile : écran du code, écran « expiré », pages en onglets, tableaux réduits avec le
+  détail d'une ligne au toucher, cascades, barres et courbes, thème clair et sombre.
+- **Écran « Partages actifs »** : liste des partages, avec leur canal, leur auteur, leurs dates et leur statut.
+- Journal d'audit : création de partage (le code n'est jamais enregistré).
+
 ## [0.8.2] — Phase 7 (partie 3/3) : recherche assistée et fichier de KPI JSON
 
 ### Ajouté

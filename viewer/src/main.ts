@@ -1,6 +1,6 @@
 import './style.css';
 import { applyAccent } from '../../web/src/lib/color';
-import { h } from './dom';
+import { h, s } from './dom';
 import { Malformed, openWithCode, readHeader, WrongCode } from './envelope';
 import { formatDate, setLang, t } from './i18n';
 import { renderSnapshot } from './render';
@@ -12,6 +12,16 @@ import { renderSnapshot } from './render';
  * shows the pages. Nothing is ever sent over the network.
  */
 const root = document.getElementById('app') ?? document.body;
+
+/** Half-filled circle (light and dark), drawn so it never depends on a font glyph. */
+function themeIcon(): SVGElement {
+  const svg = s('svg', { viewBox: '0 0 24 24', width: 20, height: 20, 'aria-hidden': 'true' });
+  svg.append(
+    s('circle', { cx: 12, cy: 12, r: 8, fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }),
+    s('path', { d: 'M12 4a8 8 0 0 1 0 16z', fill: 'currentColor' }),
+  );
+  return svg;
+}
 
 function initTheme(): void {
   let theme: string | null = null;
@@ -25,7 +35,7 @@ function initTheme(): void {
   const toggle = h(
     'button',
     { type: 'button', class: 'theme-toggle', 'aria-label': t('theme'), 'data-testid': 'viewer-theme' },
-    '◐',
+    themeIcon(),
   );
   toggle.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

@@ -76,7 +76,9 @@ jobs:
       - run: pnpm --filter @consolida/web exec playwright install --with-deps chromium
       # Seules les captures : tous les tests ont déjà passé dans la PR.
       - name: Captures d'écran (sans relancer toute la suite)
-        run: pnpm --filter @consolida/web exec playwright test e2e/screenshots.spec.ts --trace off
+        run: |
+          pnpm --filter @consolida/web exec playwright test e2e/screenshots.spec.ts --trace off
+          pnpm --filter @consolida/web exec playwright test e2e/share.spec.ts -g "offline" --project=desktop-1440 --trace off
       - name: Aperçus des PDF d'exemple
         working-directory: web/e2e/__screenshots__/current
         run: |

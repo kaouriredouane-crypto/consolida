@@ -137,6 +137,9 @@ input {
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--surface);
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
   cursor: pointer;
   z-index: 3;
 }

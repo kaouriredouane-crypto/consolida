@@ -10,7 +10,7 @@ import { formatDate, t } from './i18n';
  */
 const MOBILE = '(max-width: 720px)';
 /** Value columns kept on a phone; the others are in the row detail. */
-const MOBILE_VALUES = 3;
+const MOBILE_VALUES = 2;
 
 function isMobile(): boolean {
   return window.matchMedia(MOBILE).matches;
