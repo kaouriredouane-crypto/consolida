@@ -19,6 +19,12 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
 - Le lien Internet passe par un serveur local qui n'écoute que sur l'ordinateur lui-même et ne sert que les
   partages Internet ; la clé reste dans le lien et n'est jamais envoyée à aucun serveur.
 
+### Corrigé
+- **Publication de la Release** : les captures d'écran sont regroupées dans un seul zip, et chaque fichier est
+  envoyé l'un après l'autre, avec de nouvelles tentatives espacées. L'envoi en rafale de 200 captures avait
+  déclenché la limite anti-abus de GitHub, et la Release v0.9.1 n'avait pas pu être publiée. Son contenu est
+  inclus dans la v0.9.2.
+
 ## [0.9.1] — Phase 8 (partie 2/3) : partage par le Wi-Fi local
 
 ### Ajouté

@@ -44,7 +44,7 @@ jobs:
               --title "Consolida v${VERSION}" --notes-file "release-notes/v${VERSION}.md"
           fi
           git archive --format=zip --prefix="consolida-${VERSION}/" -o "Consolida_${VERSION}_source.zip" HEAD
-          gh release upload "v${VERSION}" "Consolida_${VERSION}_source.zip" --clobber
+          bash scripts/release-upload.sh "v${VERSION}" "Consolida_${VERSION}_source.zip"
 
   build:
     name: ${{ matrix.label }}
@@ -121,4 +121,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release upload "v${VERSION}" out/* --clobber
+        run: for f in out/*; do bash scripts/release-upload.sh "v${VERSION}" "$f"; done
