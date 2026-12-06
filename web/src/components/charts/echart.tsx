@@ -9,7 +9,7 @@ import {
 } from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
 import { FONT, useChartTheme, type ChartTheme } from './theme';
 
@@ -35,11 +35,13 @@ interface EChartProps {
   /** Accessible description of the chart (its message). */
   label: string;
   className?: string | undefined;
+  /** Inline size, for a height derived from the data (e.g. one row per bar). */
+  style?: CSSProperties | undefined;
   onClick?: ((params: { dataIndex: number }) => void) | undefined;
 }
 
 /** Thin wrapper over Apache ECharts (canvas), themed by the design tokens. */
-export function EChart({ option, label, className, onClick }: EChartProps) {
+export function EChart({ option, label, className, style, onClick }: EChartProps) {
   const ref = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.ECharts | null>(null);
   const theme = useChartTheme();
@@ -83,7 +85,9 @@ export function EChart({ option, label, className, onClick }: EChartProps) {
     };
   }, [onClick]);
 
-  return <div ref={ref} role="img" aria-label={label} className={cn('h-60 w-full', className)} />;
+  return (
+    <div ref={ref} role="img" aria-label={label} className={cn('h-60 w-full', className)} style={style} />
+  );
 }
 
 /** Common tooltip look. */

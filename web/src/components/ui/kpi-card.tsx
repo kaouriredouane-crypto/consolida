@@ -54,7 +54,9 @@ export function KpiCard(props: KpiCardProps) {
       )}
       aria-label={label}
     >
-      <h3 className="caption-label truncate text-text-2">{label}</h3>
+      <h3 className="caption-label line-clamp-2 text-balance text-text-2" title={label}>
+        {label}
+      </h3>
       <p className="mt-2 text-kpi font-semibold tracking-tight text-text tabular" title={exact}>
         {value}
       </p>

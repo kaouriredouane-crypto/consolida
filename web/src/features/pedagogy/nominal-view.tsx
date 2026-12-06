@@ -84,7 +84,10 @@ export function NominalView({ data, filter, onFilter }: Props) {
           target: ppm(d.cash.targetPpm),
         })}
       </p>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6" data-testid="pedagogy-kpis">
+      <div
+        className="grid grid-cols-2 gap-4 md:grid-cols-3 min-[87.5rem]:grid-cols-6"
+        data-testid="pedagogy-kpis"
+      >
         <Stat label={t('pedagogy.nom.rows.hours')} value={hours4(d.cash.hours)} />
         <Stat
           label={t('pedagogy.nom.cash')}

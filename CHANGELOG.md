@@ -2,6 +2,19 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [Non publié] — Finition de l'interface
+
+### Corrigé
+- **Tableaux « Écarts les plus significatifs »** (synthèse) : les en-têtes ne se collent plus (« B2027ÉCART ») et les
+  montants, écarts et pourcentages sont séparés par une gouttière ; « Écart % » tient sur une ligne.
+- **Libellés tronqués** : les cartes de chiffres du budget pédagogique et les cartes de KPI passent le libellé sur
+  deux lignes au lieu de le couper (« Heures d'enseignement », « Coût variable total ») ; les 6 cartes du budget
+  pédagogique se rangent sur 2 lignes de 3 sur les écrans de moins de 1 400 pixels.
+- **Graphe en cascade** : au-delà de 8 étapes (et sur téléphone), la cascade est dessinée à l'horizontale, une ligne
+  par étape lue de haut en bas ; les libellés restent droits et entiers au lieu d'être penchés.
+- **Messages clés** : quand aucun commentaire n'est marqué, le cadre affiche un état vide illustré, centré, avec un
+  bouton vers l'analyse des écarts, au lieu d'une phrase perdue dans un grand cadre blanc.
+
 ## [0.9.0] — Phase 8 (partie 1/3) : partage par fichier HTML chiffré
 
 ### Ajouté

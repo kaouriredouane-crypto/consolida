@@ -156,7 +156,10 @@ export function StatView({ data }: { data: StatOverview }) {
           ras: ppm(pole.rasWeightPpm),
         })}
       </p>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6" data-testid="pedagogy-kpis">
+      <div
+        className="grid grid-cols-2 gap-4 md:grid-cols-3 min-[87.5rem]:grid-cols-6"
+        data-testid="pedagogy-kpis"
+      >
         <Stat label={t('pedagogy.stat.kpi.headcount')} value={formatInteger(pole.headcount)} />
         <Stat label={t('pedagogy.stat.kpi.hours')} value={hours4(pole.teachingHours)} />
         <Stat

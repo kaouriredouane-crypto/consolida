@@ -220,7 +220,9 @@
     "bridgeMeasure": "Résultat net, effet de chaque ligne",
     "topMeasure": "Écarts poste × entité",
     "topEmpty": "Aucun écart dans ce sens sur la période.",
-    "keyMessagesEmpty": "Aucun message clé : marquez un commentaire « message clé » dans l'analyse des écarts."
+    "keyMessagesEmptyTitle": "Aucun message clé pour l'instant",
+    "keyMessagesEmpty": "Marquez un commentaire « message clé » dans l'analyse des écarts : il apparaîtra ici, en tête de la synthèse.",
+    "keyMessagesEmptyAction": "Ouvrir l'analyse des écarts"
   },
   "messages": {
     "medicineStudents": "{{bu}} : {{students}} étudiants au-delà du budget, soit {{amount}} de frais de scolarité supplémentaires",
