@@ -2,16 +2,14 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>Consolida — lecture seule</title>
   </head>
   <body>
-    <main id="app">
-      <p class="banner">Consolida · Lecture seule</p>
-      <h1>Visualiseur de partage</h1>
-      <p>Disponible en phase 8 : instantanés chiffrés, code PIN, expiration.</p>
-    </main>
+    <div id="app"></div>
+    <script id="consolida-share" type="application/x-consolida-share"></script>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

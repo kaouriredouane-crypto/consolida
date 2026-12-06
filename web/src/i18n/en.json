@@ -1697,7 +1697,8 @@
       "BU_UPDATE": "BU updated",
       "BACKUP_MANUAL": "Named backup",
       "BACKUP_AUTO": "Automatic backup",
-      "BACKUP_RESTORE": "Restore"
+      "BACKUP_RESTORE": "Restore",
+      "SHARE_CREATE": "Share created"
     }
   },
   "backups": {
@@ -3506,5 +3507,84 @@
       "empty": "The file contains no KPI and no account group.",
       "duplicate": "Code found twice in the file."
     }
+  },
+  "share": {
+    "button": "Share",
+    "title": "Read-only share",
+    "menuHint": "Add one or more pages, each with its filters, then create an encrypted share file.",
+    "add": "Add this page to the share",
+    "added": "Page already in the share",
+    "create": "Create the share ({{count}})",
+    "basket": {
+      "added": "“{{title}}” added to the share.",
+      "present": "“{{title}}” is already in the share.",
+      "full": "A share holds at most 20 views."
+    },
+    "panelTitle": "Create a share file",
+    "panelBody": "An encrypted HTML file, readable offline in any browser, with a code.",
+    "fields": {
+      "title": "Share title",
+      "views": "Shared views ({{count}})",
+      "expiry": "Expiry"
+    },
+    "remove": "Remove “{{title}}”",
+    "expiry": {
+      "1h": "1 hour",
+      "24h": "24 hours",
+      "7d": "7 days",
+      "date": "Date"
+    },
+    "expiryHint": "After this date, the file refuses to open. Indicative protection: it relies on the clock of the reader’s computer.",
+    "notice": "The content is frozen and read-only: the figures, charts and comments of these views at the time of sharing. A file handed over cannot be revoked.",
+    "submit": "Create and save the file",
+    "creating": "Encrypting…",
+    "doneTitle": "Share file created",
+    "doneBody": "Send the file, then give the code by another channel (phone, text message).",
+    "code": "Opening code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "codeHint": "This code will not be shown again and is stored nowhere. Without it, the file cannot be opened.",
+    "saved": "File saved: {{file}}",
+    "expires": "Expires on {{date}}.",
+    "openList": "See active shares",
+    "errors": {
+      "titleEmpty": "Give the share a title.",
+      "titleLength": "The title has at most 80 characters.",
+      "pages": "Add between 1 and 20 views.",
+      "expiry": "Choose an expiry between 5 minutes and one year.",
+      "snapshot": "The share content is unreadable.",
+      "tooLarge": "The share is too large (32 MB at most): remove views.",
+      "seal": "Encrypting the share failed.",
+      "viewer": "The share viewer cannot be found."
+    }
+  },
+  "shares": {
+    "title": "Active shares",
+    "subtitle": "Every share of the project, with its expiry",
+    "fileNote": "A share file handed over cannot be revoked: it refuses to open after its expiry date. Wi-Fi and tunnel sharing, which can be revoked, come in the next versions.",
+    "emptyTitle": "No share",
+    "emptyBody": "From a dashboard page, click “Share” to create an encrypted share file.",
+    "emptyAction": "Open the summary",
+    "columns": {
+      "title": "Title",
+      "channel": "Channel",
+      "views": "Views",
+      "author": "Author",
+      "created": "Created",
+      "expires": "Expires",
+      "status": "Status"
+    },
+    "channel": {
+      "FILE": "HTML file",
+      "LAN": "Local Wi-Fi",
+      "TUNNEL": "Tunnel"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "EXPIRED": "Expired",
+      "REVOKED": "Revoked"
+    },
+    "viewsCount": "{{count}} view(s)",
+    "until": "Expires on {{date}}"
   }
 }

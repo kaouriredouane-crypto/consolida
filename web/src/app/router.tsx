@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router';
 import { AppShell } from '@/components/layout/app-shell';
 import { AuditPage } from '@/features/admin/audit-page';
+import { SharesPage } from '@/features/share/shares-page';
 import { BackupsPage } from '@/features/admin/backups-page';
 import { UsersPage } from '@/features/admin/users-page';
 import { ProjectGate } from '@/features/auth/project-gate';
@@ -90,6 +91,7 @@ const routes = [
   createRoute({ getParentRoute, path: '/admin/users', component: UsersPage }),
   createRoute({ getParentRoute, path: '/admin/audit', component: AuditPage }),
   createRoute({ getParentRoute, path: '/admin/backups', component: BackupsPage }),
+  createRoute({ getParentRoute, path: '/shares', component: SharesPage }),
   settingsRoute.addChildren(settingsRoutes),
 ] as const;
 

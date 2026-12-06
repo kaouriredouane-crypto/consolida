@@ -176,11 +176,12 @@ pub async fn backup_choose_folder(
 /// Largest file the interface may ask to save (Excel templates, exports).
 const MAX_SAVE_BYTES: usize = 50 * 1024 * 1024;
 /// Extensions the interface may save, with the label of the dialog filter.
-const SAVE_EXTENSIONS: [(&str, &str); 4] = [
+const SAVE_EXTENSIONS: [(&str, &str); 5] = [
     ("xlsx", "Excel"),
     ("pptx", "PowerPoint"),
     ("pdf", "PDF"),
     ("json", "JSON"),
+    ("html", "HTML"),
 ];
 
 /// Native « Save as » dialog for a file produced by the interface (an

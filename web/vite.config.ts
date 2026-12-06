@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from 'node:url';
+import { shareViewer } from './share-viewer-plugin';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
@@ -12,6 +13,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
+    shareViewer(),
     ...(mode === 'prototype' ? [viteSingleFile({ removeViteModuleLoader: true })] : []),
   ],
   base: './',

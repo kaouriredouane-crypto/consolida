@@ -523,8 +523,8 @@ impl ProjectService {
             after.and_then(json),
         );
         // Every write is journalled: drop the consolidation cache here.
-        // An export writes nothing but the journal: the cache stays.
-        if !action.starts_with("DENIED") && action != "EXPORT" {
+        // An export or a share writes no figure: the cache stays.
+        if !action.starts_with("DENIED") && action != "EXPORT" && !action.starts_with("SHARE_") {
             self.cache.clear();
         }
         self.repo.append_audit(&entry).map_err(store)
@@ -868,6 +868,7 @@ mod pedagogy_bridge_ops;
 mod pedagogy_edit_ops;
 mod pedagogy_ops;
 mod settings_ops;
+mod share_ops;
 mod table_ops;
 mod views_ops;
 mod workflow_ops;
@@ -885,5 +886,8 @@ pub use pedagogy_ops::{
     PedagogyImportResult, PedagogyOverview, PedagogyRecord, PedagogySource, StatOverview,
 };
 pub use settings_ops::{ImportReport, SettingsView};
+pub use share_ops::{
+    ShareChannel, ShareFileRequest, ShareFileResult, ShareRecord, ShareStartRequest, ShareStatus, ShareView,
+};
 pub use table_ops::TableResult;
 pub use views_ops::{SaveViewRequest, SavedView};
