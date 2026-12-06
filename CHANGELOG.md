@@ -2,6 +2,26 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.9.3] — Phase 9 (partie 1) : audits d'accessibilité, de sécurité et de performance
+
+### Ajouté
+- Audit d'accessibilité automatique (**axe-core**, règles WCAG 2.1 AA) sur les 32 écrans, thèmes clair et
+  sombre, PC et téléphone, à chaque modification : aucun défaut grave ou critique toléré.
+- Test de performance sur un **fichier chiffré réel de 1 million de montants** (ouverture et premières pages).
+- Rapports `docs/SECURITY_AUDIT.md` et `docs/PERFORMANCE_AUDIT.md`.
+
+### Modifié
+- Textes secondaires plus contrastés : `--text-3` passe à `#5F6B7F` (clair) et `#8B95A8` (sombre) ; texte des
+  pastilles d'écart vert `#0A7350` et nouveau rouge `#B0302A` pour le petit texte sur fond teinté (thème clair).
+- Les montants d'un projet sont chargés en mémoire **à l'ouverture** : ouverture d'environ 2,6 s pour
+  1 million de montants, puis chaque page en environ 0,25 s.
+
+### Corrigé
+- Les petits boutons principaux (« Enregistrer la vue »…) perdaient leur texte blanc.
+- Lecteurs d'écran : montant annoncé sur les cases cliquables (consolidation, carte de chaleur), nom de la liste
+  « Visuel », bouton de recherche et menu utilisateur ; tableaux larges défilables au clavier.
+- Lecture des montants : plus de parcours inutile quand aucun inducteur n'est importé.
+
 ## [0.9.2] — Phase 8 (partie 3/3) : partage par Internet
 
 ### Ajouté
