@@ -132,14 +132,18 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: cloudflared épinglé (partage par Internet), empreinte vérifiée
+        shell: bash
+        run: bash scripts/fetch-cloudflared.sh x86_64-pc-windows-msvc
       - name: Compilation Tauri (installeur NSIS)
-        run: pnpm tauri build --bundles nsis
+        run: pnpm tauri build --bundles nsis --config src-tauri/tauri.tunnel.conf.json
       - name: Zip portable
         shell: pwsh
         run: |
           $dir = "portable/Consolida"
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
           Copy-Item "target/release/consolida.exe" "$dir/Consolida.exe"
+          Copy-Item "src-tauri/binaries/cloudflared-x86_64-pc-windows-msvc.exe" "$dir/cloudflared.exe"
           Copy-Item "docs/pack/LISEZ-MOI_PORTABLE.txt" "$dir/LISEZ-MOI.txt"
           Compress-Archive -Path $dir -DestinationPath "Consolida_${env:VERSION}_portable_win64.zip"
           Copy-Item "target/release/bundle/nsis/Consolida_${env:VERSION}_x64-setup.exe" .

@@ -89,8 +89,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: cloudflared épinglé (partage par Internet), empreinte vérifiée
+        shell: bash
+        run: bash scripts/fetch-cloudflared.sh ${{ matrix.target }}
       - name: Compilation Tauri
-        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/tauri.tunnel.conf.json
       - name: Collecte des fichiers
         shell: bash
         run: |
@@ -102,6 +105,7 @@ jobs:
               cp "$BUNDLE/nsis/"*.exe out/
               mkdir -p portable/Consolida
               cp "target/${{ matrix.target }}/release/consolida.exe" portable/Consolida/Consolida.exe
+              cp "src-tauri/binaries/cloudflared-${{ matrix.target }}.exe" portable/Consolida/cloudflared.exe
               cp docs/pack/LISEZ-MOI_PORTABLE.txt portable/Consolida/LISEZ-MOI.txt
               (cd portable && 7z a "../out/Consolida_${VERSION}_portable_win64.zip" Consolida >/dev/null)
               ;;
