@@ -4,7 +4,7 @@
 use super::demo_project::{open_demo, DEMO_PASSWORD};
 use super::service::{
     ExportPage, ProjectService, ShareAccess, ShareAccessOutcome, ShareChannel, ShareFileRequest,
-    ShareStartRequest, ShareStatus,
+    ShareStartRequest, ShareStatus, ShareTunnelRequest,
 };
 use crate::share;
 use crate::share::lan;
@@ -230,4 +230,71 @@ fn a_file_cannot_be_revoked_and_others_shares_are_out_of_reach() {
     s.lock(T);
     s.login("direction", DEMO_PASSWORD, T).unwrap();
     assert_eq!(s.share_revoke(&lan_id, T).unwrap_err().code, "FORBIDDEN");
+}
+
+fn tunnel(enabled: bool, warning_accepted: bool) -> ShareTunnelRequest {
+    ShareTunnelRequest {
+        enabled,
+        warning_accepted,
+    }
+}
+
+#[test]
+fn only_the_group_administrator_enables_the_tunnel_after_accepting_the_warning() {
+    let mut s = demo_as("cg.groupe");
+    let view = s.share_settings(T).unwrap();
+    assert!(!view.tunnel_enabled && !view.can_manage);
+    assert_eq!(s.share_set_tunnel(tunnel(true, true), T).unwrap_err().code, "FORBIDDEN");
+    // Disabled by default: no tunnel share.
+    assert_eq!(
+        s.share_tunnel_create(file_req(T + HOUR), T).unwrap_err().message_key,
+        "share.errors.tunnelDisabled"
+    );
+
+    s.lock(T);
+    s.login("admin", DEMO_PASSWORD, T).unwrap();
+    assert!(s.share_settings(T).unwrap().can_manage);
+    assert_eq!(
+        s.share_set_tunnel(tunnel(true, false), T).unwrap_err().message_key,
+        "share.errors.tunnelWarning"
+    );
+    let view = s.share_set_tunnel(tunnel(true, true), T).unwrap();
+    assert!(view.tunnel_enabled);
+    assert!(view.tunnel_changed_by.is_some() && view.tunnel_changed_at.is_some());
+    // Enabling twice changes nothing; disabling needs no warning.
+    s.share_set_tunnel(tunnel(true, true), T + 1).unwrap();
+    assert!(!s.share_set_tunnel(tunnel(false, false), T + 2).unwrap().tunnel_enabled);
+    s.share_set_tunnel(tunnel(true, true), T + 3).unwrap();
+    let journal = s.audit_page(0, 30, T + 4).unwrap();
+    let count = |action: &str| journal.entries.iter().filter(|e| e.action == action).count();
+    assert_eq!((count("SHARE_TUNNEL_ENABLE"), count("SHARE_TUNNEL_DISABLE")), (2, 1));
+
+    s.lock(T);
+    s.login("cg.groupe", DEMO_PASSWORD, T).unwrap();
+    assert!(s.share_settings(T).unwrap().tunnel_enabled);
+}
+
+#[test]
+fn a_tunnel_share_lasts_24_hours_at_most_and_is_managed_like_a_network_share() {
+    let mut s = demo_as("admin");
+    s.share_set_tunnel(tunnel(true, true), T).unwrap();
+    assert_eq!(
+        s.share_tunnel_create(file_req(T + 24 * HOUR + 1), T).unwrap_err().message_key,
+        "share.errors.tunnelExpiry"
+    );
+    let res = s.share_tunnel_create(file_req(T + 24 * HOUR), T).unwrap();
+    assert_eq!(res.share.channel, ShareChannel::Tunnel);
+    assert!(lan::verify_pin(&res.pin, &res.pin_hash));
+    let key = lan::parse_key(&res.key).unwrap();
+    assert!(share::open_with_key(&res.envelope, &key, T + 1).is_ok());
+    let id = res.share.id;
+    assert_eq!(s.share_revoke(&id, T + 10).unwrap().status, ShareStatus::Revoked);
+
+    // Disabling the channel does not touch the shares already made.
+    s.share_set_tunnel(tunnel(false, false), T + 20).unwrap();
+    assert_eq!(s.list_shares(T + 30).unwrap()[0].share.id, id);
+    // A role without the share right gets no tunnel share either.
+    s.lock(T);
+    s.login("direction", DEMO_PASSWORD, T).unwrap();
+    assert_eq!(s.share_tunnel_create(file_req(T + HOUR), T).unwrap_err().code, "FORBIDDEN");
 }

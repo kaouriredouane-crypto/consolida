@@ -337,7 +337,18 @@ impl ProjectService {
     /// key, draws its PIN and records the share. The desktop shell serves
     /// it; the key and the PIN are never stored.
     pub fn share_lan_create(&mut self, req: ShareFileRequest, now_ms: i64) -> ServiceResult<ShareLanSecrets> {
-        let record = self.new_share(&req, ShareChannel::Lan, now_ms)?;
+        self.share_network_create(req, ShareChannel::Lan, now_ms)
+    }
+
+    /// Seals and records a share served by the desktop shell (local
+    /// network or tunnel).
+    pub(super) fn share_network_create(
+        &mut self,
+        req: ShareFileRequest,
+        channel: ShareChannel,
+        now_ms: i64,
+    ) -> ServiceResult<ShareLanSecrets> {
+        let record = self.new_share(&req, channel, now_ms)?;
         let key = lan::generate_key().map_err(share_error)?;
         let envelope = share::seal_with_key(req.snapshot.as_bytes(), &key, now_ms, req.expires_ms)
             .map_err(share_error)?;
