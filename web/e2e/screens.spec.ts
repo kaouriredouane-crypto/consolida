@@ -71,15 +71,19 @@ test.describe('Thèmes, langues, clavier', () => {
 
   test('theme switch works with arrow keys', async ({ page }) => {
     await open(page, '/', 'light');
-    const current = page.getByTestId('theme-switch').getByRole('radio', { checked: true });
-    // The top bar may render again once the project is loaded: make sure the
-    // radio still has the focus before pressing the key.
+    const html = page.locator('html');
+    const light = page.getByTestId('theme-switch').getByRole('radio', { name: 'Clair' });
+    // The top bar may render again right after the project is loaded, which
+    // drops the focus: focus and press as one step, repeated until the key
+    // lands on the focused radio (the press is never sent twice once applied).
     await expect(async () => {
-      await current.focus();
-      await expect(current).toBeFocused({ timeout: 500 });
+      if ((await html.getAttribute('data-theme')) === 'light') {
+        await light.focus();
+        await expect(light).toBeFocused({ timeout: 500 });
+        await page.keyboard.press('ArrowRight');
+      }
+      await expect(html).toHaveAttribute('data-theme', 'dark', { timeout: 1000 });
     }).toPass();
-    await page.keyboard.press('ArrowRight');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.getByTestId('theme-switch').getByRole('radio', { name: 'Sombre' })).toBeFocused();
   });
 });
