@@ -115,7 +115,7 @@ jobs:
             web/e2e/__screenshots__/current/
             web/dist-prototype/prototype.html
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
 
   vendor-integrity:
     name: Intégrité de SheetJS embarqué
