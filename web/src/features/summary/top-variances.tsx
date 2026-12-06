@@ -17,6 +17,7 @@ interface Props {
   unit: Unit;
   testId: string;
   onOpen: (item: TopVariance) => void;
+  figure?: string | undefined;
 }
 
 /** Top 5 variances, account × entity (EX-D01), sorted by |variance|. */
@@ -30,10 +31,11 @@ export function TopVariances({
   unit,
   testId,
   onOpen,
+  figure,
 }: Props) {
   const { t } = useCodeT();
   return (
-    <ChartFrame title={title} subtitle={subtitle} source={source}>
+    <ChartFrame title={title} subtitle={subtitle} source={source} figure={figure}>
       {items.length === 0 ? (
         <p className="py-6 text-center text-small text-text-2" data-testid={`${testId}-empty`}>
           {t('summary.topEmpty')}
@@ -45,16 +47,19 @@ export function TopVariances({
               <th scope="col" className="caption-label py-2 text-start">
                 {t('common.account')}
               </th>
-              <th scope="col" className="caption-label hidden py-2 text-end sm:table-cell">
+              <th
+                scope="col"
+                className="caption-label hidden py-2 ps-4 text-end whitespace-nowrap sm:table-cell"
+              >
                 {reference}
               </th>
-              <th scope="col" className="caption-label py-2 text-end">
+              <th scope="col" className="caption-label py-2 ps-4 text-end whitespace-nowrap">
                 {t('common.variance')}
               </th>
-              <th scope="col" className="caption-label py-2 text-end">
+              <th scope="col" className="caption-label py-2 ps-4 text-end whitespace-nowrap">
                 {t('common.variancePct')}
               </th>
-              <th scope="col" className="w-6">
+              <th scope="col" className="w-6 ps-2">
                 <span className="sr-only">{t('common.details')}</span>
               </th>
             </tr>
@@ -64,6 +69,7 @@ export function TopVariances({
               <tr
                 key={`${item.account}-${item.entity}`}
                 className="group cursor-pointer border-b border-border last:border-0 hover:bg-surface-2"
+                data-flight-scope
                 onClick={() => onOpen(item)}
               >
                 <th scope="row" className="w-full max-w-0 py-2.5 pe-3 text-start font-normal">
@@ -82,21 +88,24 @@ export function TopVariances({
                     {labels.entity(item.entity)}
                   </span>
                 </th>
-                <td className="hidden py-2.5 text-end text-text-2 sm:table-cell">
+                <td className="hidden py-2.5 ps-4 text-end whitespace-nowrap text-text-2 tabular sm:table-cell">
                   <Amount cents={item.reference} unit={unit} />
                 </td>
-                <td className="py-2.5 text-end font-medium whitespace-nowrap">
+                <td
+                  className="py-2.5 ps-4 text-end font-medium whitespace-nowrap tabular"
+                  data-flight-origin="variance"
+                >
                   <VarianceText favorable={item.favorable}>
                     {item.variance > 0 ? '+' : ''}
                     {formatAmount(item.variance, unit)}
                   </VarianceText>
                 </td>
-                <td className="py-2.5 text-end whitespace-nowrap">
+                <td className="py-2.5 ps-4 text-end whitespace-nowrap tabular">
                   <VarianceText favorable={item.favorable}>
                     {formatBps(item.varianceBps, { signed: true })}
                   </VarianceText>
                 </td>
-                <td className="py-2.5 text-end">
+                <td className="py-2.5 ps-2 text-end">
                   <ChevronRight
                     className="ms-auto size-4 text-text-3 group-hover:text-text"
                     aria-hidden="true"

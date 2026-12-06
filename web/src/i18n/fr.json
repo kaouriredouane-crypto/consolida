@@ -126,7 +126,8 @@
     "sourceDemo": "Source : Consolida, données de démonstration (Groupe Atlas, fictif)",
     "scopeLine": "{{measure}}, {{unit}}, {{period}}, {{scope}}, {{mode}}",
     "ytd": "cumul à fin mars 2027",
-    "group": "Groupe"
+    "group": "Groupe",
+    "figure": "Fig. {{n}}"
   },
   "accounts": {
     "7111": "Frais de scolarité",
@@ -220,7 +221,23 @@
     "bridgeMeasure": "Résultat net, effet de chaque ligne",
     "topMeasure": "Écarts poste × entité",
     "topEmpty": "Aucun écart dans ce sens sur la période.",
-    "keyMessagesEmpty": "Aucun message clé : marquez un commentaire « message clé » dans l'analyse des écarts."
+    "keyMessagesEmptyTitle": "Aucun message clé pour l'instant",
+    "keyMessagesEmpty": "Marquez un commentaire « message clé » dans l'analyse des écarts : il apparaîtra ici, en tête de la synthèse.",
+    "keyMessagesEmptyAction": "Ouvrir l'analyse des écarts",
+    "kpiBandTitle": "Les indicateurs clés",
+    "flowsTitle": "Du chiffre d'affaires au résultat net {{compare}} : où va chaque dirham",
+    "flowsStopped": "flux arrêtés au solde « {{balance}} », négatif",
+    "flowsMeasure": "Flux des produits vers les charges et les soldes de gestion",
+    "present": {
+      "button": "Présenter",
+      "label": "Présentation en comité",
+      "roledescription": "diaporama",
+      "close": "Quitter la présentation",
+      "previous": "Page précédente",
+      "next": "Page suivante",
+      "keys": "← → pour tourner les pages · Échap pour quitter",
+      "cover": "Comité de direction"
+    }
   },
   "messages": {
     "medicineStudents": "{{bu}} : {{students}} étudiants au-delà du budget, soit {{amount}} de frais de scolarité supplémentaires",
@@ -1444,7 +1461,8 @@
     "versions": "Version comparée",
     "compareTo": "Comparer avec {{version}}",
     "lines": "Reporting par poste",
-    "views": "Vues enregistrées"
+    "views": "Vues enregistrées",
+    "cycleStyle": "Changer de style (Éditorial, Instrument, Grille suisse)"
   },
   "styleguide": {
     "title": "Charte de l'interface",
@@ -1629,7 +1647,13 @@
     "changePassword": "Changer de mot de passe",
     "closeProject": "Fermer le projet",
     "userMenu": "Menu de l'utilisateur",
-    "demoBanner": "Aperçu sur les données de démonstration : vos propres chiffres apparaîtront après l'import (version 0.3) et la consolidation (version 0.4)."
+    "demoBanner": "Aperçu sur les données de démonstration : vos propres chiffres apparaîtront après l'import (version 0.3) et la consolidation (version 0.4).",
+    "style": {
+      "label": "Style",
+      "editorial": "Éditorial de cabinet",
+      "instrument": "Instrument de précision",
+      "swiss": "Grille suisse"
+    }
   },
   "roles": {
     "GROUP_ADMIN": "Administrateur groupe",

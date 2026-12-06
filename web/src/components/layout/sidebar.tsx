@@ -22,7 +22,7 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        'hidden shrink-0 border-e border-border bg-surface transition-[width] duration-200 ease-standard md:block',
+        'hidden shrink-0 border-e border-border bg-bg transition-[width] duration-200 ease-standard md:block',
         collapsed ? 'w-16' : 'w-[var(--sidebar-width)]',
       )}
     >
@@ -75,10 +75,11 @@ export function Sidebar() {
                         <Link
                           to={to}
                           title={collapsed ? label : undefined}
-                          className={cn(base, 'text-text-2 hover:bg-surface-2 hover:text-text')}
+                          className={base}
+                          inactiveProps={{ className: 'text-text-2 hover:bg-surface-2 hover:text-text' }}
                           activeProps={{
                             className:
-                              'bg-accent-soft font-medium text-accent hover:bg-accent-soft hover:text-accent',
+                              'bg-nav-active font-semibold text-nav-active-text hover:bg-nav-active hover:text-nav-active-text',
                             'aria-current': 'page',
                           }}
                           activeOptions={{ exact: to === '/' }}

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Presentation } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -20,11 +20,11 @@ import { ShareMenu } from '@/features/share/share-menu';
 import { useRegisterExport } from '@/features/export/export-store';
 import { useExportKit } from '@/features/export/kit';
 import { summaryPage } from '@/features/export/pages/summary';
-import { KeyMessages } from './key-messages';
-import { KpiGrid } from './kpi-grid';
+import { Presenter } from './presenter';
+import { PresenterCover } from './presenter-cover';
+import { StickyBand } from './sticky-band';
+import { summarySections } from './summary-sections';
 import { SummarySkeleton } from './skeleton';
-import { TopVariances } from './top-variances';
-import { WaterfallCard } from './waterfall-card';
 
 /** Drill-down of the summary: it reads the statement once a figure is opened. */
 function SummaryDrill({
@@ -71,6 +71,8 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
   const source = useSourceText(data?.sources, labels.version);
   const warningText = useWarningText();
   const [target, setTarget] = useState<DrillTarget | null>(null);
+  const [headlineEl, setHeadlineEl] = useState<HTMLDivElement | null>(null);
+  const [presenting, setPresenting] = useState(false);
   const kit = useExportKit(ctx);
   useRegisterExport(
     data
@@ -89,14 +91,34 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
       mode: modeLabel,
     });
 
+  const sections = data
+    ? summarySections({
+        data,
+        labels,
+        settings: ctx.view.settings,
+        comments: comments.data ?? [],
+        unit,
+        source,
+        t,
+        scope,
+        onTarget: setTarget,
+      })
+    : null;
+
   return (
-    <div className="mx-auto flex max-w-[1280px] flex-col gap-6">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-8">
       <PageHeader
         breadcrumb={[t('nav.groups.steering'), t('nav.home')]}
         title={t('summary.title')}
         subtitle={`${texts.perimeter} · ${modeLabel} · ${texts.period} · ${texts.versions}`}
         actions={
           <>
+            {data ? (
+              <Button variant="secondary" onClick={() => setPresenting(true)} data-testid="present">
+                <Presentation aria-hidden="true" />
+                {t('summary.present.button')}
+              </Button>
+            ) : null}
             <ShareMenu />
             <ExportMenu />
             <Button variant="secondary" asChild>
@@ -118,10 +140,18 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
         </div>
       ) : (
         <>
-          <EditableHeadline
-            generated={headlineText(data.headline)}
-            titleKey={titleKey('summary', request)}
-            testId="headline"
+          <div ref={setHeadlineEl}>
+            <EditableHeadline
+              generated={headlineText(data.headline)}
+              titleKey={titleKey('summary', request)}
+              testId="headline"
+            />
+          </div>
+          <StickyBand
+            watch={headlineEl}
+            headline={headlineText(data.headline)}
+            kpi={data.kpis.find((k) => k.code === 'NET_RESULT')}
+            versions={texts.versions}
           />
           {data.warnings.map((w, i) => (
             <p
@@ -132,51 +162,32 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
               {warningText(w)}
             </p>
           ))}
-          {[false, true].map((mobile) => (
-            <KpiGrid
-              key={String(mobile)}
-              mobile={mobile}
-              kpis={data.kpis}
-              reference={data.reference}
-              labels={labels}
-              settings={ctx.view.settings}
-              onDetails={(kpi) => setTarget({ rowId: kpi.line, column: 'compare' })}
+          {sections?.kpis}
+          {sections?.bridge}
+          {sections?.flows}
+          {sections?.top}
+          {presenting ? (
+            <Presenter
+              onClose={() => setPresenting(false)}
+              slides={[
+                {
+                  key: 'cover',
+                  content: (
+                    <PresenterCover
+                      period={texts.period}
+                      headline={headlineText(data.headline)}
+                      kpi={data.kpis.find((k) => k.code === 'NET_RESULT')}
+                      versions={texts.versions}
+                    />
+                  ),
+                },
+                { key: 'kpis', content: sections?.kpis },
+                { key: 'bridge', content: sections?.bridge },
+                { key: 'flows', content: sections?.flows },
+                { key: 'top', content: sections?.top },
+              ]}
             />
-          ))}
-          <p className="-mt-3 text-caption text-text-3" data-testid="summary-source">
-            {source}
-          </p>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-7" id="waterfall">
-              <WaterfallCard
-                report={data}
-                labels={labels}
-                subtitle={scope(t('summary.bridgeMeasure'), t('units.MAD'))}
-                source={source}
-              />
-            </div>
-            <div className="lg:col-span-5">
-              <KeyMessages comments={comments.data ?? []} labels={labels} />
-            </div>
-          </div>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {(['unfavorable', 'favorable'] as const).map((side) => (
-              <TopVariances
-                key={side}
-                title={t(side === 'unfavorable' ? 'summary.topUnfavorable' : 'summary.topFavorable')}
-                subtitle={scope(t('summary.topMeasure'))}
-                source={source}
-                items={side === 'unfavorable' ? data.topUnfavorable : data.topFavorable}
-                reference={data.reference}
-                labels={labels}
-                unit={unit}
-                testId={`top-${side}`}
-                onOpen={(item) =>
-                  setTarget({ rowId: `A:${item.account}:E:${item.entity}`, column: 'compare' })
-                }
-              />
-            ))}
-          </div>
+          ) : null}
           <SummaryDrill ctx={ctx} target={target} onClose={() => setTarget(null)} />
         </>
       )}

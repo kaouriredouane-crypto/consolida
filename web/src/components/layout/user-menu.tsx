@@ -9,6 +9,7 @@ import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { rpc, useProjectStatus, useStatusMutation } from '@/project/use-project';
 import { useToasts } from '@/components/ui/toast';
+import { StylePicker } from './style-picker';
 
 function initials(name: string) {
   return name
@@ -55,6 +56,9 @@ export function UserMenu() {
           <Dialog.Description className="px-2.5 pb-2 text-caption text-text-3">
             {session.login} · {tc(`roles.${session.role}`)}
           </Dialog.Description>
+          <div className="border-t border-border">
+            <StylePicker />
+          </div>
           <div className="border-t border-border pt-1.5">
             {changing ? (
               <form

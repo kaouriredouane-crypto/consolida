@@ -114,7 +114,7 @@ test.describe('référentiels', () => {
       getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
     );
     expect(accent).not.toBe('');
-    expect(accent.toLowerCase()).not.toBe('#1f4fd8');
+    expect(accent.toLowerCase()).not.toBe('#1f3a5c');
   });
 
   test('direction : référentiels en lecture seule, sans bouton de modification', async ({ page }) => {

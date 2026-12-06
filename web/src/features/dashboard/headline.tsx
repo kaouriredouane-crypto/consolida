@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, Pencil, RotateCcw, Sparkles, X } from 'lucide-react';
+import { Check, Pencil, RotateCcw, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import type { DashboardTitle } from '@/backend/generated/DashboardTitle';
 import type { Headline } from '@/backend/generated/Headline';
@@ -101,7 +101,7 @@ export function EditableHeadline({ generated, titleKey, testId }: Props) {
     const clean = draft.trim();
     return (
       <form
-        className="flex flex-col gap-3 rounded-md border border-accent bg-surface px-5 py-4 shadow-card sm:flex-row sm:items-center"
+        className="flex flex-col gap-3 border-b-2 border-accent pb-6 sm:flex-row sm:items-center"
         onSubmit={(e) => {
           e.preventDefault();
           if (!clean) return;
@@ -151,13 +151,15 @@ export function EditableHeadline({ generated, titleKey, testId }: Props) {
   }
 
   return (
-    <div className="flex items-start gap-3 rounded-md border border-border bg-surface px-5 py-4 shadow-card">
-      <Sparkles className="mt-1 size-5 shrink-0 text-accent" aria-hidden="true" />
+    <div className="flex items-start gap-3 border-b-2 border-hero-rule bg-hero p-[var(--hero-pad)] pb-[max(var(--hero-pad),1.5rem)] text-hero-text">
       <div className="min-w-0 flex-1">
-        <p data-testid={testId} className="text-h3 font-semibold text-balance text-text sm:text-h2">
+        <p
+          data-testid={testId}
+          className="max-w-[62rem] title-face text-h1 font-semibold text-balance text-hero-text md:text-display"
+        >
           {text}
         </p>
-        <p className="mt-1 text-caption text-text-3" data-testid={`${testId}-origin`}>
+        <p className="mt-3 text-caption text-hero-text/75" data-testid={`${testId}-origin`}>
           {edited
             ? t('dashboard.title.editedBy', { name: edited.authorName })
             : t('dashboard.title.generated')}
@@ -171,7 +173,7 @@ export function EditableHeadline({ generated, titleKey, testId }: Props) {
               onClick={() => save.mutate({ key: titleKey, text: null })}
               aria-label={t('dashboard.title.restore')}
               title={t('dashboard.title.restore')}
-              className="grid size-8 place-items-center rounded-sm text-text-2 hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent"
+              className="grid size-8 place-items-center rounded-sm text-hero-text/80 hover:bg-hero-text/10 hover:text-hero-text focus-visible:outline-2 focus-visible:outline-accent"
               data-testid={`${testId}-restore`}
             >
               <RotateCcw className="size-4" aria-hidden="true" />
@@ -182,7 +184,7 @@ export function EditableHeadline({ generated, titleKey, testId }: Props) {
             onClick={() => setDraft(text.slice(0, MAX_TITLE))}
             aria-label={t('dashboard.title.edit')}
             title={t('dashboard.title.edit')}
-            className="grid size-8 place-items-center rounded-sm text-text-2 hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent"
+            className="grid size-8 place-items-center rounded-sm text-hero-text/80 hover:bg-hero-text/10 hover:text-hero-text focus-visible:outline-2 focus-visible:outline-accent"
             data-testid={`${testId}-edit`}
           >
             <Pencil className="size-4" aria-hidden="true" />

@@ -23,8 +23,16 @@
   --color-negative: var(--negative);
   --color-warning: var(--warning);
   --color-focus: var(--focus);
+  --color-rule-strong: var(--rule-strong);
+  --color-kicker: var(--kicker);
+  --color-mark: var(--mark);
+  --color-nav-active: var(--nav-active-bg);
+  --color-nav-active-text: var(--nav-active-text);
+  --color-hero: var(--hero-bg);
+  --color-hero-text: var(--hero-text);
+  --color-hero-rule: var(--hero-rule);
 
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-ui);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
@@ -35,14 +43,15 @@
 
   --ease-standard: var(--ease-standard);
 
-  /* Type scale (DESIGN §2.4): size / line-height / weight */
-  --text-display: 32px;
-  --text-display--line-height: 40px;
-  --text-h1: 24px;
-  --text-h1--line-height: 32px;
-  --text-h2: 18px;
-  --text-h2--line-height: 28px;
-  --text-h3: 15px;
+  /* Type scale (DESIGN §2.4): size / line-height. Editorial register:
+     large message titles, Inter optical sizes. */
+  --text-display: var(--size-display);
+  --text-display--line-height: var(--size-display-line);
+  --text-h1: 28px;
+  --text-h1--line-height: 34px;
+  --text-h2: 20px;
+  --text-h2--line-height: 26px;
+  --text-h3: 16px;
   --text-h3--line-height: 22px;
   --text-body: 14px;
   --text-body--line-height: 20px;
@@ -50,16 +59,25 @@
   --text-small--line-height: 18px;
   --text-caption: 12px;
   --text-caption--line-height: 16px;
-  --text-kpi: 28px;
-  --text-kpi--line-height: 32px;
+  --text-kpi: var(--size-kpi);
+  --text-kpi--line-height: var(--size-kpi-line);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     font-feature-settings: 'cv11', 'ss01';
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  /* On phones the bottom tab bar is fixed: scrolling an element into view
+     (keyboard focus, anchors) keeps it above the bar. */
+  @media (width < 48rem) {
+    html {
+      scroll-padding-bottom: 5rem;
+    }
   }
 
   body {
@@ -80,7 +98,14 @@
   }
 }
 
+@utility title-face {
+  font-family: var(--font-title);
+  letter-spacing: var(--title-tracking);
+  font-feature-settings: var(--title-features, normal);
+}
+
 @utility tabular {
+  font-family: var(--font-figures);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum', 'cv11', 'ss01';
 }
@@ -90,7 +115,17 @@
   line-height: 16px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
+}
+
+/* Editorial kicker and figure number (« Fig. 1 »): oxblood, never data. */
+@utility kicker {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--kicker);
 }
 
 @keyframes panel-in {
@@ -115,7 +150,120 @@
   }
 }
 
+/* « Le bandeau qui se replie » (DESIGN §5): the ink rule that opens a
+   section is drawn from left to right as the section scrolls into view.
+   Browsers without scroll-driven animations show the rule at once. */
+.rule-draw {
+  position: relative;
+}
+
+.rule-draw::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--rule-strong);
+  transform-origin: left center;
+}
+
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rule-draw::before {
+      animation: rule-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+
+/* « Le mode comité »: a clean page turn between two slides. */
+@keyframes page-turn {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.presenter-page {
+  animation: page-turn 320ms var(--ease-standard) both;
+}
+
+/* « Le chiffre qui remonte »: the source lines arrive one after the other
+   under the figure that just landed (DESIGN §5). */
+@keyframes source-in {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.source-cascade > li {
+  animation: source-in 240ms var(--ease-standard) both;
+  animation-delay: 360ms;
+}
+
+.source-cascade > li:nth-child(2) {
+  animation-delay: 390ms;
+}
+
+.source-cascade > li:nth-child(3) {
+  animation-delay: 420ms;
+}
+
+.source-cascade > li:nth-child(4) {
+  animation-delay: 450ms;
+}
+
+.source-cascade > li:nth-child(5) {
+  animation-delay: 480ms;
+}
+
+.source-cascade > li:nth-child(6) {
+  animation-delay: 510ms;
+}
+
+.source-cascade > li:nth-child(7) {
+  animation-delay: 540ms;
+}
+
+.source-cascade > li:nth-child(8) {
+  animation-delay: 570ms;
+}
+
+.source-cascade > li:nth-child(9) {
+  animation-delay: 600ms;
+}
+
+.source-cascade > li:nth-child(10) {
+  animation-delay: 630ms;
+}
+
+.source-cascade > li:nth-child(n + 11) {
+  animation-delay: 660ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .source-cascade > li {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {
@@ -151,4 +299,14 @@
   .print-only {
     display: block;
   }
+}
+
+/* « Instrument de précision »: surtitles (Fig. n, sections) read as a lime
+   highlighter on the figure they introduce (DESIGN §2.6). */
+[data-style='instrument'] .kicker {
+  width: fit-content;
+  padding: 1px 5px;
+  background: var(--mark);
+  color: #121312;
+  letter-spacing: 0.1em;
 }

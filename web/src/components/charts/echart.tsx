@@ -1,4 +1,4 @@
-import { BarChart, HeatmapChart, LineChart, ScatterChart } from 'echarts/charts';
+import { BarChart, HeatmapChart, LineChart, SankeyChart, ScatterChart } from 'echarts/charts';
 import {
   AriaComponent,
   GridComponent,
@@ -9,15 +9,16 @@ import {
 } from 'echarts/components';
 import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
-import { FONT, useChartTheme, type ChartTheme } from './theme';
+import { useChartTheme, type ChartTheme } from './theme';
 
 echarts.use([
   BarChart,
   LineChart,
   HeatmapChart,
   ScatterChart,
+  SankeyChart,
   GridComponent,
   LegendComponent,
   TooltipComponent,
@@ -29,17 +30,26 @@ echarts.use([
 
 export type EChartsOption = echarts.EChartsCoreOption;
 
+/** What a click on the chart hit: a data index, or a flow node or link by name. */
+export interface ChartClick {
+  dataIndex: number;
+  dataType?: 'node' | 'edge' | undefined;
+  name?: string | undefined;
+}
+
 interface EChartProps {
   /** Builds the option from the current theme colours. */
   option: (theme: ChartTheme) => EChartsOption;
   /** Accessible description of the chart (its message). */
   label: string;
   className?: string | undefined;
-  onClick?: ((params: { dataIndex: number }) => void) | undefined;
+  /** Inline size, for a height derived from the data (e.g. one row per bar). */
+  style?: CSSProperties | undefined;
+  onClick?: ((params: ChartClick) => void) | undefined;
 }
 
 /** Thin wrapper over Apache ECharts (canvas), themed by the design tokens. */
-export function EChart({ option, label, className, onClick }: EChartProps) {
+export function EChart({ option, label, className, style, onClick }: EChartProps) {
   const ref = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.ECharts | null>(null);
   const theme = useChartTheme();
@@ -65,7 +75,7 @@ export function EChart({ option, label, className, onClick }: EChartProps) {
       {
         animation: !theme.reducedMotion,
         animationDuration: 200,
-        textStyle: { fontFamily: FONT, color: theme.text2 },
+        textStyle: { fontFamily: theme.font, color: theme.text2 },
         aria: { enabled: true, label: { description: label } },
         ...option(theme),
       },
@@ -76,14 +86,16 @@ export function EChart({ option, label, className, onClick }: EChartProps) {
   useEffect(() => {
     const instance = chart.current;
     if (!instance || !onClick) return;
-    const handler = (p: unknown) => onClick(p as { dataIndex: number });
+    const handler = (p: unknown) => onClick(p as ChartClick);
     instance.on('click', handler);
     return () => {
       instance.off('click', handler);
     };
   }, [onClick]);
 
-  return <div ref={ref} role="img" aria-label={label} className={cn('h-60 w-full', className)} />;
+  return (
+    <div ref={ref} role="img" aria-label={label} className={cn('h-60 w-full', className)} style={style} />
+  );
 }
 
 /** Common tooltip look. */
@@ -93,7 +105,7 @@ export function tooltipStyle(theme: ChartTheme) {
     borderColor: theme.border,
     borderWidth: 1,
     padding: [8, 12],
-    textStyle: { color: theme.text, fontFamily: FONT, fontSize: 12 },
-    extraCssText: 'box-shadow: var(--shadow-float); border-radius: 10px;',
+    textStyle: { color: theme.text, fontFamily: theme.font, fontSize: 12 },
+    extraCssText: 'box-shadow: var(--shadow-float); border-radius: 3px;',
   };
 }
