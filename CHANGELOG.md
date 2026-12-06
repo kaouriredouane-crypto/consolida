@@ -18,7 +18,13 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
   nouvelle police (règle C1).
 - Exports PDF et PowerPoint : même palette d'encres.
 
+### Ajouté
+- **« Le chiffre qui remonte »** (touche signature) : quand on ouvre le détail d'un chiffre (carte de KPI, cellule du
+  compte de résultat, top des écarts), il glisse jusqu'au panneau de remontée et ses lignes sources apparaissent
+  l'une après l'autre sous lui. Désactivé si le système demande moins d'animations. Aucune nouvelle dépendance.
+
 ### Corrigé
+- **Mobile** : la barre d'onglets du bas ne masque plus la cellule ou le champ amené à l'écran (carte de chaleur).
 - **Tableaux « Écarts les plus significatifs »** (synthèse) : les en-têtes ne se collent plus (« B2027ÉCART ») et les
   montants, écarts et pourcentages sont séparés par une gouttière ; « Écart % » tient sur une ligne.
 - **Libellés tronqués** : les cartes de chiffres du budget pédagogique et les cartes de KPI passent le libellé sur

@@ -137,7 +137,69 @@
   }
 }
 
+/* « Le chiffre qui remonte »: the source lines arrive one after the other
+   under the figure that just landed (DESIGN §5). */
+@keyframes source-in {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.source-cascade > li {
+  animation: source-in 240ms var(--ease-standard) both;
+  animation-delay: 360ms;
+}
+
+.source-cascade > li:nth-child(2) {
+  animation-delay: 390ms;
+}
+
+.source-cascade > li:nth-child(3) {
+  animation-delay: 420ms;
+}
+
+.source-cascade > li:nth-child(4) {
+  animation-delay: 450ms;
+}
+
+.source-cascade > li:nth-child(5) {
+  animation-delay: 480ms;
+}
+
+.source-cascade > li:nth-child(6) {
+  animation-delay: 510ms;
+}
+
+.source-cascade > li:nth-child(7) {
+  animation-delay: 540ms;
+}
+
+.source-cascade > li:nth-child(8) {
+  animation-delay: 570ms;
+}
+
+.source-cascade > li:nth-child(9) {
+  animation-delay: 600ms;
+}
+
+.source-cascade > li:nth-child(10) {
+  animation-delay: 630ms;
+}
+
+.source-cascade > li:nth-child(n + 11) {
+  animation-delay: 660ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .source-cascade > li {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

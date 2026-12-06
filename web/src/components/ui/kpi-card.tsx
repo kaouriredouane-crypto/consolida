@@ -48,11 +48,19 @@ export function KpiCard(props: KpiCardProps) {
     extra,
   } = props;
   return (
-    <article className={cn('flex min-w-0 flex-col px-5 py-5', className)} aria-label={label}>
+    <article
+      className={cn('flex min-w-0 flex-col px-5 py-5', className)}
+      aria-label={label}
+      data-flight-scope
+    >
       <h3 className="caption-label line-clamp-2 text-balance text-text-2" title={label}>
         {label}
       </h3>
-      <p className="mt-3 text-kpi font-semibold tracking-[-0.03em] text-text tabular" title={exact}>
+      <p
+        className="mt-3 text-kpi font-semibold tracking-[-0.03em] text-text tabular"
+        title={exact}
+        data-flight-origin="value"
+      >
         {value}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
