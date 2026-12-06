@@ -2,7 +2,21 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
-## [Non publié] — Finition de l'interface
+## [Non publié] — Nouvelle direction visuelle « Éditorial de cabinet » et finition de l'interface
+
+### Modifié
+- **Direction visuelle « Éditorial de cabinet »** (choisie le 06/12/2026 parmi trois maquettes) : fond papier chaud,
+  encre profonde, accent encre bleue (remplaçable par la couleur du holding), surtitres et numéros de figure
+  lie-de-vin ; thème sombre « encre sur charbon » conçu à part (fond charbon chaud, texte blanc papier, ocre).
+- **Filets au lieu des cartes** : les blocs des tableaux de bord n'ont plus de boîte ni d'ombre, mais un filet d'encre
+  au-dessus ; les angles deviennent presque droits partout.
+- **Synthèse** : le titre-message passe en grand (40 px) au-dessus d'un filet d'encre ; les 6 indicateurs forment un
+  seul bandeau entre deux filets, séparés par des filets fins ; les visuels sont numérotés « Fig. 1 » à « Fig. 4 » ;
+  les messages clés sont numérotés en grands chiffres.
+- **Écarts** : affichés en couleur sans fond de pastille ; nouvelle palette des graphes en « encres sur papier ».
+- **Police** : Inter avec son axe de taille optique (coupe « Display » automatique pour les grands titres) ; aucune
+  nouvelle police (règle C1).
+- Exports PDF et PowerPoint : même palette d'encres.
 
 ### Corrigé
 - **Tableaux « Écarts les plus significatifs »** (synthèse) : les en-têtes ne se collent plus (« B2027ÉCART ») et les

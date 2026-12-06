@@ -1,13 +1,15 @@
 # DESIGN — Consolida : charte de l'interface et des restitutions
 
-> Objectif validé par le propriétaire : **un design premium et moderne**. Pour l'application (navigation, paramétrage, import), le registre « logiciel moderne et épuré » (référence : Linear, Stripe, Vercel). Pour les tableaux de bord et les exports, le registre « rapport de cabinet » (référence : la rigueur éditoriale de McKinsey et des Big Four).
+> Objectif validé par le propriétaire : **un design premium et moderne, qui ne fasse pas « logiciel SaaS générique »**.
+> **Direction retenue le 06/12/2026 : « Éditorial de cabinet »** (choisie par le propriétaire parmi trois maquettes de la page Synthèse). Toute l'application, et pas seulement les tableaux de bord, adopte la grammaire d'un rapport de cabinet imprimé : papier chaud, encre profonde, filets au lieu de cartes, titres-messages en grand, figures numérotées. Elle remplace l'ancien registre « logiciel moderne et épuré » (Linear, Stripe, Vercel) et ses cartes bordées.
 > La phase 0 bis produit la charte et une maquette cliquable, que le propriétaire **valide avant tout développement fonctionnel**. Les phases suivantes sont comparées à cette maquette par des captures automatiques.
 
 ---
 
 ## 1. Principes
 
-1. **Calme et précision.** Beaucoup d'espace, une hiérarchie typographique nette, une seule couleur d'accent. Le chiffre est le héros.
+1. **Calme et précision.** Beaucoup d'espace, une hiérarchie typographique nette, une seule couleur d'accent pour l'interaction (encre bleue) et une marque éditoriale (lie-de-vin) réservée aux surtitres et aux numéros de figure. Le chiffre est le héros.
+2 bis. **Filets, pas de boîtes.** On sépare par des filets (1 px `--border`, ou 1 à 2 px `--rule-strong` pour ouvrir une section), pas par des cartes ombrées. Une section de tableau de bord commence par un filet d'encre, puis « Fig. n », puis le titre-message.
 2. **Un écran = une intention.** Une action principale visible par écran ; les actions secondaires dans des menus.
 3. **Le message avant la donnée.** Sur les tableaux de bord, chaque visuel a un **titre qui énonce le message** et une mention de source et de périmètre.
 4. **Rien n'est gratuit.** Pas de dégradé décoratif, pas d'ombre lourde, pas d'icône sans fonction, pas de 3D, pas de camembert de plus de 4 parts.
@@ -16,53 +18,60 @@
 
 ## 2. Jetons de design (variables CSS ; Tailwind est configuré pour les utiliser)
 
-### 2.1 Couleurs — thème clair
+### 2.1 Couleurs — thème clair (« papier »)
 | Jeton | Valeur | Usage |
 |---|---|---|
-| `--bg` | `#F7F8FA` | fond de l'application |
-| `--surface` | `#FFFFFF` | cartes, panneaux |
-| `--surface-2` | `#F1F3F6` | zones secondaires, survol |
-| `--border` | `#E4E7EC` | bordures (1 px) |
-| `--text` | `#0B1220` | texte principal |
-| `--text-2` | `#475467` | texte secondaire |
-| `--text-3` | `#98A2B3` | indications, désactivé |
-| `--accent` | `#1F4FD8` (cobalt, **remplaçable par la couleur du holding**) | action principale, sélection, série principale |
+| `--bg` | `#F4EFE5` | fond de l'application (papier chaud) |
+| `--surface` | `#FAF7F0` | panneaux, champs, fenêtres (papier plus clair) |
+| `--surface-2` | `#ECE5D7` | zones secondaires, survol, sélection de menu |
+| `--border` | `#D9CFBD` | filets fins (1 px) |
+| `--rule-strong` | `#18160F` | filets d'encre qui ouvrent une section, bandeau de KPI |
+| `--text` | `#18160F` | texte principal (encre) |
+| `--text-2` | `#48433A` | texte secondaire |
+| `--text-3` | `#6B6457` | indications, sources (AA sur `--bg` et `--surface`) |
+| `--accent` | `#1F3A5C` (encre bleue, **remplaçable par la couleur du holding**) | action principale, sélection, série principale |
 | `--accent-soft` | accent à 10 % | fonds de sélection |
-| `--positive` | `#0E8A5F` | écart favorable (graphes, icônes, grands chiffres) |
-| `--positive-text` | `#0B7A54` | écart favorable en **petit texte** (contraste AA 5,3:1) — décision du propriétaire du 30/11/2026 |
-| `--negative` | `#C2362B` | écart défavorable (rouge **sobre**) |
-| `--warning` | `#B7791F` | alerte de seuil |
-| `--focus` | accent à 40 %, anneau de 2 px | focus clavier |
+| `--kicker` | `#7A2E1F` (lie-de-vin) | surtitres, « Fig. n », numéros des messages clés ; **jamais pour une donnée** |
+| `--positive` | `#2E6A3E` | écart favorable |
+| `--positive-text` | `#2A6139` | écart favorable en petit texte (décision du 30/11/2026, contraste AA) |
+| `--negative` | `#A8321D` | écart défavorable (rouge brique sobre) |
+| `--warning` | `#9A6A14` | alerte de seuil |
+| `--focus` | accent à 45 %, anneau de 2 px | focus clavier |
 
-### 2.2 Couleurs — thème sombre (**conçu spécifiquement**, pas une inversion)
+L'accent est une encre **bleue**, et non lie-de-vin, pour qu'une sélection ne se lise jamais comme un écart défavorable.
+
+### 2.2 Couleurs — thème sombre (« encre sur charbon », **conçu spécifiquement**, pas une inversion)
 | Jeton | Valeur |
 |---|---|
-| `--bg` | `#0A0D14` |
-| `--surface` | `#11151F` |
-| `--surface-2` | `#171C28` |
-| `--border` | `rgba(255,255,255,0.08)` |
-| `--text` | `#E7EAF0` |
-| `--text-2` | `#A3ACBD` |
-| `--text-3` | `#6B7487` |
-| `--accent` | accent éclairci, avec un contraste AA garanti sur `--surface` (calculé automatiquement) |
-| `--positive` / `--negative` / `--warning` | `#34C38F` / `#F0645A` / `#E3A43A` |
+| `--bg` | `#16140F` (charbon chaud) |
+| `--surface` | `#1C1913` |
+| `--surface-2` | `#26221B` |
+| `--border` | `rgba(239,232,219,0.13)` |
+| `--rule-strong` | `#EFE8DB` |
+| `--text` | `#EFE8DB` (blanc papier) |
+| `--text-2` | `#C2B9A8` |
+| `--text-3` | `#9A9180` |
+| `--accent` | `#9DB6D8` (encre bleue éclaircie, AA garanti) |
+| `--kicker` | `#D4B06A` (ocre) |
+| `--positive` / `--negative` / `--warning` | `#86C095` / `#EB8B74` / `#E0B45C` |
 
-Couleur du holding : l'accent est **dérivé automatiquement** (variantes douce, survol et sombre) et son contraste est **vérifié**. S'il est insuffisant, on l'ajuste en luminosité (espace OKLCH).
+Couleur du holding : l'accent est **dérivé automatiquement** (variantes survol et sombre) et son contraste est **vérifié** contre les surfaces papier et charbon. S'il est insuffisant, on l'ajuste en luminosité (espace OKLCH).
 
 ### 2.3 Palette des graphes
-- **Séries catégorielles** (8 couleurs, adaptées au daltonisme, dans le même ton que l'accent) : `#1F4FD8, #19A7CE, #7A5AF8, #E07A2F, #2BAE66, #D6409F, #8A94A6, #C9A227`.
+- **Séries catégorielles** (8 encres sur papier, différenciées aussi par la luminosité) : `#1F3A5C, #2F6F73, #B07A1E, #7A2E1F, #6B7A2A, #6B3E66, #8A8172, #C2A878` ; thème sombre : `#9DB6D8, #6FB5B8, #E0B45C, #E08F7A, #A9BA62, #B58AB0, #A39A8A, #D9C59A`.
 - **Séries de référence** (budget, N-1) : **gris** (`--text-3`) en pointillé ou en barre claire ; le réalisé est en accent.
 - **Écarts** : `--positive` et `--negative` **uniquement** pour les écarts, jamais pour des catégories.
 - **Carte de chaleur** : palette divergente (négatif → neutre → positif) centrée sur 0, avec des paliers alignés sur les seuils de significativité.
 
 ### 2.4 Typographie
-- Police **Inter** (variable, embarquée), avec les fonctions OpenType `tnum`, `cv11` et `ss01` ; **chiffres à largeur fixe partout où il y a des montants**. Geist est disponible en option dans les réglages.
-- Échelle (px / hauteur de ligne / graisse) : affichage 32/40/600 · titre 1 24/32/600 · titre 2 18/28/600 · titre 3 15/22/600 · corps 14/20/400 · petit 13/18/400 · légende 12/16/500 (majuscules légèrement espacées pour les libellés des cartes de KPI) · chiffre de KPI 28/32/600 en `tnum`.
+- Police **Inter** (variable, embarquée, **avec l'axe de taille optique** `opsz` : les grands titres prennent automatiquement la coupe « Display », plus serrée), avec les fonctions OpenType `tnum`, `cv11` et `ss01` ; **chiffres à largeur fixe partout où il y a des montants**. Geist est disponible en option dans les réglages.
+- **Pas de police à empattements** : la règle C1 de CLAUDE.md n'autorise que Inter et Geist. Le caractère « éditorial » vient de la taille, de l'interlettrage serré et des filets, pas d'une serif.
+- Échelle (px / hauteur de ligne / graisse) : titre-message 40/46/600, interlettrage −0,025 em · titre 1 28/34/600 · titre 2 20/26/600 · titre 3 16/22/600 · corps 14/20/400 · petit 13/18/400 · légende 12/16/500 (majuscules espacées de 0,08 em) · surtitre (`kicker`) 12/16/600, majuscules espacées de 0,14 em, en `--kicker` · chiffre de KPI 32/36/600 en `tnum`, interlettrage −0,03 em.
 
 ### 2.5 Espacement, rayons, ombres, mouvement
 - Grille de 4 px ; espacements autorisés : 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
-- Rayons : 6 (champs, puces), 10 (cartes, boutons), 14 (fenêtres et panneaux).
-- Ombres : seulement `0 1px 2px rgba(16,24,40,.05)` (cartes) et `0 12px 32px rgba(16,24,40,.12)` (éléments flottants). Thème sombre : bordure claire, et pas d'ombre visible.
+- Rayons : presque droits, 2 (champs, puces), 3 (boutons), 4 (fenêtres et panneaux). Les avatars restent ronds.
+- Ombres : **aucune** sur les blocs de contenu. Les éléments flottants (menus, infobulles, fenêtres) ont un filet `--border` et une ombre douce `0 12px 32px rgba(24,22,15,.14)`. Thème sombre : filet clair, ombre plus profonde.
 - Mouvement : 120 à 200 ms, `cubic-bezier(.2,.8,.2,1)` ; on respecte `prefers-reduced-motion`.
 - Densité : `Confortable` (défaut) et `Compacte` (tableaux : lignes de 32 px au lieu de 40 px), au choix dans les réglages.
 
@@ -103,7 +112,9 @@ Couleur du holding : l'accent est **dérivé automatiquement** (variantes douce,
 ## 5. Composants (shadcn/ui personnalisés)
 - **Boutons** : principal (accent plein), secondaire (contour), fantôme, destructif ; hauteurs 32 et 36 px ; icône Lucide 16 px.
 - **Champs** : libellé au-dessus, aide en dessous, erreur en ligne ; montants alignés à droite.
-- **Carte de KPI** : libellé (légende en majuscules), valeur (28 px, chiffres fixes), écart (puce ▲▼ colorée + valeur et %), mini-courbe sur 12 mois (budget en gris pointillé, réalisé en accent), lien « Détail ».
+- **Bloc de section** (`Card`, `ChartFrame`) : pas de boîte ni d'ombre ; un filet d'encre au-dessus, le surtitre « Fig. n » (tableaux de bord), le titre-message, le sous-titre, le contenu, la mention de source sous un filet fin.
+- **Bandeau de KPI** : les indicateurs forment une seule bande entre deux filets d'encre, séparés par des filets fins verticaux (et horizontaux entre deux rangées). Chaque cellule : libellé (légende en majuscules), valeur (32 px, chiffres fixes), écart en couleur (▲▼ + valeur et %, sans fond de puce), mini-courbe sur 12 mois (budget en pointillé, réalisé en accent), lien « Détail ». Sur mobile, les cellules défilent horizontalement, chacune sous un filet d'encre.
+- **Titre-message de page** : 40 px, sous lui un filet d'encre de 2 px qui ouvre la page.
 - **Tableau financier** : en-tête collant, première colonne figée, lignes dépliables (chevron), **lignes de sous-totaux en graisse 600 avec un filet supérieur**, colonnes d'écart colorées, survol de ligne en `--surface-2`, sélection de cellule → panneau de détail, menu de colonne (trier, masquer, figer).
 - **Puces de statut** : Brouillon (gris), Soumis (bleu), Validé (vert), Verrouillé (graphite avec un cadenas).
 - **États vides** : illustration linéaire monochrome (SVG maison, simple, aux couleurs des jetons), titre, une phrase, une action principale.
@@ -121,7 +132,8 @@ Couleur du holding : l'accent est **dérivé automatiquement** (variantes douce,
 7. **Ordre** : du plus important au moins important (tri par valeur absolue de l'écart), sauf pour l'ordre naturel (les mois, les SIG).
 8. **Un graphe = une question.** Pas de double axe, sauf pour volume × prix, et alors clairement annoté.
 9. **Tableaux** : chiffres alignés à droite, unités dans l'en-tête et non dans les cellules, au plus 7 colonnes de chiffres visibles sans défilement.
-10. Les **exports PDF et PowerPoint** reprennent la même grammaire (titre-message, sous-titre, source, numéro de page, logo discret en pied de page).
+10. Les **exports PDF et PowerPoint** reprennent la même grammaire (titre-message, sous-titre, source, numéro de page, logo discret en pied de page) et la même palette d'encres.
+11. **Figures numérotées** : chaque visuel d'un tableau de bord porte un surtitre « Fig. n » (en `--kicker`), dans l'ordre de lecture ; les messages clés sont numérotés de la même façon.
 
 ## 7. Écrans de la maquette cliquable (phase 0 bis)
 Construite avec les **vrais composants et jetons** (elle devient la base du code), avec les données de démonstration, et livrée en **fichier HTML unique** (`vite-plugin-singlefile`) que l'on peut ouvrir en double-cliquant, ainsi qu'en captures PNG.
@@ -148,7 +160,8 @@ Chaque écran est livré en thème clair **et** sombre, et la palette de command
 - [ ] État vide illustré, avec une action principale.
 - [ ] État d'erreur lisible, avec une action de récupération.
 - [ ] Montants formatés selon §4 (chiffres fixes, abréviations, parenthèses, infobulle de la valeur exacte).
-- [ ] Titres-messages et mentions de source sur chaque visuel de tableau de bord.
+- [ ] Titres-messages, numéros de figure et mentions de source sur chaque visuel de tableau de bord.
+- [ ] Aucune carte ombrée ni bordée pour séparer du contenu : filets uniquement (§1, §5).
 - [ ] Navigation au clavier complète, focus visible, ordre logique ; contrastes AA.
 - [ ] Animations de 200 ms au plus, et `prefers-reduced-motion` respecté.
 - [ ] Rendu 1440 × 900, 1280 × 720 et 390 × 844 conforme à la maquette validée.
