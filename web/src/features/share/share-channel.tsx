@@ -25,7 +25,11 @@ export function useShareChannels() {
   });
   const addresses = network.data?.addresses ?? [];
   // Why the Internet channel is unavailable, if it is.
-  const tunnelBlock = !tunnelBinary.data ? 'desktop' : !settings.data?.tunnelEnabled ? 'disabled' : null;
+  const tunnelBlock: 'desktop' | 'disabled' | null = !tunnelBinary.data
+    ? 'desktop'
+    : !settings.data?.tunnelEnabled
+      ? 'disabled'
+      : null;
   return { addresses, tunnelBlock };
 }
 
