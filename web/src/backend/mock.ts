@@ -172,7 +172,7 @@ interface DesktopDouble {
 }
 
 function desktopDouble(): DesktopDouble | undefined {
-  return (window as { __CONSOLIDA_E2E__?: DesktopDouble }).__CONSOLIDA_E2E__;
+  return (globalThis as { __CONSOLIDA_E2E__?: DesktopDouble }).__CONSOLIDA_E2E__;
 }
 
 function desktopOnly<T>(): Promise<T> {
