@@ -68,7 +68,7 @@ pub struct ExportContext {
     pub aliases: BTreeMap<String, String>,
 }
 
-const MAX_PAGES: usize = 20;
+pub(super) const MAX_PAGES: usize = 20;
 
 /// Stable code of each login: `U01`, `U02`… in creation order.
 pub(crate) fn aliases_of(logins: &[String]) -> BTreeMap<String, String> {
@@ -85,6 +85,25 @@ impl ProjectService {
     /// export (PRD §13.1); an entity controller exports its own scope,
     /// which the reports already enforce.
     pub fn export_start(&mut self, req: ExportRequest, now_ms: i64) -> ServiceResult<ExportContext> {
+        let user = self.share_export_guard(now_ms)?;
+        if req.pages.is_empty() || req.pages.len() > MAX_PAGES {
+            return Err(crate::error::AppError::invalid_input("export pages"));
+        }
+        let ctx = self.export_context(&user, req.mask_names, now_ms)?;
+        self.audit(
+            now_ms,
+            "EXPORT",
+            "export",
+            &format!("{:?}", req.format).to_uppercase(),
+            None::<&()>,
+            Some(&req),
+        )?;
+        Ok(ctx)
+    }
+
+    /// The user, when allowed to share or export (PRD §13.1); a refusal is
+    /// journalled.
+    pub(super) fn share_export_guard(&mut self, now_ms: i64) -> ServiceResult<crate::project::model::User> {
         let user = self.guard(now_ms, false)?;
         if access(user.role, Permission::ShareExport) == Access::Denied {
             let _ = self.audit(
@@ -97,31 +116,30 @@ impl ProjectService {
             );
             return Err(forbidden());
         }
-        if req.pages.is_empty() || req.pages.len() > MAX_PAGES {
-            return Err(crate::error::AppError::invalid_input("export pages"));
-        }
+        Ok(user)
+    }
+
+    /// Holding, author and name codes carried by an export or a share.
+    pub(super) fn export_context(
+        &mut self,
+        user: &crate::project::model::User,
+        mask_names: bool,
+        now_ms: i64,
+    ) -> ServiceResult<ExportContext> {
         let meta = self.meta_required()?;
         let holding = self.holding(&meta)?;
-        let aliases = if req.mask_names {
+        let aliases = if mask_names {
             let mut users = self.repo.users().map_err(store)?;
             users.sort_by(|a, b| a.created_at.cmp(&b.created_at).then(a.login.cmp(&b.login)));
             aliases_of(&users.into_iter().map(|u| u.login).collect::<Vec<_>>())
         } else {
             BTreeMap::new()
         };
-        let author = if req.mask_names {
+        let author = if mask_names {
             aliases.get(&user.login).cloned().unwrap_or_default()
         } else {
             user.display_name.clone()
         };
-        self.audit(
-            now_ms,
-            "EXPORT",
-            "export",
-            &format!("{:?}", req.format).to_uppercase(),
-            None::<&()>,
-            Some(&req),
-        )?;
         Ok(ExportContext {
             holding_name: holding.holding_name,
             currency: holding.currency,
@@ -129,7 +147,7 @@ impl ProjectService {
             logo: holding.logo,
             author,
             generated_at: iso8601(now_ms),
-            mask_names: req.mask_names,
+            mask_names,
             aliases,
         })
     }

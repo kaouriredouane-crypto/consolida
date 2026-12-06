@@ -26,6 +26,8 @@ zeroize = { version = "1", features = ["derive"] }
 getrandom = "0.4"
 data-encoding = "2"
 regex-lite = "0.1"
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
 
 [profile.release]
 codegen-units = 1

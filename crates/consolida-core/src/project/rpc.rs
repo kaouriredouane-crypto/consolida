@@ -11,8 +11,8 @@ use super::repository::Repository;
 use super::service::{
     CommitRequest, ExportRequest, GatewayRequest, GatewaySaveRequest, NewProject, NewUser,
     PedagogyCompareRequest, PedagogyImportRequest, PedagogySwitchRequest, PedagogyUpdateRequest,
-    ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest, StageRequest,
-    UserUpdate,
+    ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest, ShareFileRequest,
+    ShareStartRequest, StageRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -218,6 +218,9 @@ pub enum Request {
     PedagogySwitch(PedagogySwitchRequest),
     PedagogyCompare(PedagogyCompareRequest),
     ExportStart(ExportRequest),
+    ShareStart(ShareStartRequest),
+    ShareFileCreate(ShareFileRequest),
+    ListShares,
     /// Gateway to the full budget (EX-PE80, EX-PE81); a publication is
     /// cancelled with `CancelImport`.
     PedagogyBridge(GatewayRequest),
@@ -410,6 +413,9 @@ impl Workspace {
             Request::PedagogySwitch(r) => to_value(self.service()?.pedagogy_switch(r, now_ms)?),
             Request::PedagogyCompare(r) => to_value(self.service()?.pedagogy_compare(r, now_ms)?),
             Request::ExportStart(r) => to_value(self.service()?.export_start(r, now_ms)?),
+            Request::ShareStart(r) => to_value(self.service()?.share_start(r, now_ms)?),
+            Request::ShareFileCreate(r) => to_value(self.service()?.share_file_create(r, now_ms)?),
+            Request::ListShares => to_value(self.service()?.list_shares(now_ms)?),
             Request::PedagogyBridge(r) => to_value(self.service()?.pedagogy_bridge(r, now_ms)?),
             Request::PedagogyBridgeSave(r) => to_value(self.service()?.pedagogy_bridge_save(r, now_ms)?),
             Request::PedagogyPublish(r) => to_value(self.service()?.pedagogy_publish(r, now_ms)?),

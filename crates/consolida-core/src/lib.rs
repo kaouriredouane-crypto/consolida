@@ -20,6 +20,7 @@ pub mod money;
 pub mod pedagogy;
 pub mod project;
 pub mod security;
+pub mod share;
 
 pub use error::AppError;
 pub use info::{app_info, AppInfo};
