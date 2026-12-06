@@ -66,6 +66,14 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* On phones the bottom tab bar is fixed: scrolling an element into view
+     (keyboard focus, anchors) keeps it above the bar. */
+  @media (width < 48rem) {
+    html {
+      scroll-padding-bottom: 5rem;
+    }
+  }
+
   body {
     margin: 0;
     background: var(--bg);
