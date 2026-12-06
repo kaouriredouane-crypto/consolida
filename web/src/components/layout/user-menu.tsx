@@ -43,7 +43,7 @@ export function UserMenu() {
       <Dialog.Trigger asChild>
         <button
           type="button"
-          aria-label={t('shell.userMenu')}
+          aria-label={`${initials(session.displayName)} · ${t('shell.userMenu')}`}
           data-testid="user-menu"
           className="grid size-8 place-items-center rounded-full bg-accent-soft text-caption font-semibold text-accent hover:ring-2 hover:ring-focus"
         >

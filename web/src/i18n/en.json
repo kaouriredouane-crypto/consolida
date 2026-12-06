@@ -2743,7 +2743,8 @@
     "rows": "Rows",
     "byBu": "By BU",
     "total": "Result",
-    "cellLabel": "{{column}}, {{row}}: see the source lines",
+    "cellLabel": "{{column}}, {{row}}:",
+    "cellAction": "see the source lines",
     "hint": "Variance {{compare}} − {{reference}}, coloured by the materiality thresholds. Click a cell to see its lines, a header to sort.",
     "legend": {
       "title": "Legend",

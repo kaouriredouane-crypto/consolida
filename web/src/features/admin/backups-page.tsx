@@ -123,7 +123,10 @@ export function BackupsPage() {
         </div>
       ) : null}
       {list.data && list.data.backups.length > 0 ? (
-        <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card">
+        <div
+          tabIndex={0}
+          className="scroll-region overflow-x-auto rounded-md border border-border bg-surface shadow-card"
+        >
           <table className="w-full min-w-[640px] text-body">
             <thead>
               <tr className="border-b border-border text-text-3">

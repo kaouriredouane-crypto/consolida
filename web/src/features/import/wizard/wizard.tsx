@@ -116,7 +116,7 @@ export function ImportWizard({ onHistory }: { onHistory: () => void }) {
           {stageError ? (
             <p
               role="alert"
-              className="mt-4 rounded-sm bg-negative/10 px-4 py-2.5 text-small text-negative"
+              className="mt-4 rounded-sm bg-negative/10 px-4 py-2.5 text-small text-negative-text"
               data-testid="import-stage-error"
             >
               {stageError}

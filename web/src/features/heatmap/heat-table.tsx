@@ -35,7 +35,7 @@ function Cell({ c, unit }: { c: HeatmapCell; unit: Unit }) {
         {c.variance > 0 ? '+' : ''}
         {formatAmount(c.variance, unit)}
       </span>
-      <span className="text-caption text-text-2 tabular">{formatBps(c.varianceBps, { signed: true })}</span>
+      <span className="text-caption text-text tabular">{formatBps(c.varianceBps, { signed: true })}</span>
     </span>
   );
 }
@@ -92,21 +92,27 @@ export function HeatTable({ report, rowLabel, columnLabel, unit, onOpen }: Props
         <button
           type="button"
           onClick={() => onOpen(row, column)}
-          aria-label={t('heatmap.cellLabel', { row: label, column: columnLabel(column) })}
           className="block w-full px-2 py-2 hover:outline hover:outline-1 hover:outline-accent focus-visible:outline-2 focus-visible:outline-accent"
           data-testid="heat-cell"
           data-row={row}
           data-column={column}
           data-status={c.status}
         >
+          <span className="sr-only">
+            {t('heatmap.cellLabel', { row: label, column: columnLabel(column) })}{' '}
+          </span>
           <Cell c={c} unit={unit} />
+          <span className="sr-only"> {t('heatmap.cellAction')}</span>
         </button>
       )}
     </td>
   );
 
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card">
+    <div
+      tabIndex={0}
+      className="scroll-region overflow-x-auto rounded-md border border-border bg-surface shadow-card"
+    >
       <table className="w-full min-w-[720px] text-small" data-testid="heat-table">
         <caption className="sr-only">{t('heatmap.title')}</caption>
         <thead className="border-b border-border">

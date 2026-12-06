@@ -116,7 +116,7 @@ export function AxesMatrix({
             </Button>
           </div>
         ) : null}
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="scroll-region overflow-x-auto">
           <table
             className="w-full text-body"
             style={{ minWidth: 360 + axes.length * 180 }}

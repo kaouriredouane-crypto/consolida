@@ -50,7 +50,10 @@ export function UsersPage() {
       {users.isError ? <ErrorState onRetry={() => void users.refetch()} /> : null}
       {!users.data && !users.isError ? <Skeleton className="h-72 rounded-md" /> : null}
       {users.data ? (
-        <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card">
+        <div
+          tabIndex={0}
+          className="scroll-region overflow-x-auto rounded-md border border-border bg-surface shadow-card"
+        >
           <table className="w-full min-w-[760px] text-body" data-testid="users-table">
             <thead>
               <tr className="border-b border-border text-text-3">

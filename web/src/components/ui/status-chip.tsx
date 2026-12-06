@@ -9,7 +9,7 @@ const tones: Record<Tone, string> = {
   accent: 'text-accent bg-accent-soft',
   positive: 'text-positive-text bg-positive/10',
   warning: 'text-warning-text bg-warning/12',
-  negative: 'text-negative bg-negative/10',
+  negative: 'text-negative-text bg-negative/10',
   locked: 'text-surface bg-graphite',
 };
 

@@ -68,7 +68,10 @@ export function FinancialTable(props: FinancialTableProps) {
   };
 
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card lg:overflow-x-visible">
+    <div
+      tabIndex={0}
+      className="scroll-region overflow-x-auto rounded-md border border-border bg-surface shadow-card lg:overflow-x-visible"
+    >
       <table
         className="w-full min-w-[760px] border-separate border-spacing-0 text-body"
         data-testid="financial-table"

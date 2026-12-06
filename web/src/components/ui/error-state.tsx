@@ -7,7 +7,7 @@ export function ErrorState({ onRetry, message }: { onRetry: () => void; message?
   const { t } = useTranslation();
   return (
     <div role="alert" className="mx-auto flex max-w-md flex-col items-center px-6 py-16 text-center">
-      <span className="grid size-12 place-items-center rounded-full bg-negative/10 text-negative">
+      <span className="grid size-12 place-items-center rounded-full bg-negative/10 text-negative-text">
         <TriangleAlert className="size-6" aria-hidden="true" />
       </span>
       <h2 className="mt-4 text-h2 font-semibold">{t('states.errorTitle')}</h2>

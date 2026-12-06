@@ -67,7 +67,7 @@ export function AssignmentsEditor({ rows, teachers, disabled, onChange }: Props)
           {t('pedagogy.edit.lines', { count: matches.length })}
         </span>
       </div>
-      <div className="overflow-x-auto">
+      <div tabIndex={0} className="scroll-region overflow-x-auto">
         <table className="w-full min-w-[860px] text-small">
           <thead className="text-caption uppercase tracking-wide text-text-3">
             <tr>

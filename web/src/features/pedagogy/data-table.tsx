@@ -48,7 +48,8 @@ export function DataTable<R>({ columns, rows, rowKey, total, testId, minWidth = 
     </tr>
   );
   return (
-    <div className="overflow-x-auto" data-testid={testId}>
+    // Focusable so that a keyboard user can scroll it (axe scrollable-region-focusable).
+    <div className="scroll-region overflow-x-auto" data-testid={testId} tabIndex={0}>
       <table className="w-full text-small" style={{ minWidth }}>
         <thead>
           <tr className="border-b border-border text-text-3">

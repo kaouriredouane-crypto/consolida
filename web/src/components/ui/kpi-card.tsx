@@ -66,7 +66,7 @@ export function KpiCard(props: KpiCardProps) {
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <VarianceChip favorable={favorable} up={up}>
           {variance}
-          {variancePct ? <span className="font-medium opacity-80">· {variancePct}</span> : null}
+          {variancePct ? <span className="font-medium">· {variancePct}</span> : null}
         </VarianceChip>
         <span className="text-caption text-text-3 tabular">
           {referenceLabel

@@ -1,0 +1,108 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { expect, test, type Page } from '@playwright/test';
+import { open, settle } from './helpers';
+
+/**
+ * Accessibility audit (PLAN phase 9): axe-core (WCAG 2.1 A and AA rules)
+ * on every screen of the application, light and dark theme, desktop and
+ * mobile. Acceptance criterion: no violation of impact « serious » or
+ * « critical ». axe-core is a test-only dependency (MPL-2.0), injected
+ * from the local package, never shipped.
+ */
+const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+
+const SCREENS = [
+  '/',
+  '/pnl',
+  '/bridge',
+  '/heatmap',
+  '/trends',
+  '/axes',
+  '/controls',
+  '/kpi',
+  '/lines',
+  '/views',
+  '/consolidation',
+  '/analysis',
+  '/versions',
+  '/import',
+  '/pedagogy',
+  '/structure',
+  '/shares',
+  '/settings',
+  '/settings/versions',
+  '/settings/accounts',
+  '/settings/mapping',
+  '/settings/rates',
+  '/settings/drivers',
+  '/settings/thresholds',
+  '/settings/allocation',
+  '/settings/intercompany',
+  '/settings/axes',
+  '/settings/kpi',
+  '/settings/sharing',
+  '/admin/users',
+  '/admin/audit',
+  '/admin/backups',
+];
+
+interface Violation {
+  id: string;
+  impact: string | null;
+  help: string;
+  nodes: { target: string[]; failureSummary?: string }[];
+}
+
+async function audit(page: Page): Promise<Violation[]> {
+  await page.addScriptTag({ content: AXE });
+  return page.evaluate(async () => {
+    const axe = (
+      window as unknown as { axe: { run: (c: unknown, o: unknown) => Promise<{ violations: Violation[] }> } }
+    ).axe;
+    const result = await axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      resultTypes: ['violations'],
+    });
+    return result.violations.map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      help: v.help,
+      nodes: v.nodes.slice(0, 5).map((n) => ({ target: n.target, failureSummary: n.failureSummary })),
+    }));
+  });
+}
+
+function report(path: string, violations: Violation[]): string {
+  return violations
+    .map(
+      (v) =>
+        `${path} · ${v.impact} · ${v.id} — ${v.help}\n${v.nodes.map((n) => `    ${n.target.join(' ')}`).join('\n')}`,
+    )
+    .join('\n');
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`Accessibilité (axe-core), thème ${theme}`, () => {
+    test.skip(({ browserName }) => browserName !== 'chromium');
+    test.describe.configure({ timeout: 600_000 });
+
+    test('no serious or critical violation on any screen', async ({ page }, info) => {
+      test.skip(info.project.name === 'desktop-1280', 'covered by 1440 and 390');
+      const serious: string[] = [];
+      const minor: string[] = [];
+      for (const path of SCREENS) {
+        await open(page, path, theme);
+        await settle(page);
+        const violations = await audit(page);
+        const grave = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+        if (grave.length) serious.push(report(path, grave));
+        const rest = violations.filter((v) => !grave.includes(v));
+        if (rest.length) minor.push(report(path, rest));
+      }
+      if (minor.length)
+        await info.attach('axe-minor.txt', { body: minor.join('\n'), contentType: 'text/plain' });
+      expect(serious, serious.join('\n')).toEqual([]);
+    });
+  });
+}

@@ -14,7 +14,7 @@ export function statusTone(status: KpiTargetStatus): string {
     case 'OUTSIDE':
       return 'bg-warning/10 text-warning-text';
     default:
-      return 'bg-negative/10 text-negative';
+      return 'bg-negative/10 text-negative-text';
   }
 }
 

@@ -13,7 +13,7 @@ export function TeachersEditor({ rows, disabled, onChange }: Props) {
   const { t, tc } = useCodeT();
   const col = (k: string) => tc(`pedagogy.export.cols.${k}`);
   return (
-    <div className="overflow-x-auto">
+    <div tabIndex={0} className="scroll-region overflow-x-auto">
       <table className="w-full min-w-[640px] text-small" data-testid="hyp-teachers">
         <thead className="text-caption uppercase tracking-wide text-text-3">
           <tr>

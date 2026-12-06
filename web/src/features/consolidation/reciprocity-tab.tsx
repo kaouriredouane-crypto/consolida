@@ -43,7 +43,10 @@ export function ReciprocityTab({
   }
   const cols = ['version', 'seller', 'buyer', 'revenue', 'charge', 'eliminated', 'gap', 'status'] as const;
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card">
+    <div
+      tabIndex={0}
+      className="scroll-region overflow-x-auto rounded-md border border-border bg-surface shadow-card"
+    >
       <table className="w-full min-w-[820px] text-body" data-testid="conso-reciprocity">
         <caption className="sr-only">{t('consolidation.tabs.reciprocity')}</caption>
         <thead>

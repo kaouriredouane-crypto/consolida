@@ -52,7 +52,7 @@ export function AuditPage() {
         <p
           role="status"
           data-testid="audit-result"
-          className={`flex items-center gap-2 rounded-md px-4 py-3 text-body ${verify.data.intact ? 'bg-positive/10 text-positive-text' : 'bg-negative/10 text-negative'}`}
+          className={`flex items-center gap-2 rounded-md px-4 py-3 text-body ${verify.data.intact ? 'bg-positive/10 text-positive-text' : 'bg-negative/10 text-negative-text'}`}
         >
           {verify.data.intact ? (
             <ShieldCheck className="size-5" aria-hidden="true" />
@@ -67,7 +67,10 @@ export function AuditPage() {
       {page.isError ? <ErrorState onRetry={() => void page.refetch()} /> : null}
       {!page.data && !page.isError ? <Skeleton className="h-96 rounded-md" /> : null}
       {page.data ? (
-        <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card">
+        <div
+          tabIndex={0}
+          className="scroll-region overflow-x-auto rounded-md border border-border bg-surface shadow-card"
+        >
           <table className="w-full min-w-[820px] text-small" data-testid="audit-table">
             <thead>
               <tr className="border-b border-border text-text-3">
