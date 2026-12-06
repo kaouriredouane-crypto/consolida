@@ -106,6 +106,8 @@ jobs:
         run: cargo build -p consolida-share-server --example lan_fixture
       - name: Tests de bout en bout et captures (Playwright)
         run: pnpm test:e2e
+      - name: Guide utilisateur en PDF
+        run: GUIDE_PDF=1 pnpm --filter @consolida/web exec playwright test e2e/guide-pdf.spec.ts --project=desktop-1440 --trace off
       - name: Captures d'écran
         if: always()
         # Informational only: a full GitHub storage quota must not fail the

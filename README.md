@@ -11,11 +11,13 @@ Onglet **Releases** (à droite sur la page d'accueil du dépôt) → dernière v
 - `Consolida_x.y.z_x64-setup.exe` : installeur Windows ;
 - `Consolida_x.y.z_portable_win64.zip` : version portable, sans installation ;
 - `Consolida_x.y.z_source.zip` : code source de la version ;
+- `Guide_utilisateur_Consolida.pdf` : guide utilisateur illustré, en français ;
 - captures d'écran et note de version.
 
 ## Documentation
 | Document | Contenu |
 |---|---|
+| [`docs/GUIDE_UTILISATEUR.md`](docs/GUIDE_UTILISATEUR.md) | **Guide utilisateur illustré** (aussi en PDF dans chaque Release) |
 | [`CLAUDE.md`](CLAUDE.md) | Règles permanentes du projet |
 | [`docs/PRD.md`](docs/PRD.md) | Cahier des charges fonctionnel |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture technique |

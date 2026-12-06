@@ -85,6 +85,8 @@ jobs:
           pnpm --filter @consolida/web exec playwright test e2e/share-lan.spec.ts e2e/share-lan-app.spec.ts -g "PIN" --project=desktop-1440 --trace off
           pnpm --filter @consolida/web exec playwright test e2e/share-tunnel-app.spec.ts --project=desktop-1440 --project=mobile-390 --trace off
           pnpm --filter @consolida/web exec playwright test e2e/languages.spec.ts -g "Right-to-left" --trace off
+      - name: Guide utilisateur en PDF
+        run: GUIDE_PDF=1 pnpm --filter @consolida/web exec playwright test e2e/guide-pdf.spec.ts --project=desktop-1440 --trace off
       - name: Aperçus des PDF d'exemple
         working-directory: web/e2e/__screenshots__/current
         run: |
@@ -120,7 +122,8 @@ jobs:
           # Un fichier à la fois, avec nouvelles tentatives espacées.
           for f in "Consolida_${VERSION}_captures.zip" "Consolida_${VERSION}_source.zip" \
                    web/dist-prototype/prototype.html web/e2e/__screenshots__/current/exemple-*.pdf \
-                   web/e2e/__screenshots__/current/exemple-*.pptx; do
+                   web/e2e/__screenshots__/current/exemple-*.pptx \
+                   web/e2e/__screenshots__/current/Guide_utilisateur_Consolida.pdf; do
             bash scripts/release-upload.sh "v${VERSION}" "$f"
           done
 

@@ -2,6 +2,14 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.9.5] — Phase 9 (partie 3) : guide utilisateur illustré
+
+### Ajouté
+- **Guide utilisateur** en français (`docs/GUIDE_UTILISATEUR.md`), illustré de 25 captures : installation, création
+  du projet, clé de récupération, import, consolidation, tableaux de bord, pédagogie, exports, partage,
+  utilisateurs, sauvegardes et restauration, questions fréquentes.
+- Le guide est joint à chaque Release en **PDF** (`Guide_utilisateur_Consolida.pdf`).
+
 ## [0.9.4] — Phase 9 (partie 2) : langues
 
 ### Ajouté
