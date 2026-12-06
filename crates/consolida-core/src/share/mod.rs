@@ -12,7 +12,11 @@
 //! altered. For a file share (channel 3) the key is derived from a long
 //! generated code with PBKDF2-HMAC-SHA256, which the viewer recomputes with
 //! `@noble/hashes` (decision of 06/12/2026: 12 generated characters, about
-//! 59 bits, on top of 600 000 iterations).
+//! 59 bits, on top of 600 000 iterations). For a share served on the
+//! local network (channel 1) the key is random: it travels only in the
+//! fragment of the link (`#k=…`), never to the server ([`lan`]).
+
+pub mod lan;
 
 use chacha20poly1305::aead::{Aead, KeyInit, Payload};
 use chacha20poly1305::{XChaCha20Poly1305, XNonce};
@@ -55,6 +59,9 @@ pub enum Kdf {
     /// Key derived from a code (file share).
     #[serde(rename = "PBKDF2-SHA256")]
     Pbkdf2Sha256,
+    /// Random key given in the fragment of the link (local network, tunnel).
+    #[serde(rename = "KEY")]
+    Key,
 }
 
 /// Clear header of an envelope (associated data of the cipher).
@@ -120,13 +127,46 @@ pub fn seal_with_code(
         return Err(ShareError::TooLarge);
     }
     let salt = random_bytes::<16>().map_err(|_| ShareError::Random)?;
-    let nonce = random_bytes::<24>().map_err(|_| ShareError::Random)?;
     let key = derive(code, &salt, iterations)?;
+    seal(
+        snapshot,
+        &key,
+        Kdf::Pbkdf2Sha256,
+        iterations,
+        &salt,
+        created_ms,
+        expires_ms,
+    )
+}
+
+/// Seals a snapshot with a random key (local network, tunnel).
+pub fn seal_with_key(
+    snapshot: &[u8],
+    key: &[u8; 32],
+    created_ms: i64,
+    expires_ms: i64,
+) -> Result<String, ShareError> {
+    if snapshot.len() > MAX_SNAPSHOT_BYTES {
+        return Err(ShareError::TooLarge);
+    }
+    seal(snapshot, key, Kdf::Key, 0, &[], created_ms, expires_ms)
+}
+
+fn seal(
+    snapshot: &[u8],
+    key: &[u8; 32],
+    kdf: Kdf,
+    iterations: u32,
+    salt: &[u8],
+    created_ms: i64,
+    expires_ms: i64,
+) -> Result<String, ShareError> {
+    let nonce = random_bytes::<24>().map_err(|_| ShareError::Random)?;
     let header = EnvelopeHeader {
         v: 1,
-        kdf: Kdf::Pbkdf2Sha256,
+        kdf,
         iter: iterations,
-        salt: BASE64URL_NOPAD.encode(&salt),
+        salt: BASE64URL_NOPAD.encode(salt),
         nonce: BASE64URL_NOPAD.encode(&nonce),
         created: created_ms,
         expires: expires_ms,
@@ -134,7 +174,7 @@ pub fn seal_with_code(
     let header_json = serde_json::to_vec(&header).map_err(|_| ShareError::Malformed)?;
     let header_text = BASE64URL_NOPAD.encode(&header_json);
     let compressed = miniz_oxide::deflate::compress_to_vec_zlib(snapshot, 6);
-    let cipher = XChaCha20Poly1305::new_from_slice(key.as_ref()).map_err(|_| ShareError::Malformed)?;
+    let cipher = XChaCha20Poly1305::new_from_slice(key).map_err(|_| ShareError::Malformed)?;
     let sealed = cipher
         .encrypt(
             &XNonce::try_from(&nonce[..]).map_err(|_| ShareError::Malformed)?,
@@ -169,7 +209,11 @@ fn parse_header(text: &str) -> Result<EnvelopeHeader, ShareError> {
         .decode(text.as_bytes())
         .map_err(|_| ShareError::Malformed)?;
     let header: EnvelopeHeader = serde_json::from_slice(&bytes).map_err(|_| ShareError::Malformed)?;
-    if header.v != 1 || header.iter == 0 || header.iter > MAX_ITERATIONS {
+    let kdf_ok = match header.kdf {
+        Kdf::Pbkdf2Sha256 => header.iter > 0 && header.iter <= MAX_ITERATIONS,
+        Kdf::Key => header.iter == 0 && header.salt.is_empty(),
+    };
+    if header.v != 1 || !kdf_ok {
         return Err(ShareError::Malformed);
     }
     Ok(header)
@@ -179,12 +223,38 @@ fn parse_header(text: &str) -> Result<EnvelopeHeader, ShareError> {
 pub fn open_with_code(envelope: &str, code: &str, now_ms: i64) -> Result<Vec<u8>, ShareError> {
     let (header_text, sealed_text) = split(envelope)?;
     let header = parse_header(header_text)?;
+    if header.kdf != Kdf::Pbkdf2Sha256 {
+        return Err(ShareError::Malformed);
+    }
     if now_ms >= header.expires {
         return Err(ShareError::Expired);
     }
     let salt = BASE64URL_NOPAD
         .decode(header.salt.as_bytes())
         .map_err(|_| ShareError::Malformed)?;
+    let key = derive(code, &salt, header.iter)?;
+    open(header_text, &header, sealed_text, &key)
+}
+
+/// Opens an envelope with the key of its link (what the viewer does).
+pub fn open_with_key(envelope: &str, key: &[u8; 32], now_ms: i64) -> Result<Vec<u8>, ShareError> {
+    let (header_text, sealed_text) = split(envelope)?;
+    let header = parse_header(header_text)?;
+    if header.kdf != Kdf::Key {
+        return Err(ShareError::Malformed);
+    }
+    if now_ms >= header.expires {
+        return Err(ShareError::Expired);
+    }
+    open(header_text, &header, sealed_text, key)
+}
+
+fn open(
+    header_text: &str,
+    header: &EnvelopeHeader,
+    sealed_text: &str,
+    key: &[u8; 32],
+) -> Result<Vec<u8>, ShareError> {
     let nonce = BASE64URL_NOPAD
         .decode(header.nonce.as_bytes())
         .map_err(|_| ShareError::Malformed)?;
@@ -194,8 +264,7 @@ pub fn open_with_code(envelope: &str, code: &str, now_ms: i64) -> Result<Vec<u8>
     let sealed = BASE64URL_NOPAD
         .decode(sealed_text.as_bytes())
         .map_err(|_| ShareError::Malformed)?;
-    let key = derive(code, &salt, header.iter)?;
-    let cipher = XChaCha20Poly1305::new_from_slice(key.as_ref()).map_err(|_| ShareError::Malformed)?;
+    let cipher = XChaCha20Poly1305::new_from_slice(key).map_err(|_| ShareError::Malformed)?;
     let compressed = cipher
         .decrypt(
             &XNonce::try_from(&nonce[..]).map_err(|_| ShareError::Malformed)?,

@@ -221,6 +221,12 @@ pub enum Request {
     ShareStart(ShareStartRequest),
     ShareFileCreate(ShareFileRequest),
     ListShares,
+    ShareRevoke {
+        id: String,
+    },
+    ShareUnblock {
+        id: String,
+    },
     /// Gateway to the full budget (EX-PE80, EX-PE81); a publication is
     /// cancelled with `CancelImport`.
     PedagogyBridge(GatewayRequest),
@@ -416,6 +422,8 @@ impl Workspace {
             Request::ShareStart(r) => to_value(self.service()?.share_start(r, now_ms)?),
             Request::ShareFileCreate(r) => to_value(self.service()?.share_file_create(r, now_ms)?),
             Request::ListShares => to_value(self.service()?.list_shares(now_ms)?),
+            Request::ShareRevoke { id } => to_value(self.service()?.share_revoke(&id, now_ms)?),
+            Request::ShareUnblock { id } => to_value(self.service()?.share_unblock(&id, now_ms)?),
             Request::PedagogyBridge(r) => to_value(self.service()?.pedagogy_bridge(r, now_ms)?),
             Request::PedagogyBridgeSave(r) => to_value(self.service()?.pedagogy_bridge_save(r, now_ms)?),
             Request::PedagogyPublish(r) => to_value(self.service()?.pedagogy_publish(r, now_ms)?),
