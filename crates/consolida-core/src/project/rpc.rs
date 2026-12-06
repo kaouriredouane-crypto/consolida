@@ -275,7 +275,7 @@ impl Workspace {
         }
     }
 
-    fn service(&mut self) -> Result<&mut ProjectService, AppError> {
+    pub fn service(&mut self) -> Result<&mut ProjectService, AppError> {
         self.service
             .as_mut()
             .ok_or_else(|| AppError::new("NO_PROJECT", "errors.noProject", None))

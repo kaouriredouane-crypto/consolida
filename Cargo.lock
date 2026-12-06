@@ -697,6 +697,7 @@ name = "consolida"
 version = "0.9.0"
 dependencies = [
  "consolida-core",
+ "consolida-share-server",
  "consolida-store",
  "data-encoding",
  "getrandom 0.4.3",

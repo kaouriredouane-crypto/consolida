@@ -28,10 +28,26 @@ fn poisoned() -> AppError {
 /// Every project operation (see `consolida_core::project::rpc::Request`).
 /// Async so that key derivation (Argon2id, ~1 s) never blocks the window.
 #[tauri::command]
-pub async fn rpc(state: State<'_, AppState>, request: Request) -> Result<Value, AppError> {
-    let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
-    let mut host = state.host.lock().map_err(|_| poisoned())?;
-    ws.handle(request, now_ms(), &mut *host)
+pub async fn rpc(
+    state: State<'_, AppState>,
+    shares: State<'_, crate::commands::share::ShareState>,
+    request: Request,
+) -> Result<Value, AppError> {
+    // A revocation or an unblocking also reaches the share server.
+    let follow = match &request {
+        Request::ShareRevoke { id } => Some((id.clone(), true)),
+        Request::ShareUnblock { id } => Some((id.clone(), false)),
+        _ => None,
+    };
+    let value = {
+        let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
+        let mut host = state.host.lock().map_err(|_| poisoned())?;
+        ws.handle(request, now_ms(), &mut *host)?
+    };
+    if let Some((id, revoke)) = follow {
+        shares.follow(&id, revoke);
+    }
+    Ok(value)
 }
 
 /// Native « Save as » dialog for a new project. Returns the file name.

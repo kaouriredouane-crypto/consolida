@@ -46,7 +46,9 @@ pub fn run() {
                 workspace: Mutex::new(Workspace::default()),
                 host: Mutex::new(DesktopHost::new(config, work, documents)),
             });
+            app.manage(commands::share::ShareState::default());
             backup_scheduler(app.handle().clone());
+            commands::share::reporter(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -64,6 +66,9 @@ pub fn run() {
             commands::project::backup_restore,
             commands::project::backup_choose_folder,
             commands::project::file_save,
+            commands::share::share_network,
+            commands::share::share_lan_create,
+            commands::share::share_list,
         ])
         .build(tauri::generate_context!());
     let app = match result {
