@@ -12,6 +12,7 @@ import type {
   Request,
 } from './types';
 import { BackendError } from './types';
+import type { ShareFileRequest } from './generated/ShareFileRequest';
 import type { ShareLanLink } from './generated/ShareLanLink';
 import type { ShareLanRequest } from './generated/ShareLanRequest';
 import type { ShareNetwork } from './generated/ShareNetwork';
@@ -89,6 +90,14 @@ export class TauriBackend implements Backend {
 
   listShares(): Promise<ShareView[]> {
     return command<ShareView[]>('share_list');
+  }
+
+  shareTunnelAvailable(): Promise<boolean> {
+    return command<boolean>('share_tunnel_available');
+  }
+
+  shareTunnelCreate(request: ShareFileRequest): Promise<ShareLanLink> {
+    return command<ShareLanLink>('share_tunnel_create', { request });
   }
 }
 

@@ -59,7 +59,11 @@ impl ProjectService {
             .find_map(|json| serde_json::from_str::<TunnelSetting>(&json).ok()))
     }
 
-    fn settings_view(&self, setting: Option<TunnelSetting>, can_manage: bool) -> ServiceResult<ShareSettings> {
+    fn settings_view(
+        &self,
+        setting: Option<TunnelSetting>,
+        can_manage: bool,
+    ) -> ServiceResult<ShareSettings> {
         let name = match &setting {
             Some(s) => Some(
                 self.repo
@@ -116,7 +120,11 @@ impl ProjectService {
 
     /// Seals a snapshot for the tunnel (channel 2): refused while the
     /// administrator has not enabled it, and beyond 24 hours.
-    pub fn share_tunnel_create(&mut self, req: ShareFileRequest, now_ms: i64) -> ServiceResult<ShareLanSecrets> {
+    pub fn share_tunnel_create(
+        &mut self,
+        req: ShareFileRequest,
+        now_ms: i64,
+    ) -> ServiceResult<ShareLanSecrets> {
         self.share_export_guard(now_ms)?;
         if !self.tunnel_setting()?.is_some_and(|s| s.enabled) {
             return Err(err("FORBIDDEN", "share.errors.tunnelDisabled"));

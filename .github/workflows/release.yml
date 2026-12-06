@@ -83,6 +83,7 @@ jobs:
           pnpm --filter @consolida/web exec playwright test e2e/share.spec.ts -g "offline" --project=desktop-1440 --trace off
           cargo build -p consolida-share-server --example lan_fixture
           pnpm --filter @consolida/web exec playwright test e2e/share-lan.spec.ts e2e/share-lan-app.spec.ts -g "PIN" --project=desktop-1440 --trace off
+          pnpm --filter @consolida/web exec playwright test e2e/share-tunnel-app.spec.ts --project=desktop-1440 --project=mobile-390 --trace off
       - name: Aperçus des PDF d'exemple
         working-directory: web/e2e/__screenshots__/current
         run: |

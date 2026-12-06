@@ -35,6 +35,7 @@ import {
   IntercompanyPage,
   MappingPage,
   RatesPage,
+  SharingPage,
   ThresholdsPage,
   VersionsPage,
 } from '@/features/settings/routes';
@@ -69,6 +70,7 @@ const settingsRoutes = [
   createRoute({ getParentRoute: inSettings, path: '/intercompany', component: IntercompanyPage }),
   createRoute({ getParentRoute: inSettings, path: '/axes', component: AxesSettingsPage }),
   createRoute({ getParentRoute: inSettings, path: '/kpi', component: KpiSettingsPage }),
+  createRoute({ getParentRoute: inSettings, path: '/sharing', component: SharingPage }),
 ] as const;
 const routes = [
   createRoute({ getParentRoute, path: '/', component: SummaryPage }),

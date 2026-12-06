@@ -9,6 +9,8 @@ interface ConfirmDialogProps {
   cancelLabel: string;
   error?: string | null | undefined;
   pending?: boolean;
+  /** `primary` for a confirmation that destroys nothing. */
+  tone?: 'destructive' | 'primary';
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -22,6 +24,7 @@ export function ConfirmDialog({
   cancelLabel,
   error,
   pending = false,
+  tone = 'destructive',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -44,7 +47,12 @@ export function ConfirmDialog({
             <Dialog.Close asChild>
               <Button variant="secondary">{cancelLabel}</Button>
             </Dialog.Close>
-            <Button variant="destructive" disabled={pending} onClick={onConfirm} data-testid="confirm-ok">
+            <Button
+              variant={tone === 'primary' ? 'primary' : 'destructive'}
+              disabled={pending}
+              onClick={onConfirm}
+              data-testid="confirm-ok"
+            >
               {confirmLabel}
             </Button>
           </div>

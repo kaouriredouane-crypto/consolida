@@ -1725,7 +1725,9 @@
       "SHARE_CREATE": "Partage créé",
       "SHARE_REVOKE": "Partage révoqué",
       "SHARE_UNBLOCK": "Partage débloqué",
-      "SHARE_BLOCKED": "Partage bloqué (codes PIN faux)"
+      "SHARE_BLOCKED": "Partage bloqué (codes PIN faux)",
+      "SHARE_TUNNEL_ENABLE": "Partage par Internet activé",
+      "SHARE_TUNNEL_DISABLE": "Partage par Internet désactivé"
     }
   },
   "backups": {
@@ -2236,6 +2238,38 @@
       "target": "Cible",
       "targetHelp": "Laissez vide pour n'afficher qu'une référence.",
       "benchmark": "Référence externe"
+    },
+    "sharing": {
+      "tab": "Partage",
+      "tunnel": "Partage par Internet",
+      "tunnelHint": "Permet de créer des liens lisibles hors du réseau local, par un tunnel Cloudflare gratuit et sans compte. Désactivé par défaut.",
+      "on": "Activé",
+      "off": "Désactivé",
+      "points": {
+        "encrypted": {
+          "title": "Chiffré de bout en bout",
+          "body": "Seul un instantané chiffré transite. La clé est dans le lien (après #) et n’est jamais envoyée ; un code PIN est exigé, 5 erreurs bloquent le lien."
+        },
+        "cloudflare": {
+          "title": "Service tiers gratuit",
+          "body": "Le tunnel passe par les serveurs de Cloudflare, sans garantie de service ni de disponibilité. Cloudflare voit l’adresse des lecteurs, pas le contenu."
+        },
+        "duration": {
+          "title": "24 heures au plus",
+          "body": "Chaque lien expire au plus tard après 24 heures et peut être révoqué à tout moment ; chaque création demande une confirmation."
+        },
+        "pc": {
+          "title": "Ordinateur allumé",
+          "body": "Le lien ne répond que tant que cet ordinateur est allumé, connecté et Consolida ouvert. Désactiver ce réglage ferme les liens ouverts."
+        }
+      },
+      "changed": "Dernière modification par {{name}}, le {{date}}.",
+      "adminOnly": "Seul l’administrateur groupe peut modifier ce réglage.",
+      "accept": "J’ai lu ces conditions et j’accepte d’activer le partage par Internet pour ce projet.",
+      "enable": "Activer le partage par Internet",
+      "disable": "Désactiver le partage par Internet",
+      "enabledToast": "Partage par Internet activé.",
+      "disabledToast": "Partage par Internet désactivé ; les liens ouverts sont fermés."
     }
   },
   "setup": {
@@ -3538,7 +3572,7 @@
   "share": {
     "button": "Partager",
     "title": "Partage en lecture seule",
-    "menuHint": "Ajoutez une ou plusieurs pages, chacune avec ses filtres, puis créez un partage chiffré : fichier ou Wi-Fi local.",
+    "menuHint": "Ajoutez une ou plusieurs pages, chacune avec ses filtres, puis créez un partage chiffré : fichier, Wi-Fi local ou Internet.",
     "add": "Ajouter cette page au partage",
     "added": "Page déjà dans le partage",
     "create": "Créer le partage ({{count}})",
@@ -3584,23 +3618,31 @@
       "notFound": "Ce partage n’existe pas ou ne vous appartient pas.",
       "fileRevoke": "Un fichier remis ne peut pas être révoqué : il expire de lui-même.",
       "network": "Le serveur de partage n’a pas pu démarrer sur ce réseau.",
-      "address": "Cette adresse n’est pas une adresse de réseau local."
+      "address": "Cette adresse n’est pas une adresse de réseau local.",
+      "tunnel": "Le tunnel Internet n’a pas pu s’ouvrir. Vérifiez la connexion à Internet puis réessayez, ou utilisez le Wi-Fi local ou le fichier.",
+      "tunnelDisabled": "Le partage par Internet est désactivé par l’administrateur groupe.",
+      "tunnelWarning": "Lisez et acceptez l’avertissement avant d’activer le partage par Internet.",
+      "tunnelExpiry": "Par Internet, un partage dure 24 heures au plus."
     },
     "channel": {
       "FILE": "Fichier",
-      "LAN": "Wi-Fi local"
+      "LAN": "Wi-Fi local",
+      "TUNNEL": "Internet"
     },
     "channelHint": {
       "FILE": "Un fichier HTML chiffré, lisible hors ligne dans n’importe quel navigateur, avec un code.",
-      "LAN": "Un lien et un QR code pour les appareils connectés au même Wi-Fi, protégés par un code PIN. Révocable à tout moment."
+      "LAN": "Un lien et un QR code pour les appareils connectés au même Wi-Fi, protégés par un code PIN. Révocable à tout moment.",
+      "TUNNEL": "Un lien sécurisé (https) et un QR code lisibles de partout, protégés par un code PIN. 24 heures au plus, révocable à tout moment."
     },
     "notice": {
       "FILE": "Le contenu est figé et en lecture seule : les chiffres, graphes et commentaires de ces vues au moment du partage. Un fichier remis ne peut pas être révoqué.",
-      "LAN": "Le contenu est figé et en lecture seule. Rien ne quitte votre réseau local : la clé de déchiffrement voyage dans le lien et n’est jamais envoyée au serveur."
+      "LAN": "Le contenu est figé et en lecture seule. Rien ne quitte votre réseau local : la clé de déchiffrement voyage dans le lien et n’est jamais envoyée au serveur.",
+      "TUNNEL": "Le contenu est figé et en lecture seule. Seul l’instantané chiffré passe par le tunnel gratuit de Cloudflare : la clé voyage dans le lien et n’est jamais envoyée à aucun serveur."
     },
     "submit": {
       "FILE": "Créer et enregistrer le fichier",
-      "LAN": "Créer le lien Wi-Fi"
+      "LAN": "Créer le lien Wi-Fi",
+      "TUNNEL": "Créer le lien Internet"
     },
     "done": {
       "FILE": {
@@ -3610,6 +3652,10 @@
       "LAN": {
         "title": "Partage Wi-Fi ouvert",
         "body": "Les lecteurs scannent le QR code ou ouvrent le lien, puis saisissent le code PIN."
+      },
+      "TUNNEL": {
+        "title": "Partage Internet ouvert",
+        "body": "Envoyez le lien (ou le QR code), puis transmettez le code PIN par un autre canal."
       }
     },
     "lan": {
@@ -3621,6 +3667,17 @@
       "keepOpen": "L’ordinateur doit rester allumé, sur ce Wi-Fi, avec Consolida ouvert : le partage s’arrête à la fermeture de l’application.",
       "firewall": "Windows peut demander d’autoriser Consolida sur le réseau : choisissez « Réseaux privés » puis « Autoriser l’accès ».",
       "unavailable": "Le partage Wi-Fi demande l’application de bureau, connectée à un réseau local."
+    },
+    "tunnel": {
+      "desktop": "Le partage par Internet demande l’application de bureau.",
+      "disabled": "Le partage par Internet est désactivé. L’administrateur groupe peut l’activer dans Paramètres › Partage.",
+      "qrHint": "À scanner avec l’appareil photo d’un téléphone, depuis n’importe quel réseau.",
+      "keepOpen": "L’ordinateur doit rester allumé, connecté à Internet, avec Consolida ouvert : le lien s’arrête à la fermeture de l’application.",
+      "limits": "Tunnel gratuit de Cloudflare, sans garantie de service : il peut être lent ou interrompu. Pour un partage durable, préférez le fichier chiffré.",
+      "expiryHint": "Par Internet, un partage dure 24 heures au plus. Le lien répond « Lien expiré » dès l’expiration ou la révocation.",
+      "confirmTitle": "Ouvrir un lien sur Internet ?",
+      "confirmBody": "Toute personne qui a le lien et le code PIN pourra lire ces vues jusqu’à l’expiration ou la révocation. Le contenu reste chiffré de bout en bout.",
+      "confirm": "Créer le lien"
     }
   },
   "shares": {
@@ -3643,7 +3700,7 @@
     "channel": {
       "FILE": "Fichier HTML",
       "LAN": "Wi-Fi local",
-      "TUNNEL": "Tunnel"
+      "TUNNEL": "Internet"
     },
     "status": {
       "ACTIVE": "Actif",

@@ -244,10 +244,15 @@ fn only_the_group_administrator_enables_the_tunnel_after_accepting_the_warning()
     let mut s = demo_as("cg.groupe");
     let view = s.share_settings(T).unwrap();
     assert!(!view.tunnel_enabled && !view.can_manage);
-    assert_eq!(s.share_set_tunnel(tunnel(true, true), T).unwrap_err().code, "FORBIDDEN");
+    assert_eq!(
+        s.share_set_tunnel(tunnel(true, true), T).unwrap_err().code,
+        "FORBIDDEN"
+    );
     // Disabled by default: no tunnel share.
     assert_eq!(
-        s.share_tunnel_create(file_req(T + HOUR), T).unwrap_err().message_key,
+        s.share_tunnel_create(file_req(T + HOUR), T)
+            .unwrap_err()
+            .message_key,
         "share.errors.tunnelDisabled"
     );
 
@@ -255,7 +260,9 @@ fn only_the_group_administrator_enables_the_tunnel_after_accepting_the_warning()
     s.login("admin", DEMO_PASSWORD, T).unwrap();
     assert!(s.share_settings(T).unwrap().can_manage);
     assert_eq!(
-        s.share_set_tunnel(tunnel(true, false), T).unwrap_err().message_key,
+        s.share_set_tunnel(tunnel(true, false), T)
+            .unwrap_err()
+            .message_key,
         "share.errors.tunnelWarning"
     );
     let view = s.share_set_tunnel(tunnel(true, true), T).unwrap();
@@ -263,11 +270,18 @@ fn only_the_group_administrator_enables_the_tunnel_after_accepting_the_warning()
     assert!(view.tunnel_changed_by.is_some() && view.tunnel_changed_at.is_some());
     // Enabling twice changes nothing; disabling needs no warning.
     s.share_set_tunnel(tunnel(true, true), T + 1).unwrap();
-    assert!(!s.share_set_tunnel(tunnel(false, false), T + 2).unwrap().tunnel_enabled);
+    assert!(
+        !s.share_set_tunnel(tunnel(false, false), T + 2)
+            .unwrap()
+            .tunnel_enabled
+    );
     s.share_set_tunnel(tunnel(true, true), T + 3).unwrap();
     let journal = s.audit_page(0, 30, T + 4).unwrap();
     let count = |action: &str| journal.entries.iter().filter(|e| e.action == action).count();
-    assert_eq!((count("SHARE_TUNNEL_ENABLE"), count("SHARE_TUNNEL_DISABLE")), (2, 1));
+    assert_eq!(
+        (count("SHARE_TUNNEL_ENABLE"), count("SHARE_TUNNEL_DISABLE")),
+        (2, 1)
+    );
 
     s.lock(T);
     s.login("cg.groupe", DEMO_PASSWORD, T).unwrap();
@@ -279,7 +293,9 @@ fn a_tunnel_share_lasts_24_hours_at_most_and_is_managed_like_a_network_share() {
     let mut s = demo_as("admin");
     s.share_set_tunnel(tunnel(true, true), T).unwrap();
     assert_eq!(
-        s.share_tunnel_create(file_req(T + 24 * HOUR + 1), T).unwrap_err().message_key,
+        s.share_tunnel_create(file_req(T + 24 * HOUR + 1), T)
+            .unwrap_err()
+            .message_key,
         "share.errors.tunnelExpiry"
     );
     let res = s.share_tunnel_create(file_req(T + 24 * HOUR), T).unwrap();
@@ -296,5 +312,8 @@ fn a_tunnel_share_lasts_24_hours_at_most_and_is_managed_like_a_network_share() {
     // A role without the share right gets no tunnel share either.
     s.lock(T);
     s.login("direction", DEMO_PASSWORD, T).unwrap();
-    assert_eq!(s.share_tunnel_create(file_req(T + HOUR), T).unwrap_err().code, "FORBIDDEN");
+    assert_eq!(
+        s.share_tunnel_create(file_req(T + HOUR), T).unwrap_err().code,
+        "FORBIDDEN"
+    );
 }

@@ -165,7 +165,8 @@ mod tests {
 
     #[test]
     fn the_public_address_is_read_from_the_log() {
-        let line = "2026-12-06T10:00:00Z INF |  https://calm-river-blue-sky.trycloudflare.com                    |";
+        let line =
+            "2026-12-06T10:00:00Z INF |  https://calm-river-blue-sky.trycloudflare.com                    |";
         assert_eq!(
             find_url(line).as_deref(),
             Some("https://calm-river-blue-sky.trycloudflare.com")
@@ -195,7 +196,11 @@ mod tests {
 
     #[test]
     fn a_missing_binary_is_reported() {
-        let err = open(Path::new("/nonexistent/cloudflared"), 1, Duration::from_millis(50));
+        let err = open(
+            Path::new("/nonexistent/cloudflared"),
+            1,
+            Duration::from_millis(50),
+        );
         assert!(matches!(err, Err(TunnelError::Spawn(_))));
     }
 

@@ -123,8 +123,8 @@ impl ShareState {
             .ok()
             .and_then(|h| h.as_ref().map(|h| h.serves(id)))
             .unwrap_or(false);
-        let tunnel_up = channel != ShareChannel::Tunnel
-            || self.tunnels.lock().is_ok_and(|t| t.contains_key(id));
+        let tunnel_up =
+            channel != ShareChannel::Tunnel || self.tunnels.lock().is_ok_and(|t| t.contains_key(id));
         served && tunnel_up
     }
 }
