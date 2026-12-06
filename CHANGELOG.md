@@ -2,6 +2,19 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.8.2] — Phase 7 (partie 3/3) : recherche assistée et fichier de KPI JSON
+
+### Ajouté
+- **Recherche assistée de KPI** (page Indicateurs) : après consentement, recherches préparées par secteur
+  (français et anglais) ouvertes dans le navigateur du système ; l'application n'émet elle-même aucun appel
+  réseau, et seules les adresses de recherche Google construites par le moteur sont acceptées.
+- **Fichier de KPI JSON** (`docs/KPI_FILE.md`) : modèle vierge, export des KPI personnalisés avec les groupes de
+  postes qu'ils lisent, import avec aperçu (nouveau, identique, différent, invalide) et choix du remplacement
+  élément par élément.
+
+### Corrigé
+- Application de bureau : l'enregistrement des exports PDF et PowerPoint était refusé.
+
 ## [0.8.1] — Phase 7 (partie 2/3) : éditeur de KPI, cibles et références
 
 ### Ajouté

@@ -274,3 +274,78 @@ fn own_detail_unknown(s: &mut super::service::ProjectService) -> bool {
     )
     .is_err()
 }
+
+#[test]
+fn a_kpi_file_is_exported_previewed_and_imported_with_the_user_choices() {
+    use super::settings::kpi_file::{KpiFile, KpiImportStatus};
+    use super::settings::KpiGroup;
+    let mut s = open_demo(T).unwrap();
+    let formula = r#"SAFE_DIV(GRP("VACATIONS"), GRP("PEDAGOGICAL_COST"))"#;
+    s.save_setting(SettingRecord::CustomKpi(custom("VAC_SHARE", formula)), T)
+        .unwrap();
+    // The export carries the KPI and the groups it reads.
+    let file = s.kpi_export(T).unwrap();
+    assert_eq!(file.format, "consolida-kpi");
+    assert_eq!(file.kpis.len(), 1);
+    let groups: Vec<&str> = file.groups.iter().map(|g| g.code.as_str()).collect();
+    assert_eq!(groups, ["PEDAGOGICAL_COST", "VACATIONS"]);
+    let text = serde_json::to_string(&file).unwrap();
+    let preview = s.kpi_import_preview(&text, T).unwrap();
+    assert!(preview.items.iter().all(|i| i.status == KpiImportStatus::Same));
+
+    // A changed label, a new group and a KPI reading it, an invalid KPI.
+    let mut changed: KpiFile = file.clone();
+    changed.kpis[0].label_fr = "Part des vacations (v2)".into();
+    changed.groups.push(KpiGroup {
+        code: "TEACHERS".into(),
+        label_fr: "Enseignants".into(),
+        label_en: "Teachers".into(),
+        members: vec!["6171".into()],
+    });
+    changed.kpis.push(custom(
+        "TEACHERS_STUDENT",
+        r#"SAFE_DIV(GRP("TEACHERS"), AVG(DRV("STUDENTS")))"#,
+    ));
+    changed.kpis.push(custom("BROKEN", r#"GRP("NOPE")"#));
+    let text = serde_json::to_string(&changed).unwrap();
+    let preview = s.kpi_import_preview(&text, T).unwrap();
+    let status = |code: &str| preview.items.iter().find(|i| i.code == code).unwrap().clone();
+    assert_eq!(status("VAC_SHARE").status, KpiImportStatus::Different);
+    assert_eq!(status("TEACHERS").status, KpiImportStatus::New);
+    assert_eq!(status("TEACHERS_STUDENT").status, KpiImportStatus::New);
+    let broken = status("BROKEN");
+    assert_eq!(broken.status, KpiImportStatus::Invalid);
+    assert!(broken.formula_error.is_some_and(|e| e.detail.contains("NOPE")));
+
+    // Kept as in the project unless chosen.
+    let report = s.kpi_import_apply(&text, &[], T).unwrap();
+    assert_eq!((report.added, report.replaced, report.invalid), (2, 0, 1));
+    let label = |s: &mut super::service::ProjectService| {
+        s.settings(T)
+            .unwrap()
+            .settings
+            .custom_kpis
+            .iter()
+            .find(|k| k.code == "VAC_SHARE")
+            .unwrap()
+            .label_fr
+            .clone()
+    };
+    assert_eq!(label(&mut s), "Masse salariale par étudiant");
+    let report = s.kpi_import_apply(&text, &["KPI:VAC_SHARE".into()], T).unwrap();
+    assert_eq!((report.added, report.replaced), (0, 1));
+    assert_eq!(label(&mut s), "Part des vacations (v2)");
+    let report_kpi = s.kpi_report(request(), T).unwrap();
+    assert!(find(&report_kpi, "HIGHER_EDUCATION", "TEACHERS_STUDENT")
+        .compare
+        .is_some());
+
+    // A file that is not a KPI file; an entity controller cannot import.
+    let bad = s.kpi_import_preview(r#"{"format":"x","version":1}"#, T).unwrap();
+    assert_eq!(bad.error.as_deref(), Some("kpiFile.errors.format"));
+    assert!(bad.items.is_empty());
+    s.lock(T);
+    s.login("ctrl.ua", DEMO_PASSWORD, T).unwrap();
+    assert!(s.kpi_import_preview(&text, T).is_err());
+    assert_eq!(s.kpi_export(T).unwrap().kpis.len(), 2);
+}

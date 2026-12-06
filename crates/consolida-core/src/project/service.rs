@@ -863,6 +863,7 @@ mod controls_ops;
 mod dashboard_ops;
 mod export_ops;
 mod import_ops;
+mod kpi_file_ops;
 mod pedagogy_bridge_ops;
 mod pedagogy_edit_ops;
 mod pedagogy_ops;

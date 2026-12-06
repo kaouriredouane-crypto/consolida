@@ -63,6 +63,12 @@ export interface Backend {
    * dialog on the desktop, browser download in the demo. False if cancelled.
    */
   saveFile(name: string, bytes: Uint8Array): Promise<boolean>;
+  /**
+   * Opens the system browser on one prepared search of the KPI library
+   * (EX-K04): only the sector and the index are given, the URL is built by
+   * the core from fixed words.
+   */
+  openKpiSearch(sector: string, index: number): Promise<void>;
 }
 
 /** Error raised by a backend, translated by the interface (i18n key). */

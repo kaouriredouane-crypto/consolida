@@ -34,6 +34,7 @@ fn backup_scheduler(app: tauri::AppHandle) {
 pub fn run() {
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let config = app.path().app_config_dir()?;
             let work = app.path().app_local_data_dir()?.join("work");
@@ -51,6 +52,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::demo_snapshot,
+            commands::kpi_search_open,
             commands::money_allocate,
             commands::project::rpc,
             commands::project::project_choose_new,

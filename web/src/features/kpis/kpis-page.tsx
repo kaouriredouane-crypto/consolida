@@ -13,6 +13,7 @@ import { titleKey } from '@/features/dashboard/use-dashboard';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useIsMobile } from '@/lib/use-media';
 import { KpiFiche } from './kpi-fiche';
+import { KpiResearch } from './kpi-research';
 import { useRegisterExport } from '@/features/export/export-store';
 import { useExportKit } from '@/features/export/kit';
 import { kpisPage } from '@/features/export/pages/kpis';
@@ -62,6 +63,9 @@ function KpisView({ ctx }: { ctx: DashboardContext }) {
         titleKey={titleKey('kpis', ctx.request)}
         testId="kpis-headline"
       />
+      <div className="flex justify-end">
+        <KpiResearch sectors={data.sections.map((s) => s.sector)} canEdit={ctx.view.canEdit} />
+      </div>
       {empty ? (
         <div className="rounded-md border border-border bg-surface shadow-card" data-testid="kpis-empty">
           <EmptyState title={t('sectorKpis.noneTitle')} body={t('sectorKpis.noneBody')} />

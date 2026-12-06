@@ -175,8 +175,13 @@ pub async fn backup_choose_folder(
 
 /// Largest file the interface may ask to save (Excel templates, exports).
 const MAX_SAVE_BYTES: usize = 50 * 1024 * 1024;
-/// Extensions the interface may save.
-const SAVE_EXTENSIONS: [&str; 1] = ["xlsx"];
+/// Extensions the interface may save, with the label of the dialog filter.
+const SAVE_EXTENSIONS: [(&str, &str); 4] = [
+    ("xlsx", "Excel"),
+    ("pptx", "PowerPoint"),
+    ("pdf", "PDF"),
+    ("json", "JSON"),
+];
 
 /// Native « Save as » dialog for a file produced by the interface (an
 /// Excel template, EX-I13). The interface never gives a path: only a
@@ -198,14 +203,18 @@ pub async fn file_save(
     let plain = path.file_name().is_some_and(|f| f == name.as_str())
         && !name.contains(['/', '\\', ':'])
         && name.chars().count() <= 120;
-    if !plain || !SAVE_EXTENSIONS.contains(&extension.as_str()) || bytes.len() > MAX_SAVE_BYTES {
+    let filter = SAVE_EXTENSIONS
+        .iter()
+        .find(|(ext, _)| *ext == extension.as_str())
+        .map(|(_, label)| *label);
+    let Some(filter) = filter.filter(|_| plain && bytes.len() <= MAX_SAVE_BYTES) else {
         return Err(invalid());
-    }
+    };
     let default_dir = state.host.lock().map_err(|_| poisoned())?.documents.clone();
     let picked = app
         .dialog()
         .file()
-        .add_filter("Excel", &["xlsx"])
+        .add_filter(filter, &[extension.as_str()])
         .set_directory(default_dir)
         .set_file_name(&name)
         .blocking_save_file();

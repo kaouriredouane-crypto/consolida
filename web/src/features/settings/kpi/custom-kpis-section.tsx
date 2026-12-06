@@ -4,6 +4,7 @@ import { RecordFields, type FieldSpec } from '../record-fields';
 import { RecordSection } from '../record-section';
 import { SECTORS, useOptions, type SettingsData } from '../settings-data';
 import { FormulaEditor } from './formula-editor';
+import { KpiFileToolbar } from './kpi-file-toolbar';
 import { KPI_DIRECTIONS, KPI_UNITS, perCodes } from './kpi-options';
 
 const BLANK: CustomKpi = {
@@ -99,6 +100,7 @@ export function CustomKpisSection(data: SettingsData) {
       canEdit={data.canEdit}
       blank={() => ({ ...BLANK })}
       minWidth={720}
+      toolbar={<KpiFileToolbar />}
       renderForm={(draft, setDraft, isNew, setValidity) => (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
