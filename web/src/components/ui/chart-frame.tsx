@@ -36,7 +36,7 @@ export function ChartFrame({
       <header className="flex flex-col items-start justify-between gap-3 pt-4 sm:flex-row sm:gap-4">
         <div className="min-w-0">
           {figure ? <p className="kicker mb-1.5">{figure}</p> : null}
-          <h2 id={titleId} className="text-h2 font-semibold tracking-tight text-balance text-text">
+          <h2 id={titleId} className="title-face text-h2 font-semibold text-balance text-text">
             {title}
           </h2>
           <p className="mt-1 text-small text-text-2">{subtitle}</p>

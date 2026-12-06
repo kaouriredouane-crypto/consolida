@@ -14,14 +14,25 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
   seul bandeau entre deux filets, séparés par des filets fins ; les visuels sont numérotés « Fig. 1 » à « Fig. 4 » ;
   les messages clés sont numérotés en grands chiffres.
 - **Écarts** : affichés en couleur sans fond de pastille ; nouvelle palette des graphes en « encres sur papier ».
-- **Police** : Inter avec son axe de taille optique (coupe « Display » automatique pour les grands titres) ; aucune
-  nouvelle police (règle C1).
+- **Polices** : Inter avec son axe de taille optique pour l'interface et les chiffres ; **Source Serif 4** pour les
+  titres du style Éditorial (police à empattements, exception à la règle C1 accordée le 06/12/2026).
 - Exports PDF et PowerPoint : même palette d'encres.
 
 ### Ajouté
 - **« Le chiffre qui remonte »** (touche signature) : quand on ouvre le détail d'un chiffre (carte de KPI, cellule du
   compte de résultat, top des écarts), il glisse jusqu'au panneau de remontée et ses lignes sources apparaissent
   l'une après l'autre sous lui. Désactivé si le système demande moins d'animations. Aucune nouvelle dépendance.
+- **Le bandeau qui se replie** : quand on fait défiler la synthèse, un bandeau d'encre garde en vue le résultat net,
+  son écart et les versions comparées.
+- **Le flux du résultat** (Fig. 3) : un diagramme montre où va chaque dirham, du chiffre d'affaires au résultat net.
+  Les flux sont calculés par le moteur (Rust) ; un clic sur un poste ouvre ses sources.
+- **Le mode comité** : bouton « Présenter » sur la synthèse, en plein écran, une page par figure, au clavier
+  (flèches, Espace, Échap).
+- **Trois styles au choix**, chacun en clair et en sombre, dans le menu de l'avatar : « Éditorial de cabinet »
+  (par défaut), « Instrument de précision » (graphite, chiffres en Geist Mono, surligneur lime) et « Grille suisse »
+  (titre sur aplat vert forêt, très grands chiffres, écarts favorables en bleu et défavorables en orange).
+- Nouvelles polices embarquées (licence OFL, accord du propriétaire du 06/12/2026) : Geist, Geist Mono,
+  Source Serif 4.
 
 ### Corrigé
 - **Mobile** : la barre d'onglets du bas ne masque plus la cellule ou le champ amené à l'écran (carte de chaleur).

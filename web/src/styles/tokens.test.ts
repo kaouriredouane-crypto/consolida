@@ -60,4 +60,33 @@ describe('design tokens (DESIGN §2)', () => {
     }
     expect(contrast(t['accent-contrast'] ?? '', t.accent ?? '')).toBeGreaterThanOrEqual(4.5);
   });
+
+  describe.each([
+    ['instrument', 'light'],
+    ['instrument', 'dark'],
+    ['swiss', 'light'],
+    ['swiss', 'dark'],
+  ])('style %s, %s theme (DESIGN §2.6)', (style, theme) => {
+    const t = {
+      ...(theme === 'light' ? light : dark),
+      ...block(`[data-style='${style}'][data-theme='${theme}']`),
+    };
+    it('meets WCAG AA contrast', () => {
+      for (const fg of ['text', 'text-2', 'text-3', 'kicker', 'negative', 'positive-text', 'warning-text']) {
+        expect(contrast(t[fg] ?? '', t.surface ?? ''), fg).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(t[fg] ?? '', t.bg ?? ''), `${fg} on bg`).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrast(t['accent-contrast'] ?? '', t.accent ?? ''), 'accent-contrast').toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(contrast(t['nav-active-text'] ?? '', t['nav-active-bg'] ?? ''), 'nav').toBeGreaterThanOrEqual(
+        4.5,
+      );
+      if (style === 'swiss') {
+        expect(contrast(t['hero-text'] ?? '', t['hero-bg'] ?? ''), 'hero').toBeGreaterThanOrEqual(4.5);
+      } else {
+        expect(contrast('#121312', t.mark ?? ''), 'kicker on mark').toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  });
 });

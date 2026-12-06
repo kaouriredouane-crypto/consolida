@@ -75,10 +75,11 @@ export function Sidebar() {
                         <Link
                           to={to}
                           title={collapsed ? label : undefined}
-                          className={cn(base, 'text-text-2 hover:bg-surface-2 hover:text-text')}
+                          className={base}
+                          inactiveProps={{ className: 'text-text-2 hover:bg-surface-2 hover:text-text' }}
                           activeProps={{
                             className:
-                              'bg-surface-2 font-semibold text-text hover:bg-surface-2 hover:text-text',
+                              'bg-nav-active font-semibold text-nav-active-text hover:bg-nav-active hover:text-nav-active-text',
                             'aria-current': 'page',
                           }}
                           activeOptions={{ exact: to === '/' }}

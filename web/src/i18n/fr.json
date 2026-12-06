@@ -1461,7 +1461,8 @@
     "versions": "Version comparée",
     "compareTo": "Comparer avec {{version}}",
     "lines": "Reporting par poste",
-    "views": "Vues enregistrées"
+    "views": "Vues enregistrées",
+    "cycleStyle": "Changer de style (Éditorial, Instrument, Grille suisse)"
   },
   "styleguide": {
     "title": "Charte de l'interface",
@@ -1646,7 +1647,13 @@
     "changePassword": "Changer de mot de passe",
     "closeProject": "Fermer le projet",
     "userMenu": "Menu de l'utilisateur",
-    "demoBanner": "Aperçu sur les données de démonstration : vos propres chiffres apparaîtront après l'import (version 0.3) et la consolidation (version 0.4)."
+    "demoBanner": "Aperçu sur les données de démonstration : vos propres chiffres apparaîtront après l'import (version 0.3) et la consolidation (version 0.4).",
+    "style": {
+      "label": "Style",
+      "editorial": "Éditorial de cabinet",
+      "instrument": "Instrument de précision",
+      "swiss": "Grille suisse"
+    }
   },
   "roles": {
     "GROUP_ADMIN": "Administrateur groupe",

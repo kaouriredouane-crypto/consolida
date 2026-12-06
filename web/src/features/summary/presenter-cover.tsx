@@ -18,7 +18,7 @@ export function PresenterCover({ period, headline, kpi, versions }: Props) {
       <p className="kicker">
         {t('summary.present.cover')} · {period}
       </p>
-      <p className="max-w-[60rem] text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-text">
+      <p className="max-w-[60rem] text-[clamp(2rem,4.5vw,3.5rem)] title-face leading-[1.08] font-semibold text-balance text-text">
         {headline}
       </p>
       {kpi ? (

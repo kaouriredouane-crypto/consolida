@@ -13,6 +13,8 @@ export interface ChartTheme {
   negative: string;
   warning: string;
   graphite: string;
+  /** Font of chart labels: the figures font of the current style. */
+  font: string;
   series: string[];
   reducedMotion: boolean;
   key: string;
@@ -29,7 +31,7 @@ function notify() {
 if (typeof document !== 'undefined') {
   new MutationObserver(notify).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-theme', 'data-density', 'style'],
+    attributeFilter: ['data-theme', 'data-density', 'data-style', 'style'],
   });
   new MutationObserver(notify).observe(document.head, {
     childList: true,
@@ -61,9 +63,10 @@ function read(): ChartTheme {
     negative: v('--negative'),
     warning: v('--warning'),
     graphite: v('--graphite'),
+    font: v('--font-figures') || FONT,
     series: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => v(`--chart-${i}`)),
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
-    key: `${document.documentElement.dataset.theme ?? 'light'}-${version}`,
+    key: `${document.documentElement.dataset.style ?? 'editorial'}-${document.documentElement.dataset.theme ?? 'light'}-${version}`,
   };
   cached = { version, theme };
   return theme;

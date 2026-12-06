@@ -1,16 +1,27 @@
 import { create } from 'zustand';
 import i18n, { applyDocumentLanguage, isLanguage, type Language } from '@/i18n';
 import { readPreference, writePreference } from '@/lib/preferences';
-import { applyTheme, resolveTheme, storedThemeMode, systemPrefersDark, type ThemeMode } from '@/lib/theme';
+import {
+  applyTheme,
+  applyVisualStyle,
+  resolveTheme,
+  storedThemeMode,
+  storedVisualStyle,
+  systemPrefersDark,
+  type ThemeMode,
+  type VisualStyle,
+} from '@/lib/theme';
 
 export type Density = 'comfortable' | 'compact';
 
 interface PreferencesState {
   themeMode: ThemeMode;
+  visualStyle: VisualStyle;
   language: Language;
   density: Density;
   sidebarCollapsed: boolean;
   setThemeMode: (mode: ThemeMode) => void;
+  setVisualStyle: (style: VisualStyle) => void;
   setLanguage: (language: Language) => void;
   setDensity: (density: Density) => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
@@ -24,6 +35,7 @@ export function applyDensity(density: Density): void {
 
 export const usePreferences = create<PreferencesState>((set) => ({
   themeMode: storedThemeMode(),
+  visualStyle: storedVisualStyle(),
   language: isLanguage(i18n.language) ? i18n.language : 'fr',
   density: storedDensity,
   sidebarCollapsed: readPreference('sidebar') === 'collapsed',
@@ -40,6 +52,11 @@ export const usePreferences = create<PreferencesState>((set) => ({
     writePreference('theme', themeMode);
     applyTheme(resolveTheme(themeMode, systemPrefersDark()));
     set({ themeMode });
+  },
+  setVisualStyle: (visualStyle) => {
+    writePreference('style', visualStyle);
+    applyVisualStyle(visualStyle);
+    set({ visualStyle });
   },
   setLanguage: (language) => {
     writePreference('language', language);

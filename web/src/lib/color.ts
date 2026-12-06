@@ -123,7 +123,8 @@ export function applyAccent(hex: string | null): void {
   }
   const block = (sel: string, t: AccentTheme) =>
     `${sel}{--accent:${t.accent};--accent-hover:${t.hover};--accent-contrast:${t.contrast};}`;
-  const css = block(":root,[data-theme='light']", derived.light) + block("[data-theme='dark']", derived.dark);
+  const css =
+    block(":root,:root[data-theme='light']", derived.light) + block(":root[data-theme='dark']", derived.dark);
   const style = existing ?? Object.assign(document.createElement('style'), { id: STYLE_ID });
   style.textContent = css;
   if (!existing) document.head.append(style);

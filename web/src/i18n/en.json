@@ -1461,7 +1461,8 @@
     "versions": "Compared version",
     "compareTo": "Compare with {{version}}",
     "lines": "Line reporting",
-    "views": "Saved views"
+    "views": "Saved views",
+    "cycleStyle": "Switch style (Editorial, Instrument, Swiss grid)"
   },
   "styleguide": {
     "title": "Design system",
@@ -1646,7 +1647,13 @@
     "changePassword": "Change password",
     "closeProject": "Close the project",
     "userMenu": "User menu",
-    "demoBanner": "Preview on demo data: your own figures will appear after import (version 0.3) and consolidation (version 0.4)."
+    "demoBanner": "Preview on demo data: your own figures will appear after import (version 0.3) and consolidation (version 0.4).",
+    "style": {
+      "label": "Style",
+      "editorial": "Consulting editorial",
+      "instrument": "Precision instrument",
+      "swiss": "Swiss grid"
+    }
   },
   "roles": {
     "GROUP_ADMIN": "Group administrator",

@@ -36,7 +36,7 @@ export function summarySections(a: Args): Record<'kpis' | 'bridge' | 'flows' | '
       <section className="flex flex-col gap-8" aria-labelledby="kpi-band-title">
         <div className="-mb-3">
           <p className="kicker">{t('common.figure', { n: 1 })}</p>
-          <h2 id="kpi-band-title" className="mt-1.5 text-h2 font-semibold tracking-tight text-text">
+          <h2 id="kpi-band-title" className="title-face mt-1.5 text-h2 font-semibold text-text">
             {t('summary.kpiBandTitle')}
           </h2>
         </div>

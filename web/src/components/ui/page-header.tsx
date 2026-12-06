@@ -24,7 +24,7 @@ export function PageHeader({ breadcrumb, title, subtitle, actions, badge }: Page
           </ol>
         </nav>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-text">{title}</h1>
+          <h1 className="title-face text-h1 font-semibold text-text">{title}</h1>
           {badge}
         </div>
         <p className="mt-1.5 text-body text-text-2">{subtitle}</p>

@@ -64,8 +64,9 @@ Couleur du holding : l'accent est **dérivé automatiquement** (variantes survol
 - **Carte de chaleur** : palette divergente (négatif → neutre → positif) centrée sur 0, avec des paliers alignés sur les seuils de significativité.
 
 ### 2.4 Typographie
-- Police **Inter** (variable, embarquée, **avec l'axe de taille optique** `opsz` : les grands titres prennent automatiquement la coupe « Display », plus serrée), avec les fonctions OpenType `tnum`, `cv11` et `ss01` ; **chiffres à largeur fixe partout où il y a des montants**. Geist est disponible en option dans les réglages.
-- **Pas de police à empattements** : la règle C1 de CLAUDE.md n'autorise que Inter et Geist. Le caractère « éditorial » vient de la taille, de l'interlettrage serré et des filets, pas d'une serif.
+- Police **Inter** (variable, embarquée, **avec l'axe de taille optique** `opsz` : les grands titres prennent automatiquement la coupe « Display », plus serrée), avec les fonctions OpenType `tnum`, `cv11` et `ss01` ; **chiffres à largeur fixe partout où il y a des montants**. Geist et Geist Mono servent au style « Instrument de précision » (§2.6).
+- **Titres** (titre-message, titre de page, titres de section) : **Source Serif 4** (variable, axe optique, OFL, exception C1 du 06/12/2026) dans le style « Éditorial de cabinet » ; interlettrage −0,012 em, graisse 600. Les chiffres et l'interface restent en Inter. Classe utilitaire `title-face` (variables `--font-title` et `--title-tracking`).
+- Une seule police à empattements, Source Serif 4, et seulement pour les titres : jamais pour un chiffre, un tableau ou un libellé d'interface.
 - Échelle (px / hauteur de ligne / graisse) : titre-message 40/46/600, interlettrage −0,025 em · titre 1 28/34/600 · titre 2 20/26/600 · titre 3 16/22/600 · corps 14/20/400 · petit 13/18/400 · légende 12/16/500 (majuscules espacées de 0,08 em) · surtitre (`kicker`) 12/16/600, majuscules espacées de 0,14 em, en `--kicker` · chiffre de KPI 32/36/600 en `tnum`, interlettrage −0,03 em.
 
 ### 2.5 Espacement, rayons, ombres, mouvement
@@ -74,6 +75,14 @@ Couleur du holding : l'accent est **dérivé automatiquement** (variantes survol
 - Ombres : **aucune** sur les blocs de contenu. Les éléments flottants (menus, infobulles, fenêtres) ont un filet `--border` et une ombre douce `0 12px 32px rgba(24,22,15,.14)`. Thème sombre : filet clair, ombre plus profonde.
 - Mouvement : 120 à 200 ms, `cubic-bezier(.2,.8,.2,1)` ; on respecte `prefers-reduced-motion`.
 - Densité : `Confortable` (défaut) et `Compacte` (tableaux : lignes de 32 px au lieu de 40 px), au choix dans les réglages.
+
+### 2.6 Styles au choix (décision du propriétaire du 06/12/2026)
+Chaque utilisateur choisit son style dans le menu de son avatar (ou par la palette de commandes) ; le choix est gardé sur son ordinateur. Chaque style existe en clair et en sombre. L'attribut `data-style` de `<html>` vaut `editorial`, `instrument` ou `swiss` ; `tokens.css` redéfinit les jetons par style.
+- **Éditorial de cabinet** (défaut) : tout ce qui précède.
+- **Instrument de précision** : graphite, coins droits, interface en Geist et **chiffres en Geist Mono** ; les surtitres (« Fig. n ») sont surlignés au marqueur lime (`--mark`) ; l'élément de menu actif est plein (encre en clair, clair en sombre). Clair : fond #E9E9E5, panneau #F8F8F5, encre #121312, marqueur #DDF54A. Sombre : fond #0B0C0B, panneau #111311, encre #E8EAE5, marqueur et accent #C9EF2E.
+- **Grille suisse** : coins droits, chiffres de KPI à 48 px (36 px sur mobile), titre-message sur un **aplat vert forêt** (`--hero-bg` #123B2F en clair, #1B5241 en sombre). **Favorable en bleu, défavorable en orange** (lisible par les daltoniens), propre à ce style : #1C5DB5 / #B04B15 en clair, #76ACF5 / #F39D62 en sombre.
+- La couleur de la holding, si elle est définie, remplace l'accent dans tous les styles.
+- Les contrastes AA de chaque style sont vérifiés par `tokens.test.ts`.
 
 ## 3. Disposition générale (PC)
 
@@ -116,6 +125,9 @@ Couleur du holding : l'accent est **dérivé automatiquement** (variantes survol
 - **Bandeau de KPI** : les indicateurs forment une seule bande entre deux filets d'encre, séparés par des filets fins verticaux (et horizontaux entre deux rangées). Chaque cellule : libellé (légende en majuscules), valeur (32 px, chiffres fixes), écart en couleur (▲▼ + valeur et %, sans fond de puce), mini-courbe sur 12 mois (budget en pointillé, réalisé en accent), lien « Détail ». Sur mobile, les cellules défilent horizontalement, chacune sous un filet d'encre.
 - **Titre-message de page** : 40 px, sous lui un filet d'encre de 2 px qui ouvre la page.
 - **Touche signature « Le chiffre qui remonte »** (décision du propriétaire du 06/12/2026) : quand on ouvre la remontée depuis un chiffre (carte de KPI, cellule du compte de résultat, ligne du top des écarts), ce chiffre glisse jusqu'à sa place dans l'en-tête du panneau (valeur, référence ou écart), puis les lignes sources apparaissent l'une après l'autre sous lui. 480 ms pour le vol, 30 ms entre deux lignes, rien du tout si l'utilisateur a demandé moins d'animations (`prefers-reduced-motion`). Fait avec l'API d'animation du navigateur, sans dépendance. Le balisage : `data-flight-origin` (`value`, `reference`, `variance`) sur le chiffre, `data-flight-scope` sur son conteneur cliquable.
+- **Touche signature A, « Le bandeau qui se replie »** : quand le titre-message sort de l'écran, un bandeau d'encre collant le remplace sous la barre du haut : résultat net, écart, versions comparées (et le titre-message sur grand écran).
+- **Touche signature B, « Le flux du résultat »** (Fig. 3 de la Synthèse) : diagramme de flux du chiffre d'affaires au résultat net, où chaque dirham va. Les flux sont calculés dans `consolida-core` (`dashboard/flows.rs`, conservation à chaque nœud) ; l'interface ne fait que les dessiner. Clic sur un nœud : remontée aux sources.
+- **Touche signature C, « Le mode comité »** : bouton « Présenter », plein écran, une page par figure (couverture, KPI, cascade, flux, écarts), flèches et Espace pour avancer, Échap pour sortir ; les chiffres restent cliquables.
 - **Tableau financier** : en-tête collant, première colonne figée, lignes dépliables (chevron), **lignes de sous-totaux en graisse 600 avec un filet supérieur**, colonnes d'écart colorées, survol de ligne en `--surface-2`, sélection de cellule → panneau de détail, menu de colonne (trier, masquer, figer).
 - **Puces de statut** : Brouillon (gris), Soumis (bleu), Validé (vert), Verrouillé (graphite avec un cadenas).
 - **États vides** : illustration linéaire monochrome (SVG maison, simple, aux couleurs des jetons), titre, une phrase, une action principale.

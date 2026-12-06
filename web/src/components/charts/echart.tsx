@@ -11,7 +11,7 @@ import * as echarts from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
-import { FONT, useChartTheme, type ChartTheme } from './theme';
+import { useChartTheme, type ChartTheme } from './theme';
 
 echarts.use([
   BarChart,
@@ -75,7 +75,7 @@ export function EChart({ option, label, className, style, onClick }: EChartProps
       {
         animation: !theme.reducedMotion,
         animationDuration: 200,
-        textStyle: { fontFamily: FONT, color: theme.text2 },
+        textStyle: { fontFamily: theme.font, color: theme.text2 },
         aria: { enabled: true, label: { description: label } },
         ...option(theme),
       },
@@ -105,7 +105,7 @@ export function tooltipStyle(theme: ChartTheme) {
     borderColor: theme.border,
     borderWidth: 1,
     padding: [8, 12],
-    textStyle: { color: theme.text, fontFamily: FONT, fontSize: 12 },
+    textStyle: { color: theme.text, fontFamily: theme.font, fontSize: 12 },
     extraCssText: 'box-shadow: var(--shadow-float); border-radius: 3px;',
   };
 }

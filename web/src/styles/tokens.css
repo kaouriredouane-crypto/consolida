@@ -43,6 +43,12 @@
   --chart-7: #8a8172;
   --chart-8: #c2a878;
   --grid-line: #e4dccd;
+  --mark: color-mix(in oklab, var(--kicker) 14%, transparent);
+  --nav-active-bg: var(--surface-2);
+  --nav-active-text: var(--text);
+  --hero-bg: transparent;
+  --hero-text: var(--text);
+  --hero-rule: var(--rule-strong);
 }
 
 /* Dark theme: warm charcoal and paper-white ink, designed on its own (DESIGN §2.2). */
@@ -78,9 +84,22 @@
   --chart-7: #a39a8a;
   --chart-8: #d9c59a;
   --grid-line: rgba(239, 232, 219, 0.07);
+  --mark: color-mix(in oklab, var(--kicker) 22%, transparent);
 }
 
 :root {
+  /* Fonts (DESIGN §2.4): interface text and figures. */
+  --font-ui: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-figures: var(--font-ui);
+  /* Message titles and section titles: Source Serif 4 in « Éditorial »
+     (OFL, exception to C1 granted on 06/12/2026). */
+  --font-title: 'Source Serif 4 Variable', Georgia, serif;
+  --title-tracking: -0.012em;
+  --size-display: 40px;
+  --size-display-line: 46px;
+  --size-kpi: 32px;
+  --size-kpi-line: 36px;
+  --hero-pad: 0px;
   --radius-sm: 2px;
   --radius-md: 3px;
   --radius-lg: 4px;
@@ -91,6 +110,198 @@
   --topbar-height: 56px;
   --panel-width: 480px;
   --row-height: 40px;
+}
+
+/* ------------------------------------------------------------------
+ * Styles au choix (owner decision 06/12/2026, DESIGN §2.6). The default
+ * style is « Éditorial de cabinet » (the blocks above). Each style below
+ * overrides the tokens, in light and dark.
+ * ------------------------------------------------------------------ */
+
+/* « Instrument de précision »: graphite, fine grid, figures in Geist Mono
+   (exception to C1 granted on 06/12/2026), lime marker. */
+[data-style='instrument'] {
+  --font-ui: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-figures: 'Geist Mono Variable', ui-monospace, monospace;
+  --font-title: var(--font-ui);
+  --title-tracking: -0.025em;
+  --size-display: 32px;
+  --size-display-line: 40px;
+  --size-kpi: 28px;
+  --size-kpi-line: 32px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+}
+
+[data-style='instrument'][data-theme='light'] {
+  --bg: #e9e9e5;
+  --surface: #f8f8f5;
+  --surface-2: #eeeeea;
+  --border: #d3d4ce;
+  --rule-strong: #121312;
+  --text: #121312;
+  --text-2: #454843;
+  --text-3: #5f625c;
+  --accent: #121312;
+  --accent-hover: #2b2d2a;
+  --accent-contrast: #f8f8f5;
+  --kicker: #5f625c;
+  --positive: #10703d;
+  --positive-text: #10703d;
+  --negative: #b5311b;
+  --warning: #8a5e00;
+  --warning-text: #7a5200;
+  --graphite: #121312;
+  --mark: #ddf54a;
+  --nav-active-bg: #121312;
+  --nav-active-text: #f8f8f5;
+  --overlay: rgba(18, 19, 18, 0.32);
+  --shadow-float: 0 0 0 1px #d3d4ce, 0 12px 32px rgba(18, 19, 18, 0.14);
+  --chart-1: #121312;
+  --chart-2: #4f7a94;
+  --chart-3: #c99a2e;
+  --chart-4: #8c8f88;
+  --chart-5: #5e7f4f;
+  --chart-6: #7b5e8c;
+  --chart-7: #a7aaa3;
+  --chart-8: #2f5d50;
+  --grid-line: #e2e3de;
+}
+
+[data-style='instrument'][data-theme='dark'] {
+  --bg: #0b0c0b;
+  --surface: #111311;
+  --surface-2: #1a1c1a;
+  --border: #272a26;
+  --rule-strong: #e8eae5;
+  --text: #e8eae5;
+  --text-2: #aaaea6;
+  --text-3: #878c83;
+  --accent: #c9ef2e;
+  --accent-hover: #d6f45e;
+  --accent-contrast: #0b0c0b;
+  --kicker: #878c83;
+  --positive: #4cc68a;
+  --positive-text: #4cc68a;
+  --negative: #ff735c;
+  --warning: #e3b341;
+  --warning-text: #e3b341;
+  --graphite: #e8eae5;
+  --mark: #c9ef2e;
+  --nav-active-bg: #e8eae5;
+  --nav-active-text: #0b0c0b;
+  --overlay: rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 0 0 1px #272a26, 0 16px 40px rgba(0, 0, 0, 0.5);
+  --chart-1: #c9ef2e;
+  --chart-2: #7fb3d5;
+  --chart-3: #e3b341;
+  --chart-4: #8c9188;
+  --chart-5: #8fc27a;
+  --chart-6: #b497c9;
+  --chart-7: #5e625c;
+  --chart-8: #6fb5a5;
+  --grid-line: #1a1d19;
+}
+
+/* « Grille suisse »: a field of deep forest green, very large figures,
+   thick rules. Favourable in blue, unfavourable in orange (this style
+   only: readable by colour-blind readers). */
+[data-style='swiss'] {
+  --font-title: var(--font-ui);
+  --title-tracking: -0.03em;
+  --size-display: 48px;
+  --size-display-line: 52px;
+  --size-kpi: 48px;
+  --size-kpi-line: 52px;
+  --hero-pad: 40px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+}
+
+@media (width < 48rem) {
+  [data-style='swiss'] {
+    --hero-pad: 20px;
+    --size-kpi: 36px;
+    --size-kpi-line: 40px;
+  }
+}
+
+[data-style='swiss'][data-theme='light'] {
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --surface-2: #f0f1ec;
+  --border: #dadfd7;
+  --rule-strong: #101412;
+  --text: #101412;
+  --text-2: #424843;
+  --text-3: #5c635d;
+  --accent: #123b2f;
+  --accent-hover: #0c2a21;
+  --accent-contrast: #f2f5ef;
+  --kicker: #123b2f;
+  --positive: #1c5db5;
+  --positive-text: #1c5db5;
+  --negative: #b04b15;
+  --warning: #8a6200;
+  --warning-text: #7a5600;
+  --graphite: #101412;
+  --mark: color-mix(in oklab, #123b2f 12%, transparent);
+  --nav-active-bg: #123b2f;
+  --nav-active-text: #f2f5ef;
+  --hero-bg: #123b2f;
+  --hero-text: #f2f5ef;
+  --hero-rule: transparent;
+  --overlay: rgba(16, 20, 18, 0.32);
+  --shadow-float: 0 0 0 1px #dadfd7, 0 12px 32px rgba(16, 20, 18, 0.14);
+  --chart-1: #123b2f;
+  --chart-2: #5e8c7a;
+  --chart-3: #2d5f8a;
+  --chart-4: #c08a2b;
+  --chart-5: #8e5b3a;
+  --chart-6: #6b5a8e;
+  --chart-7: #9aa29c;
+  --chart-8: #bfc9a8;
+  --grid-line: #eceee9;
+}
+
+[data-style='swiss'][data-theme='dark'] {
+  --bg: #0b1310;
+  --surface: #101a16;
+  --surface-2: #17231e;
+  --border: #25312b;
+  --rule-strong: #eaf0eb;
+  --text: #eaf0eb;
+  --text-2: #aab6ae;
+  --text-3: #88958c;
+  --accent: #7cc4a6;
+  --accent-hover: #9ad3bb;
+  --accent-contrast: #0b1310;
+  --kicker: #7cc4a6;
+  --positive: #76acf5;
+  --positive-text: #76acf5;
+  --negative: #f39d62;
+  --warning: #e0b45c;
+  --warning-text: #e0b45c;
+  --graphite: #eaf0eb;
+  --mark: color-mix(in oklab, #7cc4a6 18%, transparent);
+  --nav-active-bg: #1b5241;
+  --nav-active-text: #f2f5ef;
+  --hero-bg: #1b5241;
+  --hero-text: #f2f5ef;
+  --hero-rule: transparent;
+  --overlay: rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 0 0 1px #25312b, 0 16px 40px rgba(0, 0, 0, 0.5);
+  --chart-1: #7cc4a6;
+  --chart-2: #76acf5;
+  --chart-3: #e0b45c;
+  --chart-4: #c9a27a;
+  --chart-5: #a9ba62;
+  --chart-6: #b58ab0;
+  --chart-7: #6f7d74;
+  --chart-8: #d9c59a;
+  --grid-line: #16211c;
 }
 
 [data-density='compact'] {
