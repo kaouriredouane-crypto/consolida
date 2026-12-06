@@ -15,6 +15,10 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
   appareil, ouvert, PIN faux, bloqué), statuts « Bloqué » et « Arrêté » (partage d'une session précédente).
 - Journal d'audit : révocation, déblocage et blocage d'un partage.
 
+### Corrigé
+- Construction Windows : l'intégration du visualiseur de partage échouait (`pnpm` lancé sans interpréteur de
+  commandes), ce qui avait empêché la publication de la Release v0.9.0.
+
 ## [0.9.0] — Phase 8 (partie 1/3) : partage par fichier HTML chiffré
 
 ### Ajouté

@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import type { Plugin } from 'vite';
@@ -34,7 +34,9 @@ export function shareViewer(): Plugin {
     load(id) {
       if (id !== RESOLVED) return null;
       if (!built && (isBuild || !existsSync(viewerHtml))) {
-        execFileSync('pnpm', ['run', 'build'], { cwd: viewerDir, stdio: 'ignore' });
+        // Through the shell: on Windows `pnpm` is a `.cmd` script, which
+        // cannot be started directly (fixed command, no user input).
+        execSync('pnpm run build', { cwd: viewerDir, stdio: 'ignore' });
         built = true;
       }
       return `export default ${JSON.stringify(readFileSync(viewerHtml, 'utf8'))};`;
