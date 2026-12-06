@@ -1,7 +1,5 @@
-import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
-import { createInterface } from 'node:readline';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { serve, type Served } from './lan-fixture';
 
 /**
  * Share on the local network (PRD §12, channel 1), with the real share
@@ -11,39 +9,6 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
  * « Lien expiré ».
  */
 const DIR = 'e2e/__screenshots__/current';
-const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const VIEWER = fileURLToPath(new URL('../../viewer/dist/index.html', import.meta.url));
-const SNAPSHOT = fileURLToPath(new URL('./fixtures/share-snapshot.json', import.meta.url));
-
-interface Served {
-  url: string;
-  pin: string;
-  key: string;
-  process: ChildProcessWithoutNullStreams;
-  send: (command: 'revoke' | 'expire') => void;
-}
-
-/** Starts one share on 127.0.0.1 and reads its link and PIN. */
-async function serve(): Promise<Served> {
-  const child = spawn(
-    'cargo',
-    ['run', '-q', '-p', 'consolida-share-server', '--example', 'lan_fixture', '--', VIEWER, SNAPSHOT],
-    { cwd: ROOT },
-  );
-  const first = await new Promise<string>((resolve, reject) => {
-    const lines = createInterface({ input: child.stdout });
-    lines.once('line', resolve);
-    child.once('exit', (code) => reject(new Error(`lan_fixture exited (${code})`)));
-  });
-  const { url, pin } = JSON.parse(first) as { url: string; pin: string };
-  return {
-    url,
-    pin,
-    key: new URL(url).hash.slice('#k='.length),
-    process: child,
-    send: (command) => child.stdin.write(`${command}\n`),
-  };
-}
 
 interface Reader {
   context: BrowserContext;

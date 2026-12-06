@@ -3,13 +3,13 @@
 //!
 //! `cargo run -p consolida-share-server --example lan_fixture -- <viewer.html> <snapshot.json>`
 //!
-//! Prints one JSON line `{"url": …, "pin": …}`, then reads commands on its
+//! Prints one JSON line `{"url": …, "pin": …, "qr": …}`, then reads commands on its
 //! standard input: `revoke`, `expire`, `quit`.
 
 use std::io::BufRead;
 use std::net::IpAddr;
 
-use consolida_core::share::lan::{generate_key, generate_pin, generate_token, hash_pin, key_text};
+use consolida_core::share::lan::{generate_key, generate_pin, generate_token, hash_pin, key_text, qr_matrix};
 use consolida_core::share::seal_with_key;
 use consolida_share_server::{share_url, start, Hub, ServedShare};
 
@@ -40,7 +40,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     let server = start(hub.clone(), IpAddr::from([127, 0, 0, 1])).await?;
     let url = share_url(server.addr, &token, &key_text(&key));
-    println!("{}", serde_json::json!({ "url": url, "pin": pin.as_str() }));
+    let qr = qr_matrix(&url);
+    println!(
+        "{}",
+        serde_json::json!({ "url": url, "pin": pin.as_str(), "qr": qr })
+    );
 
     let commands = tokio::task::spawn_blocking(move || {
         for line in std::io::stdin().lock().lines() {

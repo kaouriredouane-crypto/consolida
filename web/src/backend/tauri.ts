@@ -12,6 +12,10 @@ import type {
   Request,
 } from './types';
 import { BackendError } from './types';
+import type { ShareLanLink } from './generated/ShareLanLink';
+import type { ShareLanRequest } from './generated/ShareLanRequest';
+import type { ShareNetwork } from './generated/ShareNetwork';
+import type { ShareView } from './generated/ShareView';
 
 /** Production backend: typed IPC calls to the Rust shell (allow-listed commands). */
 export class TauriBackend implements Backend {
@@ -73,6 +77,18 @@ export class TauriBackend implements Backend {
 
   openKpiSearch(sector: string, index: number): Promise<void> {
     return command<null>('kpi_search_open', { sector, index }).then(() => undefined);
+  }
+
+  shareNetwork(): Promise<ShareNetwork> {
+    return command<ShareNetwork>('share_network');
+  }
+
+  shareLanCreate(request: ShareLanRequest): Promise<ShareLanLink> {
+    return command<ShareLanLink>('share_lan_create', { request });
+  }
+
+  listShares(): Promise<ShareView[]> {
+    return command<ShareView[]>('share_list');
   }
 }
 

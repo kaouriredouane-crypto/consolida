@@ -1698,7 +1698,10 @@
       "BACKUP_MANUAL": "Named backup",
       "BACKUP_AUTO": "Automatic backup",
       "BACKUP_RESTORE": "Restore",
-      "SHARE_CREATE": "Share created"
+      "SHARE_CREATE": "Share created",
+      "SHARE_REVOKE": "Share revoked",
+      "SHARE_UNBLOCK": "Share unblocked",
+      "SHARE_BLOCKED": "Share blocked (wrong PINs)"
     }
   },
   "backups": {
@@ -3511,7 +3514,7 @@
   "share": {
     "button": "Share",
     "title": "Read-only share",
-    "menuHint": "Add one or more pages, each with its filters, then create an encrypted share file.",
+    "menuHint": "Add one or more pages, each with its filters, then create an encrypted share: a file or the local Wi-Fi.",
     "add": "Add this page to the share",
     "added": "Page already in the share",
     "create": "Create the share ({{count}})",
@@ -3520,12 +3523,14 @@
       "present": "“{{title}}” is already in the share.",
       "full": "A share holds at most 20 views."
     },
-    "panelTitle": "Create a share file",
-    "panelBody": "An encrypted HTML file, readable offline in any browser, with a code.",
+    "panelTitle": "Create a share",
+    "panelBody": "An encrypted, read-only snapshot of the chosen views.",
     "fields": {
       "title": "Share title",
       "views": "Shared views ({{count}})",
-      "expiry": "Expiry"
+      "expiry": "Expiry",
+      "channel": "Channel",
+      "address": "Address of this computer on the network"
     },
     "remove": "Remove “{{title}}”",
     "expiry": {
@@ -3535,11 +3540,7 @@
       "date": "Date"
     },
     "expiryHint": "After this date, the file refuses to open. Indicative protection: it relies on the clock of the reader’s computer.",
-    "notice": "The content is frozen and read-only: the figures, charts and comments of these views at the time of sharing. A file handed over cannot be revoked.",
-    "submit": "Create and save the file",
     "creating": "Encrypting…",
-    "doneTitle": "Share file created",
-    "doneBody": "Send the file, then give the code by another channel (phone, text message).",
     "code": "Opening code",
     "copy": "Copy",
     "copied": "Copied",
@@ -3555,15 +3556,55 @@
       "snapshot": "The share content is unreadable.",
       "tooLarge": "The share is too large (32 MB at most): remove views.",
       "seal": "Encrypting the share failed.",
-      "viewer": "The share viewer cannot be found."
+      "viewer": "The share viewer cannot be found.",
+      "notFound": "This share does not exist or is not yours.",
+      "fileRevoke": "A file handed over cannot be revoked: it expires by itself.",
+      "network": "The share server could not start on this network.",
+      "address": "This address is not a local network address."
+    },
+    "channel": {
+      "FILE": "File",
+      "LAN": "Local Wi-Fi"
+    },
+    "channelHint": {
+      "FILE": "An encrypted HTML file, readable offline in any browser, with a code.",
+      "LAN": "A link and a QR code for devices on the same Wi-Fi, protected by a PIN. Can be revoked at any time."
+    },
+    "notice": {
+      "FILE": "The content is frozen and read-only: the figures, charts and comments of these views at the time of sharing. A file handed over cannot be revoked.",
+      "LAN": "The content is frozen and read-only. Nothing leaves your local network: the decryption key travels in the link and is never sent to the server."
+    },
+    "submit": {
+      "FILE": "Create and save the file",
+      "LAN": "Create the Wi-Fi link"
+    },
+    "done": {
+      "FILE": {
+        "title": "Share file created",
+        "body": "Send the file, then give the code by another channel (phone, text message)."
+      },
+      "LAN": {
+        "title": "Wi-Fi share open",
+        "body": "Readers scan the QR code or open the link, then type the PIN."
+      }
+    },
+    "lan": {
+      "qr": "QR code of the share link",
+      "qrHint": "Scan it with the camera of a phone on the same Wi-Fi.",
+      "link": "Link",
+      "pin": "PIN",
+      "pinHint": "Give it in person or by text message. It will not be shown again. After 5 wrong PINs, the share is blocked until you unblock it.",
+      "keepOpen": "The computer must stay on, on this Wi-Fi, with Consolida open: the share stops when the application closes.",
+      "firewall": "Windows may ask to allow Consolida on the network: choose “Private networks”, then “Allow access”.",
+      "unavailable": "Wi-Fi sharing needs the desktop application, connected to a local network."
     }
   },
   "shares": {
     "title": "Active shares",
     "subtitle": "Every share of the project, with its expiry",
-    "fileNote": "A share file handed over cannot be revoked: it refuses to open after its expiry date. Wi-Fi and tunnel sharing, which can be revoked, come in the next versions.",
+    "fileNote": "A file handed over cannot be revoked: it refuses to open after its expiry date. A Wi-Fi share is revoked in one click and stops when the application closes.",
     "emptyTitle": "No share",
-    "emptyBody": "From a dashboard page, click “Share” to create an encrypted share file.",
+    "emptyBody": "From a dashboard page, click “Share” to create an encrypted share.",
     "emptyAction": "Open the summary",
     "columns": {
       "title": "Title",
@@ -3572,7 +3613,8 @@
       "author": "Author",
       "created": "Created",
       "expires": "Expires",
-      "status": "Status"
+      "status": "Status",
+      "actions": "Actions"
     },
     "channel": {
       "FILE": "HTML file",
@@ -3582,9 +3624,40 @@
     "status": {
       "ACTIVE": "Active",
       "EXPIRED": "Expired",
-      "REVOKED": "Revoked"
+      "REVOKED": "Revoked",
+      "BLOCKED": "Blocked",
+      "STOPPED": "Stopped"
     },
     "viewsCount": "{{count}} view(s)",
-    "until": "Expires on {{date}}"
+    "until": "Expires on {{date}}",
+    "actions": {
+      "revoke": "Revoke",
+      "unblock": "Unblock",
+      "accesses": "Access log"
+    },
+    "revoke": {
+      "title": "Revoke this share?",
+      "body": "“{{title}}” will no longer be served: readers, even already connected, will see “Link expired”. This cannot be undone.",
+      "confirm": "Revoke",
+      "done": "Share revoked."
+    },
+    "unblocked": "Share unblocked: the wrong PIN counter is reset.",
+    "stoppedNote": "Stopped: this Wi-Fi share is no longer served since the application was closed. Create a new one if needed.",
+    "accesses": {
+      "title": "Access log",
+      "body": "Every opening and every PIN typed, with the address of the device on the network.",
+      "empty": "No access yet.",
+      "count": "{{count}} access(es)",
+      "columns": {
+        "at": "Date",
+        "ip": "Device",
+        "outcome": "Result"
+      },
+      "outcome": {
+        "OPENED": "Opened",
+        "WRONG_PIN": "Wrong PIN",
+        "BLOCKED": "Blocked"
+      }
+    }
   }
 }

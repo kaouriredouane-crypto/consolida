@@ -3,6 +3,10 @@ import type { DemoSnapshot } from './generated/DemoSnapshot';
 import type { Money } from './generated/Money';
 import type { ProjectStatus } from './generated/ProjectStatus';
 import type { Request } from './generated/Request';
+import type { ShareLanLink } from './generated/ShareLanLink';
+import type { ShareLanRequest } from './generated/ShareLanRequest';
+import type { ShareNetwork } from './generated/ShareNetwork';
+import type { ShareView } from './generated/ShareView';
 
 export type { AppInfo, DemoSnapshot, Money, ProjectStatus, Request };
 
@@ -69,6 +73,15 @@ export interface Backend {
    * the core from fixed words.
    */
   openKpiSearch(sector: string, index: number): Promise<void>;
+  /** Addresses of this computer on the local network (none in the demo). */
+  shareNetwork(): Promise<ShareNetwork>;
+  /**
+   * Creates a share served on the local network (PRD §12, channel 1):
+   * desktop only, the embedded server is started on the chosen address.
+   */
+  shareLanCreate(request: ShareLanRequest): Promise<ShareLanLink>;
+  /** Shares of the project, with the network shares no longer served. */
+  listShares(): Promise<ShareView[]>;
 }
 
 /** Error raised by a backend, translated by the interface (i18n key). */
