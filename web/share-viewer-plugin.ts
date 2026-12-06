@@ -41,7 +41,11 @@ export function shareViewer(): Plugin {
     },
     generateBundle() {
       if (!desktop) return;
-      this.emitFile({ type: 'asset', fileName: 'share-viewer.txt', source: readFileSync(viewerHtml, 'utf8') });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'share-viewer.txt',
+        source: readFileSync(viewerHtml, 'utf8'),
+      });
     },
   };
 }

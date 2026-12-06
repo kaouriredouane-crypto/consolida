@@ -3,13 +3,16 @@ import { applyAccent } from '../../web/src/lib/color';
 import { h, s } from './dom';
 import { Malformed, openWithCode, readHeader, WrongCode } from './envelope';
 import { formatDate, setLang, t } from './i18n';
+import { lanLink, startLan } from './lan';
 import { renderSnapshot } from './render';
 
 /**
  * Share viewer (PRD §12, ARCHITECTURE §8): one self-contained HTML file.
  * The sealed snapshot is embedded in the `consolida-share` element by
  * Consolida; the viewer reads its expiry, asks for the code, decrypts and
- * shows the pages. Nothing is ever sent over the network.
+ * shows the pages; a file sends nothing over the network. The same page,
+ * served by Consolida on the local network, asks for a PIN instead
+ * (`lan.ts`).
  */
 const root = document.getElementById('app') ?? document.body;
 
@@ -149,6 +152,19 @@ function start(): void {
   initTheme();
   if (typeof DecompressionStream === 'undefined' || typeof crypto === 'undefined') {
     return message('unsupported', t('malformedTitle'), t('unsupported'));
+  }
+  const link = lanLink();
+  if (link) {
+    void startLan(link, {
+      root,
+      message,
+      show: (snap) => {
+        setLang(snap.lang);
+        applyAccent(snap.accent);
+        renderSnapshot(root, snap);
+      },
+    });
+    return;
   }
   const envelope = document.getElementById('consolida-share')?.textContent?.trim() ?? '';
   if (!envelope) return message('empty', t('emptyTitle'), t('emptyBody'));
