@@ -17,6 +17,7 @@ interface Props {
   unit: Unit;
   testId: string;
   onOpen: (item: TopVariance) => void;
+  figure?: string | undefined;
 }
 
 /** Top 5 variances, account × entity (EX-D01), sorted by |variance|. */
@@ -30,10 +31,11 @@ export function TopVariances({
   unit,
   testId,
   onOpen,
+  figure,
 }: Props) {
   const { t } = useCodeT();
   return (
-    <ChartFrame title={title} subtitle={subtitle} source={source}>
+    <ChartFrame title={title} subtitle={subtitle} source={source} figure={figure}>
       {items.length === 0 ? (
         <p className="py-6 text-center text-small text-text-2" data-testid={`${testId}-empty`}>
           {t('summary.topEmpty')}

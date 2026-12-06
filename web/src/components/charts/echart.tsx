@@ -98,6 +98,6 @@ export function tooltipStyle(theme: ChartTheme) {
     borderWidth: 1,
     padding: [8, 12],
     textStyle: { color: theme.text, fontFamily: FONT, fontSize: 12 },
-    extraCssText: 'box-shadow: var(--shadow-float); border-radius: 10px;',
+    extraCssText: 'box-shadow: var(--shadow-float); border-radius: 3px;',
   };
 }

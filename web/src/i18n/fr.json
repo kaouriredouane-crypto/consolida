@@ -126,7 +126,8 @@
     "sourceDemo": "Source : Consolida, données de démonstration (Groupe Atlas, fictif)",
     "scopeLine": "{{measure}}, {{unit}}, {{period}}, {{scope}}, {{mode}}",
     "ytd": "cumul à fin mars 2027",
-    "group": "Groupe"
+    "group": "Groupe",
+    "figure": "Fig. {{n}}"
   },
   "accounts": {
     "7111": "Frais de scolarité",
@@ -222,7 +223,8 @@
     "topEmpty": "Aucun écart dans ce sens sur la période.",
     "keyMessagesEmptyTitle": "Aucun message clé pour l'instant",
     "keyMessagesEmpty": "Marquez un commentaire « message clé » dans l'analyse des écarts : il apparaîtra ici, en tête de la synthèse.",
-    "keyMessagesEmptyAction": "Ouvrir l'analyse des écarts"
+    "keyMessagesEmptyAction": "Ouvrir l'analyse des écarts",
+    "kpiBandTitle": "Les indicateurs clés"
   },
   "messages": {
     "medicineStudents": "{{bu}} : {{students}} étudiants au-delà du budget, soit {{amount}} de frais de scolarité supplémentaires",

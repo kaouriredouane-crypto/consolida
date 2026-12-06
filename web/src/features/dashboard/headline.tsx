@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, Pencil, RotateCcw, Sparkles, X } from 'lucide-react';
+import { Check, Pencil, RotateCcw, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import type { DashboardTitle } from '@/backend/generated/DashboardTitle';
 import type { Headline } from '@/backend/generated/Headline';
@@ -101,7 +101,7 @@ export function EditableHeadline({ generated, titleKey, testId }: Props) {
     const clean = draft.trim();
     return (
       <form
-        className="flex flex-col gap-3 rounded-md border border-accent bg-surface px-5 py-4 shadow-card sm:flex-row sm:items-center"
+        className="flex flex-col gap-3 border-b-2 border-accent pb-6 sm:flex-row sm:items-center"
         onSubmit={(e) => {
           e.preventDefault();
           if (!clean) return;
@@ -151,13 +151,15 @@ export function EditableHeadline({ generated, titleKey, testId }: Props) {
   }
 
   return (
-    <div className="flex items-start gap-3 rounded-md border border-border bg-surface px-5 py-4 shadow-card">
-      <Sparkles className="mt-1 size-5 shrink-0 text-accent" aria-hidden="true" />
+    <div className="flex items-start gap-3 border-b-2 border-rule-strong pb-6">
       <div className="min-w-0 flex-1">
-        <p data-testid={testId} className="text-h3 font-semibold text-balance text-text sm:text-h2">
+        <p
+          data-testid={testId}
+          className="max-w-[62rem] text-h1 font-semibold tracking-[-0.025em] text-balance text-text md:text-display"
+        >
           {text}
         </p>
-        <p className="mt-1 text-caption text-text-3" data-testid={`${testId}-origin`}>
+        <p className="mt-3 text-caption text-text-3" data-testid={`${testId}-origin`}>
           {edited
             ? t('dashboard.title.editedBy', { name: edited.authorName })
             : t('dashboard.title.generated')}

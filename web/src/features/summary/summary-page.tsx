@@ -90,7 +90,7 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
     });
 
   return (
-    <div className="mx-auto flex max-w-[1280px] flex-col gap-6">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-8">
       <PageHeader
         breadcrumb={[t('nav.groups.steering'), t('nav.home')]}
         title={t('summary.title')}
@@ -132,6 +132,12 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
               {warningText(w)}
             </p>
           ))}
+          <div className="-mb-3">
+            <p className="kicker">{t('common.figure', { n: 1 })}</p>
+            <h2 className="mt-1.5 text-h2 font-semibold tracking-tight text-text">
+              {t('summary.kpiBandTitle')}
+            </h2>
+          </div>
           {[false, true].map((mobile) => (
             <KpiGrid
               key={String(mobile)}
@@ -146,9 +152,10 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
           <p className="-mt-3 text-caption text-text-3" data-testid="summary-source">
             {source}
           </p>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="mt-6 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-12">
             <div className="lg:col-span-7" id="waterfall">
               <WaterfallCard
+                figure={t('common.figure', { n: 2 })}
                 report={data}
                 labels={labels}
                 subtitle={scope(t('summary.bridgeMeasure'), t('units.MAD'))}
@@ -159,10 +166,11 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
               <KeyMessages comments={comments.data ?? []} labels={labels} />
             </div>
           </div>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {(['unfavorable', 'favorable'] as const).map((side) => (
+          <div className="mt-6 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-2">
+            {(['unfavorable', 'favorable'] as const).map((side, i) => (
               <TopVariances
                 key={side}
+                figure={t('common.figure', { n: 3 + i })}
                 title={t(side === 'unfavorable' ? 'summary.topUnfavorable' : 'summary.topFavorable')}
                 subtitle={scope(t('summary.topMeasure'))}
                 source={source}

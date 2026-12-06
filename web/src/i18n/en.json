@@ -126,7 +126,8 @@
     "sourceDemo": "Source: Consolida, demo data (Atlas Group, fictitious)",
     "scopeLine": "{{measure}}, {{unit}}, {{period}}, {{scope}}, {{mode}}",
     "ytd": "year-to-date March 2027",
-    "group": "Group"
+    "group": "Group",
+    "figure": "Fig. {{n}}"
   },
   "accounts": {
     "7111": "Tuition fees",
@@ -222,7 +223,8 @@
     "topEmpty": "No variance in this direction over the period.",
     "keyMessagesEmptyTitle": "No key message yet",
     "keyMessagesEmpty": "Flag a comment as a key message in the variance analysis: it will appear here, at the top of the summary.",
-    "keyMessagesEmptyAction": "Open the variance analysis"
+    "keyMessagesEmptyAction": "Open the variance analysis",
+    "kpiBandTitle": "Key indicators"
   },
   "messages": {
     "medicineStudents": "{{bu}}: {{students}} students above budget, i.e. {{amount}} of additional tuition",

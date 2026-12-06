@@ -34,6 +34,16 @@ interface Props {
   mobile?: boolean;
 }
 
+/** Hairlines between the cells of the band: 2 columns (md), then 3 (xl). */
+const BAND_RULES = [
+  '',
+  'md:border-s',
+  'md:border-t xl:border-t-0 xl:border-s',
+  'md:border-s md:border-t xl:border-s-0',
+  'md:border-t xl:border-s',
+  'md:border-s md:border-t',
+];
+
 /** The 6 key indicators of the executive summary (EX-D01). */
 export function KpiGrid({ kpis, reference, labels, settings, onDetails, mobile = false }: Props) {
   const { tc, i18n } = useCodeT();
@@ -54,14 +64,19 @@ export function KpiGrid({ kpis, reference, labels, settings, onDetails, mobile =
       className={
         mobile
           ? 'relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:hidden'
-          : 'hidden grid-cols-2 gap-6 md:grid xl:grid-cols-3'
+          : // The band: ink rules above and below, hairlines between cells.
+            'hidden grid-cols-2 border-y border-rule-strong md:grid xl:grid-cols-3'
       }
       data-testid={mobile ? 'kpi-carousel' : 'kpi-grid'}
     >
-      {kpis.map((kpi) => (
+      {kpis.map((kpi, i) => (
         <KpiCard
           key={kpi.code}
-          className={mobile ? 'w-[78%] shrink-0 snap-start' : ''}
+          className={
+            mobile
+              ? 'w-[78%] shrink-0 snap-start border-t border-rule-strong px-0'
+              : `border-border ${BAND_RULES[i % BAND_RULES.length] ?? ''}`
+          }
           label={labelOf(kpi)}
           value={formatKpiValue(kpi, kpi.compare)}
           exact={kpi.unit === 'MONEY' && kpi.compare !== null ? `${formatCents(kpi.compare)} MAD` : undefined}

@@ -25,8 +25,9 @@ interface KpiCardProps {
 }
 
 /**
- * KPI card (DESIGN §5): uppercase caption, 28 px tabular value, variance
- * chip, 12-month mini curve and a « Détail » link.
+ * KPI cell (DESIGN §5): one column of the indicator band, no box — the band
+ * draws the rules. Uppercase caption, 32 px tabular value, variance in
+ * colour, 12-month mini curve and a « Détail » link.
  */
 export function KpiCard(props: KpiCardProps) {
   const { t } = useTranslation();
@@ -47,17 +48,11 @@ export function KpiCard(props: KpiCardProps) {
     extra,
   } = props;
   return (
-    <article
-      className={cn(
-        'flex min-w-0 flex-col rounded-md border border-border bg-surface p-5 shadow-card',
-        className,
-      )}
-      aria-label={label}
-    >
+    <article className={cn('flex min-w-0 flex-col px-5 py-5', className)} aria-label={label}>
       <h3 className="caption-label line-clamp-2 text-balance text-text-2" title={label}>
         {label}
       </h3>
-      <p className="mt-2 text-kpi font-semibold tracking-tight text-text tabular" title={exact}>
+      <p className="mt-3 text-kpi font-semibold tracking-[-0.03em] text-text tabular" title={exact}>
         {value}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">

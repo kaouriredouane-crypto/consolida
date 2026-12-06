@@ -23,7 +23,7 @@ export function KeyMessages({ comments, labels }: { comments: Comment[]; labels:
       <CardBody className="flex flex-1 flex-col">
         {messages.length === 0 ? (
           <div
-            className="flex flex-1 flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border px-6 py-8 text-center"
+            className="flex flex-1 flex-col items-center justify-center gap-3 border border-dashed border-border px-6 py-8 text-center"
             data-testid="key-messages-empty"
           >
             <span
@@ -47,7 +47,7 @@ export function KeyMessages({ comments, labels }: { comments: Comment[]; labels:
               <li key={m.id} className="flex gap-3">
                 <span
                   aria-hidden="true"
-                  className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-caption font-semibold text-accent tabular"
+                  className="w-6 shrink-0 text-[28px] leading-7 font-light text-kicker tabular"
                 >
                   {i + 1}
                 </span>
