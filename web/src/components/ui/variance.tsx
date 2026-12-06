@@ -18,8 +18,8 @@ export function VarianceChip({ favorable, up, children, className }: VarianceChi
   return (
     <span
       className={cn(
-        'inline-flex h-6 items-center gap-1 rounded-sm px-1.5 text-caption font-semibold tabular',
-        favorable ? 'bg-positive/10 text-positive-text' : 'bg-negative/10 text-negative',
+        'inline-flex items-center gap-1 text-small font-semibold tabular',
+        favorable ? 'text-positive-text' : 'text-negative',
         className,
       )}
     >

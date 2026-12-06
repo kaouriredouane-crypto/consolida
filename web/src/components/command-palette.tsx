@@ -9,6 +9,7 @@ import {
   Hash,
   Languages,
   ListTree,
+  Palette,
   Rows3,
   SunMoon,
   Table2,
@@ -20,6 +21,7 @@ import { useSavedViews } from '@/features/dashboard/use-analytics';
 import { useSettings } from '@/features/settings/use-settings';
 import { useProjectStatus, useStructure } from '@/project/use-project';
 import { useCodeT } from '@/lib/i18n-helpers';
+import { nextVisualStyle } from '@/lib/theme';
 import { useFilters } from '@/stores/filters';
 import { usePreferences } from '@/stores/preferences';
 
@@ -141,6 +143,12 @@ export function CommandPalette() {
                   }
                 >
                   {t('palette.toggleDensity')}
+                </Item>
+                <Item
+                  icon={<Palette />}
+                  onSelect={() => run(() => prefs.setVisualStyle(nextVisualStyle(prefs.visualStyle)))}
+                >
+                  {t('palette.cycleStyle')}
                 </Item>
                 <Item icon={<FileSpreadsheet />} onSelect={() => run(() => void navigate({ to: '/import' }))}>
                   {t('palette.startImport')}

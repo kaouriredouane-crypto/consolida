@@ -87,8 +87,8 @@ export interface AccentTheme {
   contrast: string;
 }
 
-const LIGHT_SURFACE: Rgb = [255, 255, 255];
-const DARK_SURFACE: Rgb = [0x11, 0x15, 0x1f];
+const LIGHT_SURFACE: Rgb = [0xfa, 0xf7, 0xf0];
+const DARK_SURFACE: Rgb = [0x1c, 0x19, 0x13];
 
 /** Derives the light and dark accent variants of a holding colour. */
 export function deriveAccent(hex: string): { light: AccentTheme; dark: AccentTheme } | null {
@@ -103,10 +103,10 @@ export function deriveAccent(hex: string): { light: AccentTheme; dark: AccentThe
     1,
   );
   const textOn = (bg: Rgb): string =>
-    contrastRatio([255, 255, 255], bg) >= contrastRatio([10, 13, 20], bg) ? '#ffffff' : '#0a0d14';
+    contrastRatio([0xfa, 0xf7, 0xf0], bg) >= contrastRatio([0x16, 0x14, 0x0f], bg) ? '#faf7f0' : '#16140f';
   return {
-    // The light accent reaches 4.5:1 against white, so white text is AA on it.
-    light: { accent: toHex(light), hover: toHex(shift(light, -0.06)), contrast: '#ffffff' },
+    // The light accent reaches 4.5:1 against the paper surface, so paper text is AA on it.
+    light: { accent: toHex(light), hover: toHex(shift(light, -0.06)), contrast: '#faf7f0' },
     dark: { accent: toHex(dark), hover: toHex(shift(dark, 0.06)), contrast: textOn(dark) },
   };
 }
@@ -123,7 +123,8 @@ export function applyAccent(hex: string | null): void {
   }
   const block = (sel: string, t: AccentTheme) =>
     `${sel}{--accent:${t.accent};--accent-hover:${t.hover};--accent-contrast:${t.contrast};}`;
-  const css = block(":root,[data-theme='light']", derived.light) + block("[data-theme='dark']", derived.dark);
+  const css =
+    block(":root,:root[data-theme='light']", derived.light) + block(":root[data-theme='dark']", derived.dark);
   const style = existing ?? Object.assign(document.createElement('style'), { id: STYLE_ID });
   style.textContent = css;
   if (!existing) document.head.append(style);

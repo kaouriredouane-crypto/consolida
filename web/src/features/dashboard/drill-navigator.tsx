@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronRight } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DashboardRequest } from '@/backend/generated/DashboardRequest';
 import type { StatementRow } from '@/backend/generated/StatementRow';
 import { ErrorState } from '@/components/ui/error-state';
@@ -10,6 +10,7 @@ import { VarianceText } from '@/components/ui/variance';
 import { Line } from '@/features/consolidation/drill-sheet';
 import { useDrill, type Labels } from '@/features/consolidation/use-consolidation';
 import { useImports } from '@/features/import/history/use-history';
+import { flyTo } from '@/lib/figure-flight';
 import { formatAmount, formatBps, type Unit } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { childrenOf, drillRequestOf, useRowLabel, type StatementColumn } from './statement';
@@ -70,6 +71,16 @@ function Navigator({ target, rows, request, prior, labels, unit, onClose }: Prop
     s === 'reference' ? request.reference : s === 'compare' ? request.compare : (prior?.version ?? '');
   const valueOf = (r: StatementRow, s: Source) =>
     s === 'reference' ? r.figures.reference : s === 'compare' ? r.figures.compare : r.figures.prior;
+  // « Le chiffre qui remonte »: the opened figure lands on its slot.
+  const valueRef = useRef<HTMLElement>(null);
+  const referenceRef = useRef<HTMLElement>(null);
+  const varianceRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      flyTo({ value: valueRef.current, reference: referenceRef.current, variance: varianceRef.current }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const close = () => {
     setOpen(false);
     onClose();
@@ -137,19 +148,23 @@ function Navigator({ target, rows, request, prior, labels, unit, onClose }: Prop
           <dl className="grid grid-cols-3 gap-3 rounded-md border border-border bg-surface-2/60 p-4">
             <div>
               <dt className="caption-label text-text-3">{request.compare}</dt>
-              <dd className="mt-1 text-h3 font-semibold tabular" data-testid="drill-value">
+              <dd ref={valueRef} className="mt-1 text-h3 font-semibold tabular" data-testid="drill-value">
                 {formatAmount(row.figures.compare, unit)}
               </dd>
             </div>
             <div>
               <dt className="caption-label text-text-3">{request.reference}</dt>
-              <dd className="mt-1 text-h3 font-semibold text-text-2 tabular">
+              <dd ref={referenceRef} className="mt-1 text-h3 font-semibold text-text-2 tabular">
                 {formatAmount(row.figures.reference, unit)}
               </dd>
             </div>
             <div>
               <dt className="caption-label text-text-3">{t('common.variance')}</dt>
-              <dd className="mt-1 text-h3 font-semibold tabular">
+              <dd
+                ref={varianceRef}
+                className="mt-1 text-h3 font-semibold tabular"
+                data-testid="drill-variance"
+              >
                 <VarianceText favorable={row.figures.favorable}>
                   {row.figures.variance > 0 ? '+' : ''}
                   {formatAmount(row.figures.variance, unit)}
@@ -212,7 +227,7 @@ function Navigator({ target, rows, request, prior, labels, unit, onClose }: Prop
                     {formatAmount(drill.data.total, unit)}
                   </span>
                 </p>
-                <ul className="mt-2">
+                <ul className="source-cascade mt-2">
                   {drill.data.lines.map((l, i) => (
                     <Line
                       key={`${l.origin}-${l.fact ?? i}-${i}`}

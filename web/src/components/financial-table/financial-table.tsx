@@ -161,6 +161,7 @@ export function FinancialTable(props: FinancialTableProps) {
                       key={c}
                       tabIndex={0}
                       onClick={() => onSelect(row, c)}
+                      data-flight-origin={isVar ? 'variance' : c === 'reference' ? 'reference' : 'value'}
                       onKeyDown={(e) => onKey(e, row, c)}
                       aria-selected={isSelected || undefined}
                       className={cn(

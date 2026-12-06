@@ -14,10 +14,11 @@ interface Props {
   labels: Labels;
   subtitle: string;
   source: string;
+  figure?: string | undefined;
 }
 
 /** Reference → compared bridge of the net result, by line or by entity (D01). */
-export function WaterfallCard({ report, labels, subtitle, source }: Props) {
+export function WaterfallCard({ report, labels, subtitle, source, figure }: Props) {
   const compact = useIsMobile();
   const { t } = useCodeT();
   const [view, setView] = useState<View>('line');
@@ -34,6 +35,7 @@ export function WaterfallCard({ report, labels, subtitle, source }: Props) {
   return (
     <ChartFrame
       titleId="waterfall-title"
+      figure={figure}
       title={t('summary.waterfallTitleVersions', { reference: report.reference, compare: report.compare })}
       subtitle={subtitle}
       source={source}

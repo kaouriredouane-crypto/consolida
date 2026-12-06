@@ -22,6 +22,23 @@ export function systemPrefersDark(): boolean {
   return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
 }
 
+/** Visual styles the user can pick (DESIGN §2.6); « Éditorial » is the default. */
+export const VISUAL_STYLES = ['editorial', 'instrument', 'swiss'] as const;
+export type VisualStyle = (typeof VISUAL_STYLES)[number];
+
+export function storedVisualStyle(): VisualStyle {
+  const stored = readPreference('style');
+  return (VISUAL_STYLES as readonly string[]).includes(stored ?? '') ? (stored as VisualStyle) : 'editorial';
+}
+
+export function nextVisualStyle(style: VisualStyle): VisualStyle {
+  return VISUAL_STYLES[(VISUAL_STYLES.indexOf(style) + 1) % VISUAL_STYLES.length] ?? 'editorial';
+}
+
+export function applyVisualStyle(style: VisualStyle): void {
+  document.documentElement.dataset.style = style;
+}
+
 export function applyTheme(theme: ResolvedTheme): void {
   document.documentElement.dataset.theme = theme;
 }

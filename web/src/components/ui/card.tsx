@@ -2,9 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLElement>) {
-  return (
-    <section className={cn('rounded-md border border-border bg-surface shadow-card', className)} {...props} />
-  );
+  return <section className={cn('rule-draw', className)} {...props} />;
 }
 
 interface CardHeaderProps {
@@ -16,9 +14,9 @@ interface CardHeaderProps {
 
 export function CardHeader({ title, subtitle, action, titleId }: CardHeaderProps) {
   return (
-    <header className="flex items-start justify-between gap-4 px-6 pt-5">
+    <header className="flex items-start justify-between gap-4 pt-4">
       <div className="min-w-0">
-        <h2 id={titleId} className="text-h3 font-semibold text-text">
+        <h2 id={titleId} className="title-face text-h3 font-semibold text-text">
           {title}
         </h2>
         {subtitle ? <p className="mt-1 text-small text-text-2">{subtitle}</p> : null}
@@ -29,11 +27,9 @@ export function CardHeader({ title, subtitle, action, titleId }: CardHeaderProps
 }
 
 export function CardBody({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('px-6 pt-4 pb-6', className)} {...props} />;
+  return <div className={cn('pt-4 pb-6', className)} {...props} />;
 }
 
 export function CardFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div className={cn('border-t border-border px-6 py-3 text-caption text-text-3', className)} {...props} />
-  );
+  return <div className={cn('border-t border-border py-3 text-caption text-text-3', className)} {...props} />;
 }

@@ -53,7 +53,7 @@ test.describe('Thèmes, langues, clavier', () => {
     await page.getByTestId('theme-switch').getByRole('radio', { name: 'Sombre' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-      'rgb(10, 13, 20)',
+      'rgb(22, 20, 15)',
     );
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

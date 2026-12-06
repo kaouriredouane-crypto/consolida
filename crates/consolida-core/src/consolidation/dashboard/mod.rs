@@ -9,6 +9,7 @@
 mod axes;
 mod bridge;
 mod controls;
+mod flows;
 mod heatmap;
 mod kpi_context;
 mod kpi_detail;
@@ -33,6 +34,7 @@ use serde::{Deserialize, Serialize};
 pub use axes::{axis_report, AxisFigures, AxisReport, AxisRequest, AxisRow};
 pub use bridge::{bridge_report, BridgeReport, BridgeRequest, BridgeTarget, BridgeVpm};
 pub use controls::{data_controls, ControlStatus, DataControls};
+pub use flows::{FlowLink, ResultFlows, FLOW_INCOME};
 pub use heatmap::{
     heatmap_report, HeatRow, HeatStatus, HeatmapCell, HeatmapReport, HeatmapRequest, HeatmapRows,
 };

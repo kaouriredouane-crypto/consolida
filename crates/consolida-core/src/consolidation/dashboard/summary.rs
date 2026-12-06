@@ -13,6 +13,7 @@ use super::super::dataset::{format_period, parse_period, Prepared};
 use super::super::rows::Query;
 use super::super::types::{Dim, EngineWarning, MarginCoverage, LINE_ALLOCATED, LINE_IC_DIFF};
 use super::super::{consolidate, invalid};
+use super::flows::{result_flows, ResultFlows};
 use super::message::Headline;
 use super::sources::{collect, SourceInfo};
 use super::statement::{build, line_code, main_driver, Sums};
@@ -120,6 +121,8 @@ pub struct SummaryReport {
     pub spark_periods: Vec<String>,
     pub waterfall_by_line: Vec<BridgeStep>,
     pub waterfall_by_entity: Vec<BridgeStep>,
+    /// Flows from the income to the net result (compared version).
+    pub flows: ResultFlows,
     pub top_unfavorable: Vec<TopVariance>,
     pub top_favorable: Vec<TopVariance>,
     pub coverage: Option<MarginCoverage>,
@@ -610,6 +613,7 @@ pub fn summary_report(
         spark_periods: ctx.months.iter().map(|m| format_period(*m)).collect(),
         waterfall_by_line: waterfall(net.reference, net.compare, deltas),
         waterfall_by_entity: waterfall(net.reference, net.compare, entity_deltas),
+        flows: result_flows(&lines.by_line),
         top_unfavorable: top(&rows, false),
         top_favorable: top(&rows, true),
         coverage,
