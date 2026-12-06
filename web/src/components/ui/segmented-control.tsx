@@ -5,6 +5,8 @@ interface Option<T extends string> {
   value: T;
   label: string;
   icon?: ReactNode;
+  /** Shown but not selectable (with an explanation nearby). */
+  disabled?: boolean;
 }
 
 interface SegmentedControlProps<T extends string> {
@@ -28,12 +30,15 @@ export function SegmentedControl<T extends string>({
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   const move = (delta: number) => {
-    const index = options.findIndex((o) => o.value === value);
-    const nextIndex = (index + delta + options.length) % options.length;
-    const next = options[nextIndex];
-    if (next) {
-      onChange(next.value);
-      buttons.current[nextIndex]?.focus();
+    let index = options.findIndex((o) => o.value === value);
+    for (let step = 0; step < options.length; step++) {
+      index = (index + delta + options.length) % options.length;
+      const next = options[index];
+      if (next && !next.disabled) {
+        onChange(next.value);
+        buttons.current[index]?.focus();
+        return;
+      }
     }
   };
 
@@ -67,11 +72,13 @@ export function SegmentedControl<T extends string>({
             aria-label={iconOnly ? option.label : undefined}
             title={iconOnly ? option.label : undefined}
             tabIndex={selected ? 0 : -1}
+            disabled={option.disabled}
             onClick={() => onChange(option.value)}
             className={cn(
               'inline-flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm px-2.5 text-small font-medium',
               'transition-colors duration-150 ease-standard [&_svg]:size-4',
               selected ? 'bg-surface text-text shadow-card' : 'text-text-2 hover:text-text',
+              'disabled:cursor-not-allowed disabled:text-text-3 disabled:hover:text-text-3',
             )}
           >
             {option.icon}

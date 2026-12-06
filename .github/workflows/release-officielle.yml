@@ -3,7 +3,8 @@
 # Construit Windows, macOS (une seule application « universelle », Apple Silicon
 # et Intel, pour ne payer qu'un runner macOS, compté 10 fois dans le quota) et
 # Linux (AppImage, .deb)
-# et ajoute les fichiers à la Release v<version> (créée si besoin).
+# et ajoute les fichiers à la Release v<version> (créée si besoin), directement,
+# sans artefacts intermédiaires (quota de stockage de GitHub).
 name: Version officielle
 
 on:
@@ -29,6 +30,21 @@ jobs:
           VERSION=$(jq -r .version src-tauri/tauri.conf.json)
           test -f "release-notes/v${VERSION}.md" || { echo "::error::release-notes/v${VERSION}.md est absente."; exit 1; }
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+      # Les fichiers vont directement dans la Release, sans passer par le stockage
+      # d'artefacts de GitHub (quota) : la Release est créée ici si elle n'existe pas.
+      - name: Release v<version> (créée si besoin) et zip du code source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "v${VERSION}" >/dev/null 2>&1; then
+            gh release create "v${VERSION}" --target "$GITHUB_SHA" \
+              --title "Consolida v${VERSION}" --notes-file "release-notes/v${VERSION}.md"
+          fi
+          git archive --format=zip --prefix="consolida-${VERSION}/" -o "Consolida_${VERSION}_source.zip" HEAD
+          gh release upload "v${VERSION}" "Consolida_${VERSION}_source.zip" --clobber
 
   build:
     name: ${{ matrix.label }}
@@ -96,37 +112,9 @@ jobs:
               cp "$BUNDLE/deb/"*.deb out/ ;;
           esac
           ls -la out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: build-${{ matrix.target }}
-          path: out/*
-          if-no-files-found: error
-          retention-days: 7
-
-  publish:
-    name: Publication
-    needs: [prepare, build]
-    runs-on: ubuntu-22.04
-    timeout-minutes: 10
-    env:
-      VERSION: ${{ needs.prepare.outputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Zip du code source
-        run: git archive --format=zip --prefix="consolida-${VERSION}/" -o "Consolida_${VERSION}_source.zip" HEAD
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-          merge-multiple: true
       - name: Ajout à la Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ env.VERSION }}
-          target_commitish: ${{ github.sha }}
-          name: Consolida v${{ env.VERSION }}
-          body_path: release-notes/v${{ env.VERSION }}.md
-          overwrite_files: true
-          fail_on_unmatched_files: true
-          files: |
-            artifacts/*
-            Consolida_${{ env.VERSION }}_source.zip
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "v${VERSION}" out/* --clobber

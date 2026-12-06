@@ -14,6 +14,10 @@ import type {
   Request,
 } from './types';
 import { BackendError } from './types';
+import type { ShareLanLink } from './generated/ShareLanLink';
+import type { ShareLanRequest } from './generated/ShareLanRequest';
+import type { ShareNetwork } from './generated/ShareNetwork';
+import type { ShareView } from './generated/ShareView';
 
 /**
  * Browser demo backend: consolida-core compiled to WebAssembly, with
@@ -40,6 +44,8 @@ export class MockBackend implements Backend {
   readonly hasFiles = false;
 
   rpc<T>(request: Request): Promise<T> {
+    const answered = desktopDouble()?.rpc(request);
+    if (answered !== undefined) return Promise.resolve(answered as T);
     // Argon2id runs synchronously in WASM: yield first so that the
     // interface can show its busy state.
     return new Promise((resolve) => setTimeout(resolve, 0)).then(() =>
@@ -100,6 +106,22 @@ export class MockBackend implements Backend {
     }
     window.open(url, '_blank', 'noopener,noreferrer');
   }
+
+  /** No server in the browser: the Wi-Fi share needs the desktop. */
+  shareNetwork(): Promise<ShareNetwork> {
+    const double = desktopDouble();
+    return Promise.resolve(double ? double.shareNetwork() : { addresses: [] });
+  }
+
+  shareLanCreate(request: ShareLanRequest): Promise<ShareLanLink> {
+    const double = desktopDouble();
+    return double ? Promise.resolve(double.shareLanCreate(request)) : desktopOnly();
+  }
+
+  listShares(): Promise<ShareView[]> {
+    const double = desktopDouble();
+    return double ? Promise.resolve(double.listShares()) : this.rpc<ShareView[]>({ cmd: 'listShares' });
+  }
 }
 
 const MIME: Record<string, string> = {
@@ -134,6 +156,23 @@ function toBackendError(error: unknown): BackendError {
     // Not a serialized AppError: fall through.
   }
   return new BackendError('CORE', 'errors.core', message);
+}
+
+/**
+ * Stand-in for the desktop share server, set by the end-to-end tests only
+ * (`window.__CONSOLIDA_E2E__`): the browser demo cannot serve a Wi-Fi
+ * share. This module is never part of the desktop build.
+ */
+interface DesktopDouble {
+  shareNetwork: () => ShareNetwork;
+  shareLanCreate: (request: ShareLanRequest) => ShareLanLink;
+  listShares: () => ShareView[];
+  /** Answers some requests (revoke, unblock); `undefined` for the others. */
+  rpc: (request: Request) => unknown;
+}
+
+function desktopDouble(): DesktopDouble | undefined {
+  return (globalThis as { __CONSOLIDA_E2E__?: DesktopDouble }).__CONSOLIDA_E2E__;
 }
 
 function desktopOnly<T>(): Promise<T> {

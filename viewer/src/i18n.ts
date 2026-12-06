@@ -23,6 +23,17 @@ const fr = {
   theme: 'Changer de thème',
   more: 'Toucher une ligne pour voir toutes les colonnes',
   chartHint: 'Touchez une barre ou un point pour lire sa valeur.',
+  pinTitle: 'Saisissez le code PIN',
+  pinHelp: 'Ce partage est protégé. Son auteur vous a donné le code PIN (6 chiffres).',
+  pinLabel: 'Code PIN',
+  wrongPin: 'PIN incorrect. Essais restants : {n}.',
+  blockedTitle: 'Partage bloqué',
+  blockedBody: 'Trop de codes PIN incorrects ont été saisis. Demandez à l’auteur du partage de le débloquer.',
+  closedBody: 'Ce partage a expiré ou a été révoqué par son auteur.',
+  offline:
+    'Le serveur de partage ne répond pas. Vérifiez que vous êtes sur le même réseau Wi-Fi que l’ordinateur de l’auteur.',
+  linkTitle: 'Lien incomplet',
+  linkBody: 'Ce lien est incomplet. Ouvrez-le à nouveau depuis le message reçu, ou scannez le QR code.',
 };
 
 type Key = keyof typeof fr;
@@ -51,6 +62,17 @@ const en: Record<Key, string> = {
   theme: 'Switch theme',
   more: 'Tap a row to see every column',
   chartHint: 'Tap a bar or a point to read its value.',
+  pinTitle: 'Enter the PIN',
+  pinHelp: 'This share is protected. Its author gave you the PIN (6 digits).',
+  pinLabel: 'PIN',
+  wrongPin: 'Wrong PIN. Attempts left: {n}.',
+  blockedTitle: 'Share blocked',
+  blockedBody: 'Too many wrong PINs were typed. Ask the author of the share to unblock it.',
+  closedBody: 'This share has expired or was revoked by its author.',
+  offline:
+    'The share server does not answer. Check that you are on the same Wi-Fi network as the author’s computer.',
+  linkTitle: 'Incomplete link',
+  linkBody: 'This link is incomplete. Open it again from the message you received, or scan the QR code.',
 };
 
 let lang: 'fr' | 'en' = navigator.language.toLowerCase().startsWith('en') ? 'en' : 'fr';

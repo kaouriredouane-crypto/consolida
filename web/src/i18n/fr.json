@@ -1722,7 +1722,10 @@
       "BACKUP_MANUAL": "Sauvegarde nommée",
       "BACKUP_AUTO": "Sauvegarde automatique",
       "BACKUP_RESTORE": "Restauration",
-      "SHARE_CREATE": "Partage créé"
+      "SHARE_CREATE": "Partage créé",
+      "SHARE_REVOKE": "Partage révoqué",
+      "SHARE_UNBLOCK": "Partage débloqué",
+      "SHARE_BLOCKED": "Partage bloqué (codes PIN faux)"
     }
   },
   "backups": {
@@ -3535,7 +3538,7 @@
   "share": {
     "button": "Partager",
     "title": "Partage en lecture seule",
-    "menuHint": "Ajoutez une ou plusieurs pages, chacune avec ses filtres, puis créez un fichier de partage chiffré.",
+    "menuHint": "Ajoutez une ou plusieurs pages, chacune avec ses filtres, puis créez un partage chiffré : fichier ou Wi-Fi local.",
     "add": "Ajouter cette page au partage",
     "added": "Page déjà dans le partage",
     "create": "Créer le partage ({{count}})",
@@ -3544,12 +3547,14 @@
       "present": "« {{title}} » est déjà dans le partage.",
       "full": "Un partage contient 20 vues au plus."
     },
-    "panelTitle": "Créer un fichier de partage",
-    "panelBody": "Un fichier HTML chiffré, lisible hors ligne dans n’importe quel navigateur, avec un code.",
+    "panelTitle": "Créer un partage",
+    "panelBody": "Un instantané chiffré, en lecture seule, des vues choisies.",
     "fields": {
       "title": "Titre du partage",
       "views": "Vues partagées ({{count}})",
-      "expiry": "Expiration"
+      "expiry": "Expiration",
+      "channel": "Canal",
+      "address": "Adresse de cet ordinateur sur le réseau"
     },
     "remove": "Retirer « {{title}} »",
     "expiry": {
@@ -3559,11 +3564,7 @@
       "date": "Date"
     },
     "expiryHint": "Après cette date, le fichier refuse de s’ouvrir. Protection indicative : elle dépend de l’horloge de l’ordinateur du lecteur.",
-    "notice": "Le contenu est figé et en lecture seule : les chiffres, graphes et commentaires de ces vues au moment du partage. Un fichier remis ne peut pas être révoqué.",
-    "submit": "Créer et enregistrer le fichier",
     "creating": "Chiffrement…",
-    "doneTitle": "Fichier de partage créé",
-    "doneBody": "Envoyez le fichier, puis transmettez le code par un autre canal (téléphone, SMS).",
     "code": "Code d’ouverture",
     "copy": "Copier",
     "copied": "Copié",
@@ -3579,15 +3580,55 @@
       "snapshot": "Le contenu du partage est illisible.",
       "tooLarge": "Le partage est trop volumineux (32 Mo au plus) : retirez des vues.",
       "seal": "Le chiffrement du partage a échoué.",
-      "viewer": "Le visualiseur de partage est introuvable."
+      "viewer": "Le visualiseur de partage est introuvable.",
+      "notFound": "Ce partage n’existe pas ou ne vous appartient pas.",
+      "fileRevoke": "Un fichier remis ne peut pas être révoqué : il expire de lui-même.",
+      "network": "Le serveur de partage n’a pas pu démarrer sur ce réseau.",
+      "address": "Cette adresse n’est pas une adresse de réseau local."
+    },
+    "channel": {
+      "FILE": "Fichier",
+      "LAN": "Wi-Fi local"
+    },
+    "channelHint": {
+      "FILE": "Un fichier HTML chiffré, lisible hors ligne dans n’importe quel navigateur, avec un code.",
+      "LAN": "Un lien et un QR code pour les appareils connectés au même Wi-Fi, protégés par un code PIN. Révocable à tout moment."
+    },
+    "notice": {
+      "FILE": "Le contenu est figé et en lecture seule : les chiffres, graphes et commentaires de ces vues au moment du partage. Un fichier remis ne peut pas être révoqué.",
+      "LAN": "Le contenu est figé et en lecture seule. Rien ne quitte votre réseau local : la clé de déchiffrement voyage dans le lien et n’est jamais envoyée au serveur."
+    },
+    "submit": {
+      "FILE": "Créer et enregistrer le fichier",
+      "LAN": "Créer le lien Wi-Fi"
+    },
+    "done": {
+      "FILE": {
+        "title": "Fichier de partage créé",
+        "body": "Envoyez le fichier, puis transmettez le code par un autre canal (téléphone, SMS)."
+      },
+      "LAN": {
+        "title": "Partage Wi-Fi ouvert",
+        "body": "Les lecteurs scannent le QR code ou ouvrent le lien, puis saisissent le code PIN."
+      }
+    },
+    "lan": {
+      "qr": "QR code du lien de partage",
+      "qrHint": "À scanner avec l’appareil photo d’un téléphone connecté au même Wi-Fi.",
+      "link": "Lien",
+      "pin": "Code PIN",
+      "pinHint": "Donnez-le de vive voix ou par SMS. Il ne sera plus affiché. Après 5 codes faux, le partage est bloqué jusqu’à ce que vous le débloquiez.",
+      "keepOpen": "L’ordinateur doit rester allumé, sur ce Wi-Fi, avec Consolida ouvert : le partage s’arrête à la fermeture de l’application.",
+      "firewall": "Windows peut demander d’autoriser Consolida sur le réseau : choisissez « Réseaux privés » puis « Autoriser l’accès ».",
+      "unavailable": "Le partage Wi-Fi demande l’application de bureau, connectée à un réseau local."
     }
   },
   "shares": {
     "title": "Partages actifs",
     "subtitle": "Tous les partages du projet, avec leur expiration",
-    "fileNote": "Un fichier de partage remis ne peut pas être révoqué : il refuse de s’ouvrir après sa date d’expiration. Le partage par Wi-Fi et par tunnel, révocables, arrivent dans les prochaines versions.",
+    "fileNote": "Un fichier remis ne peut pas être révoqué : il refuse de s’ouvrir après sa date d’expiration. Un partage Wi-Fi se révoque d’un clic et s’arrête à la fermeture de l’application.",
     "emptyTitle": "Aucun partage",
-    "emptyBody": "Depuis une page du tableau de bord, cliquez sur « Partager » pour créer un fichier de partage chiffré.",
+    "emptyBody": "Depuis une page du tableau de bord, cliquez sur « Partager » pour créer un partage chiffré.",
     "emptyAction": "Ouvrir la synthèse",
     "columns": {
       "title": "Titre",
@@ -3596,7 +3637,8 @@
       "author": "Auteur",
       "created": "Créé le",
       "expires": "Expire le",
-      "status": "Statut"
+      "status": "Statut",
+      "actions": "Actions"
     },
     "channel": {
       "FILE": "Fichier HTML",
@@ -3606,9 +3648,40 @@
     "status": {
       "ACTIVE": "Actif",
       "EXPIRED": "Expiré",
-      "REVOKED": "Révoqué"
+      "REVOKED": "Révoqué",
+      "BLOCKED": "Bloqué",
+      "STOPPED": "Arrêté"
     },
     "viewsCount": "{{count}} vue(s)",
-    "until": "Expire le {{date}}"
+    "until": "Expire le {{date}}",
+    "actions": {
+      "revoke": "Révoquer",
+      "unblock": "Débloquer",
+      "accesses": "Journal des accès"
+    },
+    "revoke": {
+      "title": "Révoquer ce partage ?",
+      "body": "« {{title}} » ne sera plus servi : les lecteurs, même déjà connectés, verront « Lien expiré ». Cette action est définitive.",
+      "confirm": "Révoquer",
+      "done": "Partage révoqué."
+    },
+    "unblocked": "Partage débloqué : le compteur de codes faux est remis à zéro.",
+    "stoppedNote": "Arrêté : ce partage Wi-Fi n’est plus servi depuis la fermeture de l’application. Créez-en un nouveau si besoin.",
+    "accesses": {
+      "title": "Journal des accès",
+      "body": "Chaque ouverture et chaque code PIN saisi, avec l’adresse de l’appareil sur le réseau.",
+      "empty": "Aucun accès pour l’instant.",
+      "count": "{{count}} accès",
+      "columns": {
+        "at": "Date",
+        "ip": "Appareil",
+        "outcome": "Résultat"
+      },
+      "outcome": {
+        "OPENED": "Ouvert",
+        "WRONG_PIN": "Code PIN faux",
+        "BLOCKED": "Bloqué"
+      }
+    }
   }
 }

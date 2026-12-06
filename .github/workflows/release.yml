@@ -2,6 +2,8 @@
 # Si le tag v<version> (lu dans src-tauri/tauri.conf.json) n'existe pas encore,
 # construit l'installeur NSIS et le zip portable, joint le zip du code source,
 # les captures Playwright et la note de version, puis crée la Release et le tag.
+# Les fichiers sont envoyés directement dans un brouillon de Release, publié à la
+# fin : aucun artefact intermédiaire (quota de stockage de GitHub).
 name: Release
 
 on:
@@ -53,7 +55,7 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.publish == 'true'
     runs-on: ubuntu-22.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -79,6 +81,8 @@ jobs:
         run: |
           pnpm --filter @consolida/web exec playwright test e2e/screenshots.spec.ts --trace off
           pnpm --filter @consolida/web exec playwright test e2e/share.spec.ts -g "offline" --project=desktop-1440 --trace off
+          cargo build -p consolida-share-server --example lan_fixture
+          pnpm --filter @consolida/web exec playwright test e2e/share-lan.spec.ts e2e/share-lan-app.spec.ts -g "PIN" --project=desktop-1440 --trace off
       - name: Aperçus des PDF d'exemple
         working-directory: web/e2e/__screenshots__/current
         run: |
@@ -86,24 +90,33 @@ jobs:
           sudo apt-get install -y --no-install-recommends poppler-utils
           for f in exemple-*.pdf; do pdftoppm -r 80 -png -f 1 -l 4 "$f" "apercu-${f%.pdf}"; done
           ls -la
-      - uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: web/e2e/__screenshots__/current/
-          if-no-files-found: error
-          retention-days: 7
       - name: Maquette cliquable en fichier unique (prototype.html)
         run: pnpm --filter @consolida/web build:prototype
-      - uses: actions/upload-artifact@v4
-        with:
-          name: prototype
-          path: web/dist-prototype/prototype.html
-          if-no-files-found: error
-          retention-days: 7
+      # Les fichiers vont directement dans un brouillon de Release, sans passer par le
+      # stockage d'artefacts de GitHub (quota) ; il n'est publié qu'à la fin du job Windows.
+      - name: Brouillon de la Release (captures, exemples, maquette, code source)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p captures
+          for f in web/e2e/__screenshots__/current/*.png; do cp "$f" "captures/capture-$(basename "$f")"; done
+          cp web/e2e/__screenshots__/current/exemple-*.pdf web/e2e/__screenshots__/current/exemple-*.pptx captures/
+          git archive --format=zip --prefix="consolida-${VERSION}/" -o "Consolida_${VERSION}_source.zip" HEAD
+          # Un brouillon laissé par une tentative précédente est remplacé (un brouillon ne crée pas de tag).
+          if [ "$(gh release view "v${VERSION}" --json isDraft -q .isDraft 2>/dev/null || true)" = "true" ]; then
+            gh release delete "v${VERSION}" --yes
+          fi
+          pre=""; case "$VERSION" in 0.*) pre="--prerelease" ;; esac
+          gh release create "v${VERSION}" --draft $pre --target "$GITHUB_SHA" \
+            --title "Consolida v${VERSION}" --notes-file "release-notes/v${VERSION}.md" \
+            captures/* "Consolida_${VERSION}_source.zip" web/dist-prototype/prototype.html
 
   windows:
-    name: Application Windows (installeur + portable)
-    needs: prepare
+    name: Application Windows (installeur + portable), puis publication
+    needs: [prepare, screenshots]
     if: needs.prepare.outputs.publish == 'true'
     runs-on: windows-latest
     timeout-minutes: 30
@@ -130,50 +143,13 @@ jobs:
           Copy-Item "docs/pack/LISEZ-MOI_PORTABLE.txt" "$dir/LISEZ-MOI.txt"
           Compress-Archive -Path $dir -DestinationPath "Consolida_${env:VERSION}_portable_win64.zip"
           Copy-Item "target/release/bundle/nsis/Consolida_${env:VERSION}_x64-setup.exe" .
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows
-          path: |
-            Consolida_${{ env.VERSION }}_x64-setup.exe
-            Consolida_${{ env.VERSION }}_portable_win64.zip
-          if-no-files-found: error
-          retention-days: 7
-
-  publish:
-    name: Publication de la Release
-    needs: [prepare, screenshots, windows]
-    runs-on: ubuntu-22.04
-    timeout-minutes: 10
-    env:
-      VERSION: ${{ needs.prepare.outputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Zip du code source
-        run: git archive --format=zip --prefix="consolida-${VERSION}/" -o "Consolida_${VERSION}_source.zip" HEAD
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-      - name: Captures nommées
+      - name: Ajout à la Release, puis publication (création du tag)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          mkdir -p captures
-          for f in artifacts/screenshots/*.png; do cp "$f" "captures/capture-$(basename "$f")"; done
-          cp artifacts/screenshots/exemple-*.pdf artifacts/screenshots/exemple-*.pptx captures/
-          ls -la artifacts/windows captures
-      - name: Création de la Release et du tag
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ env.VERSION }}
-          target_commitish: ${{ github.sha }}
-          name: Consolida v${{ env.VERSION }}
-          body_path: release-notes/v${{ env.VERSION }}.md
-          prerelease: ${{ startsWith(env.VERSION, '0.') }}
-          make_latest: true
-          fail_on_unmatched_files: true
-          files: |
-            artifacts/windows/Consolida_${{ env.VERSION }}_x64-setup.exe
-            artifacts/windows/Consolida_${{ env.VERSION }}_portable_win64.zip
-            Consolida_${{ env.VERSION }}_source.zip
-            artifacts/prototype/prototype.html
-            captures/*.png
-            captures/exemple-*.pdf
-            captures/exemple-*.pptx
+          set -euo pipefail
+          gh release upload "v${VERSION}" "Consolida_${VERSION}_x64-setup.exe" "Consolida_${VERSION}_portable_win64.zip" --clobber
+          latest=""; case "$VERSION" in 0.*) ;; *) latest="--latest" ;; esac
+          gh release edit "v${VERSION}" --draft=false $latest

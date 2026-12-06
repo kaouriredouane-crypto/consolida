@@ -887,7 +887,8 @@ pub use pedagogy_ops::{
 };
 pub use settings_ops::{ImportReport, SettingsView};
 pub use share_ops::{
-    ShareChannel, ShareFileRequest, ShareFileResult, ShareRecord, ShareStartRequest, ShareStatus, ShareView,
+    ShareAccess, ShareAccessOutcome, ShareChannel, ShareFileRequest, ShareFileResult, ShareLanLink,
+    ShareLanRequest, ShareLanSecrets, ShareNetwork, ShareRecord, ShareStartRequest, ShareStatus, ShareView,
 };
 pub use table_ops::TableResult;
 pub use views_ops::{SaveViewRequest, SavedView};

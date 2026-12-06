@@ -12,7 +12,8 @@ import type { ShareSnapshot } from '../../web/src/features/share/snapshot-types'
  */
 export interface EnvelopeHeader {
   v: number;
-  kdf: 'PBKDF2-SHA256';
+  /** Code of a file (channel 3), or key of a link (local network). */
+  kdf: 'PBKDF2-SHA256' | 'KEY';
   iter: number;
   salt: string;
   nonce: string;
@@ -48,13 +49,11 @@ export function readHeader(envelope: string): EnvelopeHeader {
   } catch {
     throw new Malformed();
   }
-  const ok =
-    header.v === 1 &&
-    header.kdf === 'PBKDF2-SHA256' &&
-    Number.isInteger(header.iter) &&
-    header.iter > 0 &&
-    header.iter <= MAX_ITERATIONS &&
-    Number.isFinite(header.expires);
+  const kdfOk =
+    header.kdf === 'PBKDF2-SHA256'
+      ? Number.isInteger(header.iter) && header.iter > 0 && header.iter <= MAX_ITERATIONS
+      : header.kdf === 'KEY' && header.iter === 0 && header.salt === '';
+  const ok = header.v === 1 && kdfOk && Number.isFinite(header.expires);
   if (!ok) throw new Malformed();
   return header;
 }
@@ -86,18 +85,11 @@ async function inflate(data: Uint8Array): Promise<string> {
   return new TextDecoder().decode(all);
 }
 
-/** Opens the envelope with its code; throws `WrongCode` or `Malformed`. */
-export async function openWithCode(envelope: string, typed: string): Promise<ShareSnapshot> {
-  const code = normalizeCode(typed);
-  if (!code) throw new WrongCode();
+async function decrypt(envelope: string, key: Uint8Array): Promise<ShareSnapshot> {
   const [headerText, sealedText] = split(envelope);
   const header = readHeader(envelope);
   const nonce = fromBase64Url(header.nonce);
   if (nonce.length !== 24) throw new Malformed();
-  const key = await pbkdf2Async(sha256, new TextEncoder().encode(code), fromBase64Url(header.salt), {
-    c: header.iter,
-    dkLen: 32,
-  });
   let compressed: Uint8Array;
   try {
     compressed = xchacha20poly1305(key, nonce, new TextEncoder().encode(headerText)).decrypt(
@@ -113,4 +105,33 @@ export async function openWithCode(envelope: string, typed: string): Promise<Sha
   } catch {
     throw new Malformed();
   }
+}
+
+/** Opens the envelope of a file with its code; throws `WrongCode` or `Malformed`. */
+export async function openWithCode(envelope: string, typed: string): Promise<ShareSnapshot> {
+  const code = normalizeCode(typed);
+  if (!code) throw new WrongCode();
+  const header = readHeader(envelope);
+  if (header.kdf !== 'PBKDF2-SHA256') throw new Malformed();
+  const key = await pbkdf2Async(sha256, new TextEncoder().encode(code), fromBase64Url(header.salt), {
+    c: header.iter,
+    dkLen: 32,
+  });
+  return decrypt(envelope, key);
+}
+
+/** Text of a key, as written in the fragment of a link (`#k=…`). */
+export const KEY_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+
+/**
+ * Opens an envelope served on the local network with the key of its link
+ * (the key never leaves the browser); throws `WrongCode` or `Malformed`.
+ */
+export async function openWithKey(envelope: string, keyText: string): Promise<ShareSnapshot> {
+  if (!KEY_PATTERN.test(keyText)) throw new Malformed();
+  const header = readHeader(envelope);
+  if (header.kdf !== 'KEY') throw new Malformed();
+  const key = fromBase64Url(keyText);
+  if (key.length !== 32) throw new Malformed();
+  return decrypt(envelope, key);
 }

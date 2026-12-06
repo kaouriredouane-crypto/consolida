@@ -2,6 +2,7 @@
 //! before any computation.
 
 pub mod project;
+pub mod share;
 
 use consolida_core::demo::DemoSnapshot;
 use consolida_core::{AppError, AppInfo, Money};
