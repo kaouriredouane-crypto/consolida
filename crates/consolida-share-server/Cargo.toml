@@ -1,0 +1,20 @@
+[package]
+name = "consolida-share-server"
+description = "Serveur de partage en lecture seule de Consolida (réseau local), embarqué dans l'application de bureau."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+consolida-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+axum.workspace = true
+tokio.workspace = true
+if-addrs.workspace = true
+
+[dev-dependencies]
+tower = { version = "0.5", default-features = false, features = ["util"] }
+http-body-util = "0.1"
