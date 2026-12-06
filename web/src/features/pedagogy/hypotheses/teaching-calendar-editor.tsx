@@ -53,11 +53,11 @@ export function TeachingCalendarEditor({ rows, disabled, onChange }: Props) {
           <thead className="text-caption uppercase tracking-wide text-text-3">
             <tr>
               {['month', 'weeks', 'parity', 'internship'].map((k) => (
-                <th key={k} className="px-2 py-2 text-left font-medium first:pl-0">
+                <th key={k} className="px-2 py-2 text-start font-medium first:ps-0">
                   {col(k)}
                 </th>
               ))}
-              <th className="py-2 pl-2">
+              <th className="py-2 ps-2">
                 <span className="sr-only">{t('pedagogy.edit.calendar.remove')}</span>
               </th>
             </tr>
@@ -65,11 +65,11 @@ export function TeachingCalendarEditor({ rows, disabled, onChange }: Props) {
           <tbody>
             {rows.map((c, i) => (
               <tr key={i} className="border-t border-border" data-testid={`hyp-month-${i}`}>
-                <td className="py-1.5 pr-2">
+                <td className="py-1.5 pe-2">
                   <Input
                     value={c.month}
                     maxLength={7}
-                    placeholder="AAAA-MM"
+                    placeholder={t('common.monthFormat')}
                     disabled={disabled}
                     invalid={!MONTH.test(c.month)}
                     aria-label={`${col('month')} — #${i + 1}`}
@@ -112,7 +112,7 @@ export function TeachingCalendarEditor({ rows, disabled, onChange }: Props) {
                     onChange={(v) => set(i, { ...c, internshipWeightPpm: v })}
                   />
                 </td>
-                <td className="py-1.5 pl-2 text-right">
+                <td className="py-1.5 ps-2 text-end">
                   <Button
                     variant="ghost"
                     size="icon"

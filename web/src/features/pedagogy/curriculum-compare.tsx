@@ -97,7 +97,7 @@ export function CurriculumCompare({ curricula, source }: Props) {
               <table className="w-full min-w-[640px] text-small">
                 <thead className="text-caption uppercase tracking-wide text-text-3">
                   <tr>
-                    <th rowSpan={2} className="py-2 pr-2 text-start font-medium">
+                    <th rowSpan={2} className="py-2 pe-2 text-start font-medium">
                       {t('pedagogy.compare.level')}
                     </th>
                     <th rowSpan={2} className="px-2 py-2 text-end font-medium">
@@ -109,7 +109,7 @@ export function CurriculumCompare({ curricula, source }: Props) {
                     <th colSpan={2} className="px-2 pt-2 text-end font-medium normal-case">
                       {c.b}
                     </th>
-                    <th rowSpan={2} className="py-2 pl-2 text-end font-medium">
+                    <th rowSpan={2} className="py-2 ps-2 text-end font-medium">
                       {t('pedagogy.compare.gap')}
                     </th>
                   </tr>
@@ -124,20 +124,20 @@ export function CurriculumCompare({ curricula, source }: Props) {
                 <tbody>
                   {c.levels.map((l) => (
                     <tr key={l.level} className="border-t border-border">
-                      <th scope="row" className="py-2 pr-2 text-start font-normal">
+                      <th scope="row" className="py-2 pe-2 text-start font-normal">
                         {t('pedagogy.compare.levelN', { level: l.level })}
                       </th>
                       <td className="px-2 py-2 text-end tabular">{formatInteger(l.headcount)}</td>
                       {cell(l.a)}
                       {cell(l.b)}
-                      <td className="py-2 pl-2 text-end">
+                      <td className="py-2 ps-2 text-end">
                         <CostGap value={l.costGap} />
                       </td>
                     </tr>
                   ))}
                   {c.commonLevels.length > 0 ? (
                     <tr className="border-t border-border bg-surface-2/60 font-semibold">
-                      <th scope="row" className="py-2 pr-2 text-start">
+                      <th scope="row" className="py-2 pe-2 text-start">
                         {t('pedagogy.compare.common')}
                       </th>
                       <td className="px-2 py-2 text-end tabular">{formatInteger(c.commonA.headcount)}</td>
@@ -145,7 +145,7 @@ export function CurriculumCompare({ curricula, source }: Props) {
                       <td className="px-2 py-2 text-end tabular">{formatCompact(c.commonA.variableCost)}</td>
                       <td className="px-2 py-2 text-end tabular">{hours4(c.commonB.teachingHours)}</td>
                       <td className="px-2 py-2 text-end tabular">{formatCompact(c.commonB.variableCost)}</td>
-                      <td className="py-2 pl-2 text-end">
+                      <td className="py-2 ps-2 text-end">
                         <CostGap value={c.gap.variableCost} testId="compare-gap" />
                       </td>
                     </tr>

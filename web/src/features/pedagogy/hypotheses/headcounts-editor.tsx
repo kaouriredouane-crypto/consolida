@@ -25,20 +25,20 @@ export function HeadcountsEditor({ rows, disabled, onChange, onCurriculum }: Pro
     <table className="w-full text-small" data-testid="hyp-headcounts">
       <thead className="text-caption uppercase tracking-wide text-text-3">
         <tr>
-          <th className="py-2 pr-3 text-left font-medium">{t('pedagogy.export.cols.cohort')}</th>
-          <th className="hidden px-3 py-2 text-left font-medium sm:table-cell">
+          <th className="py-2 pe-3 text-start font-medium">{t('pedagogy.export.cols.cohort')}</th>
+          <th className="hidden px-3 py-2 text-start font-medium sm:table-cell">
             {onCurriculum ? t('pedagogy.edit.curricula.program') : t('pedagogy.export.cols.year')}
           </th>
           {onCurriculum ? (
-            <th className="px-3 py-2 text-left font-medium">{t('pedagogy.export.cols.curriculum')}</th>
+            <th className="px-3 py-2 text-start font-medium">{t('pedagogy.export.cols.curriculum')}</th>
           ) : null}
-          <th className="py-2 pl-3 text-right font-medium">{t('pedagogy.export.cols.headcount')}</th>
+          <th className="py-2 ps-3 text-end font-medium">{t('pedagogy.export.cols.headcount')}</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((r, i) => (
           <tr key={`${r.label}-${i}`} className="border-t border-border">
-            <td className="py-1.5 pr-3">{r.label}</td>
+            <td className="py-1.5 pe-3">{r.label}</td>
             <td className="hidden px-3 py-1.5 text-text-2 sm:table-cell">{r.detail}</td>
             {onCurriculum ? (
               <td className="px-3 py-1.5">
@@ -58,7 +58,7 @@ export function HeadcountsEditor({ rows, disabled, onChange, onCurriculum }: Pro
                 </Select>
               </td>
             ) : null}
-            <td className="py-1.5 pl-3 text-right">
+            <td className="py-1.5 ps-3 text-end">
               <ScaledInput
                 value={r.headcount}
                 unit="int"

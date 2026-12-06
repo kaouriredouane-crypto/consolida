@@ -68,11 +68,11 @@ export function ScenariosEditor({ model, disabled, onChange }: Props) {
         <table className="w-full text-small" style={{ minWidth: 220 + all.length * 150 }}>
           <thead>
             <tr className="align-top">
-              <th className="py-2 pr-2 text-left text-caption font-medium uppercase tracking-wide text-text-3">
+              <th className="py-2 pe-2 text-start text-caption font-medium uppercase tracking-wide text-text-3">
                 {t('pedagogy.edit.scenarios.field')}
               </th>
               {all.map((s, i) => (
-                <th key={i} scope="col" className="px-2 py-2 text-left font-medium">
+                <th key={i} scope="col" className="px-2 py-2 text-start font-medium">
                   <div className="flex flex-col gap-1.5">
                     <span
                       className="text-small font-semibold text-text"
@@ -141,7 +141,7 @@ export function ScenariosEditor({ model, disabled, onChange }: Props) {
           <tbody>
             {RATIOS.map(([label, key]) => (
               <tr key={key} className="border-t border-border">
-                <th scope="row" className="py-1.5 pr-2 text-left font-normal">
+                <th scope="row" className="py-1.5 pe-2 text-start font-normal">
                   {tc(`pedagogy.export.params.${label}`)} (%)
                 </th>
                 {all.map((s, i) =>
@@ -156,7 +156,7 @@ export function ScenariosEditor({ model, disabled, onChange }: Props) {
               const label = t('pedagogy.edit.scenarios.cursor', { program: p.code });
               return (
                 <tr key={p.code} className="border-t border-border">
-                  <th scope="row" className="py-1.5 pr-2 text-left font-normal">
+                  <th scope="row" className="py-1.5 pe-2 text-start font-normal">
                     {label} (%)
                   </th>
                   {all.map((s, i) =>
@@ -169,7 +169,7 @@ export function ScenariosEditor({ model, disabled, onChange }: Props) {
               );
             })}
             <tr className="border-t border-border">
-              <th scope="row" className="py-1.5 pr-2 text-left font-normal">
+              <th scope="row" className="py-1.5 pe-2 text-start font-normal">
                 {t('pedagogy.edit.scenarios.rateMode')}
               </th>
               {all.map((s, i) => (

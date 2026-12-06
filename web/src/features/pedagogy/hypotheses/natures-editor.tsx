@@ -39,10 +39,10 @@ export function NaturesEditor({ rows, used, disabled, onChange }: Props) {
         <table className="w-full min-w-[520px] max-w-2xl text-small">
           <thead className="text-caption uppercase tracking-wide text-text-3">
             <tr>
-              <th className="py-2 pr-2 text-left font-medium">{col('code')}</th>
-              <th className="px-2 py-2 text-left font-medium">{col('mode')}</th>
-              <th className="px-2 py-2 text-left font-medium">{col('size')}</th>
-              <th className="py-2 pl-2">
+              <th className="py-2 pe-2 text-start font-medium">{col('code')}</th>
+              <th className="px-2 py-2 text-start font-medium">{col('mode')}</th>
+              <th className="px-2 py-2 text-start font-medium">{col('size')}</th>
+              <th className="py-2 ps-2">
                 <span className="sr-only">{t('pedagogy.edit.natures.remove')}</span>
               </th>
             </tr>
@@ -50,7 +50,7 @@ export function NaturesEditor({ rows, used, disabled, onChange }: Props) {
           <tbody>
             {rows.map((n, i) => (
               <tr key={i} className="border-t border-border" data-testid={`hyp-nature-${i}`}>
-                <td className="py-1.5 pr-2">
+                <td className="py-1.5 pe-2">
                   <Input
                     value={n.code}
                     maxLength={200}
@@ -86,7 +86,7 @@ export function NaturesEditor({ rows, used, disabled, onChange }: Props) {
                     onChange={(v) => set(i, { ...n, size: v })}
                   />
                 </td>
-                <td className="py-1.5 pl-2 text-right">
+                <td className="py-1.5 ps-2 text-end">
                   <Button
                     variant="ghost"
                     size="icon"

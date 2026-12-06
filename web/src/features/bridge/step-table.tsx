@@ -58,7 +58,7 @@ export function StepTable({ steps, labelOf, unit, drillable, onOpen }: Props) {
                   {label}
                   <span className="flex items-center gap-2">
                     {amount}
-                    <ChevronRight className="size-4 text-text-3" aria-hidden="true" />
+                    <ChevronRight className="rtl:-scale-x-100 size-4 text-text-3" aria-hidden="true" />
                   </span>
                 </button>
               ) : (

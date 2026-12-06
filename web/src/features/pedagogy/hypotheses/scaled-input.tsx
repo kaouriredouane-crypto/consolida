@@ -43,7 +43,7 @@ export function ScaledInput({ value, unit, label, disabled, negative, onChange, 
         setText(null);
       }}
       className={cn(
-        'h-8 w-28 rounded-sm border bg-surface px-2 text-right tabular hover:border-text-3 focus-visible:border-accent disabled:opacity-60',
+        'h-8 w-28 rounded-sm border bg-surface px-2 text-end tabular hover:border-text-3 focus-visible:border-accent disabled:opacity-60',
         parsed === null ? 'border-negative' : 'border-border',
         className,
       )}

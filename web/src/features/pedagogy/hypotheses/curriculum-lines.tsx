@@ -37,7 +37,7 @@ export function CurriculumLines({ rows, disabled, onChange, onRemove }: Props) {
           <thead className="text-caption uppercase tracking-wide text-text-3">
             <tr>
               {['year', 'semester', 'code', 'label', ...HOURS, 'internship', ''].map((k) => (
-                <th key={k} className="px-1.5 py-2 text-left font-medium first:pl-0">
+                <th key={k} className="px-1.5 py-2 text-start font-medium first:ps-0">
                   {k ? col(k) : <span className="sr-only">{t('pedagogy.edit.curricula.remove')}</span>}
                 </th>
               ))}
@@ -46,7 +46,7 @@ export function CurriculumLines({ rows, disabled, onChange, onRemove }: Props) {
           <tbody>
             {shown.map(({ line: l, index }) => (
               <tr key={index} className="border-t border-border" data-testid={`hyp-line-${index}`}>
-                <td className="py-1.5 pr-1.5">
+                <td className="py-1.5 pe-1.5">
                   <ScaledInput
                     value={l.year}
                     unit="int"
@@ -122,7 +122,7 @@ export function CurriculumLines({ rows, disabled, onChange, onRemove }: Props) {
                     ))}
                   </Select>
                 </td>
-                <td className="py-1.5 pl-1.5 text-right">
+                <td className="py-1.5 ps-1.5 text-end">
                   <Button
                     variant="ghost"
                     size="icon"

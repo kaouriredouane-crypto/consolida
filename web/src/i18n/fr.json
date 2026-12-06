@@ -127,7 +127,9 @@
     "scopeLine": "{{measure}}, {{unit}}, {{period}}, {{scope}}, {{mode}}",
     "ytd": "cumul à fin mars 2027",
     "group": "Groupe",
-    "figure": "Fig. {{n}}"
+    "figure": "Fig. {{n}}",
+    "breadcrumb": "Fil d'Ariane",
+    "monthFormat": "AAAA-MM"
   },
   "accounts": {
     "7111": "Frais de scolarité",

@@ -108,13 +108,13 @@ export function CreateWizard({ onCancel }: { onCancel: () => void }) {
               onClick={() => (step === 0 ? onCancel() : setStep(0))}
               disabled={busy}
             >
-              <ArrowLeft aria-hidden="true" />
+              <ArrowLeft className="rtl:-scale-x-100" aria-hidden="true" />
               {t('import.previous')}
             </Button>
             {step === 0 ? (
               <Button onClick={() => setStep(1)} disabled={!step1Valid} data-testid="create-next">
                 {t('import.next')}
-                <ArrowRight aria-hidden="true" />
+                <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
               </Button>
             ) : (
               <Button

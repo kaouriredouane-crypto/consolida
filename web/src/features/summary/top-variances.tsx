@@ -107,7 +107,7 @@ export function TopVariances({
                 </td>
                 <td className="py-2.5 ps-2 text-end">
                   <ChevronRight
-                    className="ms-auto size-4 text-text-3 group-hover:text-text"
+                    className="rtl:-scale-x-100 ms-auto size-4 text-text-3 group-hover:text-text"
                     aria-hidden="true"
                   />
                 </td>

@@ -127,7 +127,9 @@
     "scopeLine": "{{measure}}, {{unit}}, {{period}}, {{scope}}, {{mode}}",
     "ytd": "year-to-date March 2027",
     "group": "Group",
-    "figure": "Fig. {{n}}"
+    "figure": "Fig. {{n}}",
+    "breadcrumb": "Breadcrumb",
+    "monthFormat": "YYYY-MM"
   },
   "accounts": {
     "7111": "Tuition fees",

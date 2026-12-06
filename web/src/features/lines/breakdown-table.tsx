@@ -106,7 +106,7 @@ export function BreakdownTable({
                   )}
                 </td>
                 <td className="px-1 text-text-3">
-                  <ChevronRight className="size-4" aria-hidden="true" />
+                  <ChevronRight className="rtl:-scale-x-100 size-4" aria-hidden="true" />
                 </td>
               </tr>
             ))}

@@ -103,7 +103,7 @@ function Navigator({ target, rows, request, prior, labels, unit, onClose }: Prop
                 className="me-1 inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-medium text-accent hover:bg-accent-soft"
                 data-testid="drill-back"
               >
-                <ArrowLeft className="size-3.5" aria-hidden="true" />
+                <ArrowLeft className="rtl:-scale-x-100 size-3.5" aria-hidden="true" />
                 {t('drill.back')}
               </button>
             ) : null}
@@ -113,7 +113,9 @@ function Navigator({ target, rows, request, prior, labels, unit, onClose }: Prop
                 const last = i === path.length - 1;
                 return (
                   <li key={id} className="flex items-center gap-1">
-                    {i > 0 ? <ChevronRight className="size-3 text-text-3" aria-hidden="true" /> : null}
+                    {i > 0 ? (
+                      <ChevronRight className="rtl:-scale-x-100 size-3 text-text-3" aria-hidden="true" />
+                    ) : null}
                     {last ? (
                       <span className="font-medium text-text" aria-current="page">
                         {r ? labelOf(r) : id}
@@ -192,7 +194,7 @@ function Navigator({ target, rows, request, prior, labels, unit, onClose }: Prop
                       <span className="min-w-0 truncate text-body text-text">{labelOf(c)}</span>
                       <span className="flex shrink-0 items-center gap-2 text-body tabular">
                         {formatAmount(valueOf(c, source) ?? 0, unit)}
-                        <ChevronRight className="size-4 text-text-3" aria-hidden="true" />
+                        <ChevronRight className="rtl:-scale-x-100 size-4 text-text-3" aria-hidden="true" />
                       </span>
                     </button>
                   </li>

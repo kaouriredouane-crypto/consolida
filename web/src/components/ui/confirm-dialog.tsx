@@ -34,7 +34,7 @@ export function ConfirmDialog({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
         <Dialog.Content
           data-testid="confirm-dialog"
-          className="fixed start-1/2 top-1/3 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg border border-border bg-surface p-6 shadow-float"
+          className="fixed left-1/2 top-1/3 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg border border-border bg-surface p-6 shadow-float"
         >
           <Dialog.Title className="text-h2 font-semibold">{title}</Dialog.Title>
           <Dialog.Description className="mt-2 text-body text-text-2">{body}</Dialog.Description>

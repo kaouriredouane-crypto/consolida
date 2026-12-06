@@ -138,7 +138,10 @@ export function FinancialTable(props: FinancialTableProps) {
                         className="grid size-5 place-items-center rounded-sm text-text-3 hover:bg-surface-2 hover:text-text"
                       >
                         <ChevronRight
-                          className={cn('size-3.5 transition-transform duration-150', isOpen && 'rotate-90')}
+                          className={cn(
+                            'size-3.5 transition-transform duration-150 rtl:-scale-x-100',
+                            isOpen && 'rotate-90 rtl:-rotate-90',
+                          )}
                           aria-hidden="true"
                         />
                       </button>

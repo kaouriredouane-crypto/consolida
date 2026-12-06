@@ -124,7 +124,7 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
             <Button variant="secondary" asChild>
               <Link to="/pnl" search={(s) => s}>
                 {t('summary.openPnl')}
-                <ArrowRight aria-hidden="true" />
+                <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
               </Link>
             </Button>
           </>
