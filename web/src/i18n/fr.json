@@ -1697,7 +1697,8 @@
       "BU_UPDATE": "Modification de BU",
       "BACKUP_MANUAL": "Sauvegarde nommée",
       "BACKUP_AUTO": "Sauvegarde automatique",
-      "BACKUP_RESTORE": "Restauration"
+      "BACKUP_RESTORE": "Restauration",
+      "SHARE_CREATE": "Partage créé"
     }
   },
   "backups": {
@@ -3506,5 +3507,84 @@
       "empty": "Le fichier ne contient aucun KPI ni groupe de postes.",
       "duplicate": "Code présent deux fois dans le fichier."
     }
+  },
+  "share": {
+    "button": "Partager",
+    "title": "Partage en lecture seule",
+    "menuHint": "Ajoutez une ou plusieurs pages, chacune avec ses filtres, puis créez un fichier de partage chiffré.",
+    "add": "Ajouter cette page au partage",
+    "added": "Page déjà dans le partage",
+    "create": "Créer le partage ({{count}})",
+    "basket": {
+      "added": "« {{title}} » ajoutée au partage.",
+      "present": "« {{title}} » est déjà dans le partage.",
+      "full": "Un partage contient 20 vues au plus."
+    },
+    "panelTitle": "Créer un fichier de partage",
+    "panelBody": "Un fichier HTML chiffré, lisible hors ligne dans n’importe quel navigateur, avec un code.",
+    "fields": {
+      "title": "Titre du partage",
+      "views": "Vues partagées ({{count}})",
+      "expiry": "Expiration"
+    },
+    "remove": "Retirer « {{title}} »",
+    "expiry": {
+      "1h": "1 heure",
+      "24h": "24 heures",
+      "7d": "7 jours",
+      "date": "Date"
+    },
+    "expiryHint": "Après cette date, le fichier refuse de s’ouvrir. Protection indicative : elle dépend de l’horloge de l’ordinateur du lecteur.",
+    "notice": "Le contenu est figé et en lecture seule : les chiffres, graphes et commentaires de ces vues au moment du partage. Un fichier remis ne peut pas être révoqué.",
+    "submit": "Créer et enregistrer le fichier",
+    "creating": "Chiffrement…",
+    "doneTitle": "Fichier de partage créé",
+    "doneBody": "Envoyez le fichier, puis transmettez le code par un autre canal (téléphone, SMS).",
+    "code": "Code d’ouverture",
+    "copy": "Copier",
+    "copied": "Copié",
+    "codeHint": "Ce code ne sera plus affiché et n’est enregistré nulle part. Sans lui, le fichier ne peut pas être ouvert.",
+    "saved": "Fichier enregistré : {{file}}",
+    "expires": "Expire le {{date}}.",
+    "openList": "Voir les partages actifs",
+    "errors": {
+      "titleEmpty": "Donnez un titre au partage.",
+      "titleLength": "Le titre fait 80 caractères au plus.",
+      "pages": "Ajoutez entre 1 et 20 vues.",
+      "expiry": "Choisissez une expiration entre 5 minutes et un an.",
+      "snapshot": "Le contenu du partage est illisible.",
+      "tooLarge": "Le partage est trop volumineux (32 Mo au plus) : retirez des vues.",
+      "seal": "Le chiffrement du partage a échoué.",
+      "viewer": "Le visualiseur de partage est introuvable."
+    }
+  },
+  "shares": {
+    "title": "Partages actifs",
+    "subtitle": "Tous les partages du projet, avec leur expiration",
+    "fileNote": "Un fichier de partage remis ne peut pas être révoqué : il refuse de s’ouvrir après sa date d’expiration. Le partage par Wi-Fi et par tunnel, révocables, arrivent dans les prochaines versions.",
+    "emptyTitle": "Aucun partage",
+    "emptyBody": "Depuis une page du tableau de bord, cliquez sur « Partager » pour créer un fichier de partage chiffré.",
+    "emptyAction": "Ouvrir la synthèse",
+    "columns": {
+      "title": "Titre",
+      "channel": "Canal",
+      "views": "Vues",
+      "author": "Auteur",
+      "created": "Créé le",
+      "expires": "Expire le",
+      "status": "Statut"
+    },
+    "channel": {
+      "FILE": "Fichier HTML",
+      "LAN": "Wi-Fi local",
+      "TUNNEL": "Tunnel"
+    },
+    "status": {
+      "ACTIVE": "Actif",
+      "EXPIRED": "Expiré",
+      "REVOKED": "Révoqué"
+    },
+    "viewsCount": "{{count}} vue(s)",
+    "until": "Expire le {{date}}"
   }
 }

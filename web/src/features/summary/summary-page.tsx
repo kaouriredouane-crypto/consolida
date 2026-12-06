@@ -16,6 +16,7 @@ import { titleKey, usePnlStatement, useSummaryReport } from '@/features/dashboar
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { ExportMenu } from '@/features/export/export-menu';
+import { ShareMenu } from '@/features/share/share-menu';
 import { useRegisterExport } from '@/features/export/export-store';
 import { useExportKit } from '@/features/export/kit';
 import { summaryPage } from '@/features/export/pages/summary';
@@ -96,6 +97,7 @@ function SummaryView({ ctx }: { ctx: DashboardContext }) {
         subtitle={`${texts.perimeter} · ${modeLabel} · ${texts.period} · ${texts.versions}`}
         actions={
           <>
+            <ShareMenu />
             <ExportMenu />
             <Button variant="secondary" asChild>
               <Link to="/pnl" search={(s) => s}>

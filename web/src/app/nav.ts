@@ -47,7 +47,8 @@ export type RoutePath =
   | '/styleguide'
   | '/admin/users'
   | '/admin/audit'
-  | '/admin/backups';
+  | '/admin/backups'
+  | '/shares';
 
 export interface NavItem {
   key:
@@ -114,7 +115,7 @@ export const NAV: NavGroup[] = [
     key: 'business',
     items: [
       { key: 'pedagogy', to: '/pedagogy', icon: GraduationCap },
-      { key: 'share', icon: Share2 },
+      { key: 'share', to: '/shares', icon: Share2, requires: 'SHARE_EXPORT' },
     ],
   },
   {

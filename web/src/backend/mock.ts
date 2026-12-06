@@ -107,6 +107,7 @@ const MIME: Record<string, string> = {
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   pdf: 'application/pdf',
   json: 'application/json',
+  html: 'text/html',
 };
 
 function mimeOf(name: string): string {

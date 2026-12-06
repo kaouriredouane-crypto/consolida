@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
 import { ExportMenu } from '@/features/export/export-menu';
+import { ShareMenu } from '@/features/share/share-menu';
 import { useRegisterExport } from '@/features/export/export-store';
 import { useExportKit } from '@/features/export/kit';
 import { pnlPage } from '@/features/export/pages/pnl';
@@ -115,7 +116,12 @@ function PnlView({ ctx }: { ctx: DashboardContext }) {
           scope: texts.perimeter,
           mode: modeLabel.toLowerCase(),
         })}
-        actions={<ExportMenu />}
+        actions={
+          <>
+            <ShareMenu />
+            <ExportMenu />
+          </>
+        }
       />
       {statement.isError ? (
         <ErrorState onRetry={() => void statement.refetch()} />

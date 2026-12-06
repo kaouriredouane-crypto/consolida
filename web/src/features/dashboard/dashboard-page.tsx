@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ExportMenu } from '@/features/export/export-menu';
+import { ShareMenu } from '@/features/share/share-menu';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { DashboardGate, type DashboardContext } from './dashboard-gate';
@@ -88,7 +89,17 @@ function Framed({
       });
   return (
     <div className="mx-auto flex max-w-[1280px] flex-col gap-6" data-testid={testId}>
-      <PageHeader breadcrumb={breadcrumb} title={title} subtitle={subtitle} actions={<ExportMenu />} />
+      <PageHeader
+        breadcrumb={breadcrumb}
+        title={title}
+        subtitle={subtitle}
+        actions={
+          <>
+            <ShareMenu />
+            <ExportMenu />
+          </>
+        }
+      />
       {children}
     </div>
   );
