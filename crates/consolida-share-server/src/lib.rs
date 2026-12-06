@@ -22,6 +22,7 @@
 
 pub mod network;
 mod pages;
+pub mod tunnel;
 
 use std::collections::HashMap;
 use std::net::{IpAddr, SocketAddr};
@@ -30,7 +31,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use axum::body::Bytes;
 use axum::extract::{ConnectInfo, DefaultBodyLimit, Path, State};
-use axum::http::{header, HeaderValue, StatusCode};
+use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -55,6 +56,10 @@ pub struct ServedShare {
     pub envelope: String,
     pub pin_hash: PinHash,
     pub expires_ms: i64,
+    /// Served through the Internet tunnel (v0.9.2) rather than on the
+    /// local network: each server only answers for the shares of its own
+    /// channel.
+    pub tunnel: bool,
 }
 
 /// Accesses of one share not yet recorded in the project.
@@ -286,22 +291,60 @@ fn not_found() -> Response {
     )
 }
 
-async fn viewer(State(hub): State<Hub>, Path(token): Path<String>) -> Response {
+/// What a server serves: the shares of the hub for its own channel.
+#[derive(Clone)]
+struct Ctx {
+    hub: Hub,
+    tunnel: bool,
+}
+
+/// Header set by Cloudflare with the address of the reader.
+const CF_CONNECTING_IP: &str = "cf-connecting-ip";
+
+impl Ctx {
+    /// Entry of a token for this server's channel.
+    fn entry<'a>(&self, state: &'a HubState, token: &str) -> Option<&'a Entry> {
+        state
+            .shares
+            .get(token)
+            .filter(|e| e.share.tunnel == self.tunnel && is_token(token))
+    }
+
+    /// Address of the reader. Behind the tunnel every request comes from
+    /// the local `cloudflared`: the address given by Cloudflare is used
+    /// then, and only then (a reader on the local network cannot forge it).
+    fn reader_ip(&self, peer: SocketAddr, headers: &HeaderMap) -> IpAddr {
+        if self.tunnel {
+            let given = headers
+                .get(CF_CONNECTING_IP)
+                .and_then(|v| v.to_str().ok())
+                .and_then(|v| v.trim().parse::<IpAddr>().ok());
+            if let Some(ip) = given {
+                return ip;
+            }
+        }
+        peer.ip()
+    }
+}
+
+async fn viewer(State(ctx): State<Ctx>, Path(token): Path<String>) -> Response {
     if !is_token(&token) {
         return not_found();
     }
+    let hub = &ctx.hub;
     let now = hub.now();
     let state = hub.lock();
-    match state.shares.get(&token) {
+    match ctx.entry(&state, &token) {
         Some(e) if e.live(now) => html(StatusCode::OK, state.viewer.clone()),
         _ => expired_page(),
     }
 }
 
-async fn info(State(hub): State<Hub>, Path(token): Path<String>) -> Response {
+async fn info(State(ctx): State<Ctx>, Path(token): Path<String>) -> Response {
+    let hub = &ctx.hub;
     let now = hub.now();
     let state = hub.lock();
-    match state.shares.get(&token).filter(|_| is_token(&token)) {
+    match ctx.entry(&state, &token) {
         Some(e) if e.live(now) => json_answer(
             StatusCode::OK,
             json!({
@@ -319,11 +362,13 @@ struct PinBody {
 }
 
 async fn open(
-    State(hub): State<Hub>,
+    State(ctx): State<Ctx>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     Path(token): Path<String>,
+    headers: HeaderMap,
     body: Bytes,
 ) -> Response {
+    let hub = &ctx.hub;
     let gone = || json_answer(StatusCode::GONE, json!({ "state": "EXPIRED" }));
     let blocked = || json_answer(StatusCode::LOCKED, json!({ "state": "BLOCKED" }));
     if !is_token(&token) {
@@ -332,12 +377,17 @@ async fn open(
     let Ok(PinBody { pin }) = serde_json::from_slice::<PinBody>(&body) else {
         return json_answer(StatusCode::BAD_REQUEST, json!({ "state": "BAD_REQUEST" }));
     };
-    let ip = peer.ip();
+    let ip = ctx.reader_ip(peer, &headers);
     // Reserve one attempt under the lock, check the PIN outside of it.
     let hash = {
         let now = hub.now();
         let mut state = hub.lock();
-        let Some(e) = state.shares.get_mut(&token).filter(|e| e.live(now)) else {
+        let tunnel = ctx.tunnel;
+        let Some(e) = state
+            .shares
+            .get_mut(&token)
+            .filter(|e| e.live(now) && e.share.tunnel == tunnel)
+        else {
             return gone();
         };
         if e.blocked || e.failures + e.checking >= MAX_PIN_FAILURES {
@@ -385,15 +435,25 @@ async fn open(
     )
 }
 
-/// Routes of the share server.
+/// Routes of the share server on the local network.
 pub fn router(hub: Hub) -> Router {
+    routes(Ctx { hub, tunnel: false })
+}
+
+/// Routes of the share server behind the tunnel (shares of that channel
+/// only; readers known by the address Cloudflare gives).
+pub fn tunnel_router(hub: Hub) -> Router {
+    routes(Ctx { hub, tunnel: true })
+}
+
+fn routes(ctx: Ctx) -> Router {
     Router::new()
         .route("/s/{token}", get(viewer))
         .route("/s/{token}/info", get(info))
         .route("/s/{token}/open", post(open))
         .fallback(|| async { not_found() })
         .layer(DefaultBodyLimit::max(MAX_BODY))
-        .with_state(hub)
+        .with_state(ctx)
 }
 
 /// A running server; dropping it stops it.
@@ -421,10 +481,20 @@ impl Drop for Server {
 /// Starts the server on `ip`, on a port chosen by the system. Listening
 /// on one address of the local network only (never on all interfaces).
 pub async fn start(hub: Hub, ip: IpAddr) -> std::io::Result<Server> {
+    serve(router(hub), ip).await
+}
+
+/// Starts the server of the tunnel on the loopback address only: it is
+/// reached through `cloudflared`, never directly from the network.
+pub async fn start_tunnel(hub: Hub) -> std::io::Result<Server> {
+    serve(tunnel_router(hub), IpAddr::from([127, 0, 0, 1])).await
+}
+
+async fn serve(router: Router, ip: IpAddr) -> std::io::Result<Server> {
     let listener = tokio::net::TcpListener::bind(SocketAddr::new(ip, 0)).await?;
     let addr = listener.local_addr()?;
     let (stop, stopped) = oneshot::channel::<()>();
-    let app = router(hub).into_make_service_with_connect_info::<SocketAddr>();
+    let app = router.into_make_service_with_connect_info::<SocketAddr>();
     tokio::spawn(async move {
         let _ = axum::serve(listener, app)
             .with_graceful_shutdown(async {
@@ -441,6 +511,11 @@ pub async fn start(hub: Hub, ip: IpAddr) -> std::io::Result<Server> {
 /// Link of a share: the key only in the fragment.
 pub fn share_url(addr: SocketAddr, token: &str, key: &str) -> String {
     format!("http://{addr}/s/{token}#k={key}")
+}
+
+/// Link of a share served through the tunnel (`https://….trycloudflare.com`).
+pub fn tunnel_share_url(base: &str, token: &str, key: &str) -> String {
+    format!("{}/s/{token}#k={key}", base.trim_end_matches('/'))
 }
 
 #[cfg(test)]

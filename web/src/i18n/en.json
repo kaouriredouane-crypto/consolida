@@ -1725,7 +1725,9 @@
       "SHARE_CREATE": "Share created",
       "SHARE_REVOKE": "Share revoked",
       "SHARE_UNBLOCK": "Share unblocked",
-      "SHARE_BLOCKED": "Share blocked (wrong PINs)"
+      "SHARE_BLOCKED": "Share blocked (wrong PINs)",
+      "SHARE_TUNNEL_ENABLE": "Internet sharing enabled",
+      "SHARE_TUNNEL_DISABLE": "Internet sharing disabled"
     }
   },
   "backups": {
@@ -2236,6 +2238,38 @@
       "target": "Target",
       "targetHelp": "Leave empty to show a benchmark only.",
       "benchmark": "External benchmark"
+    },
+    "sharing": {
+      "tab": "Sharing",
+      "tunnel": "Sharing through the Internet",
+      "tunnelHint": "Lets users create links readable outside the local network, through a free Cloudflare tunnel with no account. Disabled by default.",
+      "on": "Enabled",
+      "off": "Disabled",
+      "points": {
+        "encrypted": {
+          "title": "End-to-end encrypted",
+          "body": "Only an encrypted snapshot travels. The key is in the link (after #) and is never sent; a PIN is required, 5 errors block the link."
+        },
+        "cloudflare": {
+          "title": "Free third-party service",
+          "body": "The tunnel goes through Cloudflare’s servers, with no guarantee of service or availability. Cloudflare sees readers’ addresses, not the content."
+        },
+        "duration": {
+          "title": "24 hours at most",
+          "body": "Each link expires after 24 hours at the latest and can be revoked at any time; each creation asks for a confirmation."
+        },
+        "pc": {
+          "title": "Computer switched on",
+          "body": "The link only answers while this computer is on, connected and Consolida open. Disabling this setting closes the open links."
+        }
+      },
+      "changed": "Last changed by {{name}} on {{date}}.",
+      "adminOnly": "Only the group administrator can change this setting.",
+      "accept": "I have read these conditions and agree to enable sharing through the Internet for this project.",
+      "enable": "Enable sharing through the Internet",
+      "disable": "Disable sharing through the Internet",
+      "enabledToast": "Sharing through the Internet enabled.",
+      "disabledToast": "Sharing through the Internet disabled; open links are closed."
     }
   },
   "setup": {
@@ -3538,7 +3572,7 @@
   "share": {
     "button": "Share",
     "title": "Read-only share",
-    "menuHint": "Add one or more pages, each with its filters, then create an encrypted share: a file or the local Wi-Fi.",
+    "menuHint": "Add one or more pages, each with its filters, then create an encrypted share: file, local Wi-Fi or Internet.",
     "add": "Add this page to the share",
     "added": "Page already in the share",
     "create": "Create the share ({{count}})",
@@ -3584,23 +3618,31 @@
       "notFound": "This share does not exist or is not yours.",
       "fileRevoke": "A file handed over cannot be revoked: it expires by itself.",
       "network": "The share server could not start on this network.",
-      "address": "This address is not a local network address."
+      "address": "This address is not a local network address.",
+      "tunnel": "The Internet tunnel could not be opened. Check the Internet connection and try again, or use local Wi-Fi or the file.",
+      "tunnelDisabled": "Sharing through the Internet is disabled by the group administrator.",
+      "tunnelWarning": "Read and accept the warning before enabling sharing through the Internet.",
+      "tunnelExpiry": "Through the Internet, a share lasts 24 hours at most."
     },
     "channel": {
       "FILE": "File",
-      "LAN": "Local Wi-Fi"
+      "LAN": "Local Wi-Fi",
+      "TUNNEL": "Internet"
     },
     "channelHint": {
       "FILE": "An encrypted HTML file, readable offline in any browser, with a code.",
-      "LAN": "A link and a QR code for devices on the same Wi-Fi, protected by a PIN. Can be revoked at any time."
+      "LAN": "A link and a QR code for devices on the same Wi-Fi, protected by a PIN. Can be revoked at any time.",
+      "TUNNEL": "A secure (https) link and a QR code readable from anywhere, protected by a PIN. 24 hours at most, revocable at any time."
     },
     "notice": {
       "FILE": "The content is frozen and read-only: the figures, charts and comments of these views at the time of sharing. A file handed over cannot be revoked.",
-      "LAN": "The content is frozen and read-only. Nothing leaves your local network: the decryption key travels in the link and is never sent to the server."
+      "LAN": "The content is frozen and read-only. Nothing leaves your local network: the decryption key travels in the link and is never sent to the server.",
+      "TUNNEL": "The content is frozen and read-only. Only the encrypted snapshot goes through Cloudflare’s free tunnel: the key travels in the link and is never sent to any server."
     },
     "submit": {
       "FILE": "Create and save the file",
-      "LAN": "Create the Wi-Fi link"
+      "LAN": "Create the Wi-Fi link",
+      "TUNNEL": "Create the Internet link"
     },
     "done": {
       "FILE": {
@@ -3610,6 +3652,10 @@
       "LAN": {
         "title": "Wi-Fi share open",
         "body": "Readers scan the QR code or open the link, then type the PIN."
+      },
+      "TUNNEL": {
+        "title": "Internet share open",
+        "body": "Send the link (or the QR code), then give the PIN through another channel."
       }
     },
     "lan": {
@@ -3621,6 +3667,17 @@
       "keepOpen": "The computer must stay on, on this Wi-Fi, with Consolida open: the share stops when the application closes.",
       "firewall": "Windows may ask to allow Consolida on the network: choose “Private networks”, then “Allow access”.",
       "unavailable": "Wi-Fi sharing needs the desktop application, connected to a local network."
+    },
+    "tunnel": {
+      "desktop": "Sharing through the Internet requires the desktop application.",
+      "disabled": "Sharing through the Internet is disabled. The group administrator can enable it in Settings › Sharing.",
+      "qrHint": "Scan it with a phone camera, from any network.",
+      "keepOpen": "The computer must stay on, connected to the Internet, with Consolida open: the link stops when the application closes.",
+      "limits": "Free Cloudflare tunnel, with no service guarantee: it may be slow or interrupted. For a lasting share, prefer the encrypted file.",
+      "expiryHint": "Through the Internet, a share lasts 24 hours at most. The link answers “Link expired” as soon as it expires or is revoked.",
+      "confirmTitle": "Open a link on the Internet?",
+      "confirmBody": "Anyone with the link and the PIN will be able to read these views until expiry or revocation. The content stays end-to-end encrypted.",
+      "confirm": "Create the link"
     }
   },
   "shares": {
@@ -3643,7 +3700,7 @@
     "channel": {
       "FILE": "HTML file",
       "LAN": "Local Wi-Fi",
-      "TUNNEL": "Tunnel"
+      "TUNNEL": "Internet"
     },
     "status": {
       "ACTIVE": "Active",

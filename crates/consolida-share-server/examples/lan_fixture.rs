@@ -37,6 +37,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         envelope: seal_with_key(&snapshot, &key, now, expires)?,
         pin_hash: hash_pin(&pin)?,
         expires_ms: expires,
+        tunnel: false,
     });
     let server = start(hub.clone(), IpAddr::from([127, 0, 0, 1])).await?;
     let url = share_url(server.addr, &token, &key_text(&key));

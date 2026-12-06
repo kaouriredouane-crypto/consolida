@@ -3,6 +3,7 @@ import type { DemoSnapshot } from './generated/DemoSnapshot';
 import type { Money } from './generated/Money';
 import type { ProjectStatus } from './generated/ProjectStatus';
 import type { Request } from './generated/Request';
+import type { ShareFileRequest } from './generated/ShareFileRequest';
 import type { ShareLanLink } from './generated/ShareLanLink';
 import type { ShareLanRequest } from './generated/ShareLanRequest';
 import type { ShareNetwork } from './generated/ShareNetwork';
@@ -82,6 +83,13 @@ export interface Backend {
   shareLanCreate(request: ShareLanRequest): Promise<ShareLanLink>;
   /** Shares of the project, with the network shares no longer served. */
   listShares(): Promise<ShareView[]>;
+  /** Whether this installation carries `cloudflared` (none in the demo). */
+  shareTunnelAvailable(): Promise<boolean>;
+  /**
+   * Creates a share served through a Cloudflare quick tunnel (PRD §12,
+   * channel 2): desktop only, once the administrator enabled it.
+   */
+  shareTunnelCreate(request: ShareFileRequest): Promise<ShareLanLink>;
 }
 
 /** Error raised by a backend, translated by the interface (i18n key). */

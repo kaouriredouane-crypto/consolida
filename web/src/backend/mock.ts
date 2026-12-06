@@ -14,6 +14,7 @@ import type {
   Request,
 } from './types';
 import { BackendError } from './types';
+import type { ShareFileRequest } from './generated/ShareFileRequest';
 import type { ShareLanLink } from './generated/ShareLanLink';
 import type { ShareLanRequest } from './generated/ShareLanRequest';
 import type { ShareNetwork } from './generated/ShareNetwork';
@@ -122,6 +123,16 @@ export class MockBackend implements Backend {
     const double = desktopDouble();
     return double ? Promise.resolve(double.listShares()) : this.rpc<ShareView[]>({ cmd: 'listShares' });
   }
+
+  /** No `cloudflared` in the browser: the Internet share needs the desktop. */
+  shareTunnelAvailable(): Promise<boolean> {
+    return Promise.resolve(desktopDouble()?.shareTunnelCreate !== undefined);
+  }
+
+  shareTunnelCreate(request: ShareFileRequest): Promise<ShareLanLink> {
+    const create = desktopDouble()?.shareTunnelCreate;
+    return create ? Promise.resolve(create(request)) : desktopOnly();
+  }
 }
 
 const MIME: Record<string, string> = {
@@ -167,6 +178,8 @@ interface DesktopDouble {
   shareNetwork: () => ShareNetwork;
   shareLanCreate: (request: ShareLanRequest) => ShareLanLink;
   listShares: () => ShareView[];
+  /** Internet share (tests of v0.9.2); absent: no `cloudflared`. */
+  shareTunnelCreate?: (request: ShareFileRequest) => ShareLanLink;
   /** Answers some requests (revoke, unblock); `undefined` for the others. */
   rpc: (request: Request) => unknown;
 }

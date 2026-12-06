@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Laptop, ShieldAlert } from 'lucide-react';
+import { Globe, Laptop, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { CopyButton, ShareCode, ShareSecret } from './share-code';
@@ -38,11 +38,12 @@ export function ShareDoneView({ done, onClose }: { done: ShareDone; onClose: () 
   }
 
   const { url, pin, qr } = done.link;
+  const tunnel = done.channel === 'TUNNEL';
   return (
-    <div className="flex flex-col gap-4" data-testid="share-lan-done">
+    <div className="flex flex-col gap-4" data-testid={tunnel ? 'share-tunnel-done' : 'share-lan-done'}>
       <div className="flex flex-col items-center gap-2">
         <ShareQr qr={qr} label={t('share.lan.qr')} />
-        <p className="text-caption text-text-3">{t('share.lan.qrHint')}</p>
+        <p className="text-caption text-text-3">{t(tunnel ? 'share.tunnel.qrHint' : 'share.lan.qrHint')}</p>
       </div>
       <div className="flex flex-col gap-2">
         <p className="caption-label text-text-2">{t('share.lan.link')}</p>
@@ -67,11 +68,18 @@ export function ShareDoneView({ done, onClose }: { done: ShareDone; onClose: () 
       <p className="text-small text-text-2">{expires}</p>
       <p className="flex items-start gap-2 rounded-md bg-surface-2 px-3 py-2 text-caption text-text-2">
         <Laptop className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        {t('share.lan.keepOpen')}
+        {t(tunnel ? 'share.tunnel.keepOpen' : 'share.lan.keepOpen')}
       </p>
-      <p className="flex items-start gap-2 rounded-md bg-surface-2 px-3 py-2 text-caption text-text-2">
-        <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        {t('share.lan.firewall')}
+      <p
+        className="flex items-start gap-2 rounded-md bg-surface-2 px-3 py-2 text-caption text-text-2"
+        data-testid={tunnel ? 'share-tunnel-limits' : undefined}
+      >
+        {tunnel ? (
+          <Globe className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        ) : (
+          <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        )}
+        {t(tunnel ? 'share.tunnel.limits' : 'share.lan.firewall')}
       </p>
       <Actions onClose={onClose} />
     </div>

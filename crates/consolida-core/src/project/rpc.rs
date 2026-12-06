@@ -12,7 +12,7 @@ use super::service::{
     CommitRequest, ExportRequest, GatewayRequest, GatewaySaveRequest, NewProject, NewUser,
     PedagogyCompareRequest, PedagogyImportRequest, PedagogySwitchRequest, PedagogyUpdateRequest,
     ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest, ShareFileRequest,
-    ShareStartRequest, StageRequest, UserUpdate,
+    ShareStartRequest, ShareTunnelRequest, StageRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -227,6 +227,9 @@ pub enum Request {
     ShareUnblock {
         id: String,
     },
+    /// Share settings: activation of the tunnel (v0.9.2).
+    ShareSettings,
+    ShareSetTunnel(ShareTunnelRequest),
     /// Gateway to the full budget (EX-PE80, EX-PE81); a publication is
     /// cancelled with `CancelImport`.
     PedagogyBridge(GatewayRequest),
@@ -424,6 +427,8 @@ impl Workspace {
             Request::ListShares => to_value(self.service()?.list_shares(now_ms)?),
             Request::ShareRevoke { id } => to_value(self.service()?.share_revoke(&id, now_ms)?),
             Request::ShareUnblock { id } => to_value(self.service()?.share_unblock(&id, now_ms)?),
+            Request::ShareSettings => to_value(self.service()?.share_settings(now_ms)?),
+            Request::ShareSetTunnel(r) => to_value(self.service()?.share_set_tunnel(r, now_ms)?),
             Request::PedagogyBridge(r) => to_value(self.service()?.pedagogy_bridge(r, now_ms)?),
             Request::PedagogyBridgeSave(r) => to_value(self.service()?.pedagogy_bridge_save(r, now_ms)?),
             Request::PedagogyPublish(r) => to_value(self.service()?.pedagogy_publish(r, now_ms)?),

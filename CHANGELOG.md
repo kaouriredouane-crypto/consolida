@@ -2,6 +2,29 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.9.2] — Phase 8 (partie 3/3) : partage par Internet
+
+### Ajouté
+- **Partage par Internet** (application de bureau) : dans « Partager », canal **« Internet »** ; Consolida ouvre
+  un tunnel Cloudflare gratuit (sans compte) et affiche un **lien https**, un **QR code** et un **code PIN**,
+  lisibles depuis n'importe quel réseau. Durée **1 heure ou 24 heures au plus**, confirmation avant chaque
+  création, révocation d'un clic.
+- **Paramètres › Partage** : le partage par Internet est **désactivé par défaut** ; seul l'administrateur groupe
+  l'active, après avoir lu et accepté un avertissement. Le désactiver ferme les liens ouverts. Activation et
+  désactivation inscrites au journal d'audit.
+- Le composant **cloudflared 2026.11.1** (Apache-2.0) est inclus dans l'installeur et dans le zip portable ;
+  son empreinte est vérifiée à la construction. Il n'est jamais téléchargé pendant l'utilisation.
+
+### Sécurité
+- Le lien Internet passe par un serveur local qui n'écoute que sur l'ordinateur lui-même et ne sert que les
+  partages Internet ; la clé reste dans le lien et n'est jamais envoyée à aucun serveur.
+
+### Corrigé
+- **Publication de la Release** : les captures d'écran sont regroupées dans un seul zip, et chaque fichier est
+  envoyé l'un après l'autre, avec de nouvelles tentatives espacées. L'envoi en rafale de 200 captures avait
+  déclenché la limite anti-abus de GitHub, et la Release v0.9.1 n'avait pas pu être publiée. Son contenu est
+  inclus dans la v0.9.2.
+
 ## [0.9.1] — Phase 8 (partie 2/3) : partage par le Wi-Fi local
 
 ### Ajouté

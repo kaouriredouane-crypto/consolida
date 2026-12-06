@@ -83,6 +83,7 @@ jobs:
           pnpm --filter @consolida/web exec playwright test e2e/share.spec.ts -g "offline" --project=desktop-1440 --trace off
           cargo build -p consolida-share-server --example lan_fixture
           pnpm --filter @consolida/web exec playwright test e2e/share-lan.spec.ts e2e/share-lan-app.spec.ts -g "PIN" --project=desktop-1440 --trace off
+          pnpm --filter @consolida/web exec playwright test e2e/share-tunnel-app.spec.ts --project=desktop-1440 --project=mobile-390 --trace off
       - name: Aperçus des PDF d'exemple
         working-directory: web/e2e/__screenshots__/current
         run: |
@@ -101,18 +102,26 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           set -euo pipefail
+          # Les ~200 captures partent dans un seul zip : envoyées une à une, elles
+          # déclenchaient la limite anti-rafale de GitHub (HTTP 403 « secondary rate limit »).
           mkdir -p captures
           for f in web/e2e/__screenshots__/current/*.png; do cp "$f" "captures/capture-$(basename "$f")"; done
-          cp web/e2e/__screenshots__/current/exemple-*.pdf web/e2e/__screenshots__/current/exemple-*.pptx captures/
+          (cd captures && zip -q -9 "../Consolida_${VERSION}_captures.zip" capture-*.png)
           git archive --format=zip --prefix="consolida-${VERSION}/" -o "Consolida_${VERSION}_source.zip" HEAD
-          # Un brouillon laissé par une tentative précédente est remplacé (un brouillon ne crée pas de tag).
-          if [ "$(gh release view "v${VERSION}" --json isDraft -q .isDraft 2>/dev/null || true)" = "true" ]; then
-            gh release delete "v${VERSION}" --yes
-          fi
+          # Les brouillons laissés par des tentatives échouées (de cette version ou d'une
+          # précédente) sont supprimés ; un brouillon ne crée pas de tag.
+          for id in $(gh api "repos/${GH_REPO}/releases?per_page=100" --jq '.[] | select(.draft) | .id'); do
+            gh api -X DELETE "repos/${GH_REPO}/releases/${id}"
+          done
           pre=""; case "$VERSION" in 0.*) pre="--prerelease" ;; esac
           gh release create "v${VERSION}" --draft $pre --target "$GITHUB_SHA" \
-            --title "Consolida v${VERSION}" --notes-file "release-notes/v${VERSION}.md" \
-            captures/* "Consolida_${VERSION}_source.zip" web/dist-prototype/prototype.html
+            --title "Consolida v${VERSION}" --notes-file "release-notes/v${VERSION}.md"
+          # Un fichier à la fois, avec nouvelles tentatives espacées.
+          for f in "Consolida_${VERSION}_captures.zip" "Consolida_${VERSION}_source.zip" \
+                   web/dist-prototype/prototype.html web/e2e/__screenshots__/current/exemple-*.pdf \
+                   web/e2e/__screenshots__/current/exemple-*.pptx; do
+            bash scripts/release-upload.sh "v${VERSION}" "$f"
+          done
 
   windows:
     name: Application Windows (installeur + portable), puis publication
@@ -132,14 +141,18 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: cloudflared épinglé (partage par Internet), empreinte vérifiée
+        shell: bash
+        run: bash scripts/fetch-cloudflared.sh x86_64-pc-windows-msvc
       - name: Compilation Tauri (installeur NSIS)
-        run: pnpm tauri build --bundles nsis
+        run: pnpm tauri build --bundles nsis --config src-tauri/tauri.tunnel.conf.json
       - name: Zip portable
         shell: pwsh
         run: |
           $dir = "portable/Consolida"
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
           Copy-Item "target/release/consolida.exe" "$dir/Consolida.exe"
+          Copy-Item "src-tauri/binaries/cloudflared-x86_64-pc-windows-msvc.exe" "$dir/cloudflared.exe"
           Copy-Item "docs/pack/LISEZ-MOI_PORTABLE.txt" "$dir/LISEZ-MOI.txt"
           Compress-Archive -Path $dir -DestinationPath "Consolida_${env:VERSION}_portable_win64.zip"
           Copy-Item "target/release/bundle/nsis/Consolida_${env:VERSION}_x64-setup.exe" .
@@ -150,6 +163,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh release upload "v${VERSION}" "Consolida_${VERSION}_x64-setup.exe" "Consolida_${VERSION}_portable_win64.zip" --clobber
+          for f in "Consolida_${VERSION}_x64-setup.exe" "Consolida_${VERSION}_portable_win64.zip"; do
+            bash scripts/release-upload.sh "v${VERSION}" "$f"
+          done
           latest=""; case "$VERSION" in 0.*) ;; *) latest="--latest" ;; esac
           gh release edit "v${VERSION}" --draft=false $latest

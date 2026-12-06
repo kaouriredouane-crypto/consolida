@@ -39,6 +39,8 @@ pub async fn rpc(
         Request::ShareUnblock { id } => Some((id.clone(), false)),
         _ => None,
     };
+    // Disabling the tunnel closes the tunnels already open.
+    let stop_tunnels = matches!(&request, Request::ShareSetTunnel(r) if !r.enabled);
     let value = {
         let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
         let mut host = state.host.lock().map_err(|_| poisoned())?;
@@ -46,6 +48,9 @@ pub async fn rpc(
     };
     if let Some((id, revoke)) = follow {
         shares.follow(&id, revoke);
+    }
+    if stop_tunnels {
+        shares.stop_tunnels();
     }
     Ok(value)
 }

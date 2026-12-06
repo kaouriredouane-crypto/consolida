@@ -13,10 +13,11 @@ import { useShareBasket } from './basket-store';
 import { expiryMs, shareFileName, shareHtml, type ExpiryChoice } from './share-file';
 import { toSnapshot } from './snapshot';
 
-export type ShareChoice = 'FILE' | 'LAN';
+export type ShareChoice = 'FILE' | 'LAN' | 'TUNNEL';
 
 export type ShareDone =
-  { channel: 'FILE'; result: ShareFileResult; file: string } | { channel: 'LAN'; link: ShareLanLink };
+  | { channel: 'FILE'; result: ShareFileResult; file: string }
+  | { channel: 'LAN' | 'TUNNEL'; link: ShareLanLink };
 
 export interface ShareOptions {
   channel: ShareChoice;
@@ -31,7 +32,8 @@ export interface ShareOptions {
 /**
  * Creation of a share: the snapshot is built from the views of the basket,
  * then sealed by the core and either saved as a file (channel 3) or served
- * on the local network by the desktop application (channel 1).
+ * on the local network (channel 1) or through the Internet tunnel
+ * (channel 2) by the desktop application.
  */
 export function useShareCreate() {
   const { t, tc, i18n } = useCodeT();
@@ -70,6 +72,9 @@ export function useShareCreate() {
       if (o.channel === 'LAN') {
         const link = await backend.shareLanCreate({ share, address: o.address });
         setDone({ channel: 'LAN', link });
+      } else if (o.channel === 'TUNNEL') {
+        const link = await backend.shareTunnelCreate(share);
+        setDone({ channel: 'TUNNEL', link });
       } else {
         const result = await rpc<ShareFileResult>({ cmd: 'shareFileCreate', args: share });
         const file = shareFileName(result.share.title, ctx.generatedAt);

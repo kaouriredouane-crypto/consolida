@@ -8,6 +8,7 @@ import { IntercompanySection } from './intercompany-section';
 import { KpiSettings } from './kpi/kpi-settings';
 import { MappingSection } from './mapping-section';
 import { RatesSection } from './rates-section';
+export { SharingSection as SharingPage } from './sharing-section';
 import { SettingsFrame, type SettingsData } from './settings-data';
 import { ThresholdsSection } from './thresholds-section';
 import { VersionsSection } from './versions-section';

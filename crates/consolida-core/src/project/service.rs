@@ -869,6 +869,7 @@ mod pedagogy_edit_ops;
 mod pedagogy_ops;
 mod settings_ops;
 mod share_ops;
+mod share_tunnel_ops;
 mod table_ops;
 mod views_ops;
 mod workflow_ops;
@@ -890,5 +891,6 @@ pub use share_ops::{
     ShareAccess, ShareAccessOutcome, ShareChannel, ShareFileRequest, ShareFileResult, ShareLanLink,
     ShareLanRequest, ShareLanSecrets, ShareNetwork, ShareRecord, ShareStartRequest, ShareStatus, ShareView,
 };
+pub use share_tunnel_ops::{ShareSettings, ShareTunnelRequest, MAX_TUNNEL_MS};
 pub use table_ops::TableResult;
 pub use views_ops::{SaveViewRequest, SavedView};

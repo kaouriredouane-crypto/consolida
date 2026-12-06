@@ -3,6 +3,7 @@
 
 pub mod project;
 pub mod share;
+pub mod share_tunnel;
 
 use consolida_core::demo::DemoSnapshot;
 use consolida_core::{AppError, AppInfo, Money};

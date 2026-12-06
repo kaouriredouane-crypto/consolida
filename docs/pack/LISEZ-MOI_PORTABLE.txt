@@ -5,6 +5,8 @@ Utilisation
 -----------
 1. Dézippez ce dossier où vous voulez (Bureau, clé USB…).
 2. Double-cliquez sur Consolida.exe. Aucune installation n'est nécessaire.
+   Gardez cloudflared.exe dans le même dossier : il sert au partage par
+   Internet (désactivé par défaut, activé par l'administrateur groupe).
 
 Premier lancement
 -----------------
@@ -19,4 +21,11 @@ Microsoft Edge WebView2, déjà présent sur Windows 10 et 11 à jour.
 
 Confidentialité
 ---------------
-Consolida fonctionne 100 % en local : aucune donnée ne quitte votre ordinateur.
+Consolida fonctionne 100 % en local : aucune donnée ne quitte votre ordinateur,
+sauf si vous créez vous-même un partage par Internet (instantané chiffré,
+clé jamais transmise au serveur).
+
+Composant tiers
+---------------
+cloudflared (Cloudflare, Inc.), licence Apache-2.0 :
+https://github.com/cloudflare/cloudflared/blob/master/LICENSE
