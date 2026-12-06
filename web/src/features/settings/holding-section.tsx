@@ -16,7 +16,7 @@ import { useSaveHolding } from './use-settings';
 /** Logo files accepted (the core checks the data URL again). */
 const LOGO_TYPES = ['image/png', 'image/svg+xml'];
 const LOGO_MAX_BYTES = 360_000;
-const DEFAULT_ACCENT = '#1F4FD8';
+const DEFAULT_ACCENT = '#1F3A5C';
 
 function readAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

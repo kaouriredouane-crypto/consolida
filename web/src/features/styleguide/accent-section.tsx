@@ -7,16 +7,16 @@ import { useCodeT } from '@/lib/i18n-helpers';
 import { readPreference, writePreference } from '@/lib/preferences';
 import { usePreferences, type Density } from '@/stores/preferences';
 
-const PRESETS = ['#1F4FD8', '#0F766E', '#9F1239', '#B45309', '#6D28D9'];
+const PRESETS = ['#1F3A5C', '#1F4FD8', '#0F766E', '#9F1239', '#B45309', '#6D28D9'];
 
 /** Holding colour → derived accent with guaranteed contrast (DESIGN §2.2). */
 export function AccentSection() {
   const { t } = useCodeT();
-  const [color, setColor] = useState(readPreference('accent') ?? '#1F4FD8');
+  const [color, setColor] = useState(readPreference('accent') ?? '#1F3A5C');
   const { density, setDensity } = usePreferences();
   const derived = deriveAccent(color);
   const choose = (hex: string | null) => {
-    setColor(hex ?? '#1F4FD8');
+    setColor(hex ?? '#1F3A5C');
     applyAccent(hex);
     if (hex) writePreference('accent', hex);
     else writePreference('accent', '');

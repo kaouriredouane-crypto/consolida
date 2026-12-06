@@ -1,5 +1,6 @@
 import './harden';
-import '@fontsource-variable/inter';
+// Inter with its optical-size axis: display sizes get the tighter « Display » cut.
+import '@fontsource-variable/inter/opsz.css';
 import './styles/index.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';

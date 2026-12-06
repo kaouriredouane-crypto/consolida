@@ -5,80 +5,85 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f7f8fa;
-  --surface: #ffffff;
-  --surface-2: #f1f3f6;
-  --border: #e4e7ec;
-  --text: #0b1220;
-  --text-2: #475467;
-  --text-3: #98a2b3;
-  --accent: #1f4fd8;
-  --accent-hover: #1a43b8;
-  --accent-contrast: #ffffff;
+  /* « Éditorial de cabinet » (owner decision 06/12/2026): warm paper, deep
+     ink, hairline rules instead of boxed cards. */
+  --bg: #f4efe5;
+  --surface: #faf7f0;
+  --surface-2: #ece5d7;
+  --border: #d9cfbd;
+  --rule-strong: #18160f;
+  --text: #18160f;
+  --text-2: #48433a;
+  --text-3: #6b6457;
+  /* Ink blue: actions, selection, main series. Kept apart from the
+     unfavourable red so that a selection never reads as a bad variance. */
+  --accent: #1f3a5c;
+  --accent-hover: #172c47;
+  --accent-contrast: #faf7f0;
   --accent-soft: color-mix(in oklab, var(--accent) 10%, transparent);
-  --positive: #0e8a5f;
-  /* Owner decision (30/11/2026): darker green for small text (AA 5.3:1);
-     #0E8A5F stays for charts, icons and large figures. */
-  --positive-text: #0b7a54;
-  --negative: #c2362b;
-  --warning: #b7791f;
-  --warning-text: #8a5a14;
-  --graphite: #344054;
-  --overlay: rgba(11, 18, 32, 0.32);
-  --focus: color-mix(in oklab, var(--accent) 40%, transparent);
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-float: 0 12px 32px rgba(16, 24, 40, 0.12);
-  /* Chart categorical palette (DESIGN §2.3) */
-  --chart-1: #1f4fd8;
-  --chart-2: #19a7ce;
-  --chart-3: #7a5af8;
-  --chart-4: #e07a2f;
-  --chart-5: #2bae66;
-  --chart-6: #d6409f;
-  --chart-7: #8a94a6;
-  --chart-8: #c9a227;
-  --grid-line: #eef0f3;
+  /* Oxblood: editorial marks only (kickers, figure numbers), never data. */
+  --kicker: #7a2e1f;
+  --positive: #2e6a3e;
+  --positive-text: #2a6139;
+  --negative: #a8321d;
+  --warning: #9a6a14;
+  --warning-text: #7e5410;
+  --graphite: #18160f;
+  --overlay: rgba(24, 22, 15, 0.32);
+  --focus: color-mix(in oklab, var(--accent) 45%, transparent);
+  --shadow-card: none;
+  --shadow-float: 0 0 0 1px #d9cfbd, 0 12px 32px rgba(24, 22, 15, 0.14);
+  /* Chart categorical palette (DESIGN §2.3): inks on paper. */
+  --chart-1: #1f3a5c;
+  --chart-2: #2f6f73;
+  --chart-3: #b07a1e;
+  --chart-4: #7a2e1f;
+  --chart-5: #6b7a2a;
+  --chart-6: #6b3e66;
+  --chart-7: #8a8172;
+  --chart-8: #c2a878;
+  --grid-line: #e4dccd;
 }
 
-/* Dark theme: designed on its own, not an inversion (DESIGN §2.2). */
+/* Dark theme: warm charcoal and paper-white ink, designed on its own (DESIGN §2.2). */
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0a0d14;
-  --surface: #11151f;
-  --surface-2: #171c28;
-  --border: rgba(255, 255, 255, 0.08);
-  --text: #e7eaf0;
-  --text-2: #a3acbd;
-  --text-3: #6b7487;
-  /* Lightened accent, AA contrast on --surface (6.9:1). Automatic derivation
-     from the holding colour arrives in phase 0 bis. */
-  --accent: #7b9cff;
-  --accent-hover: #97b1ff;
-  --accent-contrast: #0a0d14;
-  --positive: #34c38f;
-  --positive-text: #34c38f;
-  --negative: #f0645a;
-  --warning: #e3a43a;
-  --warning-text: #e3a43a;
-  --graphite: #c8cdd6;
-  --overlay: rgba(0, 0, 0, 0.5);
+  --bg: #16140f;
+  --surface: #1c1913;
+  --surface-2: #26221b;
+  --border: rgba(239, 232, 219, 0.13);
+  --rule-strong: #efe8db;
+  --text: #efe8db;
+  --text-2: #c2b9a8;
+  --text-3: #9a9180;
+  --accent: #9db6d8;
+  --accent-hover: #b6c9e4;
+  --accent-contrast: #16140f;
+  --kicker: #d4b06a;
+  --positive: #86c095;
+  --positive-text: #86c095;
+  --negative: #eb8b74;
+  --warning: #e0b45c;
+  --warning-text: #e0b45c;
+  --graphite: #efe8db;
+  --overlay: rgba(0, 0, 0, 0.55);
   --shadow-card: none;
-  --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 40px rgba(0, 0, 0, 0.45);
-  --chart-1: #7b9cff;
-  --chart-2: #4cc3e3;
-  --chart-3: #a28bff;
-  --chart-4: #f0965a;
-  --chart-5: #4cc98a;
-  --chart-6: #e86bb8;
-  --chart-7: #8a94a6;
-  --chart-8: #ddb944;
-  --grid-line: rgba(255, 255, 255, 0.06);
+  --shadow-float: 0 0 0 1px rgba(239, 232, 219, 0.13), 0 16px 40px rgba(0, 0, 0, 0.5);
+  --chart-1: #9db6d8;
+  --chart-2: #6fb5b8;
+  --chart-3: #e0b45c;
+  --chart-4: #e08f7a;
+  --chart-5: #a9ba62;
+  --chart-6: #b58ab0;
+  --chart-7: #a39a8a;
+  --chart-8: #d9c59a;
+  --grid-line: rgba(239, 232, 219, 0.07);
 }
 
 :root {
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);

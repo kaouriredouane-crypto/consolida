@@ -23,6 +23,8 @@
   --color-negative: var(--negative);
   --color-warning: var(--warning);
   --color-focus: var(--focus);
+  --color-rule-strong: var(--rule-strong);
+  --color-kicker: var(--kicker);
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
@@ -35,14 +37,15 @@
 
   --ease-standard: var(--ease-standard);
 
-  /* Type scale (DESIGN §2.4): size / line-height / weight */
-  --text-display: 32px;
-  --text-display--line-height: 40px;
-  --text-h1: 24px;
-  --text-h1--line-height: 32px;
-  --text-h2: 18px;
-  --text-h2--line-height: 28px;
-  --text-h3: 15px;
+  /* Type scale (DESIGN §2.4): size / line-height. Editorial register:
+     large message titles, Inter optical sizes. */
+  --text-display: 40px;
+  --text-display--line-height: 46px;
+  --text-h1: 28px;
+  --text-h1--line-height: 34px;
+  --text-h2: 20px;
+  --text-h2--line-height: 26px;
+  --text-h3: 16px;
   --text-h3--line-height: 22px;
   --text-body: 14px;
   --text-body--line-height: 20px;
@@ -50,14 +53,15 @@
   --text-small--line-height: 18px;
   --text-caption: 12px;
   --text-caption--line-height: 16px;
-  --text-kpi: 28px;
-  --text-kpi--line-height: 32px;
+  --text-kpi: 32px;
+  --text-kpi--line-height: 36px;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     font-feature-settings: 'cv11', 'ss01';
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -90,7 +94,17 @@
   line-height: 16px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
+}
+
+/* Editorial kicker and figure number (« Fig. 1 »): oxblood, never data. */
+@utility kicker {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--kicker);
 }
 
 @keyframes panel-in {

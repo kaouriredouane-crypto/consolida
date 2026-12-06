@@ -27,29 +27,33 @@ describe('design tokens (DESIGN §2)', () => {
 
   it('matches the validated light palette', () => {
     expect(light).toMatchObject({
-      bg: '#f7f8fa',
-      surface: '#ffffff',
-      text: '#0b1220',
-      accent: '#1f4fd8',
-      positive: '#0e8a5f',
-      negative: '#c2362b',
+      bg: '#f4efe5',
+      surface: '#faf7f0',
+      text: '#18160f',
+      accent: '#1f3a5c',
+      kicker: '#7a2e1f',
+      positive: '#2e6a3e',
+      negative: '#a8321d',
     });
   });
 
   it('matches the validated dark palette', () => {
-    expect(dark).toMatchObject({ bg: '#0a0d14', surface: '#11151f', text: '#e7eaf0', positive: '#34c38f' });
+    expect(dark).toMatchObject({ bg: '#16140f', surface: '#1c1913', text: '#efe8db', positive: '#86c095' });
   });
 
   it.each([
     ['light', light],
     ['dark', dark],
   ])('meets WCAG AA contrast in the %s theme', (_, t) => {
-    for (const fg of ['text', 'text-2', 'accent', 'negative']) {
+    for (const fg of ['text', 'text-2', 'text-3', 'accent', 'kicker', 'negative']) {
       expect(contrast(t[fg] ?? '', t.surface ?? ''), fg).toBeGreaterThanOrEqual(4.5);
     }
-    // --positive (#0E8A5F) reaches 4.36:1: charts, icons and large figures
-    // only (3:1). Small text uses --positive-text (owner decision 30/11).
+    // --positive must reach 3:1 (charts, icons, large figures); small text
+    // uses --positive-text (owner decision 30/11), which must reach 4.5:1.
     expect(contrast(t.positive ?? '', t.surface ?? '')).toBeGreaterThanOrEqual(3);
+    for (const fg of ['text', 'text-2', 'text-3', 'negative']) {
+      expect(contrast(t[fg] ?? '', t.bg ?? ''), `${fg} on bg`).toBeGreaterThanOrEqual(4.5);
+    }
     for (const fg of ['positive-text', 'warning-text']) {
       expect(contrast(t[fg] ?? '', t.surface ?? ''), fg).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t[fg] ?? '', t.bg ?? ''), `${fg} on bg`).toBeGreaterThanOrEqual(4.5);

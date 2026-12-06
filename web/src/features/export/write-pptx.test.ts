@@ -90,7 +90,7 @@ describe('pptx export', () => {
       `<c:ser><c:spPr>${fill}</c:spPr><c:dLbls><c:numFmt formatCode="${fmt}" sourceLinked="0"/></c:dLbls></c:ser>`;
     const xml = patchChartXml(
       ser('<a:noFill/>', 'x') +
-        ser('<a:solidFill><a:srgbClr val="C2362B"/></a:solidFill>', '#,##0.0') +
+        ser('<a:solidFill><a:srgbClr val="A8321D"/></a:solidFill>', '#,##0.0') +
         '<c:pt idx="3"><c:v></c:v></c:pt><c:pt idx="4"><c:v>2</c:v></c:pt>',
     );
     expect(xml).toContain('<c:dLbls><c:delete val="1"/></c:dLbls>');

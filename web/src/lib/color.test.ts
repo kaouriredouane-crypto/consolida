@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, deriveAccent, parseHex } from './color';
 
-const WHITE: [number, number, number] = [255, 255, 255];
-const DARK: [number, number, number] = [0x11, 0x15, 0x1f];
+const WHITE: [number, number, number] = [0xfa, 0xf7, 0xf0]; // paper surface
+const DARK: [number, number, number] = [0x1c, 0x19, 0x13];
 
 describe('accent derived from the holding colour', () => {
   it.each(['#1F4FD8', '#FFD400', '#00A86B', '#8B0000', '#C8A2C8', '#000000', '#FFFFFF'])(
