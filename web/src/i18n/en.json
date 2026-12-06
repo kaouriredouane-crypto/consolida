@@ -224,7 +224,20 @@
     "keyMessagesEmptyTitle": "No key message yet",
     "keyMessagesEmpty": "Flag a comment as a key message in the variance analysis: it will appear here, at the top of the summary.",
     "keyMessagesEmptyAction": "Open the variance analysis",
-    "kpiBandTitle": "Key indicators"
+    "kpiBandTitle": "Key indicators",
+    "flowsTitle": "From revenue to {{compare}} net result: where every dirham goes",
+    "flowsStopped": "flows stop at « {{balance}} », which is negative",
+    "flowsMeasure": "Flows from income to expenses and intermediate balances",
+    "present": {
+      "button": "Present",
+      "label": "Board presentation",
+      "roledescription": "slideshow",
+      "close": "Leave the presentation",
+      "previous": "Previous page",
+      "next": "Next page",
+      "keys": "← → to turn the pages · Esc to leave",
+      "cover": "Executive committee"
+    }
   },
   "messages": {
     "medicineStudents": "{{bu}}: {{students}} students above budget, i.e. {{amount}} of additional tuition",

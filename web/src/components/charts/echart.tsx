@@ -1,4 +1,4 @@
-import { BarChart, HeatmapChart, LineChart, ScatterChart } from 'echarts/charts';
+import { BarChart, HeatmapChart, LineChart, SankeyChart, ScatterChart } from 'echarts/charts';
 import {
   AriaComponent,
   GridComponent,
@@ -18,6 +18,7 @@ echarts.use([
   LineChart,
   HeatmapChart,
   ScatterChart,
+  SankeyChart,
   GridComponent,
   LegendComponent,
   TooltipComponent,
@@ -29,6 +30,13 @@ echarts.use([
 
 export type EChartsOption = echarts.EChartsCoreOption;
 
+/** What a click on the chart hit: a data index, or a flow node or link by name. */
+export interface ChartClick {
+  dataIndex: number;
+  dataType?: 'node' | 'edge' | undefined;
+  name?: string | undefined;
+}
+
 interface EChartProps {
   /** Builds the option from the current theme colours. */
   option: (theme: ChartTheme) => EChartsOption;
@@ -37,7 +45,7 @@ interface EChartProps {
   className?: string | undefined;
   /** Inline size, for a height derived from the data (e.g. one row per bar). */
   style?: CSSProperties | undefined;
-  onClick?: ((params: { dataIndex: number }) => void) | undefined;
+  onClick?: ((params: ChartClick) => void) | undefined;
 }
 
 /** Thin wrapper over Apache ECharts (canvas), themed by the design tokens. */
@@ -78,7 +86,7 @@ export function EChart({ option, label, className, style, onClick }: EChartProps
   useEffect(() => {
     const instance = chart.current;
     if (!instance || !onClick) return;
-    const handler = (p: unknown) => onClick(p as { dataIndex: number });
+    const handler = (p: unknown) => onClick(p as ChartClick);
     instance.on('click', handler);
     return () => {
       instance.off('click', handler);

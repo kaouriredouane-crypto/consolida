@@ -137,6 +137,57 @@
   }
 }
 
+/* « Le bandeau qui se replie » (DESIGN §5): the ink rule that opens a
+   section is drawn from left to right as the section scrolls into view.
+   Browsers without scroll-driven animations show the rule at once. */
+.rule-draw {
+  position: relative;
+}
+
+.rule-draw::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--rule-strong);
+  transform-origin: left center;
+}
+
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rule-draw::before {
+      animation: rule-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+
+/* « Le mode comité »: a clean page turn between two slides. */
+@keyframes page-turn {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.presenter-page {
+  animation: page-turn 320ms var(--ease-standard) both;
+}
+
 /* « Le chiffre qui remonte »: the source lines arrive one after the other
    under the figure that just landed (DESIGN §5). */
 @keyframes source-in {

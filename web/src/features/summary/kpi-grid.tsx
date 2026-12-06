@@ -17,7 +17,7 @@ export function formatKpiValue(kpi: Kpi, value: number | null): string {
   }
 }
 
-function formatKpiVariance(kpi: Kpi): string {
+export function formatKpiVariance(kpi: Kpi): string {
   if (kpi.variance === null) return '—';
   if (kpi.unit === 'PERCENT') return formatPoints(kpi.variance);
   const sign = kpi.variance > 0 ? '+' : kpi.variance < 0 ? '−' : '';

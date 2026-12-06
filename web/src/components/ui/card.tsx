@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLElement>) {
-  return <section className={cn('border-t border-rule-strong', className)} {...props} />;
+  return <section className={cn('rule-draw', className)} {...props} />;
 }
 
 interface CardHeaderProps {

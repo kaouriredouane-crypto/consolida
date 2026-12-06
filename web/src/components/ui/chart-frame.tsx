@@ -32,10 +32,7 @@ export function ChartFrame({
   titleId,
 }: ChartFrameProps) {
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn('flex min-w-0 flex-col border-t border-rule-strong', className)}
-    >
+    <section aria-labelledby={titleId} className={cn('rule-draw flex min-w-0 flex-col', className)}>
       <header className="flex flex-col items-start justify-between gap-3 pt-4 sm:flex-row sm:gap-4">
         <div className="min-w-0">
           {figure ? <p className="kicker mb-1.5">{figure}</p> : null}
