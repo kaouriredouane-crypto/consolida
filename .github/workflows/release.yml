@@ -108,10 +108,11 @@ jobs:
           for f in web/e2e/__screenshots__/current/*.png; do cp "$f" "captures/capture-$(basename "$f")"; done
           (cd captures && zip -q -9 "../Consolida_${VERSION}_captures.zip" capture-*.png)
           git archive --format=zip --prefix="consolida-${VERSION}/" -o "Consolida_${VERSION}_source.zip" HEAD
-          # Un brouillon laissé par une tentative précédente est remplacé (un brouillon ne crée pas de tag).
-          if [ "$(gh release view "v${VERSION}" --json isDraft -q .isDraft 2>/dev/null || true)" = "true" ]; then
-            gh release delete "v${VERSION}" --yes
-          fi
+          # Les brouillons laissés par des tentatives échouées (de cette version ou d'une
+          # précédente) sont supprimés ; un brouillon ne crée pas de tag.
+          for id in $(gh api "repos/${GH_REPO}/releases?per_page=100" --jq '.[] | select(.draft) | .id'); do
+            gh api -X DELETE "repos/${GH_REPO}/releases/${id}"
+          done
           pre=""; case "$VERSION" in 0.*) pre="--prerelease" ;; esac
           gh release create "v${VERSION}" --draft $pre --target "$GITHUB_SHA" \
             --title "Consolida v${VERSION}" --notes-file "release-notes/v${VERSION}.md"
