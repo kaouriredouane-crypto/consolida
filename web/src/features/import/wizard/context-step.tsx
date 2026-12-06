@@ -159,7 +159,7 @@ export function ContextStep({
       {error ? (
         <p
           role="alert"
-          className="rounded-sm bg-negative/10 px-4 py-2.5 text-small text-negative"
+          className="rounded-sm bg-negative/10 px-4 py-2.5 text-small text-negative-text"
           data-testid="import-config-error"
         >
           {error}

@@ -21,6 +21,7 @@
   --color-graphite: var(--graphite);
   --color-overlay: var(--overlay);
   --color-negative: var(--negative);
+  --color-negative-text: var(--negative-text);
   --color-warning: var(--warning);
   --color-focus: var(--focus);
   --color-rule-strong: var(--rule-strong);
@@ -309,4 +310,16 @@
   background: var(--mark);
   color: #121312;
   letter-spacing: 0.1em;
+}
+
+/* A horizontally scrollable table: focusable so that a keyboard user can
+   scroll it (WCAG 2.1.1, axe scrollable-region-focusable, v0.9.3). */
+@utility scroll-region {
+  /* Containing block of the sr-only labels inside, so that they are clipped by
+     the scroll container instead of widening the page on mobile. */
+  position: relative;
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }

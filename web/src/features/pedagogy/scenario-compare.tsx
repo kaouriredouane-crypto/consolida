@@ -73,7 +73,7 @@ export function ScenarioCompare({ scenarios, source }: { scenarios: ScenarioResu
       subtitle={t('pedagogy.scenarios.subtitle')}
       source={source}
     >
-      <div className="overflow-x-auto" data-testid="scenario-compare">
+      <div tabIndex={0} className="scroll-region overflow-x-auto" data-testid="scenario-compare">
         <table className="w-full text-small" style={{ minWidth: 200 + scenarios.length * 150 }}>
           <thead>
             <tr className="text-caption uppercase tracking-wide text-text-3">

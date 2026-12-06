@@ -21,7 +21,7 @@ export function CalendarEditor({ months, semesters, disabled, onChange }: Props)
     onChange(months.map((m, k) => (k === i ? { ...m, [col]: value } : m)));
   };
   return (
-    <div className="overflow-x-auto">
+    <div tabIndex={0} className="scroll-region overflow-x-auto">
       <table className="w-full text-small" data-testid="gateway-calendar">
         <thead className="text-caption uppercase tracking-wide text-text-3">
           <tr>

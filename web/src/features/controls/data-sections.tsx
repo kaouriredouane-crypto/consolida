@@ -54,7 +54,7 @@ export function ReciprocityBlock({ data, labels, unit }: { data: DataControls; l
   const head = 'px-3 py-2 text-end caption-label text-text-3 whitespace-nowrap';
   const cell = 'px-3 py-2 text-end tabular whitespace-nowrap';
   return (
-    <div className="overflow-x-auto">
+    <div tabIndex={0} className="scroll-region overflow-x-auto">
       <table className="w-full min-w-[620px] text-small" data-testid="control-reciprocity">
         <thead>
           <tr className="border-b border-border">

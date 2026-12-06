@@ -16,7 +16,7 @@ export function PlanPreview({ view, dirty }: { view: GatewayView; dirty: boolean
           {t('pedagogy.bridge.dirty')}
         </p>
       ) : null}
-      <div className="overflow-x-auto">
+      <div tabIndex={0} className="scroll-region overflow-x-auto">
         <table className="w-full text-small" data-testid="gateway-totals">
           <thead className="text-caption uppercase tracking-wide text-text-3">
             <tr>

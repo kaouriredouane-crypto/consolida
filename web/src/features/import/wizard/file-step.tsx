@@ -88,7 +88,7 @@ export function FileStep({ onRead, staging }: { onRead: (sheets: string[]) => vo
       {error ? (
         <p
           role="alert"
-          className="rounded-sm bg-negative/10 px-4 py-2.5 text-small text-negative"
+          className="rounded-sm bg-negative/10 px-4 py-2.5 text-small text-negative-text"
           data-testid="import-file-error"
         >
           {error}

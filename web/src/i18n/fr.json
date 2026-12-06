@@ -2743,7 +2743,8 @@
     "rows": "Lignes",
     "byBu": "Par BU",
     "total": "Résultat",
-    "cellLabel": "{{column}}, {{row}} : voir les lignes sources",
+    "cellLabel": "{{column}}, {{row}} :",
+    "cellAction": "voir les lignes sources",
     "hint": "Écart {{compare}} − {{reference}}, coloré selon les seuils de matérialité. Cliquez sur une case pour voir ses lignes, sur un en-tête pour trier.",
     "legend": {
       "title": "Légende",

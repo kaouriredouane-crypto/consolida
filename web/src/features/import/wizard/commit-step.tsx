@@ -109,7 +109,7 @@ export function CommitStep({
       {check.blocking ? (
         <p
           role="alert"
-          className="flex items-center gap-2 rounded-md bg-negative/10 px-4 py-3 text-small text-negative"
+          className="flex items-center gap-2 rounded-md bg-negative/10 px-4 py-3 text-small text-negative-text"
           data-testid="import-blocking"
         >
           <XCircle className="size-4 shrink-0" aria-hidden="true" />

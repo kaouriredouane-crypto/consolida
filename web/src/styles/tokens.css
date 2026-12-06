@@ -26,6 +26,7 @@
   --positive: #2e6a3e;
   --positive-text: #2a6139;
   --negative: #a8321d;
+  --negative-text: var(--negative);
   --warning: #9a6a14;
   --warning-text: #7e5410;
   --graphite: #18160f;
@@ -69,6 +70,7 @@
   --positive: #86c095;
   --positive-text: #86c095;
   --negative: #eb8b74;
+  --negative-text: var(--negative);
   --warning: #e0b45c;
   --warning-text: #e0b45c;
   --graphite: #efe8db;
@@ -150,6 +152,7 @@
   --positive: #10703d;
   --positive-text: #10703d;
   --negative: #b5311b;
+  --negative-text: var(--negative);
   --warning: #8a5e00;
   --warning-text: #7a5200;
   --graphite: #121312;
@@ -185,6 +188,7 @@
   --positive: #4cc68a;
   --positive-text: #4cc68a;
   --negative: #ff735c;
+  --negative-text: var(--negative);
   --warning: #e3b341;
   --warning-text: #e3b341;
   --graphite: #e8eae5;
@@ -244,6 +248,7 @@
   --positive: #1c5db5;
   --positive-text: #1c5db5;
   --negative: #b04b15;
+  --negative-text: var(--negative);
   --warning: #8a6200;
   --warning-text: #7a5600;
   --graphite: #101412;
@@ -282,6 +287,7 @@
   --positive: #76acf5;
   --positive-text: #76acf5;
   --negative: #f39d62;
+  --negative-text: var(--negative);
   --warning: #e0b45c;
   --warning-text: #e0b45c;
   --graphite: #eaf0eb;

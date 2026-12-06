@@ -93,7 +93,7 @@ export function CurriculumCompare({ curricula, source }: Props) {
                     levels: c.commonLevels.join(', '),
                   })}
             </p>
-            <div className="overflow-x-auto">
+            <div tabIndex={0} className="scroll-region overflow-x-auto">
               <table className="w-full min-w-[640px] text-small">
                 <thead className="text-caption uppercase tracking-wide text-text-3">
                   <tr>

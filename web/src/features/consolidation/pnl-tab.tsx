@@ -48,12 +48,12 @@ function Figure({
       type="button"
       onClick={onClick}
       title={formatCents(cents)}
-      aria-label={label}
       className={cn(
         cls,
         'w-full rounded-xs px-1 hover:bg-accent-soft hover:text-accent focus-visible:outline-2 focus-visible:outline-accent',
       )}
     >
+      <span className="sr-only">{label}, </span>
       {text}
     </button>
   );

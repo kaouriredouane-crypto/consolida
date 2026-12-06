@@ -113,7 +113,7 @@ export function ViewBuilder({ view, labels, spec, onChange }: Props) {
             testId="views-columns"
           />
         </div>
-        <div className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1">
           <span className={label}>{t('views.visual')}</span>
           <Select
             value={spec.visual}
@@ -130,7 +130,7 @@ export function ViewBuilder({ view, labels, spec, onChange }: Props) {
               </option>
             ))}
           </Select>
-        </div>
+        </label>
       </div>
       <div className="flex flex-col gap-2">
         <span className={label}>{t('views.measures')}</span>

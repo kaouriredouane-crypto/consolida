@@ -20,7 +20,7 @@ const TONE: Record<KpiImportItem['status'], string> = {
   NEW: 'bg-positive/10 text-positive-text',
   SAME: 'bg-surface-2 text-text-2',
   DIFFERENT: 'bg-warning/10 text-warning-text',
-  INVALID: 'bg-negative/10 text-negative',
+  INVALID: 'bg-negative/10 text-negative-text',
 };
 
 /**

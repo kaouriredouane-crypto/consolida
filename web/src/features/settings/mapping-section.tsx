@@ -71,7 +71,7 @@ function PreviewCard({ entity }: { entity: string }) {
           </p>
         ) : null}
         {result && result.lines.length ? (
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="scroll-region overflow-x-auto">
             <table className="w-full min-w-[520px] text-small" data-testid="mapping-preview-table">
               <thead>
                 <tr className="border-b border-border text-text-3">

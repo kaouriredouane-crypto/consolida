@@ -64,7 +64,7 @@ export function ScenariosEditor({ model, disabled, onChange }: Props) {
   return (
     <div className="flex flex-col gap-3" data-testid="hyp-scenarios">
       <p className="text-caption text-text-3">{t('pedagogy.edit.scenarios.help')}</p>
-      <div className="overflow-x-auto">
+      <div tabIndex={0} className="scroll-region overflow-x-auto">
         <table className="w-full text-small" style={{ minWidth: 220 + all.length * 150 }}>
           <thead>
             <tr className="align-top">

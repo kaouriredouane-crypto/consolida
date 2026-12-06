@@ -69,10 +69,11 @@ export function FilterBar() {
         <button
           type="button"
           onClick={() => openPalette(true)}
-          aria-label={t('filters.search')}
+          aria-keyshortcuts="Control+K"
           className="inline-flex h-8 shrink-0 items-center gap-2 rounded-sm border border-border bg-surface-2 px-2.5 text-small whitespace-nowrap text-text-3 hover:text-text"
         >
           <Search className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="sr-only">{t('filters.search')}</span>
           <kbd className="hidden rounded border border-border px-1 font-sans text-caption lg:inline">
             Ctrl K
           </kbd>

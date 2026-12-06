@@ -143,7 +143,7 @@ export function TableImport({ kind, onHistory }: { kind: TableKind; onHistory: (
           {error ? (
             <p
               role="alert"
-              className="mt-4 rounded-sm bg-negative/10 px-4 py-2.5 text-small text-negative"
+              className="mt-4 rounded-sm bg-negative/10 px-4 py-2.5 text-small text-negative-text"
               data-testid="table-error"
             >
               {error}

@@ -28,7 +28,10 @@ export function ViewTable({ result, names, fmt }: Props) {
     );
   };
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card">
+    <div
+      tabIndex={0}
+      className="scroll-region overflow-x-auto rounded-md border border-border bg-surface shadow-card"
+    >
       <table className="w-full min-w-[560px] text-body" data-testid="views-table">
         <thead>
           <tr className="border-b border-border">

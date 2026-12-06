@@ -22,7 +22,7 @@ export function MonthTable({
       <summary className="cursor-pointer px-5 py-3 text-small font-medium text-text hover:bg-surface-2 sm:px-6">
         {t('trends.showData')}
       </summary>
-      <div className="overflow-x-auto px-2 pb-3 sm:px-3">
+      <div tabIndex={0} className="scroll-region overflow-x-auto px-2 pb-3 sm:px-3">
         <table className="w-full min-w-[640px] text-small">
           <thead>
             <tr className="border-b border-border">

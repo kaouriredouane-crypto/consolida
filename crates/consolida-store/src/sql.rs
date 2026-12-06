@@ -531,11 +531,10 @@ impl Repository for SqlRepository {
     }
 
     fn active_facts(&self, kind: &str, version: &str) -> StoreResult<Vec<Fact>> {
-        self.facts_where(
-            "version = ?1 AND superseded_by IS NULL
-             AND batch_id IN (SELECT id FROM import_batch WHERE status = 'ACTIVE' AND kind = ?2) ORDER BY id",
-            params![version, kind],
-        )
+        if !self.has_active_batch(kind)? {
+            return Ok(Vec::new());
+        }
+        query_facts(self.conn()?, ACTIVE_FACTS, params![version, kind])
     }
 
     fn cancel_import(&mut self, batch: i64, at: &str, by: &str) -> StoreResult<()> {
@@ -577,36 +576,59 @@ impl Repository for SqlRepository {
 
 impl SqlRepository {
     fn facts_where(&self, clause: &str, args: &[&dyn rusqlite::ToSql]) -> StoreResult<Vec<Fact>> {
-        let conn = self.conn()?;
-        let mut stmt = conn
-            .prepare(&format!(
-                "SELECT id, batch_id, version, entity, bu, account, period, amount_cents, partner, source_code,
-                        source_label, source_row, superseded_by FROM fact_amount WHERE {clause}"
-            ))
-            .map_err(sql)?;
-        let rows = stmt
-            .query_map(args, |r| {
-                Ok(Fact {
-                    id: r.get(0)?,
-                    batch: r.get(1)?,
-                    data: NewFact {
-                        version: r.get(2)?,
-                        entity: r.get(3)?,
-                        bu: r.get(4)?,
-                        account: r.get(5)?,
-                        period: r.get(6)?,
-                        cents: r.get(7)?,
-                        partner: r.get(8)?,
-                        source_code: r.get(9)?,
-                        source_label: r.get(10)?,
-                        row: r.get(11)?,
-                    },
-                    superseded_by: r.get(12)?,
-                })
-            })
-            .map_err(sql)?;
-        rows.collect::<Result<_, _>>().map_err(sql)
+        query_facts(self.conn()?, clause, args)
     }
+
+    /// Whether an import batch of `kind` is active (no drivers imported:
+    /// nothing to read).
+    fn has_active_batch(&self, kind: &str) -> StoreResult<bool> {
+        self.conn()?
+            .query_row(
+                "SELECT EXISTS (SELECT 1 FROM import_batch WHERE status = 'ACTIVE' AND kind = ?1)",
+                params![kind],
+                |r| r.get(0),
+            )
+            .map_err(sql)
+    }
+}
+
+/// Active facts of a version from the batches of a kind. `+version`: SQLite
+/// starts from the active batches (batch index), not from every fact of the
+/// version; `ORDER BY batch_id, id` is that index's order (no sort) and,
+/// facts being appended, the id order (performance audit v0.9.3).
+const ACTIVE_FACTS: &str = "+version = ?1 AND superseded_by IS NULL
+     AND batch_id IN (SELECT id FROM import_batch WHERE status = 'ACTIVE' AND kind = ?2)
+     ORDER BY batch_id, id";
+
+fn query_facts(conn: &Connection, clause: &str, args: &[&dyn rusqlite::ToSql]) -> StoreResult<Vec<Fact>> {
+    let mut stmt = conn
+        .prepare(&format!(
+            "SELECT id, batch_id, version, entity, bu, account, period, amount_cents, partner, source_code,
+                        source_label, source_row, superseded_by FROM fact_amount WHERE {clause}"
+        ))
+        .map_err(sql)?;
+    let rows = stmt
+        .query_map(args, |r| {
+            Ok(Fact {
+                id: r.get(0)?,
+                batch: r.get(1)?,
+                data: NewFact {
+                    version: r.get(2)?,
+                    entity: r.get(3)?,
+                    bu: r.get(4)?,
+                    account: r.get(5)?,
+                    period: r.get(6)?,
+                    cents: r.get(7)?,
+                    partner: r.get(8)?,
+                    source_code: r.get(9)?,
+                    source_label: r.get(10)?,
+                    row: r.get(11)?,
+                },
+                superseded_by: r.get(12)?,
+            })
+        })
+        .map_err(sql)?;
+    rows.collect::<Result<_, _>>().map_err(sql)
 }
 
 fn audit_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<AuditEntry> {
