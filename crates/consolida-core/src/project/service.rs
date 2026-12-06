@@ -445,6 +445,11 @@ impl ProjectService {
                 Some(&to),
             )?;
         }
+        // Performance audit (v0.9.3): the facts are read once, when the
+        // project opens, rather than by the first page (1 million facts:
+        // about 2 s, which made that page slower than the 2 s budget). A
+        // failure here is reported by the page that needs the data.
+        let _ = self.dataset();
         Ok(session_info)
     }
 
