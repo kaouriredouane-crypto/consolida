@@ -2,6 +2,19 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.9.1] — Phase 8 (partie 2/3) : partage par le Wi-Fi local
+
+### Ajouté
+- **Partage par le Wi-Fi local** (application de bureau) : dans « Partager », choisissez « Wi-Fi local » ;
+  Consolida affiche un **QR code**, un **lien** et un **code PIN de 6 chiffres** (montré une seule fois). Les
+  téléphones et ordinateurs connectés au même Wi-Fi ouvrent le lien, saisissent le PIN et lisent les pages figées.
+- **Sécurité** : la clé de déchiffrement voyage dans le lien et n'est jamais envoyée au serveur ; sans le bon PIN,
+  rien n'est remis ; après **5 PIN faux, le partage est bloqué** pour tous jusqu'à son déblocage ; un lien expiré
+  ou révoqué affiche « Lien expiré », y compris chez un lecteur déjà connecté (en 10 secondes au plus).
+- **« Partages actifs »** : boutons **Révoquer** (avec confirmation) et **Débloquer**, **journal des accès** (date,
+  appareil, ouvert, PIN faux, bloqué), statuts « Bloqué » et « Arrêté » (partage d'une session précédente).
+- Journal d'audit : révocation, déblocage et blocage d'un partage.
+
 ## [0.9.0] — Phase 8 (partie 1/3) : partage par fichier HTML chiffré
 
 ### Ajouté

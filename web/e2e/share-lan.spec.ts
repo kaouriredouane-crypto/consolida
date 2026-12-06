@@ -47,7 +47,8 @@ test.describe('Partage par le Wi-Fi local (PRD §12)', () => {
     served = await serve();
   });
   test.afterEach(() => {
-    served.process.kill();
+    // Not started when the test is skipped (mobile project).
+    (served as Served | undefined)?.process.kill();
   });
 
   test('the PIN opens the share; the key never reaches the server', async ({ browser }) => {

@@ -67,7 +67,7 @@ jobs:
   web:
     name: Interface (lint, tests, Playwright, licences)
     runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -102,6 +102,8 @@ jobs:
         run: pnpm --filter @consolida/web build:prototype
       - name: Navigateur Playwright
         run: pnpm --filter @consolida/web exec playwright install --with-deps chromium
+      - name: Serveur de partage Wi-Fi pour les tests de bout en bout
+        run: cargo build -p consolida-share-server --example lan_fixture
       - name: Tests de bout en bout et captures (Playwright)
         run: pnpm test:e2e
       - name: Captures d'écran
