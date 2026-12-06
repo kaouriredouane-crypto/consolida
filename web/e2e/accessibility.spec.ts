@@ -82,27 +82,34 @@ function report(path: string, violations: Violation[]): string {
     .join('\n');
 }
 
-for (const theme of ['light', 'dark'] as const) {
-  test.describe(`Accessibilité (axe-core), thème ${theme}`, () => {
-    test.skip(({ browserName }) => browserName !== 'chromium');
-    test.describe.configure({ timeout: 600_000 });
+// « Éditorial » (default) on PC and mobile; the two other styles of DESIGN §2.6
+// on PC only (same components, only the colour tokens differ).
+const STYLES = ['editorial', 'instrument', 'swiss'] as const;
 
-    test('no serious or critical violation on any screen', async ({ page }, info) => {
-      test.skip(info.project.name === 'desktop-1280', 'covered by 1440 and 390');
-      const serious: string[] = [];
-      const minor: string[] = [];
-      for (const path of SCREENS) {
-        await open(page, path, theme);
-        await settle(page);
-        const violations = await audit(page);
-        const grave = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-        if (grave.length) serious.push(report(path, grave));
-        const rest = violations.filter((v) => !grave.includes(v));
-        if (rest.length) minor.push(report(path, rest));
-      }
-      if (minor.length)
-        await info.attach('axe-minor.txt', { body: minor.join('\n'), contentType: 'text/plain' });
-      expect(serious, serious.join('\n')).toEqual([]);
+for (const style of STYLES)
+  for (const theme of ['light', 'dark'] as const) {
+    test.describe(`Accessibilité (axe-core), style ${style}, thème ${theme}`, () => {
+      test.skip(({ browserName }) => browserName !== 'chromium');
+      test.describe.configure({ timeout: 600_000 });
+
+      test('no serious or critical violation on any screen', async ({ page }, info) => {
+        test.skip(info.project.name === 'desktop-1280', 'covered by 1440 and 390');
+        test.skip(style !== 'editorial' && info.project.name !== 'desktop-1440', 'colour tokens only');
+        await page.addInitScript((s) => localStorage.setItem('consolida.style', s), style);
+        const serious: string[] = [];
+        const minor: string[] = [];
+        for (const path of SCREENS) {
+          await open(page, path, theme);
+          await settle(page);
+          const violations = await audit(page);
+          const grave = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+          if (grave.length) serious.push(report(path, grave));
+          const rest = violations.filter((v) => !grave.includes(v));
+          if (rest.length) minor.push(report(path, rest));
+        }
+        if (minor.length)
+          await info.attach('axe-minor.txt', { body: minor.join('\n'), contentType: 'text/plain' });
+        expect(serious, serious.join('\n')).toEqual([]);
+      });
     });
-  });
-}
+  }

@@ -35,6 +35,7 @@
 | `--positive` | `#2E6A3E` | écart favorable |
 | `--positive-text` | `#2A6139` | écart favorable en petit texte (décision du 30/11/2026, contraste AA) |
 | `--negative` | `#A8321D` | écart défavorable (rouge brique sobre) |
+| `--negative-text` | `= --negative` | écart défavorable en petit texte, messages d'erreur (v0.9.3 ; AA vérifié par axe-core dans les 3 styles) |
 | `--warning` | `#9A6A14` | alerte de seuil |
 | `--focus` | accent à 45 %, anneau de 2 px | focus clavier |
 

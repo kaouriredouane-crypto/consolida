@@ -6,13 +6,14 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
 
 ### Ajouté
 - Audit d'accessibilité automatique (**axe-core**, règles WCAG 2.1 AA) sur les 32 écrans, thèmes clair et
-  sombre, PC et téléphone, à chaque modification : aucun défaut grave ou critique toléré.
+  sombre, PC et téléphone, **dans les 3 styles** (« Éditorial de cabinet », « Instrument de précision »,
+  « Suisse »), à chaque modification : aucun défaut grave ou critique toléré.
 - Test de performance sur un **fichier chiffré réel de 1 million de montants** (ouverture et premières pages).
 - Rapports `docs/SECURITY_AUDIT.md` et `docs/PERFORMANCE_AUDIT.md`.
 
 ### Modifié
-- Textes secondaires plus contrastés : `--text-3` passe à `#5F6B7F` (clair) et `#8B95A8` (sombre) ; texte des
-  pastilles d'écart vert `#0A7350` et nouveau rouge `#B0302A` pour le petit texte sur fond teinté (thème clair).
+- Nouveau jeton `--negative-text` (texte rouge des pastilles et messages d'erreur), égal à `--negative` dans
+  les 3 styles : la nouvelle charte respectait déjà le contraste AA, aucune couleur n'a été changée.
 - Les montants d'un projet sont chargés en mémoire **à l'ouverture** : ouverture d'environ 2,6 s pour
   1 million de montants, puis chaque page en environ 0,25 s.
 
