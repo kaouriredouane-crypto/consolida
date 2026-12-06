@@ -69,6 +69,8 @@ pub fn run() {
             commands::share::share_network,
             commands::share::share_lan_create,
             commands::share::share_list,
+            commands::share_tunnel::share_tunnel_create,
+            commands::share_tunnel::share_tunnel_available,
         ])
         .build(tauri::generate_context!());
     let app = match result {
@@ -80,6 +82,8 @@ pub fn run() {
     };
     app.run(|handle, event| {
         if let tauri::RunEvent::ExitRequested { .. } = event {
+            // No tunnel outlives the application.
+            handle.state::<commands::share::ShareState>().stop_tunnels();
             // Backup on close (EX-B01), then lock (the key is wiped).
             let state = handle.state::<AppState>();
             if let (Ok(mut ws), Ok(mut host)) = (state.workspace.lock(), state.host.lock()) {

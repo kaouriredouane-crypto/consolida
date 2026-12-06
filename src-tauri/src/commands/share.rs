@@ -2,7 +2,8 @@
 //! the share and seals its snapshot (`consolida-core`); this module serves
 //! it with the embedded read-only server (`consolida-share-server`),
 //! started on demand on one address of the local network, and reports the
-//! accesses to the project in the background.
+//! accesses to the project in the background. The Internet tunnel
+//! (v0.9.2) is in [`super::share_tunnel`].
 
 use std::collections::HashMap;
 use std::net::IpAddr;
@@ -16,6 +17,7 @@ use consolida_core::project::service::{
 use consolida_core::share::lan::qr_matrix;
 use consolida_core::AppError;
 use consolida_share_server::network::{is_lan_address, lan_addresses};
+use consolida_share_server::tunnel::Tunnel;
 use consolida_share_server::{share_url, start, Hub, ServedShare, Server};
 use tauri::{AppHandle, Manager, State};
 
@@ -31,20 +33,24 @@ const REPORT_INTERVAL: Duration = Duration::from_secs(5);
 pub struct ShareState {
     hub: Mutex<Option<Hub>>,
     servers: Mutex<HashMap<IpAddr, Server>>,
+    /// Loopback server reached by `cloudflared` (tunnel shares only).
+    pub(super) tunnel_server: Mutex<Option<Server>>,
+    /// One `cloudflared` per tunnel share, by share id.
+    pub(super) tunnels: Mutex<HashMap<String, Tunnel>>,
     /// Project whose shares are served (a share never outlives its project).
     project: Mutex<Option<PathBuf>>,
 }
 
-fn poisoned() -> AppError {
+pub(super) fn poisoned() -> AppError {
     AppError::new("INTERNAL", "errors.internal", Some("state lock".into()))
 }
 
-fn unavailable() -> AppError {
+pub(super) fn unavailable() -> AppError {
     AppError::new("UNAVAILABLE", "share.errors.network", None)
 }
 
 impl ShareState {
-    fn hub(&self, app: &AppHandle) -> Result<Hub, AppError> {
+    pub(super) fn hub(&self, app: &AppHandle) -> Result<Hub, AppError> {
         let mut hub = self.hub.lock().map_err(|_| poisoned())?;
         if let Some(h) = hub.as_ref() {
             return Ok(h.clone());
@@ -59,7 +65,7 @@ impl ShareState {
     }
 
     /// Forgets the shares of another project and stops idle servers.
-    fn sync_project(&self, current: Option<&PathBuf>) {
+    pub(super) fn sync_project(&self, current: Option<&PathBuf>) {
         let (Ok(mut project), Ok(hub), Ok(mut servers)) =
             (self.project.lock(), self.hub.lock(), self.servers.lock())
         else {
@@ -71,8 +77,28 @@ impl ShareState {
             }
             *project = current.cloned();
         }
+        // Tunnels whose share is no longer served (expired, revoked,
+        // project closed) or whose `cloudflared` stopped are closed.
+        if let Ok(mut tunnels) = self.tunnels.lock() {
+            tunnels.retain(|id, t| t.running() && hub.as_ref().is_some_and(|h| h.serves(id)));
+            if tunnels.is_empty() {
+                if let Ok(mut server) = self.tunnel_server.lock() {
+                    *server = None;
+                }
+            }
+        }
         if !hub.as_ref().is_some_and(Hub::any_live) {
             servers.clear(); // dropping a server stops it
+        }
+    }
+
+    /// Stops every tunnel (channel disabled, application closed).
+    pub fn stop_tunnels(&self) {
+        if let Ok(mut tunnels) = self.tunnels.lock() {
+            tunnels.clear(); // dropping a tunnel stops `cloudflared`
+        }
+        if let Ok(mut server) = self.tunnel_server.lock() {
+            *server = None;
         }
     }
 
@@ -81,24 +107,31 @@ impl ShareState {
         if let Some(hub) = self.hub.lock().ok().and_then(|h| h.clone()) {
             if revoke {
                 hub.revoke(id);
+                if let Ok(mut tunnels) = self.tunnels.lock() {
+                    tunnels.remove(id);
+                }
             } else {
                 hub.unblock(id);
             }
         }
     }
 
-    fn serves(&self, id: &str) -> bool {
-        self.hub
+    fn serves(&self, id: &str, channel: ShareChannel) -> bool {
+        let served = self
+            .hub
             .lock()
             .ok()
             .and_then(|h| h.as_ref().map(|h| h.serves(id)))
-            .unwrap_or(false)
+            .unwrap_or(false);
+        let tunnel_up = channel != ShareChannel::Tunnel
+            || self.tunnels.lock().is_ok_and(|t| t.contains_key(id));
+        served && tunnel_up
     }
 }
 
 /// Records the accesses reported by the server; puts them back when the
 /// project is locked. Also stops the servers once nothing is served.
-fn report(app: &AppHandle) {
+pub(super) fn report(app: &AppHandle) {
     let state = app.state::<AppState>();
     let shares = app.state::<ShareState>();
     let current = state.host.lock().ok().and_then(|h| h.current.clone());
@@ -191,6 +224,7 @@ pub async fn share_lan_create(
         envelope: secrets.envelope,
         pin_hash: secrets.pin_hash,
         expires_ms: secrets.share.expires_ms,
+        tunnel: false,
     });
     let url = share_url(addr, &secrets.token, &secrets.key);
     let qr = qr_matrix(&url).ok_or_else(unavailable)?;
@@ -204,7 +238,8 @@ pub async fn share_lan_create(
 
 fn served_status(shares: &ShareState, mut view: ShareView) -> ShareView {
     let live = matches!(view.status, ShareStatus::Active | ShareStatus::Blocked);
-    if view.share.channel != ShareChannel::File && live && !shares.serves(&view.share.id) {
+    let channel = view.share.channel;
+    if channel != ShareChannel::File && live && !shares.serves(&view.share.id, channel) {
         view.status = ShareStatus::Stopped;
     }
     view

@@ -39,6 +39,7 @@ fn fixture() -> Fixture {
         envelope: seal_with_key(br#"{"v":1}"#, &key, T0, T0 + HOUR).unwrap(),
         pin_hash: hash_pin(PIN).unwrap(),
         expires_ms: T0 + HOUR,
+        tunnel: false,
     });
     Fixture {
         hub,
@@ -228,4 +229,72 @@ async fn the_server_listens_on_the_given_address_and_stops() {
     server.stop();
     tokio::time::sleep(std::time::Duration::from_millis(100)).await;
     assert!(tokio::net::TcpStream::connect(addr).await.is_err());
+}
+
+async fn call_tunnel(hub: &Hub, uri: &str, body: &str, cf_ip: Option<&str>) -> (StatusCode, String) {
+    let app = tunnel_router(hub.clone()).layer(MockConnectInfo(SocketAddr::from(([127, 0, 0, 1], 50001))));
+    let mut request = Request::builder()
+        .method(if body.is_empty() { "GET" } else { "POST" })
+        .uri(uri)
+        .header("content-type", "application/json");
+    if let Some(ip) = cf_ip {
+        request = request.header("cf-connecting-ip", ip);
+    }
+    let response = app
+        .oneshot(request.body(Body::from(body.to_owned())).unwrap())
+        .await
+        .unwrap();
+    let status = response.status();
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    (status, String::from_utf8_lossy(&bytes).into_owned())
+}
+
+#[tokio::test]
+async fn each_server_answers_for_its_own_channel_and_the_tunnel_knows_the_reader() {
+    let f = fixture();
+    // A share of the local network is unknown behind the tunnel.
+    let (status, _) = call_tunnel(&f.hub, &format!("/s/{}", f.token), "", None).await;
+    assert_eq!(status, StatusCode::GONE);
+    let (status, _) = call_tunnel(&f.hub, &format!("/s/{}/open", f.token), &pin(PIN), None).await;
+    assert_eq!(status, StatusCode::GONE);
+
+    let key = generate_key().unwrap();
+    let token = generate_token().unwrap();
+    f.hub.add(ServedShare {
+        id: "S0002".into(),
+        token: token.clone(),
+        envelope: seal_with_key(br#"{"v":2}"#, &key, T0, T0 + HOUR).unwrap(),
+        pin_hash: hash_pin(PIN).unwrap(),
+        expires_ms: T0 + HOUR,
+        tunnel: true,
+    });
+    // ... and a tunnel share is unknown on the local network.
+    let (status, _, _) = call(&f.hub, "GET", &format!("/s/{token}"), "").await;
+    assert_eq!(status, StatusCode::GONE);
+
+    let (status, page) = call_tunnel(&f.hub, &format!("/s/{token}"), "", None).await;
+    assert_eq!((status, page.as_str()), (StatusCode::OK, VIEWER));
+    let open = format!("/s/{token}/open");
+    let (status, _) = call_tunnel(&f.hub, &open, &pin("000000"), Some("203.0.113.9")).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (status, envelope) = call_tunnel(&f.hub, &open, &pin(PIN), Some("not an address")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(open_with_key(&envelope, &key, T0).unwrap(), br#"{"v":2}"#);
+    let reports = f.hub.drain_accesses();
+    let ips: Vec<_> = reports[0].accesses.iter().map(|a| a.ip.as_str()).collect();
+    assert_eq!(ips, ["203.0.113.9", "127.0.0.1"]);
+
+    // On the local network the header is ignored.
+    let (status, _, _) = call(&f.hub, "POST", &format!("/s/{}/open", f.token), &pin("000000")).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let reports = f.hub.drain_accesses();
+    assert_eq!(reports[0].accesses[0].ip, "192.168.1.31");
+}
+
+#[test]
+fn tunnel_links_keep_the_key_in_the_fragment() {
+    assert_eq!(
+        tunnel_share_url("https://quiet-owl.trycloudflare.com/", "tok", "key"),
+        "https://quiet-owl.trycloudflare.com/s/tok#k=key"
+    );
 }
