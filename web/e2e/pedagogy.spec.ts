@@ -77,8 +77,12 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await page.goto('/#/pedagogy');
     await expect(page.getByTestId('pedagogy-headline')).toBeVisible();
     await expect(page.getByTestId('pedagogy-import')).toHaveCount(0);
-    // The gateway publishes to the budget: reserved to the editors.
-    await expect(page.getByTestId('pedagogy-view')).toHaveCount(0);
+    // The gateway publishes to the budget: reserved to the editors. The
+    // steering view (aggregates only) is open to every reader.
+    await expect(page.getByTestId('pedagogy-view').getByRole('radio')).toHaveCount(2);
+    await page.getByTestId('pedagogy-view').getByText('Pilotage').click();
+    await expect(page.getByTestId('steering-programs')).toBeVisible();
+    await page.getByTestId('pedagogy-view').getByText('Tableau de bord').click();
     await expect(page.getByTestId('pedagogy-export')).toHaveCount(0);
     await page.getByTestId('pedagogy-method').getByText('Méthode nominative').click();
     await expect(page.getByTestId('nom-restricted')).toBeVisible();
@@ -87,6 +91,29 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await page.getByTestId('pedagogy-method').getByText('Méthode statistique').click();
     await expect(page.getByTestId('scenario-compare')).toBeVisible();
     await expect(page.getByTestId('curriculum-compare')).toBeVisible();
+  });
+
+  test('steering: alerts centre and margin by program (v1.1)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/pedagogy');
+    await page.getByTestId('pedagogy-view').getByText('Pilotage').click();
+    // Demo fees: Médecine covers its cost, Pharmacie does not.
+    await expect(page.getByTestId('steering-headline')).toContainText('1 filière(s) sur 2');
+    const programs = page.getByTestId('steering-programs');
+    await expect(programs.locator('tbody tr')).toHaveCount(3);
+    await expect(programs.locator('tbody tr').nth(1)).toContainText('Pharmacie');
+    await expect(programs.locator('tbody tr').nth(1)).toContainText(/−\d+ étud\./);
+    await expect(page.getByTestId('steering-cohorts').locator('tbody tr')).toHaveCount(6);
+    await expect(page.getByTestId('alert-NEGATIVE_MARGIN')).toContainText('Pharmacie');
+    // Nominative method: the share of the permanents is below its target.
+    await page.getByTestId('pedagogy-method').getByText('Méthode nominative').click();
+    await expect(page.getByTestId('alert-PERM_SHARE_BELOW_TARGET')).toContainText(/44,0.%.*60,0.%/);
+    await expect(page.getByTestId('steering-cohorts').locator('tbody tr')).toHaveCount(3);
+    // An alert leads to the place where its cause is read.
+    await page.getByTestId('alert-UNKNOWN_TEACHER').getByRole('button').click();
+    await expect(page.getByTestId('warning-unknownTeacher')).toContainText('ENS-131');
+    expect(errors).toEqual([]);
   });
 
   test('gateway: settings, publication to the budget, cancellation (EX-PE80)', async ({ page }) => {

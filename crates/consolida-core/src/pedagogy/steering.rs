@@ -31,7 +31,7 @@ use super::{ratio_ppm, PedWarning};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub enum MarginCoverage {
+pub enum ProfitCoverage {
     /// Revenue and costs: the margin is computed.
     Full,
     /// No tuition fee for this scope: no revenue, no margin.
@@ -59,7 +59,7 @@ pub struct ProfitRow {
     pub revenue: i64,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost: i64,
-    pub coverage: MarginCoverage,
+    pub coverage: ProfitCoverage,
     #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub margin: Option<i64>,
     #[cfg_attr(feature = "ts", ts(type = "number | null"))]
@@ -106,13 +106,13 @@ fn row(
     cost: i64,
 ) -> ProfitRow {
     let coverage = if revenue <= 0 {
-        MarginCoverage::NoRevenue
+        ProfitCoverage::NoRevenue
     } else if cost <= 0 {
-        MarginCoverage::NoCost
+        ProfitCoverage::NoCost
     } else {
-        MarginCoverage::Full
+        ProfitCoverage::Full
     };
-    let full = coverage == MarginCoverage::Full;
+    let full = coverage == ProfitCoverage::Full;
     let break_even = fee.filter(|f| *f > 0 && full).map(|f| ceil_div(cost, f));
     ProfitRow {
         program,
@@ -218,7 +218,7 @@ pub fn stat_profitability(model: &StatModel, run: &StatRun, fees: &[TuitionFee])
         total
     } else {
         ProfitRow {
-            coverage: MarginCoverage::NoRevenue,
+            coverage: ProfitCoverage::NoRevenue,
             margin: None,
             margin_rate_ppm: None,
             break_even: None,
@@ -510,17 +510,17 @@ mod tests {
         assert_eq!(ceil_div(14, 7), 2);
         assert_eq!(ceil_div(15, 7), 3);
         let r = row(None, None, "A".into(), 10, Some(1_000), 10_000, 12_500);
-        assert_eq!(r.coverage, MarginCoverage::Full);
+        assert_eq!(r.coverage, ProfitCoverage::Full);
         assert_eq!(r.margin, Some(-2_500));
         assert_eq!(r.margin_rate_ppm, Some(-250_000));
         assert_eq!(r.break_even, Some(13));
         assert_eq!(r.safety, Some(-3));
         assert_eq!(r.cost_per_student, 1_250);
         let none = row(None, None, "B".into(), 10, None, 0, 12_500);
-        assert_eq!(none.coverage, MarginCoverage::NoRevenue);
+        assert_eq!(none.coverage, ProfitCoverage::NoRevenue);
         assert_eq!((none.margin, none.break_even), (None, None));
         let free = row(None, None, "C".into(), 10, Some(1_000), 10_000, 0);
-        assert_eq!(free.coverage, MarginCoverage::NoCost);
+        assert_eq!(free.coverage, ProfitCoverage::NoCost);
         assert_eq!(free.margin, None);
     }
 

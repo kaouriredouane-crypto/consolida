@@ -503,7 +503,7 @@ fn import_concordance_matches_cached_excel_totals() {
 fn steering_matches_the_engines_on_the_fixtures() {
     use super::bridge::TuitionFee;
     use super::steering::{
-        nominal_alerts, nominal_profitability, stat_alerts, stat_profitability, AlertCode, MarginCoverage,
+        nominal_alerts, nominal_profitability, stat_alerts, stat_profitability, AlertCode, ProfitCoverage,
     };
 
     let sheets = load("Budget_Pedagogique_PoleSante_ANONYMISE.xlsx");
@@ -512,7 +512,7 @@ fn steering_matches_the_engines_on_the_fixtures() {
     let rep = report(&model, &run);
     // Without fees: no revenue, no margin, one alert per program.
     let none = stat_profitability(&model, &run, &[]);
-    assert_eq!(none.total.coverage, MarginCoverage::NoRevenue);
+    assert_eq!(none.total.coverage, ProfitCoverage::NoRevenue);
     assert!(none.total.margin.is_none());
     assert_eq!(none.missing_fees.len(), none.programs.len());
     let alerts = stat_alerts(&model, &run, &none);
@@ -539,7 +539,7 @@ fn steering_matches_the_engines_on_the_fixtures() {
     for r in p.programs.iter().chain(&p.cohorts) {
         let fee = r.fee.expect("fee");
         assert_eq!(r.revenue, fee * r.headcount);
-        if r.coverage == MarginCoverage::Full {
+        if r.coverage == ProfitCoverage::Full {
             assert_eq!(r.margin, Some(r.revenue - r.cost));
             let b = r.break_even.expect("break-even");
             assert!(b * fee >= r.cost && (b - 1) * fee < r.cost);

@@ -917,6 +917,7 @@
     },
     "views": {
       "report": "Dashboard",
+      "steering": "Steering",
       "bridge": "Gateway to the budget",
       "edit": "Hypotheses"
     },
@@ -1393,6 +1394,102 @@
       "subtitle": "The active scenario and its variants, recalculated by the engine; gaps to the active scenario",
       "indicator": "Indicator",
       "programCost": "Variable cost {{program}}"
+    },
+    "steering": {
+      "kicker": "Steering",
+      "source": "Source: {{file}}, recomputed by the engine · tuition fees: gateway settings",
+      "headline": {
+        "covered": "The teaching margin reaches {{margin}} ({{rate}}) and every {{unitOne}} covers its cost; {{critical}} critical alert(s)",
+        "below": "The teaching margin reaches {{margin}} ({{rate}}), but {{below}} of {{scopes}} {{unit}} remain below their break-even headcount; {{critical}} critical alert(s)",
+        "noRevenue": "Enter the tuition fees to compute the margin; {{critical}} critical alert(s) to address",
+        "units": {
+          "STATISTICAL": "programme(s)",
+          "NOMINATIVE": "cohort(s)"
+        },
+        "unitsOne": {
+          "STATISTICAL": "programme",
+          "NOMINATIVE": "cohort"
+        }
+      },
+      "kpi": {
+        "revenue": "Tuition revenue",
+        "cost": "Full cost",
+        "margin": "Teaching margin",
+        "rate": "Margin rate",
+        "headcount": "Headcount",
+        "critical": "Critical alerts"
+      },
+      "alerts": {
+        "kicker": "Alerts centre",
+        "title": "{{count}} point(s) to address, {{critical}} of them critical",
+        "titleNone": "No threshold exceeded",
+        "subtitle": "Ceilings, targets, permanent staff service and margins, recomputed on every read",
+        "none": "Every threshold is met",
+        "more": "Show {{count}} more",
+        "less": "Collapse",
+        "severity": {
+          "CRITICAL": "Critical",
+          "WARNING": "To watch",
+          "INFO": "Information"
+        },
+        "open": {
+          "report": "See the detail",
+          "edit": "Fix the hypotheses",
+          "bridge": "Enter the fees"
+        },
+        "codes": {
+          "NEGATIVE_MARGIN": "Negative margin",
+          "NEGATIVE_COHORT_MARGIN": "Cohort below its break-even headcount",
+          "VAC_SHARE_ABOVE_CAP": "Adjunct share above the internal ceiling",
+          "NO_RATE": "No authorised rate for a kind of teaching",
+          "PERM_SHARE_BELOW_TARGET": "Permanent staff share below target",
+          "UNDER_SERVICE": "Permanent staff under their service",
+          "OVERTIME": "Permanent staff in overtime",
+          "COVERAGE_GAP": "Groups assigned differ from the groups to open",
+          "UNKNOWN_TEACHER": "Teachers missing from the register",
+          "INCONSISTENT_STATUS": "« Permanent » status not confirmed by the register",
+          "UNKNOWN_PROGRAM": "Programme unknown to the rate grid",
+          "MISSING_TUITION": "Tuition fees not entered",
+          "EMPTY_COHORT": "Cohort without students"
+        },
+        "detail": {
+          "vacShare": "{{value}} of the hours for a ceiling of {{threshold}}",
+          "permShare": "{{value}} of the hours for a target of {{threshold}}",
+          "service": "service delivered at {{value}} (threshold {{threshold}})",
+          "overtime": "service delivered at {{value}}, {{amount}} of overtime",
+          "teachers": "{{count}} permanent teacher(s); detail reserved to the roles that see salaries",
+          "margin": "margin {{amount}}: {{headcount}} students for a break-even of {{breakEven}}",
+          "marginOnly": "margin {{amount}}",
+          "tuition": "no margin is computed until the fees are entered"
+        }
+      },
+      "profit": {
+        "kicker": "Profitability",
+        "programsTitle": "Margin and break-even headcount by programme",
+        "cohortsTitle": "Margin and break-even headcount by cohort",
+        "subtitle": "Tuition revenue less full cost; break-even at an unchanged group structure",
+        "total": "Total",
+        "na": "n/a",
+        "students": "{{count}} stud.",
+        "coverage": {
+          "FULL": "Margin computed",
+          "NO_REVENUE": "Tuition fees not entered: no margin",
+          "NO_COST": "No cost: no margin"
+        },
+        "col": {
+          "program": "Programme",
+          "cohort": "Cohort",
+          "headcount": "Headcount",
+          "fee": "Fee per student",
+          "revenue": "Revenue",
+          "cost": "Full cost",
+          "margin": "Margin",
+          "rate": "Rate",
+          "breakEven": "Break-even headcount",
+          "safety": "Gap to break-even"
+        },
+        "mixed": "Fees differ by programme: see each programme"
+      }
     }
   },
   "structure": {
