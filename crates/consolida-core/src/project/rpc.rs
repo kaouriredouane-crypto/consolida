@@ -46,6 +46,10 @@ pub enum Request {
         password: String,
     },
     #[serde(rename_all = "camelCase")]
+    RecoveryAdmins {
+        recovery_key: String,
+    },
+    #[serde(rename_all = "camelCase")]
     Recover {
         login: String,
         recovery_key: String,
@@ -302,6 +306,9 @@ impl Workspace {
             Request::Login { login, password } => {
                 self.service()?.login(&login, &password, now_ms)?;
                 to_value(self.status())
+            }
+            Request::RecoveryAdmins { recovery_key } => {
+                to_value(self.service()?.recovery_admins(&recovery_key, now_ms)?)
             }
             Request::Recover {
                 login,

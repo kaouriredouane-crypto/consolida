@@ -132,6 +132,54 @@ fn recovery_key_resets_the_admin_password() {
 }
 
 #[test]
+fn recovery_key_lists_the_administrators_for_a_forgotten_login() {
+    let (mut s, recovery) = new_project();
+    s.create_user(
+        NewUser {
+            login: "direction".into(),
+            display_name: "Direction".into(),
+            role: Role::Direction,
+            scope: Scope::all(),
+            temporary_password: PW.into(),
+        },
+        T,
+    )
+    .unwrap();
+    // Refused while a session is open: the list is for the login screen.
+    assert_eq!(s.recovery_admins(&recovery, T).unwrap_err().code, "FORBIDDEN");
+    s.lock(T);
+    // A wrong key reveals nothing and counts as a failed attempt.
+    assert_eq!(s.recovery_admins("AAAA-BBBB", T).unwrap_err().code, "AUTH_FAILED");
+    assert_eq!(s.recovery_admins(&recovery, T + 1).unwrap_err().code, "THROTTLED");
+    // The right key lists the active administrators only (logins are stored
+    // in lower case), and leaves the project locked.
+    let admins = s.recovery_admins(&recovery.to_lowercase(), T + 5_000).unwrap();
+    assert_eq!(admins.len(), 1);
+    assert_eq!(admins[0].login, "admin");
+    assert_eq!(admins[0].display_name, "Admin Groupe");
+    assert_eq!(s.status().state, ProjectState::Locked);
+    // The login found is then used with the same key to set a new password,
+    // and the reading is in the hash-chained journal.
+    let new_pw = "Nouveau-Mot-De-Passe-2027";
+    s.recover(&admins[0].login, &recovery, new_pw, T + 6_000).unwrap();
+    let page = s.audit_page(0, 50, T + 7_000).unwrap();
+    assert!(page.entries.iter().any(|e| e.action == "RECOVERY_ADMINS_LISTED"));
+    assert!(s.audit_verify(T + 7_000).unwrap().intact);
+}
+
+#[test]
+fn recovery_with_an_unknown_login_leaves_the_project_locked() {
+    let (mut s, recovery) = new_project();
+    s.lock(T);
+    let e = s
+        .recover("inconnu", &recovery, "Nouveau-Mot-De-Passe-2027", T)
+        .unwrap_err();
+    assert_eq!(e.code, "NOT_FOUND");
+    assert_eq!(s.status().state, ProjectState::Locked);
+    assert_eq!(s.login("admin", PW, T + 1).map(|_| ()), Ok(()));
+}
+
+#[test]
 fn inactivity_locks_the_project() {
     let (mut s, _) = new_project();
     assert!(s.touch(T + 9 * 60_000).is_ok());

@@ -64,6 +64,15 @@ pub struct Grant {
     pub access: Access,
 }
 
+/// An administrator shown to the holder of the recovery key.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct RecoveryAdmin {
+    pub login: String,
+    pub display_name: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
@@ -350,27 +359,16 @@ impl ProjectService {
         now_ms: i64,
     ) -> ServiceResult<SessionInfo> {
         let login = login.trim().to_lowercase();
-        let wait = self.throttle.retry_after("#recovery", now_ms);
-        if wait > 0 {
-            return Err(AppError::new(
-                "THROTTLED",
-                "errors.throttled",
-                Some(wait.to_string()),
-            ));
-        }
         check_password(new_password)?;
-        let envelope = self
-            .repo
-            .envelopes()
-            .into_iter()
-            .find(|e| e.kind == EnvelopeKind::Recovery);
-        let normalized = crypto::normalize_recovery_key(recovery_key);
-        let key = match envelope.map(|e| crypto::unwrap(&e, normalized.as_bytes())) {
-            Some(Ok(key)) => key,
-            _ => return Err(self.failed("#recovery", now_ms)),
-        };
+        let key = self.recovery_master_key(recovery_key, now_ms)?;
         self.repo.unlock(&key).map_err(store)?;
-        let user = self.find_user(&login)?;
+        let user = match self.find_user(&login) {
+            Ok(user) => user,
+            Err(e) => {
+                self.repo.lock();
+                return Err(e);
+            }
+        };
         if user.role != Role::GroupAdmin || !user.active {
             self.repo.lock();
             return Err(err("FORBIDDEN", "errors.recoveryAdminOnly"));
@@ -386,6 +384,67 @@ impl ProjectService {
         self.repo.put_envelope(envelope).map_err(store)?;
         self.throttle.succeed("#recovery");
         self.open_session(&login, key, now_ms, "RECOVERY_LOGIN")
+    }
+
+    /// Lists the active group administrators to whoever holds the recovery
+    /// key, so that a forgotten administrator login can be found before
+    /// `recover` (EX-SEC03). The key already opens the whole project, so
+    /// showing the logins weakens nothing; the reading is journaled and the
+    /// project is locked again at once.
+    pub fn recovery_admins(&mut self, recovery_key: &str, now_ms: i64) -> ServiceResult<Vec<RecoveryAdmin>> {
+        if self.session.is_some() {
+            return Err(err("FORBIDDEN", "errors.forbidden"));
+        }
+        let key = self.recovery_master_key(recovery_key, now_ms)?;
+        self.repo.unlock(&key).map_err(store)?;
+        let listed = self.repo.users().map_err(store).map(|users| {
+            users
+                .into_iter()
+                .filter(|u| u.role == Role::GroupAdmin && u.active)
+                .map(|u| RecoveryAdmin {
+                    login: u.login,
+                    display_name: u.display_name,
+                })
+                .collect::<Vec<_>>()
+        });
+        let journaled = match &listed {
+            Ok(admins) => self.audit(
+                now_ms,
+                "RECOVERY_ADMINS_LISTED",
+                "project",
+                "#recovery",
+                None::<&()>,
+                Some(&admins.len()),
+            ),
+            Err(_) => Ok(()),
+        };
+        self.repo.lock();
+        journaled?;
+        self.throttle.succeed("#recovery");
+        listed
+    }
+
+    /// Unwraps the master key with the recovery key, with the same growing
+    /// delay as the passwords after a wrong key.
+    fn recovery_master_key(&mut self, recovery_key: &str, now_ms: i64) -> ServiceResult<SecretKey> {
+        let wait = self.throttle.retry_after("#recovery", now_ms);
+        if wait > 0 {
+            return Err(AppError::new(
+                "THROTTLED",
+                "errors.throttled",
+                Some(wait.to_string()),
+            ));
+        }
+        let envelope = self
+            .repo
+            .envelopes()
+            .into_iter()
+            .find(|e| e.kind == EnvelopeKind::Recovery);
+        let normalized = crypto::normalize_recovery_key(recovery_key);
+        match envelope.map(|e| crypto::unwrap(&e, normalized.as_bytes())) {
+            Some(Ok(key)) => Ok(key),
+            _ => Err(self.failed("#recovery", now_ms)),
+        }
     }
 
     fn failed(&mut self, login: &str, now_ms: i64) -> AppError {

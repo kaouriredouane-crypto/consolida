@@ -32,6 +32,52 @@ test.describe('Projet chiffré et sécurité', () => {
     await expect(page.getByTestId('demo-data-banner')).toHaveCount(0);
   });
 
+  test('a forgotten administrator login is found with the recovery key', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto('/');
+    await page.getByTestId('welcome-create').click();
+    await page.getByTestId('create-holding').fill('Holding Test');
+    await page.getByTestId('create-next').click();
+    await page.getByTestId('create-login').fill('dg.holding');
+    await page.getByTestId('create-name').fill('Directeur général');
+    await page.getByTestId('create-password').fill('Budget-Atlas-2027!');
+    await page.getByTestId('create-confirm').fill('Budget-Atlas-2027!');
+    await page.getByTestId('create-submit').click();
+    const shown = page.getByTestId('recovery-key');
+    await expect(shown).toBeVisible({ timeout: 60_000 });
+    const key = (await shown.innerText()).split(/\s+/).filter(Boolean).join('-');
+    await page.getByTestId('recovery-kept').check();
+    await page.getByTestId('create-finish').click();
+    await page.getByTestId('setup-skip-all').click();
+    await page.getByTestId('topbar-lock').click();
+
+    await page.getByTestId('login-forgot').click();
+    const submit = page.getByTestId('recovery-submit');
+    // A wrong key shows nothing and imposes the same delay as a password.
+    await page.getByTestId('recovery-key-input').fill('AAAA-BBBB-CCCC');
+    await submit.click();
+    await expect(page.getByTestId('recovery-error')).toBeVisible();
+    await expect(page.getByTestId('recovery-admins')).toHaveCount(0);
+    await page.getByTestId('recovery-key-input').fill(key.toLowerCase());
+    await expect(submit).toBeEnabled({ timeout: 15_000 });
+    await submit.click();
+    // The only administrator is listed with its login, and preselected.
+    const admins = page.getByTestId('recovery-admins');
+    await expect(admins).toContainText('dg.holding');
+    await expect(admins).toContainText('Directeur général');
+    await expect(admins.getByRole('radio')).toBeChecked();
+    await page.getByTestId('recovery-password').fill('Nouveau-Mot-De-Passe-2027');
+    await submit.click();
+    await expect(page.locator('main h1')).toHaveText('Synthèse pour la direction', { timeout: 30_000 });
+
+    // The new password opens the project with the login found.
+    await page.getByTestId('topbar-lock').click();
+    await page.getByTestId('login-user').fill('dg.holding');
+    await page.getByTestId('login-password').fill('Nouveau-Mot-De-Passe-2027');
+    await page.getByTestId('login-submit').click();
+    await expect(page.locator('main h1')).toHaveText('Synthèse pour la direction', { timeout: 30_000 });
+  });
+
   test('wrong passwords impose a growing delay', async ({ page }) => {
     await open(page, '/');
     await page.getByTestId('topbar-lock').click();
