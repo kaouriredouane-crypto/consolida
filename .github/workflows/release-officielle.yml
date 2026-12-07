@@ -9,6 +9,16 @@ name: Version officielle
 
 on:
   workflow_dispatch:
+    inputs:
+      systemes:
+        description: "Systèmes à construire"
+        type: choice
+        default: "Tous (Windows, macOS, Linux)"
+        options:
+          - "Tous (Windows, macOS, Linux)"
+          - "macOS seulement"
+          - "Linux seulement"
+          - "Windows seulement"
 
 permissions:
   contents: write
@@ -23,6 +33,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
       - id: version
@@ -30,6 +41,25 @@ jobs:
           VERSION=$(jq -r .version src-tauri/tauri.conf.json)
           test -f "release-notes/v${VERSION}.md" || { echo "::error::release-notes/v${VERSION}.md est absente."; exit 1; }
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+      # Choix des systèmes : relancer un seul système après un échec évite de
+      # recompiler les autres (macOS compte 10 fois dans le quota).
+      - id: matrix
+        env:
+          SYSTEMES: ${{ inputs.systemes }}
+        run: |
+          set -euo pipefail
+          all='[
+            {"label":"Windows x64","os":"windows-latest","target":"x86_64-pc-windows-msvc","bundles":"nsis"},
+            {"label":"macOS universel (Apple Silicon et Intel)","os":"macos-latest","target":"universal-apple-darwin","rust_targets":"aarch64-apple-darwin,x86_64-apple-darwin","bundles":"dmg"},
+            {"label":"Linux x64","os":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu","bundles":"appimage,deb"}
+          ]'
+          case "${SYSTEMES:-Tous}" in
+            macOS*) filter='map(select(.os | startswith("macos")))' ;;
+            Linux*) filter='map(select(.os | startswith("ubuntu")))' ;;
+            Windows*) filter='map(select(.os | startswith("windows")))' ;;
+            *) filter='.' ;;
+          esac
+          echo "matrix=$(echo "$all" | jq -c "{include: ($filter)}")" >> "$GITHUB_OUTPUT"
       # Les fichiers vont directement dans la Release, sans passer par le stockage
       # d'artefacts de GitHub (quota) : la Release est créée ici si elle n'existe pas.
       - name: Release v<version> (créée si besoin) et zip du code source
@@ -51,21 +81,7 @@ jobs:
     needs: prepare
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - label: Windows x64
-            os: windows-latest
-            target: x86_64-pc-windows-msvc
-            bundles: nsis
-          - label: macOS universel (Apple Silicon et Intel)
-            os: macos-latest
-            target: universal-apple-darwin
-            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
-            bundles: dmg
-          - label: Linux x64
-            os: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            bundles: appimage,deb
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
