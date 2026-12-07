@@ -13,6 +13,17 @@ import { rpc } from '@/project/use-project';
 export type EditorState =
   { kind: 'entity'; entity?: Entity } | { kind: 'bu'; entityCode: string; bu?: BusinessUnit };
 
+/**
+ * Remounts the form for each record opened: its fields are initialised
+ * from the record only when the form mounts.
+ */
+export function editorKey(state: EditorState | null): string {
+  if (!state) return 'closed';
+  return state.kind === 'entity'
+    ? `entity:${state.entity?.code ?? '+'}`
+    : `bu:${state.entityCode}:${state.bu?.code ?? '+'}`;
+}
+
 const SECTORS = [
   'HIGHER_EDUCATION',
   'HEALTH',
@@ -162,6 +173,7 @@ export function StructureEditor({
                     id={p.id}
                     value={entity.fyStartMonth}
                     onChange={(e) => setEntity({ ...entity, fyStartMonth: Number(e.target.value) })}
+                    data-testid="form-fy-start"
                   >
                     {Array.from({ length: 12 }, (_, i) => (
                       <option key={i + 1} value={i + 1}>

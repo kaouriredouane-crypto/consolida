@@ -143,6 +143,12 @@ pub fn parse_label(text: &str) -> Option<Label> {
                     return Some(l);
                 }
             }
+            // « 2025-2026 », « 2025/26 »: a fiscal year over two calendar years.
+            if let (true, Some(y1), Some(y2)) = (a.len() == 4, year(a), year(b)) {
+                if y2 == y1 + 1 {
+                    return Some(Label::Year);
+                }
+            }
             if matches!(*a, "budget" | "total" | "cumul") && matches!(*b, "annuel" | "annual") {
                 return Some(Label::Year);
             }
@@ -260,7 +266,19 @@ mod tests {
         assert_eq!(parse_label("S2"), Some(Label::Half { n: 2 }));
         assert_eq!(parse_label("Annuel"), Some(Label::Year));
         assert_eq!(parse_label("Budget annuel"), Some(Label::Year));
-        for text in ["Total", "Libellé", "6131", "T5", "13/2027", "Code poste", ""] {
+        // A fiscal year over two calendar years.
+        assert_eq!(parse_label("2025-2026"), Some(Label::Year));
+        assert_eq!(parse_label("2025/26"), Some(Label::Year));
+        for text in [
+            "Total",
+            "Libellé",
+            "6131",
+            "T5",
+            "13/2027",
+            "Code poste",
+            "",
+            "2025-2027",
+        ] {
             assert_eq!(parse_label(text), None, "{text}");
         }
     }

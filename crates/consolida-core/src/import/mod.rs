@@ -35,6 +35,11 @@ pub enum Field {
     Amount,
     /// Amount of the account named by the column header (months in rows).
     AccountColumn,
+    /// Debit of a trial balance: the row's amount is debit − credit for a
+    /// charge account and credit − debit for a product account.
+    Debit,
+    /// Credit of a trial balance (see `Debit`).
+    Credit,
     Period,
     Entity,
     Bu,

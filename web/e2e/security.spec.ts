@@ -143,6 +143,23 @@ test.describe('Projet chiffré et sécurité', () => {
     await expect(page.getByTestId('structure-tree')).toContainText('Nouvelle école');
   });
 
+  test('editing an entity starts from its saved values', async ({ page }) => {
+    await open(page, '/structure');
+    await page.goto('/#/structure');
+    const card = page.getByTestId('entity-card');
+    const code = (await card.locator('dd').first().textContent())?.trim() ?? '';
+    expect(code).not.toBe('');
+    await page.getByTestId('entity-edit').click();
+    await expect(page.getByTestId('form-code')).toHaveValue(code);
+    await expect(page.getByTestId('form-name')).not.toHaveValue('');
+    await page.getByTestId('form-fy-start').selectOption('4');
+    await page.getByTestId('form-save').click();
+    await expect(page.getByTestId('structure-form')).toBeHidden();
+    await expect(card).toContainText('Avril');
+    await page.getByTestId('entity-edit').click();
+    await expect(page.getByTestId('form-fy-start')).toHaveValue('4');
+  });
+
   test('Object.prototype is frozen, as in the desktop shell', async ({ page }) => {
     await open(page, '/');
     expect(await page.evaluate(() => Object.isFrozen(Object.prototype))).toBe(true);

@@ -96,6 +96,37 @@ test.describe('Import réel (phase 2)', () => {
     await expect(page.getByTestId('import-preview-total')).toHaveText('32 220 000,01');
   });
 
+  test('imports a trial balance: debit and credit netted by nature, balance-sheet accounts left aside', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'wide table');
+    test.setTimeout(60_000);
+    await open(page, '/import');
+    await load(page, 'balance_ua_debit_credit.xlsx');
+    await next(page);
+    await expect(page.getByTestId('import-headerRow')).toHaveValue('4');
+    await next(page);
+    await next(page);
+    // Step 4: debit and credit recognised, over the whole fiscal year.
+    await expect(page.getByTestId('import-field-2')).toHaveValue('DEBIT');
+    await expect(page.getByTestId('import-field-3')).toHaveValue('CREDIT');
+    await expect(page.getByTestId('import-period-2')).toHaveValue('y');
+    await next(page);
+    await page.getByTestId('import-entity').selectOption('UA');
+    await page.getByTestId('import-bu').selectOption('MED');
+    await page.getByTestId('import-version').selectOption('R2027');
+    await expect(page.getByTestId('import-config-error')).toHaveCount(0);
+    await next(page);
+    await expect(page.getByTestId('import-all-mapped')).toBeVisible();
+    await next(page);
+    await expect(page.getByTestId('import-issues')).toContainText('Comptes de bilan (classes 1 à 5) écartés');
+    await next(page);
+    // 1 668 000 (rent, debit − credit) + 7 440 000 (salaries)
+    // + 14 975 000 (tuition, credit − debit).
+    await expect(page.getByTestId('import-preview-total')).toHaveText('24 083 000,00');
+  });
+
   test('a read-only role sees the history but cannot import', async ({ page, isMobile }) => {
     test.skip(isMobile, 'the lock button is in the desktop top bar');
     await open(page, '/');

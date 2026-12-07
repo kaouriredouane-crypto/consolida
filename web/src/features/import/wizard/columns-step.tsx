@@ -2,7 +2,7 @@ import type { ColumnSpec } from '@/backend/generated/ColumnSpec';
 import type { ImportField } from '@/backend/generated/ImportField';
 import { Select } from '@/components/ui/field';
 import { useCodeT } from '@/lib/i18n-helpers';
-import { columnName, FIELDS, periodFromKey, periodKey } from './config';
+import { columnName, FIELDS, hasPeriod, periodFromKey, periodKey } from './config';
 import { usePeriodText } from './period-text';
 import { useDrivers, useWizard } from './store';
 
@@ -37,7 +37,8 @@ export function ColumnsStep() {
   const { file, sheet, config, setConfig } = useWizard();
   const drivers = useDrivers();
   if (!file || !config) return null;
-  const fields = drivers ? FIELDS.filter((f) => f !== 'PARTNER') : FIELDS;
+  // A driver sheet has no partner and is not a trial balance.
+  const fields = drivers ? FIELDS.filter((f) => !['PARTNER', 'DEBIT', 'CREDIT'].includes(f)) : FIELDS;
   const fieldLabel = (f: ImportField) =>
     tc(drivers && DRIVER_LABELS.includes(f) ? `import.driverFields.${f}` : `import.fields.${f}`);
   const rows = file.workbook.sheets.find((s) => s.name === sheet)?.rows ?? [];
@@ -92,7 +93,7 @@ export function ColumnsStep() {
                       value={c.field}
                       onChange={(e) => {
                         const field = e.target.value as ImportField;
-                        update(c.index, { field, period: field === 'AMOUNT' ? c.period : null });
+                        update(c.index, { field, period: hasPeriod(field) ? c.period : null });
                       }}
                       data-testid={`import-field-${c.index}`}
                     >
@@ -104,7 +105,7 @@ export function ColumnsStep() {
                     </Select>
                   </td>
                   <td className="py-2 align-middle">
-                    {c.field === 'AMOUNT' ? (
+                    {hasPeriod(c.field) ? (
                       <Select
                         aria-label={t('import.columns.periodOf', { column: columnName(c.index) })}
                         value={detected}
