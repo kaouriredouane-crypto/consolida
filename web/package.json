@@ -1,7 +1,7 @@
 {
   "name": "@consolida/web",
   "private": true,
-  "version": "0.9.4",
+  "version": "0.9.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,8 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\" \"e2e/**/*.ts\"",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "guide:captures": "GUIDE=1 playwright test e2e/guide.spec.ts --project=desktop-1440 --trace off"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",

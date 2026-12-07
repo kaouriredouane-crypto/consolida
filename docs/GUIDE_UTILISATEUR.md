@@ -1,0 +1,455 @@
+# Guide utilisateur de Consolida
+
+> Version 0.9.5 · décembre 2026. Les captures montrent les données de démonstration du **Groupe Atlas**,
+> un groupe fictif (universités et cliniques). Vos écrans auront la même organisation, avec vos chiffres.
+
+Consolida est une application de bureau, **gratuite et 100 % locale**, pour consolider et suivre les budgets d'un
+holding : budget, réalisé et atterrissage, par entité et par business unit (BU), avec un module spécialisé pour
+le budget pédagogique de l'enseignement supérieur.
+
+**Vos données ne quittent jamais votre ordinateur.** Tout est enregistré dans un seul fichier projet chiffré
+(extension `.cbh`), protégé par votre mot de passe. Rien n'est envoyé sur Internet, sauf si vous créez vous-même
+un partage par Internet (chapitre 10).
+
+## Sommaire
+
+1. [Installer Consolida](#1-installer-consolida)
+2. [Créer votre projet](#2-créer-votre-projet)
+3. [Se connecter, verrouiller, mot de passe perdu](#3-se-connecter-verrouiller-mot-de-passe-perdu)
+4. [Se repérer dans l'application](#4-se-repérer-dans-lapplication)
+5. [Paramétrer le groupe (référentiels)](#5-paramétrer-le-groupe-référentiels)
+6. [Importer vos données](#6-importer-vos-données)
+7. [Consolider et analyser](#7-consolider-et-analyser)
+8. [Tableaux de bord](#8-tableaux-de-bord)
+9. [Budget pédagogique](#9-budget-pédagogique)
+10. [Exporter et partager](#10-exporter-et-partager)
+11. [Utilisateurs, sauvegardes et journal](#11-utilisateurs-sauvegardes-et-journal)
+12. [Questions fréquentes](#12-questions-fréquentes)
+
+---
+
+## 1. Installer Consolida
+
+Chaque version est publiée sur GitHub, dans la page **Releases** du projet. Téléchargez le fichier qui
+correspond à votre ordinateur :
+
+| Ordinateur | Fichier | Remarque |
+|---|---|---|
+| Windows | `Consolida_<version>_x64-setup.exe` | Installeur classique |
+| Windows (sans installation) | `Consolida_<version>_portable_win64.zip` | Dézippez, puis lancez `Consolida.exe` ; gardez `cloudflared.exe` dans le même dossier |
+| macOS | `Consolida_<version>_macos_universel.dmg` | Version officielle uniquement |
+| Linux | `.AppImage` ou `.deb` | Version officielle uniquement |
+
+### Premier lancement sous Windows
+
+Consolida est gratuit et n'est donc pas « signé » par un éditeur payant. Au premier lancement, Windows peut
+afficher **« Windows a protégé votre ordinateur »** :
+
+1. cliquez sur **Informations complémentaires** ;
+2. cliquez sur **Exécuter quand même**.
+
+Ce message n'apparaît qu'une fois. Une mise à jour s'installe par-dessus la version précédente : vos projets
+sont conservés.
+
+### Premier lancement sous macOS
+
+1. Ouvrez l'application une première fois : macOS refuse de la lancer.
+2. Ouvrez **Réglages Système → Confidentialité et sécurité**.
+3. En bas de la page, cliquez sur **Ouvrir quand même**, puis confirmez.
+
+### Essayer sans rien installer
+
+Le fichier `prototype.html` de chaque Release s'ouvre d'un double-clic dans votre navigateur. Il contient les
+données de démonstration ; ce que vous y saisissez disparaît à la fermeture de l'onglet.
+
+---
+
+## 2. Créer votre projet
+
+Au lancement, l'écran d'accueil propose trois choix : **Créer un projet**, **Ouvrir un projet** (un fichier
+`.cbh` existant) ou **Ouvrir les données de démonstration**, idéal pour découvrir l'application sans risque.
+
+![Écran d'accueil](guide/01-accueil.jpg)
+
+### Étape 1 : le projet
+
+Cliquez sur **Créer un projet**, puis renseignez :
+
+- l'**emplacement du fichier** (bouton « Choisir l'emplacement… ») ;
+- le **nom du holding** ;
+- le **mode** : **Budget complet** (consolidation multi-entités et multi-BU) ou **Budget pédagogique**
+  (enseignement supérieur : heures, groupes, vacations) ;
+- la **devise de consolidation** (MAD par défaut) et la **langue**.
+
+![Création d'un projet](guide/02-nouveau-projet.jpg)
+
+### Étape 2 : l'administrateur
+
+Choisissez votre **identifiant**, votre **nom affiché** et un **mot de passe** solide (un indicateur de force
+vous guide). Ce compte est l'**Administrateur groupe** : il a tous les droits.
+
+### Étape 3 : la clé de récupération (très important)
+
+Consolida affiche une **clé de récupération** de 13 groupes de 4 caractères. Elle permet de rouvrir le projet si
+le mot de passe est perdu. **Elle n'est affichée qu'une seule fois.**
+
+- Cliquez sur **Imprimer** et rangez la feuille en lieu sûr, hors de l'ordinateur (coffre, classeur fermé).
+- Cochez **« J'ai conservé ma clé de récupération en lieu sûr »**, puis **Terminer**.
+
+![Clé de récupération](guide/03-cle-de-recuperation.jpg)
+
+> **Sans le mot de passe ni la clé de récupération, personne ne peut ouvrir le projet, pas même l'équipe de
+> Consolida.** C'est ce qui garantit la confidentialité de vos chiffres.
+
+### L'assistant de premier paramétrage
+
+Un assistant en cinq étapes vous aide à démarrer : **Holding**, **Entités**, **Business units**,
+**Plan de postes** et **Utilisateurs**. Chaque étape peut être passée, et tout reste modifiable ensuite dans
+les **Référentiels** (chapitre 5).
+
+![Assistant de premier paramétrage](guide/04-assistant.jpg)
+
+- **Entités** : les sociétés du groupe (universités, cliniques, holding…).
+- **Business units** : les BU de chaque entité, **productives** (avec des produits) ou **support** (siège,
+  services centraux).
+- **Plan de postes** : commun à tout le groupe. Les modèles correspondant aux secteurs de vos entités sont
+  pré-cochés (CGNC marocain, enseignement supérieur, clinique, rubriques internationales).
+
+---
+
+## 3. Se connecter, verrouiller, mot de passe perdu
+
+À chaque ouverture du projet, saisissez votre identifiant et votre mot de passe.
+
+![Écran de connexion](guide/05-connexion.jpg)
+
+- **Verrouillage automatique** : après 10 minutes sans activité, le projet se verrouille ; ressaisissez votre
+  mot de passe pour reprendre là où vous en étiez. Le cadenas en haut à droite verrouille immédiatement.
+- **Erreurs de mot de passe** : après plusieurs essais faux, Consolida impose un délai croissant avant
+  l'essai suivant.
+- **Mot de passe temporaire** : un utilisateur créé par l'administrateur choisit son propre mot de passe à
+  sa première connexion.
+
+### Mot de passe perdu
+
+Sur l'écran de connexion, cliquez sur **« Mot de passe perdu ? Utiliser la clé de récupération »**. Saisissez la
+clé de récupération imprimée, l'identifiant de l'administrateur et un nouveau mot de passe, puis
+**Réinitialiser et se connecter**.
+
+Si un autre utilisateur a perdu son mot de passe, l'administrateur le réinitialise dans
+**Administration › Utilisateurs** (chapitre 11).
+
+---
+
+## 4. Se repérer dans l'application
+
+- **Le menu de gauche** regroupe les pages : **Pilotage** (tableaux de bord), **Données** (import, versions,
+  contrôles), **Métiers** (budget pédagogique, partage), **Paramétrage** et **Administration**. Le bouton
+  « Replier le menu », en bas, le réduit à des icônes.
+- **La barre de filtres**, en haut, s'applique à toutes les pages de pilotage : **période** (mois, cumul,
+  exercice ou période libre), **versions comparées** (par exemple Réalisé 2027 contre Budget 2027) et
+  **périmètre** (tout le holding, un regroupement, une entité ou une BU). Vos choix vous suivent d'une page
+  à l'autre.
+- **Agrégation / Consolidation** : l'agrégation additionne les entités ; la consolidation retire en plus les
+  opérations entre sociétés du groupe.
+- **Unité** : MAD, k MAD ou M MAD.
+- **Recherche (Ctrl K)** : tapez le nom d'une page, d'une entité, d'un poste ou d'une vue pour y aller
+  directement.
+- **Thème et langue** : clair, sombre ou selon le système ; français ou anglais.
+- **Style** (menu de l'utilisateur, en haut à droite) : trois présentations au choix, chacune en clair et en
+  sombre. **Éditorial de cabinet** (par défaut : papier chaud, encre, titres à empattements),
+  **Instrument de précision** (chiffres à chasse fixe, repères surlignés) et **Grille suisse** (sobre et très
+  aérée). Les chiffres sont identiques ; seule l'apparence change. Votre choix est mémorisé sur l'ordinateur.
+
+Sur téléphone ou petite fenêtre, le menu devient une barre en bas de l'écran (Synthèse, Résultat, Écarts,
+KPI, Plus).
+
+---
+
+## 5. Paramétrer le groupe (référentiels)
+
+Le menu **Paramétrage › Référentiels** rassemble tout ce qui décrit votre groupe. Chaque modification est
+enregistrée et **journalisée** (qui, quand, quoi).
+
+![Référentiels : plan de postes](guide/23-referentiels.jpg)
+
+| Section | À quoi elle sert |
+|---|---|
+| **Holding** | Nom, devise, logo et couleur du groupe |
+| **Versions** | Budget initial, réalisé, atterrissages, reprévisions : une version par jeu de chiffres |
+| **Plan de postes** | Les postes du groupe (produits et charges), leur hiérarchie et leur référence CGNC |
+| **Correspondances** | Comment les codes et libellés de vos fichiers sont rattachés aux postes du groupe |
+| **Taux** | Taux de change moyen, de clôture ou budget, par mois |
+| **Inducteurs** | Données d'activité (étudiants, lits, heures…) utilisées pour les KPI et les répartitions |
+| **Seuils** | À partir de quel écart (en % et/ou en montant) un poste doit être commenté |
+| **Répartitions** | Comment les charges des BU support sont réparties sur les BU productives |
+| **Intragroupe** | Les flux entre sociétés du groupe à éliminer en consolidation |
+| **Axes** | Axes d'analyse transverses (pôle, campus, programme…) |
+| **KPI** | Bibliothèque d'indicateurs, KPI personnalisés et cibles |
+| **Partage** | Autoriser ou non le partage par Internet (administrateur groupe) |
+
+La page **Structure** (menu Paramétrage) décrit les entités : exercice, pourcentage de détention, dates
+d'entrée et de sortie du périmètre, BU.
+
+---
+
+## 6. Importer vos données
+
+**Données › Import** lit vos fichiers **Excel (.xlsx, .xlsm, .xls), OpenDocument (.ods) ou CSV**, quelle que soit
+leur mise en forme. Le fichier est lu sur votre ordinateur ; **les formules ne sont jamais recalculées et les
+macros sont ignorées**.
+
+Choisissez d'abord **ce que vous voulez importer** : **Montants** (budget, réalisé, atterrissage),
+**Inducteurs** (effectifs, heures, lits…), **Taux de change**, **Entités** ou **Business units**. Les taux, entités et
+BU se lisent en une seule étape, avec un aperçu. Les montants et les inducteurs suivent un assistant en 9 étapes :
+
+| Étape | Ce que vous faites |
+|---|---|
+| 1. Fichier | Déposez le fichier ou cliquez pour le choisir (100 Mo au plus) |
+| 2. Onglet et zone | Vérifiez l'onglet, la ligne d'en-tête et les lignes de données (détectées automatiquement) |
+| 3. Orientation | Mois en colonnes, mois en lignes, ou colonne de période : reconnu automatiquement |
+| 4. Colonnes | Vérifiez le rôle de chaque colonne (code poste, libellé, montant, entité, BU…) |
+| 5. Contexte | Choisissez la version, l'entité et la BU si le fichier ne les indique pas |
+| 6. Correspondance des postes | Rattachez les lignes inconnues à un poste du groupe ; la règle est retenue pour la prochaine fois |
+| 7. Contrôles | Lisez les anomalies (montant illisible, période hors exercice, doublon…) |
+| 8. Aperçu | Vérifiez les totaux avant d'écrire quoi que ce soit |
+| 9. Validation | Ajoutez les montants, ou **remplacez** un import précédent |
+
+![Import : onglet et zone de données](guide/07-import-zone.jpg)
+
+![Import : correspondance des postes](guide/08-import-correspondance.jpg)
+
+![Import : aperçu avant validation](guide/09-import-apercu.jpg)
+
+Bon à savoir :
+
+- **Les trimestres et semestres** (T1, S1) et les montants annuels sont répartis automatiquement sur les mois.
+- **Un même fichier importé deux fois** est signalé dès l'étape 1 : choisissez « Remplacer » à la dernière étape
+  pour ne pas compter les montants deux fois.
+- **Les profils** (onglet « Profils ») mémorisent les réglages d'un fichier récurrent : le mois suivant,
+  l'import se fait en quelques clics.
+- **L'historique** liste chaque lot importé (fichier, date, auteur) et permet d'en annuler un.
+- Chaque montant affiché dans Consolida reste **traçable jusqu'à son fichier et son numéro de ligne**.
+
+---
+
+## 7. Consolider et analyser
+
+### Consolidation
+
+**Pilotage › Consolidation** calcule le résultat du périmètre choisi : éliminations intragroupe, conversion
+des devises et répartitions des charges de structure, toutes tracées.
+
+![Consolidation](guide/13-consolidation.jpg)
+
+- L'onglet **Réciprocité intragroupe** compare ce que le vendeur a déclaré et ce que l'acheteur a déclaré ;
+  l'écart n'est jamais absorbé en silence : il apparaît sur une ligne dédiée.
+- L'onglet **Répartitions** montre comment chaque charge des BU support a été répartie.
+- La **couverture des marges** indique sur quelles BU la marge est calculable (produits **et** charges).
+- Les **points d'attention** signalent un taux de change manquant, une clé de répartition vide ou des lignes
+  « à classer ».
+
+### Remonter jusqu'à la source
+
+Sur le compte de résultat et la consolidation, **cliquez sur un montant** : Consolida affiche les lignes qui
+le composent, avec le lot d'import, le numéro de ligne du fichier et, s'il y a lieu, le taux de change utilisé.
+
+![Remontée d'un montant jusqu'à ses lignes sources](guide/12-remontee.jpg)
+
+### Analyse des écarts
+
+**Pilotage › Analyse des écarts** liste les écarts par poste, avec leur sens (favorable ou défavorable), les
+**seuils de significativité**, la décomposition **volume, mix et prix**, et l'**atterrissage** de l'exercice
+(onglet dédié). Vous pouvez commenter chaque écart.
+
+![Analyse des écarts](guide/14-analyse.jpg)
+
+### Versions et validation
+
+**Données › Versions et validation** organise le circuit budgétaire :
+
+1. chaque **contrôleur d'entité** saisit ou importe ses chiffres, commente les écarts au-dessus du seuil, puis
+   **soumet** son entité ;
+2. le **contrôle de gestion groupe** **valide** ou **renvoie** chaque entité ;
+3. une fois toutes les entités validées, l'**administrateur groupe** **verrouille** la version : plus aucune
+   modification n'est possible (une tentative est refusée et journalisée). **Dupliquer** une version permet de repartir d'une
+   copie, par exemple pour un atterrissage.
+
+![Versions et validation](guide/15-versions.jpg)
+
+### Contrôles et qualité
+
+**Données › Contrôles et qualité** rassemble les vérifications : BU sans données, lignes à classer, anomalies
+d'import, écarts de réciprocité, avancement du circuit des versions.
+
+---
+
+## 8. Tableaux de bord
+
+Toutes les pages de **Pilotage** partagent la barre de filtres. Chaque page commence par un **titre-message**
+généré à partir des chiffres (par exemple « Le résultat net atteint 47,1 M MAD, 320 k MAD au-dessus du
+budget… ») ; le crayon permet de le réécrire, et « Revenir au titre généré » de le rétablir.
+
+| Page | Pour quoi faire |
+|---|---|
+| **Synthèse** | La page de la direction : indicateurs clés, tendances, principaux écarts |
+| **Compte de résultat** | Les soldes intermédiaires de gestion, dépliables poste par poste |
+| **Cascade des écarts** | Du budget au réalisé, l'effet de chaque poste ou de chaque entité |
+| **Carte de chaleur** | Écarts par entité et par poste, en couleur |
+| **Tendances** | Évolution mensuelle, comparée au budget et à l'année précédente |
+| **Axes transverses** | Résultats par pôle, campus, programme… |
+| **KPI** | Indicateurs sectoriels (coût par étudiant, taux d'occupation…) avec leurs cibles |
+| **Reporting par poste** | Le détail d'un poste par entité, BU et mois |
+| **Constructeur de vues** | Composez votre propre tableau ou graphe, et enregistrez la vue |
+
+**Présenter en comité.** Sur la Synthèse, le bouton **« Présenter »** affiche la page en plein écran, page par
+page comme un diaporama (une couverture, puis les blocs de la synthèse) : flèches **←** et **→** pour avancer ou revenir, **Échap** pour quitter. Les
+graphes restent cliquables pendant la présentation, pour répondre à une question en remontant au détail.
+
+![Synthèse pour la direction](guide/10-synthese.jpg)
+
+![Compte de résultat consolidé](guide/11-compte-de-resultat.jpg)
+
+![Cascade des écarts](guide/16-cascade.jpg)
+
+![Carte de chaleur](guide/17-carte-de-chaleur.jpg)
+
+![KPI sectoriels](guide/18-kpi.jpg)
+
+Sur la Synthèse, le bouton **Détail** d'un indicateur ouvre sa décomposition par entité, puis par BU.
+
+---
+
+## 9. Budget pédagogique
+
+**Métiers › Budget pédagogique** calcule le coût des enseignements (vacations, stages, surveillance, retenue à
+la source) à partir de vos **classeurs Excel de référence**.
+
+![Budget pédagogique](guide/19-pedagogie.jpg)
+
+1. Cliquez sur **Importer un classeur** et choisissez votre classeur de budget pédagogique. Consolida reconnaît
+   les deux modèles de référence, recalcule tout avec son propre moteur et **compare ses totaux à ceux
+   d'Excel** : le message indique le nombre d'écarts éventuels.
+2. Choisissez la **méthode** :
+   - **statistique** : à partir des effectifs, des heures des maquettes et des taux moyens ;
+   - **nominative** : enseignant par enseignant, avec leurs affectations et leurs taux.
+3. L'onglet **Hypothèses** permet de modifier les effectifs, les taux, les affectations, les descriptifs de
+   formation, le calendrier et les scénarios ; les résultats se recalculent aussitôt.
+4. La **passerelle** publie le budget pédagogique dans la consolidation du groupe, poste par poste ; une
+   publication peut être annulée.
+
+Seuls l'administrateur groupe et le contrôleur groupe peuvent importer un classeur. Les salaires et taux
+individuels ne sont visibles que par ces deux rôles.
+
+---
+
+## 10. Exporter et partager
+
+### Exporter une page
+
+Sur chaque page de pilotage, le bouton **Exporter** propose :
+
+- **Excel (.xlsx)** : un onglet par vue, avec les valeurs et les formats ;
+- **PowerPoint (.pptx)** : une diapositive par vue, avec des graphes PowerPoint modifiables ;
+- **PDF** : un rapport A4 paysage, avec page de garde, sommaire et commentaires des écarts.
+
+L'option **« Remplacer les noms des personnes par des codes »** est cochée par défaut (protection des données
+personnelles, loi 09-08).
+
+![Menu Exporter](guide/20-exporter.jpg)
+
+### Partager en lecture seule
+
+Le bouton **Partager** ajoute la page à un « panier » de partage (jusqu'à 20 vues, chacune avec ses filtres).
+Cliquez ensuite sur **Créer le partage** et choisissez le **canal** :
+
+| Canal | Comment le lecteur l'ouvre | Protection |
+|---|---|---|
+| **Fichier** | Un fichier HTML chiffré, lisible hors ligne dans n'importe quel navigateur | Code d'ouverture de 12 caractères, affiché une seule fois |
+| **Wi-Fi local** | Un lien et un QR code, depuis un appareil connecté au même Wi-Fi | Code PIN ; blocage après 5 codes faux ; révocable |
+| **Internet** | Un lien sécurisé (https) et un QR code, lisibles de partout | Code PIN ; 24 heures au plus ; révocable |
+
+![Créer un partage](guide/21-partage.jpg)
+
+- Le contenu est **figé** (les chiffres au moment du partage) et en **lecture seule**.
+- **Transmettez le code par un autre canal** que le fichier ou le lien (téléphone, SMS).
+- Pour le Wi-Fi et Internet, votre ordinateur doit rester allumé avec Consolida ouvert : le partage s'arrête à
+  la fermeture de l'application. Windows peut demander d'autoriser Consolida sur le réseau : choisissez
+  « Réseaux privés » puis « Autoriser l'accès ».
+- Le partage par **Internet** est désactivé par défaut : l'administrateur groupe l'active dans
+  **Référentiels › Partage**, après avoir lu l'avertissement.
+
+La page **Partage › Partages actifs** liste tous les partages, avec leur expiration. Elle permet de **révoquer**
+un lien, de **débloquer** un partage après des codes faux, et de consulter le **journal des accès**.
+
+![Partages actifs](guide/22-partages-actifs.jpg)
+
+---
+
+## 11. Utilisateurs, sauvegardes et journal
+
+### Utilisateurs et rôles
+
+**Administration › Utilisateurs** (administrateur groupe) : créez les comptes, avec un **rôle** et un
+**périmètre** (tout le groupe, des entités entières ou des BU isolées). Le nouvel utilisateur reçoit un mot de
+passe temporaire, à changer à sa première connexion.
+
+![Utilisateurs](guide/24-utilisateurs.jpg)
+
+| Rôle | Peut |
+|---|---|
+| **Administrateur groupe** | Tout, y compris les utilisateurs, les sauvegardes et le partage par Internet |
+| **Contrôleur groupe** | Paramétrer, importer, valider les entités, voir les données personnelles, exporter et partager, consulter le journal |
+| **Contrôleur d'entité** | Sur son périmètre : importer, commenter, soumettre son entité, exporter et partager |
+| **Direction** | Consulter les tableaux de bord de son périmètre et répondre aux commentaires |
+| **Auditeur** | Tout consulter, y compris le journal d'audit, sans rien modifier ni exporter |
+
+### Sauvegardes et restauration
+
+**Administration › Sauvegardes** (application de bureau) :
+
+- une **copie chiffrée automatique** est faite toutes les 3 minutes en cas de modification, et une à la
+  fermeture de l'application ;
+- **Sauvegarde nommée** crée une copie à garder, par exemple « Avant présentation au COMEX » ;
+- **Changer…** choisit le dossier de sauvegarde. Un disque externe ou un dossier synchronisé protège contre la
+  perte de l'ordinateur ; les copies restent chiffrées.
+
+Pour **restaurer**, cliquez sur **Restaurer** en face de la sauvegarde voulue. L'état actuel est d'abord sauvegardé
+(« Avant restauration »), puis le projet se rouvre verrouillé : connectez-vous avec le **mot de passe en vigueur
+à la date de la sauvegarde**.
+
+### Journal d'audit
+
+**Administration › Journal d'audit** trace chaque action (connexion, import, modification d'un référentiel,
+validation, export, partage…). Les entrées sont **chaînées** : toute modification après coup est détectée par le
+bouton de vérification d'intégrité.
+
+![Journal d'audit](guide/26-journal.jpg)
+
+---
+
+## 12. Questions fréquentes
+
+**J'ai perdu mon mot de passe.** Utilisez la clé de récupération depuis l'écran de connexion (chapitre 3). Un
+autre utilisateur peut aussi demander à l'administrateur de réinitialiser son mot de passe.
+
+**J'ai perdu le mot de passe et la clé de récupération.** Le projet ne peut plus être ouvert : c'est la garantie
+qu'un voleur ne le pourrait pas non plus. Restaurez une sauvegarde dont vous connaissez le mot de passe.
+
+**Comment passer le projet à un collègue ?** Copiez le fichier `.cbh` (clé USB, partage réseau) et créez-lui un
+compte dans Administration › Utilisateurs. Le fichier reste chiffré pendant le transport.
+
+**Un montant me semble faux.** Cliquez dessus pour remonter à ses lignes sources : fichier, lot d'import et
+numéro de ligne. Corrigez le fichier, puis réimportez-le en choisissant « Remplacer ».
+
+**Une version verrouillée doit être corrigée.** L'administrateur groupe peut la **déverrouiller** (action
+journalisée), ou la **dupliquer** pour travailler sur une copie.
+
+**Consolida envoie-t-il des données sur Internet ?** Non. Il n'y a ni compte, ni télémétrie, ni rapport de
+plantage. Seules deux actions, toujours déclenchées par vous, sortent de l'ordinateur : le partage par Internet
+(un instantané chiffré, dont la clé n'est jamais transmise au serveur) et la recherche web d'une définition de KPI
+(ouverture de votre navigateur).
+
+**L'application est lente à l'ouverture d'un très gros projet.** C'est normal : les montants sont chargés en
+mémoire à l'ouverture (environ 2,5 secondes pour un million de montants), pour que chaque page s'affiche ensuite
+instantanément.
