@@ -38,7 +38,7 @@ correspond à votre ordinateur :
 | Windows | `Consolida_<version>_x64-setup.exe` | Installeur classique |
 | Windows (sans installation) | `Consolida_<version>_portable_win64.zip` | Dézippez, puis lancez `Consolida.exe` ; gardez `cloudflared.exe` dans le même dossier |
 | macOS | `Consolida_<version>_macos_universel.dmg` | Version officielle uniquement |
-| Linux | `.AppImage` ou `.deb` | Version officielle uniquement |
+| Linux | `Consolida_<version>_amd64.AppImage` ou `Consolida_<version>_amd64.deb` | Version officielle uniquement |
 
 ### Premier lancement sous Windows
 
@@ -53,9 +53,17 @@ sont conservés.
 
 ### Premier lancement sous macOS
 
-1. Ouvrez l'application une première fois : macOS refuse de la lancer.
-2. Ouvrez **Réglages Système → Confidentialité et sécurité**.
-3. En bas de la page, cliquez sur **Ouvrir quand même**, puis confirmez.
+1. Ouvrez le fichier `.dmg`, puis faites glisser **Consolida** dans le dossier **Applications**.
+2. Ouvrez l'application une première fois : macOS refuse de la lancer.
+3. Ouvrez **Réglages Système → Confidentialité et sécurité**.
+4. En bas de la page, cliquez sur **Ouvrir quand même**, puis confirmez.
+
+### Premier lancement sous Linux
+
+- **Fichier `.deb`** (Ubuntu, Debian et dérivés) : double-cliquez dessus pour l'installer avec la logithèque, puis
+  lancez Consolida depuis le menu des applications.
+- **Fichier `.AppImage`** (toutes distributions) : clic droit → **Propriétés** → **Permissions**, cochez
+  **Autoriser l'exécution du fichier comme un programme**, puis double-cliquez dessus.
 
 ### Essayer sans rien installer
 

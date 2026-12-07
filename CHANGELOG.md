@@ -2,6 +2,13 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.0.0] — Phase 9 : version officielle
+
+### Ajouté
+- **Version officielle** pour Windows, macOS (application universelle Apple Silicon et Intel) et Linux (AppImage
+  et .deb), produite par le workflow « Version officielle ».
+- Guide utilisateur : premier lancement sous **Linux** et étape d'installation macOS (glisser dans Applications).
+
 ## [0.9.5] — Phase 9 (partie 3) : guide utilisateur illustré
 
 ### Ajouté
