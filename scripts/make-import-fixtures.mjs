@@ -148,3 +148,27 @@ console.log('fixtures/import written');
   );
   XLSX.writeFile(wb, out('structure_groupe.xlsx'));
 }
+
+// 8. UA trial balance of the fiscal year: debit and credit columns, the
+//    year above the header, balance-sheet accounts (classes 1 to 5) to
+//    leave aside, a credit on a charge account and a total row.
+{
+  const rows = [
+    ['Université Atlas Santé — Balance générale (MAD)'],
+    ['Document fictif'],
+    ['', '', '2026-2027', '2026-2027'],
+    ['COMPTE', 'LIBELLE', 'DEBIT', 'CREDIT'],
+    ['1111000000', 'Capital social', '', 5_000_000],
+    ['2332000000', 'Matériel et outillage', 1_200_000, ''],
+    ['3421000000', 'Clients', 300_000, ''],
+    ['5141000000', 'Banques', 250_000, ''],
+    ['613100', 'Loyer du campus', 1_680_000, 12_000],
+    ['617110', 'Salaires enseignants permanents', 7_440_000, ''],
+    ['711100', 'Frais de scolarité', 25_000, 15_000_000],
+  ];
+  const sum = (c) => rows.slice(4).reduce((a, r) => a + (Number(r[c]) || 0), 0);
+  rows.push(['TOTAL', '', sum(2), sum(3)]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Balance');
+  XLSX.writeFile(wb, out('balance_ua_debit_credit.xlsx'));
+}

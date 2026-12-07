@@ -3,4 +3,4 @@
 /**
  * What a column of the sheet holds (PRD §4.3 step 4).
  */
-export type ImportField = "ACCOUNT_CODE" | "ACCOUNT_LABEL" | "AMOUNT" | "ACCOUNT_COLUMN" | "PERIOD" | "ENTITY" | "BU" | "PARTNER" | "VERSION" | "IGNORE";
+export type ImportField = "ACCOUNT_CODE" | "ACCOUNT_LABEL" | "AMOUNT" | "ACCOUNT_COLUMN" | "DEBIT" | "CREDIT" | "PERIOD" | "ENTITY" | "BU" | "PARTNER" | "VERSION" | "IGNORE";

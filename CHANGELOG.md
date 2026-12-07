@@ -2,6 +2,23 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.0.2] — Import des balances comptables
+
+### Ajouté
+- **Balances comptables** : l'import reconnaît les colonnes « Débit » et « Crédit » (aussi « Solde débiteur »,
+  « Mouvements crédit »…). Le montant vaut débit − crédit pour un poste de charge et crédit − débit pour un poste de
+  produit, d'après la nature du poste du groupe (classe du compte tant qu'il n'est pas relié : 7 = produit). Les
+  comptes de bilan (classes 1 à 5) sont écartés et comptés dans les contrôles ; débit et crédit d'une même ligne
+  donnent un seul montant net.
+- Sans colonne « Période », une balance porte sur l'exercice entier ; un en-tête « 2025-2026 » est lu comme
+  l'exercice.
+- Champ « Exercice » des versions : aide « année de clôture » (juillet 2025 – juin 2026 = 2026).
+
+### Corrigé
+- **Modifier une entité** : le formulaire s'ouvrait vide (code vide, début d'exercice par défaut) et
+  l'enregistrement échouait (« Code invalide ») ; il reprend désormais les valeurs enregistrées. Même correction
+  pour la modification d'un utilisateur.
+
 ## [1.0.1] — Identifiant administrateur oublié
 
 ### Ajouté

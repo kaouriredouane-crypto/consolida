@@ -38,7 +38,14 @@ export function VersionsSection(data: SettingsData) {
       options: codes('settings.versions.kinds', VERSION_KINDS),
     },
     { name: 'label', label: t('settings.fields.label'), type: 'text', maxLength: 120, wide: true },
-    { name: 'fiscalYear', label: t('settings.versions.fiscalYear'), type: 'int', min: 2000, max: 2100 },
+    {
+      name: 'fiscalYear',
+      label: t('settings.versions.fiscalYear'),
+      type: 'int',
+      min: 2000,
+      max: 2100,
+      help: t('settings.versions.fiscalYearHelp'),
+    },
     {
       name: 'fxRateType',
       label: t('settings.versions.rateType'),

@@ -367,6 +367,8 @@
       "ACCOUNT_LABEL": "Account label",
       "AMOUNT": "Amount",
       "ACCOUNT_COLUMN": "Amount of one account (months in rows)",
+      "DEBIT": "Debit (trial balance)",
+      "CREDIT": "Credit (trial balance)",
       "PERIOD": "Period",
       "ENTITY": "Entity",
       "BU": "BU",
@@ -384,7 +386,7 @@
       "fieldOf": "Role of column {{column}}",
       "periodOf": "Period of column {{column}}",
       "noPeriod": "— to specify —",
-      "help": "“Total”, “YTD” or “Variance” columns are ignored by default: they are only used for checking."
+      "help": "“Total”, “YTD” or “Variance” columns are ignored by default: they are only used for checking. For a trial balance, set “Debit” and “Credit”: the amount is debit − credit for a charge and credit − debit for a product, and balance-sheet accounts (classes 1 to 5) are left aside."
     },
     "context": {
       "title": "What do these figures relate to?",
@@ -507,7 +509,7 @@
     "config": {
       "zone": "Incorrect data range: check the header, first and last rows.",
       "period": "Incorrect start of fiscal year.",
-      "noAmount": "No amount column: mark at least one column as “Amount”.",
+      "noAmount": "No amount column: set at least one “Amount” column, or “Debit” and “Credit”.",
       "noAccount": "No column gives the account: mark the account code or label.",
       "noPeriod": "Unknown period: give the period of each amount column, or a “Period” column.",
       "noEntity": "Choose the entity, or mark the column that gives it.",
@@ -516,7 +518,8 @@
       "duplicateField": "The same role (code, label, period, entity, BU, version) is given to two columns.",
       "unknownEntity": "Unknown entity.",
       "unknownBu": "Unknown BU for this entity.",
-      "unknownVersion": "Unknown version."
+      "unknownVersion": "Unknown version.",
+      "balanceDrivers": "“Debit” and “Credit” columns are for trial balances of amounts, not for drivers."
     },
     "errors": {
       "file": "Incorrect file name or fingerprint.",
@@ -555,7 +558,8 @@
       "lockedVersion": "Locked version",
       "outOfScope": "Outside your scope",
       "totalMismatch": "File total differs from the imported total",
-      "unknownDriver": "Unknown driver"
+      "unknownDriver": "Unknown driver",
+      "balanceSheet": "Balance-sheet accounts (classes 1 to 5) left aside"
     },
     "kinds": {
       "label": "What do you want to import?",
@@ -2080,6 +2084,7 @@
       "emptyBody": "Create the target version before your first import, e.g. “B2027 – Initial budget 2027”.",
       "kind": "Type",
       "fiscalYear": "Fiscal year",
+      "fiscalYearHelp": "Closing year: a fiscal year from July 2025 to June 2026 is 2026. The start month is set on each entity (Structure).",
       "state": "State",
       "locked": "Locked",
       "open": "Open",

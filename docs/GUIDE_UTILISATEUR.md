@@ -240,6 +240,14 @@ BU se lisent en une seule étape, avec un aperçu. Les montants et les inducteur
 Bon à savoir :
 
 - **Les trimestres et semestres** (T1, S1) et les montants annuels sont répartis automatiquement sur les mois.
+- **Une balance comptable** (colonnes « Débit » et « Crédit ») s'importe telle quelle : à l'étape 4, les colonnes
+  sont reconnues comme **Débit** et **Crédit**, sur l'année entière. Le montant retenu vaut **débit − crédit pour un
+  poste de charge** et **crédit − débit pour un poste de produit** (selon la nature du poste du groupe). Les
+  **comptes de bilan (classes 1 à 5)** sont écartés automatiquement et comptés à l'étape 7. Une balance annuelle est
+  répartie à parts égales sur les 12 mois ; pour un profil mensuel réel, importez des balances mensuelles.
+- **L'exercice** d'une entité (par exemple de juillet à juin) se règle dans **Paramétrage › Structure**, champ
+  « Début d'exercice ». Le champ « Exercice » d'une version est l'**année de clôture** : juillet 2025 – juin 2026
+  s'écrit 2026.
 - **Un même fichier importé deux fois** est signalé dès l'étape 1 : choisissez « Remplacer » à la dernière étape
   pour ne pas compter les montants deux fois.
 - **Les profils** (onglet « Profils ») mémorisent les réglages d'un fichier récurrent : le mois suivant,

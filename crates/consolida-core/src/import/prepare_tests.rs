@@ -396,3 +396,125 @@ fn an_unknown_driver_always_blocks_with_suggestions() {
     assert_eq!(keys(&p), vec!["import.issues.unknownDriver"]);
     assert_eq!(p.check.unmapped[0].suggestions[0].account, "STU");
 }
+
+/// Sum of the facts of a group account (all months).
+fn account_total(p: &Prepared, account: Option<&str>) -> i64 {
+    p.records
+        .iter()
+        .filter(|r| r.account.as_deref() == account)
+        .map(|r| r.cents)
+        .sum()
+}
+
+#[test]
+fn a_trial_balance_is_signed_by_nature_and_skips_balance_sheet_accounts() {
+    let f = fixture();
+    let g = grid(&[
+        &["UPM_PEDAGOGIQUE", "", "", ""],
+        &["", "", "", ""],
+        &["", "", "2025-2026", "2025-2026"],
+        &["COMPTE", "LIBELLE", "DEBIT", "CREDIT"],
+        &["1111000000", "Capital social", "", "5000000"],
+        &["2332000000", "Matériel et outillage", "43853875.89", ""],
+        &["613100", "Loyers", "1 000", "200"],
+        &["6171", "Salaires", "300", ""],
+        &["7124", "Frais de scolarité", "100", "5 000"],
+        &["6999", "Charges diverses", "50", ""],
+        &["7999", "Produits divers", "", "70"],
+        &["8800", "Résultat", "12", ""],
+        &["TOTAL", "", "43858337.89", "5005270"],
+    ]);
+    let a = analyze(&g);
+    assert_eq!(a.header_row, 4);
+    let fields: Vec<_> = a.columns.iter().map(|c| c.field).collect();
+    assert_eq!(
+        fields,
+        [
+            Field::AccountCode,
+            Field::AccountLabel,
+            Field::Debit,
+            Field::Credit
+        ]
+    );
+    // No period column: the balance covers the fiscal year.
+    assert_eq!(a.columns[2].period, Some(Label::Year));
+    assert_eq!(a.columns[3].period, Some(Label::Year));
+
+    let p = prepare(&g, &config(&g, Some("UA"), Some("ADM")), &ctx(&f, "TO_CLASSIFY")).unwrap();
+    assert!(!p.check.blocking, "{:?}", p.check.issues);
+    // Charge: debit − credit; product: credit − debit.
+    assert_eq!(account_total(&p, Some("6131")), 80_000);
+    assert_eq!(account_total(&p, Some("6171")), 30_000);
+    assert_eq!(account_total(&p, Some("7124")), 490_000);
+    // Not mapped yet: the class gives the sense (7: product).
+    assert_eq!(account_total(&p, None), 5_000 + 7_000 + 1_200);
+    let unmapped: Vec<_> = p
+        .check
+        .unmapped
+        .iter()
+        .map(|u| (u.code.as_str(), u.cents))
+        .collect();
+    assert_eq!(unmapped, [("6999", 5_000), ("7999", 7_000), ("8800", 1_200)]);
+    // The two balance-sheet rows and the total row are left aside, without
+    // a total mismatch (a trial balance totals debits and credits).
+    assert_eq!(p.check.rows_read, 6);
+    assert_eq!(p.check.rows_ignored, 3);
+    assert_eq!(p.check.file_total, None);
+    assert!(keys(&p).contains(&"import.issues.balanceSheet"));
+    assert!(!keys(&p).contains(&"import.issues.totalMismatch"));
+    // One fact per row and month: debit and credit are netted.
+    let rent: Vec<_> = p
+        .records
+        .iter()
+        .filter(|r| r.account.as_deref() == Some("6131"))
+        .collect();
+    assert_eq!(rent.len(), 12);
+    assert!(rent.iter().all(|r| r.row == 7));
+    // The sum of the parts equals the total to the cent.
+    assert_eq!(p.check.imported_total, 80_000 + 30_000 + 490_000 + 13_200);
+    assert_eq!(p.check.preview.total, p.check.imported_total);
+}
+
+#[test]
+fn a_mapped_account_takes_the_sense_of_its_group_nature() {
+    let mut f = fixture();
+    // A 7xxx source account mapped to a charge (e.g. a refund booked as a
+    // product locally) follows the group nature: debit − credit.
+    f.settings.mapping_rules.push(MappingRule {
+        id: "UA-002".into(),
+        entity: "UA".into(),
+        priority: 2,
+        match_type: "EXACT".into(),
+        match_on: "CODE".into(),
+        pattern: "7190".into(),
+        account: "6171".into(),
+    });
+    let g = grid(&[
+        &["Compte", "Libellé", "Débit", "Crédit"],
+        &["7190", "Remboursements", "10", "250"],
+        &["6171", "Salaires", "40", "40"],
+    ]);
+    let p = prepare(&g, &config(&g, Some("UA"), Some("ADM")), &ctx(&f, "BLOCK")).unwrap();
+    assert!(!p.check.blocking, "{:?}", p.check.issues);
+    assert_eq!(account_total(&p, Some("6171")), -24_000);
+    // A nil net (debit = credit) writes no fact.
+    assert!(p.records.iter().all(|r| r.row == 2));
+}
+
+#[test]
+fn a_trial_balance_needs_an_account_and_is_not_a_driver_sheet() {
+    let f = fixture();
+    let g = grid(&[&["Libellé", "Débit"], &["Loyers", "10"]]);
+    let mut cfg = config(&g, Some("UA"), Some("ADM"));
+    cfg.columns[0].field = Field::Ignore;
+    assert_eq!(
+        prepare(&g, &cfg, &ctx(&f, "BLOCK")).unwrap_err(),
+        "import.config.noAccount"
+    );
+    let mut cfg = config(&g, Some("UA"), Some("ADM"));
+    cfg.target = ImportTarget::Drivers;
+    assert_eq!(
+        prepare(&g, &cfg, &ctx(&f, "BLOCK")).unwrap_err(),
+        "import.config.balanceDrivers"
+    );
+}

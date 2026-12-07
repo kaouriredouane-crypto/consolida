@@ -13,6 +13,8 @@ export const FIELDS: readonly ImportField[] = [
   'ACCOUNT_LABEL',
   'AMOUNT',
   'ACCOUNT_COLUMN',
+  'DEBIT',
+  'CREDIT',
   'PERIOD',
   'ENTITY',
   'BU',
@@ -32,6 +34,10 @@ export function columnName(index: number): string {
   }
   return out;
 }
+
+/** Fields of a column of amounts of the row's account, with a period. */
+const PERIOD_FIELDS: readonly ImportField[] = ['AMOUNT', 'DEBIT', 'CREDIT'];
+export const hasPeriod = (field: ImportField) => PERIOD_FIELDS.includes(field);
 
 export const hasField = (columns: ColumnSpec[], field: ImportField) => columns.some((c) => c.field === field);
 

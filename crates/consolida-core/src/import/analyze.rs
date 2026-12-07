@@ -3,7 +3,7 @@
 //! corrected by the user afterwards.
 
 use super::number::parse_amount;
-use super::period::parse_label;
+use super::period::{parse_label, Label};
 use super::text::{fold, words};
 use super::{ColumnSpec, Field, Orientation, SheetAnalysis};
 
@@ -28,6 +28,13 @@ fn keyword_field(header: &str) -> Option<Field> {
         "total" | "cumul" | "ecart" | "variance" | "var" | "evolution"
     ) {
         return Some(Field::Ignore);
+    }
+    // « Débit », « Solde débiteur », « Mouvements crédit »: trial balance.
+    if has(&["debit", "debiteur", "debiteurs"]) {
+        return Some(Field::Debit);
+    }
+    if has(&["credit", "crediteur", "crediteurs"]) {
+        return Some(Field::Credit);
     }
     let table: [(&[&str], Field); 8] = [
         (
@@ -176,6 +183,14 @@ pub fn analyze(grid: &[Vec<String>]) -> SheetAnalysis {
                     c.field = Field::Ignore;
                 }
                 seen = true;
+            }
+        }
+    }
+    // A trial balance without a period column covers the fiscal year.
+    if !columns.iter().any(|c| c.field == Field::Period) {
+        for c in &mut columns {
+            if matches!(c.field, Field::Debit | Field::Credit) && c.period.is_none() {
+                c.period = Some(Label::Year);
             }
         }
     }
