@@ -517,7 +517,10 @@ fn steering_matches_the_engines_on_the_fixtures() {
     assert_eq!(none.missing_fees.len(), none.programs.len());
     let alerts = stat_alerts(&model, &run, &none);
     assert_eq!(
-        alerts.iter().filter(|a| a.code == AlertCode::MissingTuition).count(),
+        alerts
+            .iter()
+            .filter(|a| a.code == AlertCode::MissingTuition)
+            .count(),
         none.programs.len()
     );
     // With a fee for every program.
@@ -563,7 +566,10 @@ fn steering_matches_the_engines_on_the_fixtures() {
     assert_eq!(p.total.cost, prorata.full_cost);
     assert_eq!(p.total.margin, Some(prorata.margin));
     for (r, c) in p.cohorts.iter().zip(&prorata.cohorts) {
-        assert_eq!((r.revenue, r.cost, r.margin), (c.revenue, c.full_cost, Some(c.margin)));
+        assert_eq!(
+            (r.revenue, r.cost, r.margin),
+            (c.revenue, c.full_cost, Some(c.margin))
+        );
     }
     // Individual alerts only for the readers of the salaries.
     let detailed = nominal_alerts(&model, &run, &p, true);

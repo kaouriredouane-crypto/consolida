@@ -1489,6 +1489,10 @@
           "safety": "Écart au seuil"
         },
         "mixed": "Frais différents selon les filières : voir chaque filière"
+      },
+      "present": {
+        "cover": "Comité · Budget pédagogique",
+        "marginLabel": "Marge pédagogique"
       }
     }
   },
@@ -3590,7 +3594,12 @@
       "allMonths": "Tous les mois",
       "open": "Ouvert",
       "page": "Page {{n}} sur {{total}}"
-    }
+    },
+    "value": "Valeur",
+    "severity": "Gravité",
+    "alert": "Alerte",
+    "subject": "Objet",
+    "detail": "Détail"
   },
   "kpiPer": {
     "FTE": "ETP",

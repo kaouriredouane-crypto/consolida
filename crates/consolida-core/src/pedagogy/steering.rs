@@ -239,10 +239,7 @@ pub fn stat_profitability(model: &StatModel, run: &StatRun, fees: &[TuitionFee])
 pub fn nominal_profitability(model: &NomModel, run: &NomRun) -> Profitability {
     let costs = cohort_costs(model, run);
     let fee = Some(model.params.tuition_cents).filter(|f| *f > 0);
-    let column = costs
-        .columns
-        .iter()
-        .find(|c| c.kind == CostColumnKind::Prorata);
+    let column = costs.columns.iter().find(|c| c.kind == CostColumnKind::Prorata);
     let cohorts: Vec<ProfitRow> = column
         .map(|c| {
             c.cohorts
@@ -397,7 +394,11 @@ fn warnings_alerts(method: WorkbookKind, warnings: &[PedWarning], out: &mut Vec<
 
 fn profit_alerts(p: &Profitability, out: &mut Vec<PedAlert>) {
     for program in &p.missing_fees {
-        out.push(PedAlert::new(AlertCode::MissingTuition, p.method, program.clone()));
+        out.push(PedAlert::new(
+            AlertCode::MissingTuition,
+            p.method,
+            program.clone(),
+        ));
     }
     let scoped = if p.method == WorkbookKind::Statistical {
         p.programs.iter().chain(p.cohorts.iter()).collect::<Vec<_>>()
@@ -429,7 +430,11 @@ pub fn stat_alerts(model: &StatModel, run: &StatRun, profit: &Profitability) -> 
         out.push(PedAlert {
             value: Some(s.vac_share_ppm),
             threshold: Some(cap),
-            ..PedAlert::new(AlertCode::VacShareAboveCap, WorkbookKind::Statistical, s.code.clone())
+            ..PedAlert::new(
+                AlertCode::VacShareAboveCap,
+                WorkbookKind::Statistical,
+                s.code.clone(),
+            )
         });
     }
     profit_alerts(profit, &mut out);
@@ -440,12 +445,24 @@ pub fn stat_alerts(model: &StatModel, run: &StatRun, profit: &Profitability) -> 
 /// Alerts of the nominative method. Without `ViewSalaries`, the alerts on
 /// individual permanents are merged into one alert per kind, without teacher
 /// code or amount (law 09-08).
-pub fn nominal_alerts(model: &NomModel, run: &NomRun, profit: &Profitability, salaries: bool) -> Vec<PedAlert> {
+pub fn nominal_alerts(
+    model: &NomModel,
+    run: &NomRun,
+    profit: &Profitability,
+    salaries: bool,
+) -> Vec<PedAlert> {
     let method = WorkbookKind::Nominative;
     let p = &model.params;
     let mut out = Vec::new();
     profit_alerts(profit, &mut out);
-    let dash = dashboard(model, run, NomFilter { year: None, semester: None });
+    let dash = dashboard(
+        model,
+        run,
+        NomFilter {
+            year: None,
+            semester: None,
+        },
+    );
     let share = dash.valued.perm_hours_share_ppm;
     if p.target_perm_ppm > 0 && dash.valued.hours > 0 && share < p.target_perm_ppm {
         out.push(PedAlert {
@@ -543,7 +560,11 @@ mod tests {
         let sev: Vec<_> = v.iter().map(|a| a.severity).collect();
         assert_eq!(
             sev,
-            vec![AlertSeverity::Critical, AlertSeverity::Warning, AlertSeverity::Info]
+            vec![
+                AlertSeverity::Critical,
+                AlertSeverity::Warning,
+                AlertSeverity::Info
+            ]
         );
     }
 }

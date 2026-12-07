@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import JSZip from 'jszip';
+import { PDFDocument } from 'pdf-lib';
 import * as XLSX from 'xlsx';
 import { open, signInAs } from './helpers';
 
@@ -114,6 +116,43 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await page.getByTestId('alert-UNKNOWN_TEACHER').getByRole('button').click();
     await expect(page.getByTestId('warning-unknownTeacher')).toContainText('ENS-131');
     expect(errors).toEqual([]);
+  });
+
+  test('steering: committee mode and exports to PowerPoint, PDF and Excel (v1.1)', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'presenting and downloads are checked on the desktop');
+    await open(page, '/pedagogy');
+    await page.getByTestId('pedagogy-view').getByText('Pilotage').click();
+    await page.getByTestId('steering-present').click();
+    const presenter = page.getByTestId('presenter');
+    await expect(presenter.getByTestId('presenter-cover')).toContainText('Budget pédagogique');
+    await expect(presenter.getByTestId('presenter-counter')).toHaveText('1 / 5');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(presenter.getByTestId('steering-alerts')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(presenter).toBeHidden();
+
+    const download = async (id: string) => {
+      await page.getByTestId('export-menu').click();
+      const file = page.waitForEvent('download');
+      await page.getByTestId(id).click();
+      return readFileSync(await (await file).path());
+    };
+    const zip = await JSZip.loadAsync(await download('export-pptx'));
+    const slides = Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n));
+    expect(slides.length).toBeGreaterThan(4);
+    const xml = (await Promise.all(slides.map((n) => zip.file(n)?.async('string') ?? ''))).join(' ');
+    expect(xml).toContain('Pharmacie');
+    expect(xml).not.toMatch(/<a:t>pedagogy\./);
+    const pdf = await PDFDocument.load(await download('export-pdf'));
+    expect(pdf.getPageCount()).toBeGreaterThan(3);
+    const wb = XLSX.read(await download('export-xlsx'));
+    expect(wb.SheetNames).toEqual(
+      expect.arrayContaining(['Pilotage', "Centre d'alertes", 'Filière', 'Promotion']),
+    );
   });
 
   test('gateway: settings, publication to the budget, cancellation (EX-PE80)', async ({ page }) => {

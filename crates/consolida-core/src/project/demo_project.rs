@@ -697,7 +697,11 @@ fn demo_pedagogy(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
     // Médecine covers its cost, Pharmacie does not (v1.1 alerts centre).
     let mut bridge = service.proposed_bridge(&record)?;
     for fee in &mut bridge.tuition {
-        fee.cents = if fee.program == "Médecine" { 400_000 } else { 340_000 };
+        fee.cents = if fee.program == "Médecine" {
+            400_000
+        } else {
+            340_000
+        };
     }
     record.bridge = Some(bridge);
     service.store_pedagogy(&record)?;

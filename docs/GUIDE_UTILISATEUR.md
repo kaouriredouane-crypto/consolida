@@ -353,6 +353,17 @@ la source) à partir de vos **classeurs Excel de référence**.
    formation, le calendrier et les scénarios ; les résultats se recalculent aussitôt.
 4. La **passerelle** publie le budget pédagogique dans la consolidation du groupe, poste par poste ; une
    publication peut être annulée.
+5. L'affichage **Pilotage** sert à décider et à présenter :
+   - le **centre d'alertes** regroupe tout ce qui demande une action : marge négative, promotion sous son seuil
+     d'effectif, part des vacataires au-dessus du plafond, part des permanents sous la cible, permanents en
+     sous-service ou en heures complémentaires, intervenants absents du référentiel, frais de scolarité non
+     saisis. Chaque alerte a un bouton qui mène à l'endroit où l'on corrige ;
+   - la **rentabilité** par filière et par promotion : chiffre d'affaires de scolarité, coût complet, marge et
+     **seuil d'effectif** (le nombre d'étudiants qui couvre le coût, à structure de groupes inchangée). Pour la
+     méthode statistique, les frais de scolarité se saisissent dans la passerelle ; sans eux, aucune marge
+     n'est affichée ;
+   - **Présenter** ouvre le mode comité (couverture, chiffres clés, alertes, rentabilité) ; **Exporter** produit
+     le même contenu en PowerPoint, PDF ou Excel, et **Partager** l'ajoute à un partage.
 
 Seuls l'administrateur groupe et le contrôleur groupe peuvent importer un classeur. Les salaires et taux
 individuels ne sont visibles que par ces deux rôles.

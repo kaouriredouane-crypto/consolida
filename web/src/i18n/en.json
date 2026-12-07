@@ -1489,6 +1489,10 @@
           "safety": "Gap to break-even"
         },
         "mixed": "Fees differ by programme: see each programme"
+      },
+      "present": {
+        "cover": "Committee · Teaching budget",
+        "marginLabel": "Teaching margin"
       }
     }
   },
@@ -3590,7 +3594,12 @@
       "allMonths": "All months",
       "open": "Open",
       "page": "Page {{n}} of {{total}}"
-    }
+    },
+    "value": "Value",
+    "severity": "Severity",
+    "alert": "Alert",
+    "subject": "Subject",
+    "detail": "Detail"
   },
   "kpiPer": {
     "FTE": "FTE",
