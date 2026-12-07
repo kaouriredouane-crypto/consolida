@@ -82,7 +82,12 @@ for (const style of STYLES)
         test.skip(style !== 'editorial' && info.project.name !== 'desktop-1440', 'colour tokens only');
         await page.addInitScript((s) => localStorage.setItem('consolida.style', s), style);
         await open(page, '/', theme);
-        await page.getByTestId('topbar-lock').click();
+        const lock = page.getByTestId('topbar-lock');
+        if (await lock.isVisible()) await lock.click();
+        else {
+          await page.getByTestId('user-menu').click();
+          await page.getByTestId('menu-lock').click();
+        }
         await expect(page.getByTestId('login-form')).toBeVisible();
         const serious: string[] = [];
         const check = async (name: string) => {
