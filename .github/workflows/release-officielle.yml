@@ -11,14 +11,14 @@ on:
   workflow_dispatch:
     inputs:
       systemes:
-        description: "Systèmes à construire"
+        description: 'Systèmes à construire'
         type: choice
-        default: "Tous (Windows, macOS, Linux)"
+        default: 'Tous (Windows, macOS, Linux)'
         options:
-          - "Tous (Windows, macOS, Linux)"
-          - "macOS seulement"
-          - "Linux seulement"
-          - "Windows seulement"
+          - 'Tous (Windows, macOS, Linux)'
+          - 'macOS seulement'
+          - 'Linux seulement'
+          - 'Windows seulement'
 
 permissions:
   contents: write
