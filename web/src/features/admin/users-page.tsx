@@ -117,7 +117,12 @@ export function UsersPage() {
           </table>
         </div>
       ) : null}
-      <UserPanel state={panel} structure={structure} onClose={() => setPanel(null)} />
+      <UserPanel
+        key={panel ? (panel.mode === 'edit' ? `edit:${panel.user.login}` : panel.mode) : 'closed'}
+        state={panel}
+        structure={structure}
+        onClose={() => setPanel(null)}
+      />
     </div>
   );
 }
