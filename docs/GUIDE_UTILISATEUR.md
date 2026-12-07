@@ -138,11 +138,19 @@ les **Référentiels** (chapitre 5).
 - **Mot de passe temporaire** : un utilisateur créé par l'administrateur choisit son propre mot de passe à
   sa première connexion.
 
-### Mot de passe perdu
+### Mot de passe ou identifiant perdu
 
-Sur l'écran de connexion, cliquez sur **« Mot de passe perdu ? Utiliser la clé de récupération »**. Saisissez la
-clé de récupération imprimée, l'identifiant de l'administrateur et un nouveau mot de passe, puis
-**Réinitialiser et se connecter**.
+Sur l'écran de connexion, cliquez sur **« Mot de passe ou identifiant perdu ? Utiliser la clé de
+récupération »** :
+
+1. saisissez la clé de récupération imprimée (tirets et majuscules facultatifs), puis cliquez sur **Afficher les
+   administrateurs** ;
+2. la liste des administrateurs du projet s'affiche, avec leur **identifiant** et leur nom : notez votre
+   identifiant et sélectionnez votre compte ;
+3. choisissez un nouveau mot de passe, puis cliquez sur **Réinitialiser et se connecter**.
+
+Une clé erronée n'affiche rien et impose le même délai qu'un mauvais mot de passe. Chaque consultation de la liste
+est inscrite au journal d'audit.
 
 Si un autre utilisateur a perdu son mot de passe, l'administrateur le réinitialise dans
 **Administration › Utilisateurs** (chapitre 11).
@@ -440,6 +448,9 @@ bouton de vérification d'intégrité.
 
 **J'ai perdu mon mot de passe.** Utilisez la clé de récupération depuis l'écran de connexion (chapitre 3). Un
 autre utilisateur peut aussi demander à l'administrateur de réinitialiser son mot de passe.
+
+**J'ai oublié l'identifiant de l'administrateur.** La clé de récupération affiche la liste des administrateurs
+du projet avec leur identifiant (chapitre 3). À la création d'un projet, l'identifiant proposé est `admin`.
 
 **J'ai perdu le mot de passe et la clé de récupération.** Le projet ne peut plus être ouvert : c'est la garantie
 qu'un voleur ne le pourrait pas non plus. Restaurez une sauvegarde dont vous connaissez le mot de passe.

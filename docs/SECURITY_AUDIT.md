@@ -28,6 +28,7 @@ Aucun correctif de sécurité bloquant n'a été nécessaire. Deux points de sui
 ## 3. Données et calculs
 
 - Fichier projet SQLCipher, clé maîtresse enveloppée par Argon2id (mot de passe) et par la clé de récupération ; verrouillage automatique ; journal d'audit chaîné par hachage avec vérification dans l'interface (inchangé depuis la v0.1, couvert par les tests du cœur).
+- *Ajout v1.0.1* : la clé de récupération peut afficher la liste des administrateurs actifs (identifiant oublié). Aucun affaiblissement : la clé ouvre déjà tout le projet. La lecture se fait projet verrouillé, sans session, est journalisée (`RECOVERY_ADMINS_LISTED`), puis le projet est reverrouillé ; une clé erronée suit le même ralentissement progressif que les mots de passe. Correction au passage : `recover` reverrouille le projet si l'identifiant saisi est inconnu.
 - Import : limites de taille, formules jamais évaluées, macros ignorées ; export CSV/Excel : neutralisation des cellules commençant par `=`, `+`, `-`, `@`, tabulation ou retour chariot (tests du cœur et de l'interface).
 - Aucun texte de l'interface n'est inséré comme HTML : React échappe tout ; aucune occurrence de `dangerouslySetInnerHTML`.
 

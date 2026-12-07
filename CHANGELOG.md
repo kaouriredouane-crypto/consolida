@@ -2,6 +2,17 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.0.1] — Identifiant administrateur oublié
+
+### Ajouté
+- **Identifiant oublié** : sur l'écran « Mot de passe ou identifiant perdu ? », la clé de récupération affiche la
+  liste des administrateurs du projet (identifiant et nom) ; on choisit son compte et un nouveau mot de passe.
+  Chaque consultation est inscrite au journal d'audit ; une clé erronée impose le même délai qu'un mauvais mot
+  de passe.
+
+### Corrigé
+- Accès de secours avec un identifiant inconnu : le projet reste verrouillé.
+
 ## [1.0.0] — Phase 9 : version officielle
 
 ### Ajouté

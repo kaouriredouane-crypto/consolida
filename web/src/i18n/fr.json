@@ -1718,6 +1718,7 @@
       "USER_UPDATE": "Modification d'utilisateur",
       "LOGIN": "Connexion",
       "RECOVERY_LOGIN": "Connexion par clé de récupération",
+      "RECOVERY_ADMINS_LISTED": "Administrateurs affichés par clé de récupération",
       "LOCK": "Verrouillage",
       "PASSWORD_CHANGE": "Changement de mot de passe",
       "PASSWORD_RESET": "Réinitialisation de mot de passe",

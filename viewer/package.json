@@ -1,7 +1,7 @@
 {
   "name": "@consolida/viewer",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Visualiseur de partage en lecture seule (page unique). Squelette en phase 0, implémenté en phase 8.",
   "scripts": {
