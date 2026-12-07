@@ -72,7 +72,7 @@ export function AssignmentsEditor({ rows, teachers, disabled, onChange }: Props)
           <thead className="text-caption uppercase tracking-wide text-text-3">
             <tr>
               {['year', 'semester', 'module', 'nature', 'teacher', 'status', 'hours', 'groups'].map((k) => (
-                <th key={k} className="py-2 px-2 text-left font-medium first:pl-0">
+                <th key={k} className="py-2 px-2 text-start font-medium first:ps-0">
                   {col(k)}
                 </th>
               ))}
@@ -81,7 +81,7 @@ export function AssignmentsEditor({ rows, teachers, disabled, onChange }: Props)
           <tbody>
             {shown.map(({ r, i }) => (
               <tr key={r.id} className="border-t border-border" data-testid={`hyp-assignment-${r.id}`}>
-                <td className="py-1.5 pr-2 tabular">{r.year}</td>
+                <td className="py-1.5 pe-2 tabular">{r.year}</td>
                 <td className="py-1.5 px-2 tabular">S{r.semester}</td>
                 <td className="max-w-[260px] truncate py-1.5 px-2" title={`${r.moduleCode} · ${r.element}`}>
                   {r.element || r.moduleLabel}
@@ -120,7 +120,7 @@ export function AssignmentsEditor({ rows, teachers, disabled, onChange }: Props)
                     onChange={(v) => onChange(i, { ...r, hours: v })}
                   />
                 </td>
-                <td className="py-1.5 pl-2 tabular text-text-2">
+                <td className="py-1.5 ps-2 tabular text-text-2">
                   {r.groupTo >= 99 ? `${r.groupFrom}+` : `${r.groupFrom}–${r.groupTo}`}
                 </td>
               </tr>

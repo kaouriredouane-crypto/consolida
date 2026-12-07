@@ -119,9 +119,9 @@ export function Sidebar() {
             className="mt-2 flex h-8 w-full items-center justify-center gap-2 rounded-sm text-small text-text-3 hover:bg-surface-2 hover:text-text"
           >
             {collapsed ? (
-              <ChevronsRight className="size-4" aria-hidden="true" />
+              <ChevronsRight className="rtl:-scale-x-100 size-4" aria-hidden="true" />
             ) : (
-              <ChevronsLeft className="size-4" aria-hidden="true" />
+              <ChevronsLeft className="rtl:-scale-x-100 size-4" aria-hidden="true" />
             )}
             <span className={collapsed ? 'sr-only' : ''}>
               {collapsed ? t('nav.expand') : t('nav.collapse')}

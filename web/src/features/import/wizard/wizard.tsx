@@ -128,7 +128,7 @@ export function ImportWizard({ onHistory }: { onHistory: () => void }) {
         <footer className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-border bg-surface px-6 py-3">
           <div className="flex gap-2">
             <Button variant="secondary" disabled={step === 0} onClick={() => go(step - 1)}>
-              <ArrowLeft aria-hidden="true" />
+              <ArrowLeft className="rtl:-scale-x-100" aria-hidden="true" />
               {t('import.previous')}
             </Button>
             {stage ? (
@@ -145,7 +145,7 @@ export function ImportWizard({ onHistory }: { onHistory: () => void }) {
               data-testid="import-next"
             >
               {checking.isPending ? t('import.checking') : t('import.next')}
-              <ArrowRight aria-hidden="true" />
+              <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
             </Button>
           ) : null}
         </footer>

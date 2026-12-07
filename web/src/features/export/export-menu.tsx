@@ -133,7 +133,7 @@ function FormatButton(props: {
   return (
     <Button
       variant="ghost"
-      className="h-auto justify-start whitespace-normal py-1.5 text-left"
+      className="h-auto justify-start whitespace-normal py-1.5 text-start"
       data-testid={props.id}
       disabled={props.disabled}
       onClick={props.onClick}

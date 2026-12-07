@@ -52,3 +52,39 @@ export async function createProject(page: Page, holding = 'Holding Test') {
 export function fixture(name: string): string {
   return new URL(`../../fixtures/import/${name}`, import.meta.url).pathname;
 }
+
+/** Every route of the application (accessibility and language audits). */
+export const ALL_SCREENS = [
+  '/',
+  '/pnl',
+  '/bridge',
+  '/heatmap',
+  '/trends',
+  '/axes',
+  '/controls',
+  '/kpi',
+  '/lines',
+  '/views',
+  '/consolidation',
+  '/analysis',
+  '/versions',
+  '/import',
+  '/pedagogy',
+  '/structure',
+  '/shares',
+  '/settings',
+  '/settings/versions',
+  '/settings/accounts',
+  '/settings/mapping',
+  '/settings/rates',
+  '/settings/drivers',
+  '/settings/thresholds',
+  '/settings/allocation',
+  '/settings/intercompany',
+  '/settings/axes',
+  '/settings/kpi',
+  '/settings/sharing',
+  '/admin/users',
+  '/admin/audit',
+  '/admin/backups',
+];

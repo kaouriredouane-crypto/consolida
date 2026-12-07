@@ -60,7 +60,7 @@ export function ScenarioCompare({ scenarios, source }: { scenarios: ScenarioResu
   ];
   const line = (key: string, label: ReactNode, cells: ReactNode[], bold = false) => (
     <tr key={key} className={bold ? 'border-t border-border font-semibold' : 'border-t border-border'}>
-      <th scope="row" className="py-2 pr-3 text-start font-normal">
+      <th scope="row" className="py-2 pe-3 text-start font-normal">
         {label}
       </th>
       {cells}
@@ -77,7 +77,7 @@ export function ScenarioCompare({ scenarios, source }: { scenarios: ScenarioResu
         <table className="w-full text-small" style={{ minWidth: 200 + scenarios.length * 150 }}>
           <thead>
             <tr className="text-caption uppercase tracking-wide text-text-3">
-              <th className="py-2 pr-3 text-start font-medium">{t('pedagogy.scenarios.indicator')}</th>
+              <th className="py-2 pe-3 text-start font-medium">{t('pedagogy.scenarios.indicator')}</th>
               {scenarios.map((s) => (
                 <th key={s.code} scope="col" className="px-2 py-2 text-end font-medium normal-case">
                   <span className="flex flex-col items-end gap-1">

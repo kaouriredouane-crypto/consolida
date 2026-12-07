@@ -109,6 +109,14 @@
   font-family: var(--font-figures);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum', 'cv11', 'ss01';
+  /* Right-to-left (Arabic preparation): a signed amount with its unit keeps
+     its reading order (« +1,1 % », « 214,0 M MAD »), the cell keeps its place. */
+  &:where([dir='rtl'] *) {
+    unicode-bidi: plaintext;
+    &.text-end {
+      text-align: left; /* the logical end of a right-to-left page */
+    }
+  }
 }
 
 @utility caption-label {

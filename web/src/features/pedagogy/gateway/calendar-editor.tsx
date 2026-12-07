@@ -25,9 +25,9 @@ export function CalendarEditor({ months, semesters, disabled, onChange }: Props)
       <table className="w-full text-small" data-testid="gateway-calendar">
         <thead className="text-caption uppercase tracking-wide text-text-3">
           <tr>
-            <th className="py-2 pr-3 text-left font-medium">{t('pedagogy.bridge.month')}</th>
+            <th className="py-2 pe-3 text-start font-medium">{t('pedagogy.bridge.month')}</th>
             {columns.map((c) => (
-              <th key={c} className="py-2 pl-2 text-right font-medium">
+              <th key={c} className="py-2 ps-2 text-end font-medium">
                 {tc(`pedagogy.bridge.columns.${c}`)}
               </th>
             ))}
@@ -36,9 +36,9 @@ export function CalendarEditor({ months, semesters, disabled, onChange }: Props)
         <tbody>
           {months.map((m, i) => (
             <tr key={m.month} className="border-t border-border">
-              <td className="py-1 pr-2 capitalize">{formatPeriod(m.month, locale, 'short')}</td>
+              <td className="py-1 pe-2 capitalize">{formatPeriod(m.month, locale, 'short')}</td>
               {columns.map((c) => (
-                <td key={c} className="py-1 pl-2 text-right">
+                <td key={c} className="py-1 ps-2 text-end">
                   <input
                     type="number"
                     inputMode="numeric"
@@ -48,7 +48,7 @@ export function CalendarEditor({ months, semesters, disabled, onChange }: Props)
                     disabled={disabled}
                     onChange={(e) => set(i, c, e.target.value)}
                     aria-label={`${tc(`pedagogy.bridge.columns.${c}`)} — ${formatPeriod(m.month, locale, 'long')}`}
-                    className="h-8 w-14 sm:w-16 rounded-sm border border-border bg-surface px-2 text-right tabular hover:border-text-3 focus-visible:border-accent disabled:opacity-60"
+                    className="h-8 w-14 sm:w-16 rounded-sm border border-border bg-surface px-2 text-end tabular hover:border-text-3 focus-visible:border-accent disabled:opacity-60"
                   />
                 </td>
               ))}

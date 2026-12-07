@@ -40,7 +40,7 @@ export function FormDialog({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
         <Dialog.Content
           data-testid={testId}
-          className="fixed start-1/2 top-[15%] z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg border border-border bg-surface p-6 shadow-float"
+          className="fixed left-1/2 top-[15%] z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg border border-border bg-surface p-6 shadow-float"
         >
           <form
             onSubmit={(e) => {

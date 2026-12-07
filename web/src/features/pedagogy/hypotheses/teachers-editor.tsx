@@ -18,7 +18,7 @@ export function TeachersEditor({ rows, disabled, onChange }: Props) {
         <thead className="text-caption uppercase tracking-wide text-text-3">
           <tr>
             {['teacher', 'status', 'grade', 'monthly', 'hourly'].map((k) => (
-              <th key={k} className="py-2 px-2 text-left font-medium first:pl-0 last:text-right">
+              <th key={k} className="py-2 px-2 text-start font-medium first:ps-0 last:text-end">
                 {col(k)}
               </th>
             ))}
@@ -27,7 +27,7 @@ export function TeachersEditor({ rows, disabled, onChange }: Props) {
         <tbody>
           {rows.map((r, i) => (
             <tr key={r.code} className="border-t border-border">
-              <td className="py-1.5 pr-2 tabular">{r.code}</td>
+              <td className="py-1.5 pe-2 tabular">{r.code}</td>
               <td className="py-1.5 px-2 text-text-2">{tc(`pedagogy.edit.status.${r.status}`)}</td>
               <td className="py-1.5 px-2 text-text-2">{r.grade}</td>
               <td className="py-1.5 px-2">
@@ -39,7 +39,7 @@ export function TeachersEditor({ rows, disabled, onChange }: Props) {
                   onChange={(v) => onChange(i, { ...r, monthlyCents: v })}
                 />
               </td>
-              <td className="py-1.5 pl-2 text-right">
+              <td className="py-1.5 ps-2 text-end">
                 <ScaledInput
                   value={r.hourlyCents ?? 0}
                   unit="money"

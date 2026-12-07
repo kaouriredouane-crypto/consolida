@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface PageHeaderProps {
   breadcrumb: string[];
@@ -10,10 +11,11 @@ interface PageHeaderProps {
 
 /** Breadcrumb, H1 and subtitle (scope, version, date) — DESIGN §3. */
 export function PageHeader({ breadcrumb, title, subtitle, actions, badge }: PageHeaderProps) {
+  const { t } = useTranslation();
   return (
     <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
-        <nav aria-label="breadcrumb">
+        <nav aria-label={t('common.breadcrumb')}>
           <ol className="kicker flex flex-wrap items-center gap-1.5">
             {breadcrumb.map((item, i) => (
               <li key={item} className="flex items-center gap-1.5">

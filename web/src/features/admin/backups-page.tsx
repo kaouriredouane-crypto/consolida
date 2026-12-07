@@ -166,7 +166,7 @@ export function BackupsPage() {
       <Dialog.Root open={restoring !== null} onOpenChange={(o) => !o && setRestoring(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
-          <Dialog.Content className="fixed start-1/2 top-1/3 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg border border-border bg-surface p-6 shadow-float">
+          <Dialog.Content className="fixed left-1/2 top-1/3 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg border border-border bg-surface p-6 shadow-float">
             <Dialog.Title className="text-h2 font-semibold">{t('backups.restoreTitle')}</Dialog.Title>
             <Dialog.Description className="mt-2 text-body text-text-2">
               {t('backups.restoreBody')}

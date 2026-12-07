@@ -2,6 +2,23 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [0.9.4] — Phase 9 (partie 2) : langues
+
+### Ajouté
+- Test automatique des **32 écrans en anglais**, sur PC et téléphone : pas de défilement horizontal, pas de
+  libellé coupé.
+- **Préparation de l'arabe** (écriture de droite à gauche) : mise en page miroir vérifiée sur la Synthèse et le
+  Compte de résultat, avec captures.
+
+### Modifié
+- Icônes de direction (chevrons, flèches, repli du menu) et montants signés prêts pour la lecture de droite à
+  gauche ; marges et alignements du module pédagogique en propriétés « logiques ».
+
+### Corrigé
+- Le test des langues confirme que la **carte de chaleur** et le **budget pédagogique** ne font plus défiler la
+  page de côté sur téléphone (correctif livré en v0.9.3).
+- Deux textes encore en français dans la version anglaise (fil d'Ariane, format de mois du calendrier).
+
 ## [0.9.3] — Phase 9 (partie 1) : audits d'accessibilité, de sécurité et de performance
 
 ### Ajouté

@@ -72,7 +72,7 @@ export function TuitionEditor({ fees, disabled, onChange }: FeesProps) {
                 const mad = Math.max(0, Math.min(10_000_000, Math.trunc(Number(e.target.value) || 0)));
                 onChange(fees.map((x, k) => (k === i ? { ...x, cents: mad * 100 } : x)));
               }}
-              className="h-9 w-32 rounded-sm border border-border bg-surface px-3 text-right tabular hover:border-text-3 focus-visible:border-accent disabled:opacity-60"
+              className="h-9 w-32 rounded-sm border border-border bg-surface px-3 text-end tabular hover:border-text-3 focus-visible:border-accent disabled:opacity-60"
             />
             <span className="text-caption text-text-3">MAD</span>
           </span>

@@ -96,7 +96,10 @@ export function VarianceTable({
               >
                 <ChevronRight
                   aria-hidden="true"
-                  className={cn('size-4 shrink-0 transition-transform duration-150', open && 'rotate-90')}
+                  className={cn(
+                    'size-4 shrink-0 transition-transform duration-150 rtl:-scale-x-100',
+                    open && 'rotate-90 rtl:-rotate-90',
+                  )}
                 />
                 {name}
               </button>

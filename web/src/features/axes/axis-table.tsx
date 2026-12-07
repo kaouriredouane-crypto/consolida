@@ -106,7 +106,7 @@ export function AxisTable({ report, labelOf, labels, unit, onOpen }: Props) {
                     </td>
                   ) : null}
                   <td className="pe-2 text-text-3">
-                    <ChevronRight className="size-4" aria-hidden="true" />
+                    <ChevronRight className="rtl:-scale-x-100 size-4" aria-hidden="true" />
                   </td>
                 </tr>
               );

@@ -20,19 +20,19 @@ export function PlanPreview({ view, dirty }: { view: GatewayView; dirty: boolean
         <table className="w-full text-small" data-testid="gateway-totals">
           <thead className="text-caption uppercase tracking-wide text-text-3">
             <tr>
-              <th className="py-2 pr-3 text-left font-medium">{t('pedagogy.bridge.category')}</th>
-              <th className="py-2 px-3 text-left font-medium">{t('pedagogy.bridge.account')}</th>
-              <th className="py-2 pl-3 text-right font-medium">{t('pedagogy.bridge.amount')}</th>
+              <th className="py-2 pe-3 text-start font-medium">{t('pedagogy.bridge.category')}</th>
+              <th className="py-2 px-3 text-start font-medium">{t('pedagogy.bridge.account')}</th>
+              <th className="py-2 ps-3 text-end font-medium">{t('pedagogy.bridge.amount')}</th>
             </tr>
           </thead>
           <tbody>
             {totals.map((x) => (
               <tr key={x.category} className="border-t border-border" data-category={x.category}>
-                <td className="py-2 pr-3">{tc(`pedagogy.bridge.categories.${x.category}`)}</td>
+                <td className="py-2 pe-3">{tc(`pedagogy.bridge.categories.${x.category}`)}</td>
                 <td className="py-2 px-3 tabular text-text-2">
                   {x.account ?? <span className="text-warning-text">{t('pedagogy.bridge.unmapped')}</span>}
                 </td>
-                <td className="py-2 pl-3 text-right tabular">
+                <td className="py-2 ps-3 text-end tabular">
                   {formatCents(x.cents)}
                   {x.unspread ? (
                     <span className="block text-caption text-warning-text">
@@ -45,19 +45,19 @@ export function PlanPreview({ view, dirty }: { view: GatewayView; dirty: boolean
           </tbody>
           <tfoot className="border-t-2 border-border font-medium">
             <tr>
-              <td className="py-2 pr-3" colSpan={2}>
+              <td className="py-2 pe-3" colSpan={2}>
                 {t('pedagogy.bridge.totalCharges')}
               </td>
-              <td className="py-2 pl-3 text-right tabular" data-testid="gateway-total-charges">
+              <td className="py-2 ps-3 text-end tabular" data-testid="gateway-total-charges">
                 {formatCents(charges)}
               </td>
             </tr>
             {revenue ? (
               <tr>
-                <td className="py-1 pr-3" colSpan={2}>
+                <td className="py-1 pe-3" colSpan={2}>
                   {t('pedagogy.bridge.totalRevenue')}
                 </td>
-                <td className="py-1 pl-3 text-right tabular">{formatCents(revenue)}</td>
+                <td className="py-1 ps-3 text-end tabular">{formatCents(revenue)}</td>
               </tr>
             ) : null}
           </tfoot>

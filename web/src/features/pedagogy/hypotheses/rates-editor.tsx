@@ -55,19 +55,19 @@ export function RatesEditor({ rows, programs, disabled, onChange }: Props) {
         <table className="w-full min-w-[900px] text-small">
           <thead className="text-caption uppercase tracking-wide text-text-3">
             <tr>
-              <th className="py-2 pr-2 text-left font-medium">{col('grade')}</th>
-              <th className="px-2 py-2 text-left font-medium">{col('attachment')}</th>
+              <th className="py-2 pe-2 text-start font-medium">{col('grade')}</th>
+              <th className="px-2 py-2 text-start font-medium">{col('attachment')}</th>
               {KINDS.map((k) => (
-                <th key={k} className="px-2 py-2 text-left font-medium">
+                <th key={k} className="px-2 py-2 text-start font-medium">
                   {col(k)}
                 </th>
               ))}
               {programs.map((p) => (
-                <th key={p.code} className="px-2 py-2 text-left font-medium">
+                <th key={p.code} className="px-2 py-2 text-start font-medium">
                   {t('pedagogy.edit.rates.weight', { program: p.code })}
                 </th>
               ))}
-              <th className="py-2 pl-2">
+              <th className="py-2 ps-2">
                 <span className="sr-only">{t('pedagogy.edit.rates.remove')}</span>
               </th>
             </tr>
@@ -75,7 +75,7 @@ export function RatesEditor({ rows, programs, disabled, onChange }: Props) {
           <tbody>
             {rows.map((r, i) => (
               <tr key={i} className="border-t border-border" data-testid={`hyp-rate-${i}`}>
-                <td className="py-1.5 pr-2">
+                <td className="py-1.5 pe-2">
                   <Input
                     value={r.grade}
                     maxLength={200}
@@ -134,7 +134,7 @@ export function RatesEditor({ rows, programs, disabled, onChange }: Props) {
                     />
                   </td>
                 ))}
-                <td className="py-1.5 pl-2 text-right">
+                <td className="py-1.5 ps-2 text-end">
                   <Button
                     variant="ghost"
                     size="icon"

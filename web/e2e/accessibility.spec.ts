@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
-import { open, settle } from './helpers';
+import { ALL_SCREENS, open, settle } from './helpers';
 
 /**
  * Accessibility audit (PLAN phase 9): axe-core (WCAG 2.1 A and AA rules)
@@ -11,41 +11,6 @@ import { open, settle } from './helpers';
  * from the local package, never shipped.
  */
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-
-const SCREENS = [
-  '/',
-  '/pnl',
-  '/bridge',
-  '/heatmap',
-  '/trends',
-  '/axes',
-  '/controls',
-  '/kpi',
-  '/lines',
-  '/views',
-  '/consolidation',
-  '/analysis',
-  '/versions',
-  '/import',
-  '/pedagogy',
-  '/structure',
-  '/shares',
-  '/settings',
-  '/settings/versions',
-  '/settings/accounts',
-  '/settings/mapping',
-  '/settings/rates',
-  '/settings/drivers',
-  '/settings/thresholds',
-  '/settings/allocation',
-  '/settings/intercompany',
-  '/settings/axes',
-  '/settings/kpi',
-  '/settings/sharing',
-  '/admin/users',
-  '/admin/audit',
-  '/admin/backups',
-];
 
 interface Violation {
   id: string;
@@ -98,7 +63,7 @@ for (const style of STYLES)
         await page.addInitScript((s) => localStorage.setItem('consolida.style', s), style);
         const serious: string[] = [];
         const minor: string[] = [];
-        for (const path of SCREENS) {
+        for (const path of ALL_SCREENS) {
           await open(page, path, theme);
           await settle(page);
           const violations = await audit(page);

@@ -40,7 +40,7 @@ export function SetupWizard() {
         <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
         <Dialog.Content
           data-testid="setup-wizard"
-          className="fixed inset-0 z-50 flex flex-col bg-surface shadow-float outline-none md:inset-auto md:start-1/2 md:top-1/2 md:max-h-[88dvh] md:w-[min(960px,calc(100%-4rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-lg md:border md:border-border"
+          className="fixed inset-0 z-50 flex flex-col bg-surface shadow-float outline-none md:inset-auto md:left-1/2 md:top-1/2 md:max-h-[88dvh] md:w-[min(960px,calc(100%-4rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-lg md:border md:border-border"
         >
           <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
             <div className="min-w-0">
@@ -91,7 +91,7 @@ export function SetupWizard() {
           </div>
           <footer className="flex items-center justify-between gap-3 border-t border-border px-6 py-4">
             <Button variant="ghost" disabled={step === 0} onClick={() => setStep(step - 1)}>
-              <ArrowLeft aria-hidden="true" />
+              <ArrowLeft className="rtl:-scale-x-100" aria-hidden="true" />
               {t('setup.back')}
             </Button>
             {finish.error ? (
@@ -110,7 +110,7 @@ export function SetupWizard() {
             ) : (
               <Button onClick={() => setStep(step + 1)} data-testid="setup-next">
                 {t('setup.next')}
-                <ArrowRight aria-hidden="true" />
+                <ArrowRight className="rtl:-scale-x-100" aria-hidden="true" />
               </Button>
             )}
           </footer>

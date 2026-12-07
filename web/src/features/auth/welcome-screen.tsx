@@ -50,7 +50,7 @@ function Action({
         <span className="block text-small text-text-2">{hint}</span>
       </span>
       <ArrowRight
-        className="size-4 shrink-0 text-text-3 transition-transform group-hover:translate-x-0.5"
+        className="rtl:-scale-x-100 size-4 shrink-0 text-text-3 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
         aria-hidden="true"
       />
     </button>

@@ -59,11 +59,11 @@ export function ConcordancePanel({ data }: { data: Concordance }) {
           <table className="w-full min-w-[640px] text-small" data-testid="concordance-lines">
             <thead className="sticky top-0 bg-surface text-caption uppercase tracking-wide text-text-3">
               <tr>
-                <th className="py-2 pr-3 text-left font-medium">{t('pedagogy.concordance.cell')}</th>
-                <th className="py-2 pr-3 text-left font-medium">{t('pedagogy.concordance.label')}</th>
-                <th className="py-2 pr-3 text-right font-medium">{t('pedagogy.concordance.excel')}</th>
-                <th className="py-2 pr-3 text-right font-medium">{t('pedagogy.concordance.engine')}</th>
-                <th className="py-2 text-right font-medium">{t('pedagogy.concordance.diff')}</th>
+                <th className="py-2 pe-3 text-start font-medium">{t('pedagogy.concordance.cell')}</th>
+                <th className="py-2 pe-3 text-start font-medium">{t('pedagogy.concordance.label')}</th>
+                <th className="py-2 pe-3 text-end font-medium">{t('pedagogy.concordance.excel')}</th>
+                <th className="py-2 pe-3 text-end font-medium">{t('pedagogy.concordance.engine')}</th>
+                <th className="py-2 text-end font-medium">{t('pedagogy.concordance.diff')}</th>
               </tr>
             </thead>
             <tbody>
@@ -73,15 +73,15 @@ export function ConcordancePanel({ data }: { data: Concordance }) {
                   className={cn('border-t border-border', !l.ok && 'text-warning-text')}
                   data-ok={l.ok}
                 >
-                  <td className="py-1.5 pr-3 font-mono text-caption">
+                  <td className="py-1.5 pe-3 font-mono text-caption">
                     {l.sheet}!{l.cell}
                   </td>
-                  <td className="py-1.5 pr-3">
+                  <td className="py-1.5 pe-3">
                     {l.label} <span className="text-text-3">· {l.column}</span>
                   </td>
-                  <td className="py-1.5 pr-3 text-right tabular">{value(l.excel, l.unit)}</td>
-                  <td className="py-1.5 pr-3 text-right tabular">{value(l.engine, l.unit)}</td>
-                  <td className="py-1.5 text-right tabular">{l.ok ? '—' : value(l.diff, l.unit)}</td>
+                  <td className="py-1.5 pe-3 text-end tabular">{value(l.excel, l.unit)}</td>
+                  <td className="py-1.5 pe-3 text-end tabular">{value(l.engine, l.unit)}</td>
+                  <td className="py-1.5 text-end tabular">{l.ok ? '—' : value(l.diff, l.unit)}</td>
                 </tr>
               ))}
             </tbody>
