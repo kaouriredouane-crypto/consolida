@@ -23,6 +23,10 @@ use crate::pedagogy::nominal::{self, NomModel, PermanentRow, VacataireRow};
 use crate::pedagogy::nominal_report::{cohort_costs, dashboard, CohortCostReport, Dashboard, NomFilter};
 use crate::pedagogy::stat::{self, StatModel};
 use crate::pedagogy::stat_report::{report, StatReport};
+use crate::pedagogy::steering::{
+    nominal_alerts, nominal_profitability, sort_alerts, stat_alerts, stat_profitability, PedAlert,
+    Profitability,
+};
 use crate::pedagogy::workbook::{detect, read_nominative, read_statistical, Sheets, WorkbookKind};
 use crate::project::time::iso8601;
 use crate::security::permissions::{access, Access, Permission, Target};
@@ -90,6 +94,8 @@ pub struct StatOverview {
     pub curricula: BTreeMap<String, Vec<String>>,
     /// Active scenario and its variants side by side (empty without variant).
     pub scenarios: Vec<ScenarioResult>,
+    /// Margin and break-even by program and by cohort (v1.1).
+    pub profitability: Profitability,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -125,6 +131,8 @@ pub struct NomOverview {
     /// Detail by teacher: empty without `ViewSalaries`.
     pub permanents: Vec<PermanentRow>,
     pub vacataires: Vec<VacataireRow>,
+    /// Margin and break-even by cohort (v1.1).
+    pub profitability: Profitability,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -135,6 +143,8 @@ pub struct PedagogyOverview {
     pub can_see_salaries: bool,
     pub statistical: Option<StatOverview>,
     pub nominal: Option<NomOverview>,
+    /// Alerts centre of both methods, critical first (v1.1).
+    pub alerts: Vec<PedAlert>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -212,19 +222,26 @@ impl ProjectService {
             edited_at: r.edited.as_ref().map(|e| e.0.clone()),
             edited_by: r.edited.as_ref().map(|e| e.1.clone()),
         };
+        let mut alerts = Vec::new();
         let statistical = self.load_pedagogy(WorkbookKind::Statistical)?.and_then(|r| {
             let model = r.stat.as_ref()?;
             let run = stat::run(model);
+            let fees = r.bridge.as_ref().map(|b| b.tuition.as_slice()).unwrap_or(&[]);
+            let profitability = stat_profitability(model, &run, fees);
+            alerts.extend(stat_alerts(model, &run, &profitability));
             Some(StatOverview {
                 source: source(&r),
                 report: report(model, &run),
                 curricula: curricula(model),
                 scenarios: compare_scenarios(model),
+                profitability,
             })
         });
         let nominal = self.load_pedagogy(WorkbookKind::Nominative)?.and_then(|r| {
             let model = r.nominal.as_ref()?;
             let run = nominal::run(model);
+            let profitability = nominal_profitability(model, &run);
+            alerts.extend(nominal_alerts(model, &run, &profitability, salaries));
             let mut semesters: Vec<i64> = model.assignments.iter().map(|a| a.semester).collect();
             semesters.sort_unstable();
             semesters.dedup();
@@ -252,13 +269,16 @@ impl ProjectService {
                 } else {
                     Vec::new()
                 },
+                profitability,
             })
         });
+        sort_alerts(&mut alerts);
         Ok(PedagogyOverview {
             can_import,
             can_see_salaries: salaries,
             statistical,
             nominal,
+            alerts,
         })
     }
 

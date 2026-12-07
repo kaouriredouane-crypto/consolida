@@ -4,6 +4,7 @@ import type { CohortOption } from "./CohortOption";
 import type { Dashboard } from "./Dashboard";
 import type { PedagogySource } from "./PedagogySource";
 import type { PermanentRow } from "./PermanentRow";
+import type { Profitability } from "./Profitability";
 import type { VacataireRow } from "./VacataireRow";
 
 export type NomOverview = { source: PedagogySource, cohorts: Array<CohortOption>, 
@@ -14,4 +15,8 @@ semesters: Array<number>, dashboard: Dashboard, costs: CohortCostReport,
 /**
  * Detail by teacher: empty without `ViewSalaries`.
  */
-permanents: Array<PermanentRow>, vacataires: Array<VacataireRow>, };
+permanents: Array<PermanentRow>, vacataires: Array<VacataireRow>, 
+/**
+ * Margin and break-even by cohort (v1.1).
+ */
+profitability: Profitability, };
