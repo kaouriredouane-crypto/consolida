@@ -59,6 +59,12 @@ case "$TARGET" in
       x86_64-apple-darwin) cp "$X64" "${OUT}/cloudflared-${TARGET}" ;;
       aarch64-apple-darwin) cp "$ARM" "${OUT}/cloudflared-${TARGET}" ;;
       *)
+        # A universal build compiles each architecture separately first,
+        # and each pass looks for its own sidecar: provide both, then the
+        # universal one used by the bundle.
+        cp "$X64" "${OUT}/cloudflared-x86_64-apple-darwin"
+        cp "$ARM" "${OUT}/cloudflared-aarch64-apple-darwin"
+        chmod +x "${OUT}/cloudflared-x86_64-apple-darwin" "${OUT}/cloudflared-aarch64-apple-darwin"
         # One binary for Apple Silicon and Intel; an archive that is
         # already universal is used as it is.
         if ! lipo -create "$X64" "$ARM" -output "${OUT}/cloudflared-${TARGET}" 2>/dev/null; then
