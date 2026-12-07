@@ -120,6 +120,9 @@ test.describe('Palette de commandes (EX-U01)', () => {
     await open(page, '/');
     let search = await openPalette(page);
     await search.fill('Loyers');
+    // The accounts are listed once the chart of accounts is read: wait for
+    // the matching entry before validating, or Enter may hit nothing.
+    await expect(page.getByRole('option').first()).toContainText('Loyers');
     await page.keyboard.press('Enter');
     await expect(page.locator('main h1')).toHaveText('Reporting par poste');
     await expect(page.getByTestId('lines-headline')).toContainText('Loyers');
