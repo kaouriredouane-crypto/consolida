@@ -182,7 +182,7 @@ fn check_limits(req: &PedagogyImportRequest) -> ServiceResult<()> {
 }
 
 impl ProjectService {
-    pub(super) fn load_pedagogy(&self, kind: WorkbookKind) -> ServiceResult<Option<PedagogyRecord>> {
+    pub(crate) fn load_pedagogy(&self, kind: WorkbookKind) -> ServiceResult<Option<PedagogyRecord>> {
         Ok(self
             .repo
             .catalog(KIND)

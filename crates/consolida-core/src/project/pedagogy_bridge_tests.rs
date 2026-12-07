@@ -35,6 +35,11 @@ fn req(kind: WorkbookKind) -> GatewayRequest {
 #[test]
 fn a_publication_replaces_the_previous_one_and_is_reversible() {
     let mut s = demo_as("cg.groupe");
+    // The demo comes with tuition fees (saved settings): start from a
+    // workbook whose gateway was never set.
+    let mut record = s.load_pedagogy(WorkbookKind::Statistical).unwrap().unwrap();
+    record.bridge = None;
+    s.store_pedagogy(&record).unwrap();
     let view = s.pedagogy_bridge(req(WorkbookKind::Statistical), T).unwrap();
     assert!(!view.saved && view.can_edit);
     // The withholding tax has no default account: the user chooses it.

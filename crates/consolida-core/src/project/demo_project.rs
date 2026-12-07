@@ -682,7 +682,7 @@ fn demo_pedagogy(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
     use crate::demo::pedagogy_models::{nominative, statistical};
     use crate::pedagogy::workbook::WorkbookKind;
     let at = super::time::iso8601(now_ms);
-    service.store_pedagogy(&PedagogyRecord {
+    let mut record = PedagogyRecord {
         kind: WorkbookKind::Statistical,
         file_name: "Budget_pedagogique_Sante_demo.xlsx".to_owned(),
         imported_at: at.clone(),
@@ -692,7 +692,15 @@ fn demo_pedagogy(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()>
         concordance: None,
         bridge: None,
         edited: None,
-    })?;
+    };
+    // Fictitious tuition fees, so that the demo shows a margin by program:
+    // Médecine covers its cost, Pharmacie does not (v1.1 alerts centre).
+    let mut bridge = service.proposed_bridge(&record)?;
+    for fee in &mut bridge.tuition {
+        fee.cents = if fee.program == "Médecine" { 400_000 } else { 340_000 };
+    }
+    record.bridge = Some(bridge);
+    service.store_pedagogy(&record)?;
     service.store_pedagogy(&PedagogyRecord {
         kind: WorkbookKind::Nominative,
         file_name: "Budget_pedagogique_Architecture_demo.xlsx".to_owned(),

@@ -97,7 +97,7 @@ impl ProjectService {
     /// Proposal before any setting: the calendar of the workbook (nominative)
     /// or twelve months from October of the latest budget year
     /// (statistical); the accounts of the plan that fit, when they exist.
-    fn proposed_bridge(&self, record: &super::PedagogyRecord) -> ServiceResult<GatewaySettings> {
+    pub(crate) fn proposed_bridge(&self, record: &super::PedagogyRecord) -> ServiceResult<GatewaySettings> {
         let settings = self.load_settings()?;
         let has = |code: &str| settings.accounts.iter().any(|a| a.code == code);
         let suggest = |c: GatewayCategory| match c {
