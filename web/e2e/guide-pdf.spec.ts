@@ -18,25 +18,35 @@ const font = (weight: number) =>
     createRequire(import.meta.url).resolve(`@fontsource/inter/files/inter-latin-${weight}-normal.woff`),
   ).toString('base64');
 
+const serif = readFileSync(
+  createRequire(import.meta.url).resolve(
+    '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2',
+  ),
+).toString('base64');
+
+// Colours of the « Éditorial de cabinet » charter (DESIGN §2): ink, ink blue,
+// oxblood for the editorial marks, warm paper for the asides.
 const CSS = `
+@font-face { font-family: 'Source Serif 4'; font-weight: 200 900; src: url(data:font/woff2;base64,${serif}) format('woff2'); }
 @font-face { font-family: Inter; font-weight: 400; src: url(data:font/woff;base64,${font(400)}) format('woff'); }
 @font-face { font-family: Inter; font-weight: 600; src: url(data:font/woff;base64,${font(600)}) format('woff'); }
 @page { size: A4; }
-body { font-family: Inter, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #101828; }
-h1 { font-size: 24pt; color: #1d4ed8; margin: 0 0 8pt; }
-h2 { font-size: 16pt; break-before: page; border-bottom: 1px solid #e4e7ec; padding-bottom: 4pt; }
+body { font-family: Inter, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #18160f; }
+h1, h2, h3 { font-family: 'Source Serif 4', Georgia, serif; }
+h1 { font-size: 26pt; color: #18160f; margin: 0 0 8pt; }
+h2 { font-size: 17pt; break-before: page; border-bottom: 1.5px solid #18160f; padding-bottom: 4pt; }
 h3 { font-size: 12.5pt; margin-top: 16pt; }
 h2, h3 { font-weight: 600; break-after: avoid; }
-a { color: #1d4ed8; text-decoration: none; }
-code { font-size: 9.5pt; background: #f2f4f7; padding: 0 3px; border-radius: 3px; }
+a { color: #1f3a5c; text-decoration: none; }
+code { font-size: 9.5pt; background: #ece5d7; padding: 0 3px; border-radius: 3px; }
 table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 9.5pt; break-inside: avoid; }
-th, td { border: 1px solid #e4e7ec; padding: 4pt 6pt; text-align: left; vertical-align: top; }
-th { background: #f2f4f7; font-weight: 600; }
-blockquote { margin: 10pt 0; padding: 6pt 10pt; border-left: 3px solid #1d4ed8; background: #eef4ff; }
+th, td { border: 1px solid #d9cfbd; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+th { background: #ece5d7; font-weight: 600; }
+blockquote { margin: 10pt 0; padding: 6pt 10pt; border-left: 3px solid #7a2e1f; background: #f4efe5; }
 blockquote p { margin: 0; }
 figure { margin: 10pt 0; break-inside: avoid; text-align: center; }
-img { max-width: 100%; border: 1px solid #e4e7ec; border-radius: 4px; }
-figcaption { font-size: 8.5pt; color: #5f6b7f; margin-top: 3pt; }
+img { max-width: 100%; border: 1px solid #d9cfbd; border-radius: 4px; }
+figcaption { font-size: 8.5pt; color: #6b6457; margin-top: 3pt; }
 hr { display: none; }
 `;
 
@@ -59,6 +69,6 @@ test('guide utilisateur en PDF', async ({ page }, info) => {
     displayHeaderFooter: true,
     headerTemplate: '<span></span>',
     footerTemplate:
-      '<div style="font-size:8px;color:#5f6b7f;width:100%;text-align:center">Guide utilisateur de Consolida · page <span class="pageNumber"></span> sur <span class="totalPages"></span></div>',
+      '<div style="font-size:8px;color:#6b6457;width:100%;text-align:center">Guide utilisateur de Consolida · page <span class="pageNumber"></span> sur <span class="totalPages"></span></div>',
   });
 });

@@ -7,8 +7,10 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
 ### Ajouté
 - **Guide utilisateur** en français (`docs/GUIDE_UTILISATEUR.md`), illustré de 25 captures : installation, création
   du projet, clé de récupération, import, consolidation, tableaux de bord, pédagogie, exports, partage,
-  utilisateurs, sauvegardes et restauration, questions fréquentes.
-- Le guide est joint à chaque Release en **PDF** (`Guide_utilisateur_Consolida.pdf`).
+  utilisateurs, sauvegardes et restauration, questions fréquentes. Les captures montrent la charte « Éditorial
+  de cabinet » ; le guide explique aussi le choix du style d'affichage et le mode « Présenter en comité ».
+- Le guide est joint à chaque Release en **PDF** (`Guide_utilisateur_Consolida.pdf`, environ 29 pages, aux
+  couleurs et polices de la charte).
 
 ## [0.9.4] — Phase 9 (partie 2) : langues
 
@@ -32,7 +34,7 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
 ### Ajouté
 - Audit d'accessibilité automatique (**axe-core**, règles WCAG 2.1 AA) sur les 32 écrans, thèmes clair et
   sombre, PC et téléphone, **dans les 3 styles** (« Éditorial de cabinet », « Instrument de précision »,
-  « Suisse »), à chaque modification : aucun défaut grave ou critique toléré.
+  « Grille suisse »), à chaque modification : aucun défaut grave ou critique toléré.
 - Test de performance sur un **fichier chiffré réel de 1 million de montants** (ouverture et premières pages).
 - Rapports `docs/SECURITY_AUDIT.md` et `docs/PERFORMANCE_AUDIT.md`.
 

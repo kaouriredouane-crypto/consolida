@@ -156,6 +156,10 @@ Si un autre utilisateur a perdu son mot de passe, l'administrateur le réinitial
 - **Recherche (Ctrl K)** : tapez le nom d'une page, d'une entité, d'un poste ou d'une vue pour y aller
   directement.
 - **Thème et langue** : clair, sombre ou selon le système ; français ou anglais.
+- **Style** (menu de l'utilisateur, en haut à droite) : trois présentations au choix, chacune en clair et en
+  sombre. **Éditorial de cabinet** (par défaut : papier chaud, encre, titres à empattements),
+  **Instrument de précision** (chiffres à chasse fixe, repères surlignés) et **Grille suisse** (sobre et très
+  aérée). Les chiffres sont identiques ; seule l'apparence change. Votre choix est mémorisé sur l'ordinateur.
 
 Sur téléphone ou petite fenêtre, le menu devient une barre en bas de l'écran (Synthèse, Résultat, Écarts,
 KPI, Plus).
@@ -297,6 +301,10 @@ budget… ») ; le crayon permet de le réécrire, et « Revenir au titre géné
 | **KPI** | Indicateurs sectoriels (coût par étudiant, taux d'occupation…) avec leurs cibles |
 | **Reporting par poste** | Le détail d'un poste par entité, BU et mois |
 | **Constructeur de vues** | Composez votre propre tableau ou graphe, et enregistrez la vue |
+
+**Présenter en comité.** Sur la Synthèse, le bouton **« Présenter »** affiche la page en plein écran, page par
+page comme un diaporama (une couverture, puis les blocs de la synthèse) : flèches **←** et **→** pour avancer ou revenir, **Échap** pour quitter. Les
+graphes restent cliquables pendant la présentation, pour répondre à une question en remontant au détail.
 
 ![Synthèse pour la direction](guide/10-synthese.jpg)
 
