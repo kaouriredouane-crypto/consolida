@@ -3,7 +3,7 @@ import type { Orientation } from '@/backend/generated/Orientation';
 import { StatusChip } from '@/components/ui/status-chip';
 import { cn } from '@/lib/cn';
 import { useCodeT } from '@/lib/i18n-helpers';
-import { columnName, orientationOf } from './config';
+import { columnName, hasPeriod, orientationOf } from './config';
 import { usePeriodText } from './period-text';
 import { useWizard } from './store';
 
@@ -16,7 +16,7 @@ export function OrientationStep() {
   const { config, stage } = useWizard();
   if (!config || !stage) return null;
   const current = orientationOf(config.columns);
-  const periods = config.columns.filter((c) => c.field === 'AMOUNT' && c.period);
+  const periods = config.columns.filter((c) => hasPeriod(c.field) && c.period);
   return (
     <div className="flex flex-col gap-5">
       <div>

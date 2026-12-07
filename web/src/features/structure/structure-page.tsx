@@ -12,7 +12,7 @@ import { cn } from '@/lib/cn';
 import { formatBps } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useStructure } from '@/project/use-project';
-import { StructureEditor, type EditorState } from './structure-editor';
+import { editorKey, StructureEditor, type EditorState } from './structure-editor';
 
 const typeTone: Record<string, Tone> = { CHARGES: 'warning', PRODUITS: 'accent', MIXTE: 'positive' };
 
@@ -248,7 +248,12 @@ export function StructurePage() {
           </div>
         </div>
       ) : null}
-      <StructureEditor state={editor} onClose={() => setEditor(null)} onSaved={(code) => setSelected(code)} />
+      <StructureEditor
+        key={editorKey(editor)}
+        state={editor}
+        onClose={() => setEditor(null)}
+        onSaved={(code) => setSelected(code)}
+      />
     </div>
   );
 }

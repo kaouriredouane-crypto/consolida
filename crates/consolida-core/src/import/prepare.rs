@@ -109,6 +109,31 @@ impl Lookup {
     }
 }
 
+/// A column holding amounts (of the row's account or of the header's).
+fn is_amount(field: Field) -> bool {
+    matches!(
+        field,
+        Field::Amount | Field::AccountColumn | Field::Debit | Field::Credit
+    )
+}
+
+/// Balance-sheet account of a trial balance (classes 1 to 5 of the plan
+/// comptable): not a budget line, left aside.
+fn is_balance_sheet(code: &str) -> bool {
+    matches!(code.trim().chars().next(), Some('1'..='5'))
+}
+
+/// Signed amount of a trial-balance column: debit − credit for a charge,
+/// credit − debit for a product. An account not yet mapped takes the sense
+/// of its class (7: product).
+fn signed(field: Field, cents: i64, nature: Option<&str>, source_code: &str) -> i64 {
+    let product = nature.map_or_else(|| source_code.trim().starts_with('7'), |n| n == "PRODUIT");
+    match (field, product) {
+        (Field::Debit, true) | (Field::Credit, false) => -cents,
+        _ => cents,
+    }
+}
+
 fn cell(grid: &[Vec<String>], row: usize, col: u32) -> &str {
     grid.get(row)
         .and_then(|r| r.get(col as usize))
@@ -143,16 +168,20 @@ fn validate_config(cfg: &ImportConfig, rows: usize) -> Result<(), ConfigError> {
         return Err("import.config.period");
     }
     let has = |f: Field| cfg.columns.iter().any(|c| c.field == f);
-    if !has(Field::Amount) && !has(Field::AccountColumn) {
+    let balance = has(Field::Debit) || has(Field::Credit);
+    if !has(Field::Amount) && !has(Field::AccountColumn) && !balance {
         return Err("import.config.noAmount");
     }
-    if has(Field::Amount) && !has(Field::AccountCode) && !has(Field::AccountLabel) {
+    if (has(Field::Amount) || balance) && !has(Field::AccountCode) && !has(Field::AccountLabel) {
         return Err("import.config.noAccount");
+    }
+    if balance && cfg.target == ImportTarget::Drivers {
+        return Err("import.config.balanceDrivers");
     }
     let needs_row_period = cfg
         .columns
         .iter()
-        .any(|c| matches!(c.field, Field::Amount | Field::AccountColumn) && c.period.is_none());
+        .any(|c| is_amount(c.field) && c.period.is_none());
     if needs_row_period && !has(Field::Period) {
         return Err("import.config.noPeriod");
     }
@@ -283,6 +312,35 @@ fn suggestions(accounts: &[Account], code: &str, label: &str) -> Vec<Suggestion>
 }
 
 /// Reads, maps and checks the rows of a sheet.
+/// Row, BU, version, source code, period and partner of a fact.
+type SideKey = (u32, String, String, String, String, Option<String>);
+
+/// One fact per row, account and month: the debit and the credit of a
+/// trial-balance row are netted, and a nil net is dropped.
+fn merge_sides(records: Vec<Record>) -> Vec<Record> {
+    let mut out: Vec<Record> = Vec::with_capacity(records.len());
+    let mut at: HashMap<SideKey, usize> = HashMap::new();
+    for rec in records {
+        let key = (
+            rec.row,
+            rec.bu.clone(),
+            rec.version.clone(),
+            rec.source_code.clone(),
+            rec.period.clone(),
+            rec.partner.clone(),
+        );
+        match at.get(&key) {
+            Some(&i) => out[i].cents += rec.cents,
+            None => {
+                at.insert(key, out.len());
+                out.push(rec);
+            }
+        }
+    }
+    out.retain(|r| r.cents != 0);
+    out
+}
+
 pub fn prepare(
     grid: &[Vec<String>],
     cfg: &ImportConfig,
@@ -305,11 +363,11 @@ pub fn prepare(
         col(Field::Partner),
         col(Field::Version),
     );
-    let amount_cols: Vec<_> = cfg
-        .columns
+    let amount_cols: Vec<_> = cfg.columns.iter().filter(|c| is_amount(c.field)).collect();
+    let balance = amount_cols
         .iter()
-        .filter(|c| matches!(c.field, Field::Amount | Field::AccountColumn))
-        .collect();
+        .any(|c| matches!(c.field, Field::Debit | Field::Credit));
+    let mut balance_sheet_rows = 0u32;
     let used_cols: Vec<u32> = cfg
         .columns
         .iter()
@@ -354,6 +412,8 @@ pub fn prepare(
     let fixed_version = fixed(&cfg.version, &versions, "import.config.unknownVersion")?;
 
     let mut records = Vec::new();
+    // Column kind of each record, to sign a trial balance once mapped.
+    let mut sides: Vec<Field> = Vec::new();
     let mut rows_read = 0u32;
     let mut rows_ignored = 0u32;
     let mut file_total: Option<i64> = None;
@@ -376,10 +436,16 @@ pub fn prepare(
                     .collect();
                 // A total row with no amount in the amount columns (e.g. only
                 // in an ignored « Total » column) gives nothing to compare.
-                if !values.is_empty() {
+                // A trial balance totals debits and credits: nothing to compare.
+                if !values.is_empty() && !balance {
                     file_total = Some(values.iter().sum());
                 }
             }
+            continue;
+        }
+        if balance && is_balance_sheet(code) {
+            rows_ignored += 1;
+            balance_sheet_rows += 1;
             continue;
         }
         rows_read += 1;
@@ -565,6 +631,7 @@ pub fn prepare(
                 if part == 0 {
                     continue;
                 }
+                sides.push(c.field);
                 records.push(Record {
                     row,
                     entity: entity.clone(),
@@ -600,18 +667,38 @@ pub fn prepare(
     } else {
         map_lines(ctx, &lines)
     };
+    let natures: HashMap<&str, &str> = ctx
+        .settings
+        .accounts
+        .iter()
+        .map(|a| (a.code.as_str(), a.nature.as_str()))
+        .collect();
     let mut unmapped: BTreeMap<(String, String, String), (BTreeSet<u32>, i64)> = BTreeMap::new();
-    for rec in &mut records {
+    for (rec, side) in records.iter_mut().zip(&sides) {
         let key = (
             rec.entity.clone(),
             rec.source_code.clone(),
             rec.source_label.clone(),
         );
         rec.account = mapped.get(&key).cloned().flatten();
+        let nature = rec.account.as_deref().and_then(|a| natures.get(a).copied());
+        rec.cents = signed(*side, rec.cents, nature, &rec.source_code);
         if rec.account.is_none() {
             let slot = unmapped.entry(key).or_default();
             slot.0.insert(rec.row);
             slot.1 += rec.cents;
+        }
+    }
+    if balance {
+        records = merge_sides(records);
+        if balance_sheet_rows > 0 {
+            issues.push(
+                Severity::Warning,
+                "import.issues.balanceSheet",
+                None,
+                c_code,
+                &balance_sheet_rows.to_string(),
+            );
         }
     }
     // A driver quantity is never « à classer »: an unknown driver blocks.

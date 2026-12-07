@@ -31,5 +31,6 @@ Fichiers d'import « difficiles », **entièrement fictifs**, générés par `no
 | `inducteurs_ua_trimestres.xlsx` | Inducteurs d'activité (v0.3.1) : titre, trimestres T1 à T4, un inducteur de flux (heures, réparti sur les mois) et un inducteur de niveau (effectif, recopié sur chaque mois), un inducteur reconnu par son seul libellé. |
 | `taux_de_change_2026_2027.csv` | Taux de change (v0.3.1) : CSV UTF-8 avec BOM, en-têtes en français, types de taux « Moyen », « Clôture », « Budget », périodes « 07/2026 » et « juil-26 », taux à virgule. |
 | `structure_groupe.xlsx` | Structure (v0.3.1) : onglet « Entités » (une entité nouvelle, une mise à jour), onglet « BU » rattachant deux BU à la nouvelle entité. |
+| `balance_ua_debit_credit.xlsx` | Balance comptable (v1.0.2) : exercice « 2026-2027 » au-dessus de l'en-tête, colonnes « DEBIT » et « CREDIT », comptes de bilan (classes 1 à 5) à écarter, un crédit sur un compte de charge, ligne « TOTAL » de débits et crédits. |
 
 > ⚠️ Règle C3 de CLAUDE.md : aucune donnée réelle dans ce dossier, ni ailleurs dans le dépôt.

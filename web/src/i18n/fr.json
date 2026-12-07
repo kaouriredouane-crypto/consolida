@@ -367,6 +367,8 @@
       "ACCOUNT_LABEL": "Libellé du poste",
       "AMOUNT": "Montant",
       "ACCOUNT_COLUMN": "Montant d'un poste (mois en lignes)",
+      "DEBIT": "Débit (balance)",
+      "CREDIT": "Crédit (balance)",
       "PERIOD": "Période",
       "ENTITY": "Entité",
       "BU": "BU",
@@ -384,7 +386,7 @@
       "fieldOf": "Rôle de la colonne {{column}}",
       "periodOf": "Période de la colonne {{column}}",
       "noPeriod": "— à préciser —",
-      "help": "Les colonnes « Total », « Cumul » ou « Écart » sont ignorées par défaut : elles servent seulement au contrôle."
+      "help": "Les colonnes « Total », « Cumul » ou « Écart » sont ignorées par défaut : elles servent seulement au contrôle. Pour une balance, indiquez « Débit » et « Crédit » : le montant vaut débit − crédit pour une charge et crédit − débit pour un produit, et les comptes de bilan (classes 1 à 5) sont écartés."
     },
     "context": {
       "title": "À quoi se rapportent ces données ?",
@@ -507,7 +509,7 @@
     "config": {
       "zone": "Zone de données incorrecte : vérifiez les lignes d'en-tête, de début et de fin.",
       "period": "Début d'exercice incorrect.",
-      "noAmount": "Aucune colonne de montant : indiquez au moins une colonne « Montant ».",
+      "noAmount": "Aucune colonne de montant : indiquez au moins une colonne « Montant », ou « Débit » et « Crédit ».",
       "noAccount": "Aucune colonne ne donne le poste : indiquez le code ou le libellé du poste.",
       "noPeriod": "Période inconnue : précisez la période de chaque colonne de montant, ou une colonne « Période ».",
       "noEntity": "Choisissez l'entité, ou indiquez la colonne qui la donne.",
@@ -516,7 +518,8 @@
       "duplicateField": "Un même rôle (code, libellé, période, entité, BU, version) est donné à deux colonnes.",
       "unknownEntity": "Entité inconnue.",
       "unknownBu": "BU inconnue pour cette entité.",
-      "unknownVersion": "Version inconnue."
+      "unknownVersion": "Version inconnue.",
+      "balanceDrivers": "Les colonnes « Débit » et « Crédit » servent aux balances de montants, pas aux inducteurs."
     },
     "errors": {
       "file": "Nom ou empreinte de fichier incorrects.",
@@ -555,7 +558,8 @@
       "lockedVersion": "Version verrouillée",
       "outOfScope": "Hors de votre périmètre",
       "totalMismatch": "Total du fichier différent du total importé",
-      "unknownDriver": "Inducteur inconnu"
+      "unknownDriver": "Inducteur inconnu",
+      "balanceSheet": "Comptes de bilan (classes 1 à 5) écartés"
     },
     "kinds": {
       "label": "Que voulez-vous importer ?",
@@ -2181,6 +2185,7 @@
       "emptyBody": "Créez la version cible avant votre premier import, par exemple « B2027 – Budget initial 2027 ».",
       "kind": "Type",
       "fiscalYear": "Exercice",
+      "fiscalYearHelp": "Année de clôture : un exercice de juillet 2025 à juin 2026 s'écrit 2026. Le mois de début se règle sur chaque entité (Structure).",
       "state": "État",
       "locked": "Verrouillée",
       "open": "Ouverte",
