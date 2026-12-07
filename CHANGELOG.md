@@ -9,6 +9,9 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
   et .deb), produite par le workflow « Version officielle ».
 - Guide utilisateur : premier lancement sous **Linux** et étape d'installation macOS (glisser dans Applications).
 
+### Sécurité
+- `serde_json` mis à jour en 1.0.157 (avis RUSTSEC-2026-0649 et RUSTSEC-2026-0650, publiés après la v0.9.5).
+
 ## [0.9.5] — Phase 9 (partie 3) : guide utilisateur illustré
 
 ### Ajouté
