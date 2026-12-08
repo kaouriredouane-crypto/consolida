@@ -8,8 +8,9 @@ use serde::{Deserialize, Serialize};
 use super::balance_ops::BalanceWarning;
 use super::statements_ops::{balance_req, consolidated, items, items_of, merge, StatementsRequest};
 use super::{ProjectService, ServiceResult};
+use crate::demo::views::StepKind;
 use crate::statements::contribution::{contribution, contributions, Contribution};
-use crate::statements::esg::{caf, tfr, Figure};
+use crate::statements::esg::{caf, cascade, tfr, Figure};
 use crate::statements::indicators::{indicators, Indicator, IndicatorKind};
 use crate::statements::{self, Row, StatementLevel, Statements};
 
@@ -25,6 +26,22 @@ pub struct CgncIndicator {
     pub value: Option<i64>,
     #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub previous: Option<i64>,
+    /// N − N-1 (cents, or points in basis points for a ratio).
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
+    pub delta: Option<i64>,
+    /// Whether the change is good news; `None`: neutral or no change.
+    pub favorable: Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct CgncStep {
+    /// i18n key under `cgncDashboard.cascade`.
+    pub code: String,
+    pub kind: StepKind,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub amount: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -38,6 +55,8 @@ pub struct CgncFigure {
     pub value: i64,
     #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub previous: Option<i64>,
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
+    pub delta: Option<i64>,
     /// A line of the CPC: its source lines are reached by `statementsDrill`.
     pub drill: bool,
 }
@@ -71,6 +90,8 @@ pub struct CgncDashboardView {
     pub compare_sheet_period: Option<String>,
     pub compare_income_period: Option<String>,
     pub indicators: Vec<CgncIndicator>,
+    /// SIG cascade N, from revenue to the net result.
+    pub cascade: Vec<CgncStep>,
     pub tfr: Vec<CgncFigure>,
     pub caf: Vec<CgncFigure>,
     /// Balance-sheet structure (net amounts): assets and liabilities.
@@ -125,6 +146,7 @@ fn figures(now: &[Figure], previous: Option<&[Figure]>, cpc: &[Row]) -> Vec<Cgnc
             level: f.level,
             value: f.value,
             previous: previous.and_then(|p| p.get(i)).map(|p| p.value),
+            delta: previous.and_then(|p| p.get(i)).map(|p| f.value - p.value),
             drill: f.level == StatementLevel::Line
                 && cpc
                     .iter()
@@ -136,11 +158,44 @@ fn figures(now: &[Figure], previous: Option<&[Figure]>, cpc: &[Row]) -> Vec<Cgnc
 fn indicator_rows(now: &[Indicator], previous: Option<&[Indicator]>) -> Vec<CgncIndicator> {
     now.iter()
         .enumerate()
-        .map(|(i, x)| CgncIndicator {
-            key: x.key.to_owned(),
-            kind: x.kind,
-            value: x.value,
-            previous: previous.and_then(|p| p.get(i)).and_then(|p| p.value),
+        .map(|(i, x)| {
+            let previous = previous.and_then(|p| p.get(i)).and_then(|p| p.value);
+            let delta = x.value.zip(previous).map(|(a, b)| a - b);
+            CgncIndicator {
+                key: x.key.to_owned(),
+                kind: x.kind,
+                value: x.value,
+                previous,
+                delta,
+                favorable: delta.and_then(|d| favorable(x.key, d)),
+            }
+        })
+        .collect()
+}
+
+/// A rise is good news except for the gearing; the working capital
+/// requirement and the net cash read with the rest of the structure.
+fn favorable(key: &str, delta: i64) -> Option<bool> {
+    match key {
+        _ if delta == 0 => None,
+        "workingCapitalRequirement" => None,
+        "gearing" => Some(delta < 0),
+        _ => Some(delta > 0),
+    }
+}
+
+fn steps(tfr: &[Figure]) -> Vec<CgncStep> {
+    cascade(tfr)
+        .into_iter()
+        .enumerate()
+        .map(|(i, (code, total, amount))| CgncStep {
+            code: code.to_owned(),
+            kind: match (i, total) {
+                (0, _) => StepKind::Start,
+                (_, true) => StepKind::End,
+                _ => StepKind::Delta,
+            },
+            amount,
         })
         .collect()
 }
@@ -250,6 +305,7 @@ impl ProjectService {
             compare_sheet_period: plan.sheet_period.clone(),
             compare_income_period: plan.income_period.clone(),
             indicators: indicator_rows(&now.indicators(), p_ind.as_deref()),
+            cascade: steps(&now.tfr()),
             tfr: figures(&now.tfr(), p_tfr.as_deref(), cpc),
             caf: figures(&now.caf(), p_caf.as_deref(), &[]),
             assets: figures(&assets, p_struct.as_ref().map(|p| p.0.as_slice()), &[]),

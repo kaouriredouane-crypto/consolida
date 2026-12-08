@@ -9,4 +9,12 @@ key: string, kind: IndicatorKind,
 /**
  * Cents, or basis points of a ratio; `None`: not computable.
  */
-value: number | null, previous: number | null, };
+value: number | null, previous: number | null, 
+/**
+ * N − N-1 (cents, or points in basis points for a ratio).
+ */
+delta: number | null, 
+/**
+ * Whether the change is good news; `None`: neutral or no change.
+ */
+favorable: boolean | null, };

@@ -73,6 +73,14 @@ fn the_demo_dashboard_ties_with_the_statements() {
     assert!(v.tfr.iter().any(|f| f.drill));
     assert!(!fig(&v.tfr, "valueAdded").drill);
     assert!(fig(&v.caf, "caf").value != 0);
+    // The cascade ends on the net result; a rise of the gearing is bad news.
+    assert_eq!(v.cascade.last().map(|s| s.amount), Some(result.value));
+    for i in &v.indicators {
+        assert_eq!(i.delta, i.value.zip(i.previous).map(|(a, b)| a - b));
+        if i.key == "gearing" {
+            assert_eq!(i.favorable, i.delta.filter(|d| *d != 0).map(|d| d < 0));
+        }
+    }
 }
 
 #[test]

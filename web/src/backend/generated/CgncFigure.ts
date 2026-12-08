@@ -5,7 +5,7 @@ export type CgncFigure = {
 /**
  * i18n key under `cgncDashboard.esg` or `cgncDashboard.structure`.
  */
-key: string, level: StatementLevel, value: number, previous: number | null, 
+key: string, level: StatementLevel, value: number, previous: number | null, delta: number | null, 
 /**
  * A line of the CPC: its source lines are reached by `statementsDrill`.
  */

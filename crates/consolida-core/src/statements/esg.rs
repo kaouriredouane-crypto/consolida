@@ -152,6 +152,31 @@ pub fn caf(s: &Statements, items: &[Item]) -> Vec<Figure> {
     out
 }
 
+/// One bar of the SIG cascade: i18n key, `true` for a total (drawn from
+/// zero), signed amount (an effect on the result).
+pub type Step = (&'static str, bool, i64);
+
+/// SIG cascade from revenue to the net result, through the value added
+/// and the EBITDA; each total equals the running sum of the effects.
+pub fn cascade(tfr: &[Figure]) -> Vec<Step> {
+    let v = |k: &str| tfr.iter().find(|f| f.key == k).map_or(0, |f| f.value);
+    let revenue = v("salesGoods") + v("salesServices");
+    vec![
+        ("revenue", true, revenue),
+        ("otherProduction", false, v("stockChange") + v("ownWork")),
+        ("purchases", false, -(v("purchasesGoods") + v("consumption"))),
+        ("valueAdded", true, v("valueAdded")),
+        ("taxesGrants", false, v("operatingGrants") - v("taxes")),
+        ("staff", false, -v("staff")),
+        ("ebitda", true, v("ebitda")),
+        ("operatingOther", false, v("operatingResult") - v("ebitda")),
+        ("financialResult", false, v("financialResult")),
+        ("nonCurrent", false, v("nonCurrentResult") + v("otherResult")),
+        ("incomeTax", false, -v("incomeTax")),
+        ("netResult", true, v("netResult")),
+    ]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -224,5 +249,23 @@ mod tests {
         assert_eq!(value(&c, "disposedAssetsCaf"), 60);
         // 1 580 + 400 − 20 − 90 + 60.
         assert_eq!(value(&c, "caf"), 1_930);
+    }
+
+    #[test]
+    fn the_cascade_totals_are_the_running_sum_of_the_effects() {
+        let items = sample();
+        let steps = cascade(&tfr(&build(&items)));
+        let mut running = 0;
+        for (key, total, amount) in &steps {
+            if *total {
+                if *key != "revenue" {
+                    assert_eq!(running, *amount, "{key}");
+                }
+                running = *amount;
+            } else {
+                running += amount;
+            }
+        }
+        assert_eq!(steps.last().map(|s| s.0), Some("netResult"));
     }
 }

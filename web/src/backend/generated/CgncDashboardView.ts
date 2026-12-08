@@ -3,8 +3,13 @@ import type { BalanceWarning } from "./BalanceWarning";
 import type { CgncContribution } from "./CgncContribution";
 import type { CgncFigure } from "./CgncFigure";
 import type { CgncIndicator } from "./CgncIndicator";
+import type { CgncStep } from "./CgncStep";
 
-export type CgncDashboardView = { version: string, period: string | null, periods: Array<string>, currency: string, compare: string | null, compareSheetPeriod: string | null, compareIncomePeriod: string | null, indicators: Array<CgncIndicator>, tfr: Array<CgncFigure>, caf: Array<CgncFigure>, 
+export type CgncDashboardView = { version: string, period: string | null, periods: Array<string>, currency: string, compare: string | null, compareSheetPeriod: string | null, compareIncomePeriod: string | null, indicators: Array<CgncIndicator>, 
+/**
+ * SIG cascade N, from revenue to the net result.
+ */
+cascade: Array<CgncStep>, tfr: Array<CgncFigure>, caf: Array<CgncFigure>, 
 /**
  * Balance-sheet structure (net amounts): assets and liabilities.
  */

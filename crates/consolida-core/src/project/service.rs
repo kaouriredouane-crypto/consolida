@@ -952,7 +952,7 @@ pub use balance_ops::{
     BalanceWarning,
 };
 pub use controls_ops::{ControlCheck, ControlsReport, ImportAnomaly};
-pub use dashboard_cgnc_ops::{CgncContribution, CgncDashboardView, CgncFigure, CgncIndicator};
+pub use dashboard_cgnc_ops::{CgncContribution, CgncDashboardView, CgncFigure, CgncIndicator, CgncStep};
 pub use dashboard_ops::DashboardTitle;
 pub use export_ops::{ExportContext, ExportFormat, ExportPage, ExportRequest};
 pub use global_budget_ops::{
