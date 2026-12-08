@@ -308,6 +308,35 @@ Bon à savoir :
 - Une entité dans une autre devise est convertie au **taux de clôture** pour le bilan et au taux de la version
   pour le résultat ; la différence apparaît sur la ligne **Écart de conversion**.
 - Un budget n'a pas de bilan : seul le résultat est présenté, et la page le signale.
+
+### États CGNC consolidés
+
+**Pilotage › États CGNC** présente le **bilan** et le **compte de produits et charges (CPC)** du groupe au modèle
+normal du CGNC, après éliminations intragroupe, avec la colonne **N-1**.
+
+![États CGNC consolidés](guide/13-etats-cgnc.jpg)
+
+1. Choisissez la **version**, le **mois d'arrêté** et la version de comparaison (**Comparer à**). Par défaut, le
+   réalisé le plus récent est comparé au réalisé de l'exercice précédent ; « Aucune comparaison » vide la colonne
+   N-1.
+2. Le bouton **Bilan / CPC** passe d'un état à l'autre.
+   - **Actif** : colonnes Brut, Amortissements et provisions (comptes 28, 29, 39, 59), Net N, Net N-1.
+   - **Passif** : capitaux propres, dont le **résultat net de l'exercice** (compte 119 et résultat de la période),
+     financement permanent, passif circulant, trésorerie.
+   - **CPC** : de I (produits d'exploitation) à XIII (résultat net).
+3. **Comparatif** : le bilan N-1 est celui de la **fin de l'exercice précédent** ; le CPC N-1 est le cumul à la
+   **même date un an plus tôt**. En fin d'exercice, cela donne les états annuels habituels.
+4. La puce **Total actif = total passif** confirme l'équilibre du bilan.
+5. **Cliquez sur un montant** pour voir ses lignes sources, avant éliminations.
+
+Bon à savoir :
+
+- Chaque compte va dans la rubrique de son préfixe CGNC le plus long. Un compte qui n'en a aucune apparaît sur une
+  ligne « Comptes non classés » et la page le signale : il n'est jamais perdu.
+- Les écarts de réciprocité restent sur des lignes dédiées : au bilan, en actif ou en passif circulant selon leur
+  sens ; au CPC, juste avant le résultat avant impôts. L'écart de conversion de consolidation figure dans les
+  capitaux propres.
+- Les lignes dédiées n'apparaissent que lorsqu'elles portent un montant.
 - Un contrôleur d'entité ne voit que son entité.
 
 ### Remonter jusqu'à la source

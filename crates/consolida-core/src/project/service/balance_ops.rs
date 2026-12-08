@@ -23,7 +23,7 @@ use crate::project::data::Fact;
 use crate::project::settings::ProjectSettings as Settings;
 
 /// Lines shown at most in the detail of a cell.
-const MAX_SOURCES: usize = 500;
+pub(super) const MAX_SOURCES: usize = 500;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -126,15 +126,15 @@ pub struct BalanceSource {
 }
 
 /// Entries of the balance with their sources (same order).
-struct Gathered {
-    period: Option<String>,
-    periods: Vec<String>,
-    currency: String,
-    entities: Vec<BalanceEntity>,
-    entries: Vec<Entry>,
-    sources: Vec<BalanceSource>,
-    translation: BTreeMap<String, i64>,
-    warnings: Vec<BalanceWarning>,
+pub(super) struct Gathered {
+    pub(super) period: Option<String>,
+    pub(super) periods: Vec<String>,
+    pub(super) currency: String,
+    pub(super) entities: Vec<BalanceEntity>,
+    pub(super) entries: Vec<Entry>,
+    pub(super) sources: Vec<BalanceSource>,
+    pub(super) translation: BTreeMap<String, i64>,
+    pub(super) warnings: Vec<BalanceWarning>,
 }
 
 fn digits(code: &str) -> bool {
@@ -160,7 +160,7 @@ fn result_code(s: &Settings, f: &Fact) -> (String, bool) {
 }
 
 impl ProjectService {
-    fn gather(&mut self, req: &BalanceRequest, now_ms: i64) -> ServiceResult<Gathered> {
+    pub(super) fn gather(&mut self, req: &BalanceRequest, now_ms: i64) -> ServiceResult<Gathered> {
         let scope = self.view_scope(now_ms)?;
         let settings = self.load_settings()?;
         let version = settings

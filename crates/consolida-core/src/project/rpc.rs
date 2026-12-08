@@ -14,7 +14,7 @@ use super::service::{
     NewProject, NewUser, PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest,
     PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus,
     SaveProfileRequest, SaveViewRequest, ShareFileRequest, ShareStartRequest, ShareTunnelRequest,
-    StageRequest, UserUpdate,
+    StageRequest, StatementsDrillRequest, StatementsRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -256,6 +256,9 @@ pub enum Request {
     /// Consolidated trial balance (v1.5.0).
     Balance(BalanceRequest),
     BalanceDrill(BalanceDrillRequest),
+    /// Consolidated CGNC statements N / N-1 (v1.5.1).
+    Statements(StatementsRequest),
+    StatementsDrill(StatementsDrillRequest),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -467,6 +470,8 @@ impl Workspace {
             Request::AnalyticApply(r) => to_value(self.service()?.analytic_apply(r, now_ms)?),
             Request::Balance(r) => to_value(self.service()?.balance(r, now_ms)?),
             Request::BalanceDrill(r) => to_value(self.service()?.balance_drill(r, now_ms)?),
+            Request::Statements(r) => to_value(self.service()?.statements(r, now_ms)?),
+            Request::StatementsDrill(r) => to_value(self.service()?.statements_drill(r, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),

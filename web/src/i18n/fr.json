@@ -50,7 +50,8 @@
     "axes": "Axes transverses",
     "controls": "Contrôles et qualité",
     "lines": "Reporting par poste",
-    "views": "Constructeur de vues"
+    "views": "Constructeur de vues",
+    "statements": "États CGNC"
   },
   "topbar": {
     "theme": "Thème",
@@ -1854,6 +1855,166 @@
     "noData": {
       "title": "Aucune donnée pour cette version",
       "body": "Importez une balance (classes 1 à 7) ou des montants pour cette version."
+    }
+  },
+  "statements": {
+    "title": "États CGNC consolidés",
+    "subtitle": "Bilan et compte de produits et charges du groupe au modèle normal du CGNC, après éliminations intragroupe, comparés à N-1.",
+    "toolbar": {
+      "version": "Version",
+      "period": "Mois d'arrêté",
+      "compare": "Comparer à (N-1)",
+      "noCompare": "Aucune comparaison",
+      "statement": "État"
+    },
+    "tabs": {
+      "sheet": "Bilan",
+      "income": "CPC"
+    },
+    "assets": {
+      "title": "Bilan – actif",
+      "subtitle": "Arrêté à {{period}} · N-1 : fin d'exercice {{previous}} · en {{currency}}"
+    },
+    "liabilities": {
+      "title": "Bilan – passif",
+      "subtitle": "Arrêté à {{period}} · N-1 : fin d'exercice {{previous}} · en {{currency}}"
+    },
+    "income": {
+      "title": "Compte de produits et charges (CPC)",
+      "subtitle": "Cumul jusqu'à {{period}} · N-1 : cumul jusqu'à {{previous}} · en {{currency}}"
+    },
+    "table": {
+      "heading": "Rubrique",
+      "gross": "Brut",
+      "depreciation": "Amortissements et provisions",
+      "netN": "Net N",
+      "netPrevious": "Net N-1",
+      "n": "Exercice N",
+      "previous": "Exercice N-1"
+    },
+    "status": {
+      "balanced": "Total actif = total passif",
+      "unbalanced": "Écart actif − passif : {{amount}}",
+      "compare": "N-1 : {{version}} (bilan à fin {{sheet}}, CPC au {{income}})",
+      "noCompare": "Sans comparaison N-1"
+    },
+    "warnings": {
+      "rateMissing": "Taux de change manquant : {{value}}",
+      "noComparative": "Aucun réalisé de l'exercice précédent : la colonne N-1 est vide. Choisissez une version dans « Comparer à ».",
+      "noComparativeSheet": "La version {{value}} n'a pas de bilan importé : le bilan N-1 est vide.",
+      "unmapped": "Comptes sans rubrique CGNC, montrés sur les lignes « non classés » : {{value}}",
+      "sheetUnbalanced": "Le total de l'actif diffère de celui du passif : vérifiez les balances des entités dans la balance consolidée."
+    },
+    "drill": {
+      "subtitle": "{{version}} · {{period}} · lignes sources avant éliminations intragroupe"
+    },
+    "empty": {
+      "title": "Aucune version",
+      "body": "Créez une version et importez les balances des entités pour obtenir les états."
+    },
+    "noData": {
+      "title": "Aucune donnée pour cette version",
+      "body": "Importez les balances des entités (classes 1 à 7) dans cette version."
+    },
+    "rows": {
+      "fixedAssets": "Actif immobilisé",
+      "preliminary": "Immobilisations en non-valeurs",
+      "intangible": "Immobilisations incorporelles",
+      "tangible": "Immobilisations corporelles",
+      "financial": "Immobilisations financières",
+      "fxAssetsLong": "Écarts de conversion – actif (éléments durables)",
+      "totalFixedAssets": "Total I",
+      "currentAssets": "Actif circulant (hors trésorerie)",
+      "stocks": "Stocks",
+      "receivables": "Créances de l'actif circulant",
+      "securities": "Titres et valeurs de placement",
+      "fxAssetsShort": "Écarts de conversion – actif (éléments circulants)",
+      "sheetGapAssets": "Écarts de réciprocité intragroupe à justifier",
+      "unclassifiedAssets": "Comptes non classés (débiteurs)",
+      "totalCurrentAssets": "Total II",
+      "cashAssetsSection": "Trésorerie",
+      "cashAssets": "Trésorerie – actif",
+      "totalCashAssets": "Total III",
+      "totalAssets": "Total général de l'actif (I + II + III)",
+      "equity": "Financement permanent",
+      "capital": "Capital social ou personnel",
+      "premiums": "Primes d'émission, de fusion et d'apport",
+      "revaluation": "Écarts de réévaluation",
+      "legalReserve": "Réserve légale",
+      "otherReserves": "Autres réserves",
+      "retained": "Report à nouveau",
+      "pending": "Résultats nets en instance d'affectation",
+      "netIncome": "Résultat net de l'exercice",
+      "translation": "Écart de conversion de consolidation",
+      "totalEquity": "Total des capitaux propres (A)",
+      "quasiEquity": "Capitaux propres assimilés (B)",
+      "financingDebts": "Dettes de financement (C)",
+      "longProvisions": "Provisions durables pour risques et charges (D)",
+      "fxLiabilitiesLong": "Écarts de conversion – passif (éléments durables) (E)",
+      "totalPermanent": "Total I (A + B + C + D + E)",
+      "currentLiabilities": "Passif circulant (hors trésorerie)",
+      "payables": "Dettes du passif circulant",
+      "otherProvisions": "Autres provisions pour risques et charges",
+      "fxLiabilitiesShort": "Écarts de conversion – passif (éléments circulants)",
+      "sheetGapLiabilities": "Écarts de réciprocité intragroupe à justifier",
+      "unclassifiedLiabilities": "Comptes non classés (créditeurs)",
+      "totalCurrentLiabilities": "Total II",
+      "cashLiabilitiesSection": "Trésorerie",
+      "cashLiabilities": "Trésorerie – passif",
+      "totalCashLiabilities": "Total III",
+      "totalLiabilities": "Total général du passif (I + II + III)",
+      "operatingProducts": "I. Produits d'exploitation",
+      "salesGoods": "Ventes de marchandises (en l'état)",
+      "salesServices": "Ventes de biens et services produits",
+      "stockChange": "Variation de stocks de produits",
+      "ownWork": "Immobilisations produites par l'entreprise pour elle-même",
+      "operatingGrants": "Subventions d'exploitation",
+      "otherOperatingProducts": "Autres produits d'exploitation",
+      "operatingReversals": "Reprises d'exploitation ; transferts de charges",
+      "totalOperatingProducts": "Total I",
+      "operatingCharges": "II. Charges d'exploitation",
+      "purchasesGoods": "Achats revendus de marchandises",
+      "purchasesMaterials": "Achats consommés de matières et fournitures",
+      "externalCharges": "Autres charges externes",
+      "taxes": "Impôts et taxes",
+      "staff": "Charges de personnel",
+      "otherOperatingCharges": "Autres charges d'exploitation",
+      "operatingAllowances": "Dotations d'exploitation",
+      "totalOperatingCharges": "Total II",
+      "operatingResult": "III. Résultat d'exploitation (I − II)",
+      "financialProducts": "IV. Produits financiers",
+      "investmentIncome": "Produits des titres de participation et autres titres immobilisés",
+      "fxGains": "Gains de change",
+      "interestIncome": "Intérêts et autres produits financiers",
+      "financialReversals": "Reprises financières ; transferts de charges",
+      "totalFinancialProducts": "Total IV",
+      "financialCharges": "V. Charges financières",
+      "interestCharges": "Charges d'intérêts",
+      "fxLosses": "Pertes de change",
+      "otherFinancialCharges": "Autres charges financières",
+      "financialAllowances": "Dotations financières",
+      "totalFinancialCharges": "Total V",
+      "financialResult": "VI. Résultat financier (IV − V)",
+      "currentResult": "VII. Résultat courant (III + VI)",
+      "nonCurrentProducts": "VIII. Produits non courants",
+      "disposalProceeds": "Produits des cessions d'immobilisations",
+      "balancingGrants": "Subventions d'équilibre",
+      "grantReversals": "Reprises sur subventions d'investissement",
+      "otherNonCurrentProducts": "Autres produits non courants",
+      "nonCurrentReversals": "Reprises non courantes ; transferts de charges",
+      "totalNonCurrentProducts": "Total VIII",
+      "nonCurrentCharges": "IX. Charges non courantes",
+      "disposedAssets": "Valeurs nettes d'amortissements des immobilisations cédées",
+      "grantsGiven": "Subventions accordées",
+      "otherNonCurrentCharges": "Autres charges non courantes",
+      "nonCurrentAllowances": "Dotations non courantes aux amortissements et aux provisions",
+      "totalNonCurrentCharges": "Total IX",
+      "nonCurrentResult": "X. Résultat non courant (VIII − IX)",
+      "resultGap": "Écart de réciprocité intragroupe à justifier",
+      "unclassifiedResult": "Comptes de résultat non classés",
+      "preTaxResult": "XI. Résultat avant impôts",
+      "incomeTax": "XII. Impôts sur les résultats",
+      "netResult": "XIII. Résultat net (XI − XII)"
     }
   },
   "structure": {

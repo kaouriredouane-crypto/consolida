@@ -15,6 +15,7 @@ import {
   GitPullRequestArrow,
   TrendingUpDown,
   FileSpreadsheet,
+  Landmark,
   GraduationCap,
   ListTree,
   LayoutDashboard,
@@ -48,6 +49,7 @@ export type RoutePath =
   | '/global-budget'
   | '/analytic'
   | '/balance'
+  | '/statements'
   | '/structure'
   | '/settings'
   | '/styleguide'
@@ -73,6 +75,7 @@ export interface NavItem {
     | 'globalBudget'
     | 'analytic'
     | 'balance'
+    | 'statements'
     | 'structure'
     | 'settings'
     | 'styleguide'
@@ -108,6 +111,7 @@ export const NAV: NavGroup[] = [
       { key: 'analysis', to: '/analysis', icon: TrendingUpDown, requires: 'VIEW_DASHBOARDS' },
       { key: 'consolidation', to: '/consolidation', icon: Combine, requires: 'VIEW_DASHBOARDS' },
       { key: 'balance', to: '/balance', icon: Scale, requires: 'VIEW_DASHBOARDS' },
+      { key: 'statements', to: '/statements', icon: Landmark, requires: 'VIEW_DASHBOARDS' },
       { key: 'kpi', to: '/kpi', icon: Target },
       { key: 'lines', to: '/lines', icon: ListTree },
       { key: 'views', to: '/views', icon: Table2 },

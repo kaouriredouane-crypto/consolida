@@ -24,6 +24,8 @@ mod balance_tests;
 mod import_tests;
 #[cfg(test)]
 mod positions_tests;
+#[cfg(test)]
+mod statements_tests;
 
 #[cfg(test)]
 mod analytic_tests;
