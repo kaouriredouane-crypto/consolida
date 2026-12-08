@@ -12,9 +12,11 @@
 //!   « Prorata » of `COÛT PÉDAGOGIQUE`, the reference situation);
 //! - a margin is returned only when the scope has revenue **and** costs
 //!   (invariant 6): the coverage is always returned with it;
-//! - break-even headcount = ⌈cost ÷ fee⌉, at an unchanged group structure
-//!   (the cost of a cohort depends on its groups, not directly on each
-//!   student); safety margin = headcount − break-even.
+//! - break-even headcount (owner's decision of 08/12/2026): the smallest
+//!   headcount whose revenue covers the cost **with the groups recomputed by
+//!   the engine for that headcount** (group sizes and opening thresholds are
+//!   the parameters of the hypotheses); the break-even at the current groups,
+//!   ⌈cost ÷ fee⌉, is returned too; safety margin = headcount − break-even.
 
 use std::collections::BTreeMap;
 
@@ -66,12 +68,20 @@ pub struct ProfitRow {
     pub margin_rate_ppm: Option<i64>,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost_per_student: i64,
-    /// Students needed to cover the cost, at an unchanged group structure.
+    /// Students needed to cover the cost, the engine recomputing the groups
+    /// for each headcount (`None`: no margin, mixed fees, or out of reach).
     #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub break_even: Option<i64>,
     /// Headcount − break-even (negative: below the break-even).
     #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub safety: Option<i64>,
+    /// Students needed at the current groups: ⌈cost ÷ fee⌉.
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
+    pub break_even_fixed: Option<i64>,
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
+    pub safety_fixed: Option<i64>,
+    /// The cost grows faster than the revenue: no headcount covers it.
+    pub unreachable: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -128,7 +138,79 @@ fn row(
         cost_per_student: super::per(cost, headcount, 0, 0),
         break_even,
         safety: break_even.map(|b| headcount - b),
+        break_even_fixed: break_even,
+        safety_fixed: break_even.map(|b| headcount - b),
+        unreachable: false,
     }
+}
+
+/// Upper bound of the break-even search.
+const MAX_HEADCOUNT: i64 = 100_000;
+const MAX_STEPS: usize = 400;
+
+/// Smallest headcount whose revenue covers the cost, the engine recomputing
+/// the cost (and so the groups) for each headcount. `cost_at(n)` returns the
+/// students actually counted for `n` and their cost. The cost does not
+/// decrease with the headcount (groups open as it grows), so jumping to
+/// ⌈cost ÷ fee⌉ never passes the smallest solution. `None` = out of reach.
+pub fn break_even_search(
+    fee: i64,
+    limit: i64,
+    mut cost_at: impl FnMut(i64) -> Option<(i64, i64)>,
+) -> Option<i64> {
+    if fee <= 0 {
+        return None;
+    }
+    let mut n = 1;
+    for _ in 0..MAX_STEPS {
+        let (heads, cost) = cost_at(n)?;
+        // No student counted (a scaled scope rounded to zero) covers nothing.
+        if heads > 0 && heads.checked_mul(fee).is_some_and(|r| r >= cost) {
+            return Some(n);
+        }
+        let next = (n + 1).max(ceil_div(cost, fee));
+        if next > limit {
+            return None;
+        }
+        n = next;
+    }
+    None
+}
+
+/// Sets the break-even recomputed by the engine on a row with a margin.
+fn recompute(r: &mut ProfitRow, cost_at: impl FnMut(i64) -> Option<(i64, i64)>) {
+    let (Some(fee), Some(fixed)) = (r.fee, r.break_even_fixed) else {
+        return;
+    };
+    let limit = (10 * r.headcount.max(fixed)).clamp(1_000, MAX_HEADCOUNT);
+    match break_even_search(fee, limit, cost_at) {
+        Some(b) => {
+            r.break_even = Some(b);
+            r.safety = Some(r.headcount - b);
+        }
+        None => {
+            r.break_even = None;
+            r.safety = None;
+            r.unreachable = true;
+        }
+    }
+}
+
+/// Headcounts of a scope scaled to a total of `n` (Excel rounding).
+fn scaled(heads: &[i64], n: i64) -> Vec<i64> {
+    let total: i64 = heads.iter().sum();
+    if total == 0 {
+        return heads.to_vec();
+    }
+    heads
+        .iter()
+        .map(|h| {
+            super::int_of(super::excel_round(
+                rust_decimal::Decimal::from(*h) * rust_decimal::Decimal::from(n)
+                    / rust_decimal::Decimal::from(total),
+            ))
+        })
+        .collect()
 }
 
 /// The single fee shared by every part of a scope, if they all have one.
@@ -201,6 +283,65 @@ pub fn stat_profitability(model: &StatModel, run: &StatRun, fees: &[TuitionFee])
             of.iter().map(|r| r.cost).sum(),
         ));
     }
+    // Break-even with the groups recomputed: the model is normalised so that
+    // each cohort's headcount is the one the engine counts (scenario
+    // variations applied), then only the scope studied changes.
+    let mut norm = model.clone();
+    norm.scenario.headcount_var_ppm = 0;
+    norm.scenario.cursors_ppm.clear();
+    for c in &mut norm.cohorts {
+        if let Some(l) = run.lines.iter().find(|l| l.cohort == c.label) {
+            c.headcount = l.headcount;
+        }
+    }
+    let cost_of = |m: &StatModel, labels: &[&str]| -> i64 {
+        super::stat::run(m)
+            .lines
+            .iter()
+            .filter(|l| labels.contains(&l.cohort.as_str()))
+            .map(|l| l.full_cost)
+            .sum()
+    };
+    for r in &mut cohorts {
+        let Some(label) = r.cohort.clone() else { continue };
+        recompute(r, |n| {
+            let mut m = norm.clone();
+            m.cohorts
+                .iter_mut()
+                .filter(|c| c.label == label)
+                .for_each(|c| c.headcount = n);
+            Some((n, cost_of(&m, &[label.as_str()])))
+        });
+    }
+    for r in &mut programs {
+        let Some(code) = r.program.clone() else { continue };
+        let members: Vec<(String, i64)> = norm
+            .cohorts
+            .iter()
+            .filter(|c| {
+                c.program == code
+                    && cohorts
+                        .iter()
+                        .any(|k| k.cohort.as_deref() == Some(c.label.as_str()))
+            })
+            .map(|c| (c.label.clone(), c.headcount))
+            .collect();
+        let heads: Vec<i64> = members.iter().map(|m| m.1).collect();
+        let labels: Vec<&str> = members.iter().map(|m| m.0.as_str()).collect();
+        recompute(r, |n| {
+            let mut m = norm.clone();
+            let new = scaled(&heads, n);
+            for (c, h) in m
+                .cohorts
+                .iter_mut()
+                .filter(|c| labels.contains(&c.label.as_str()))
+                .zip(&new)
+            {
+                c.headcount = *h;
+            }
+            Some((new.iter().sum(), cost_of(&m, &labels)))
+        });
+    }
     // The pole has a margin only if every program has its fee (invariant 6:
     // no margin on a scope whose revenue is partly missing).
     let all_fees = missing_fees.is_empty();
@@ -223,6 +364,8 @@ pub fn stat_profitability(model: &StatModel, run: &StatRun, fees: &[TuitionFee])
             margin_rate_ppm: None,
             break_even: None,
             safety: None,
+            break_even_fixed: None,
+            safety_fixed: None,
             ..total
         }
     };
@@ -258,7 +401,8 @@ pub fn nominal_profitability(model: &NomModel, run: &NomRun) -> Profitability {
                 .collect()
         })
         .unwrap_or_default();
-    let total = row(
+    let mut cohorts = cohorts;
+    let mut total = row(
         None,
         None,
         String::new(),
@@ -267,6 +411,48 @@ pub fn nominal_profitability(model: &NomModel, run: &NomRun) -> Profitability {
         cohorts.iter().map(|r| r.revenue).sum(),
         cohorts.iter().map(|r| r.cost).sum(),
     );
+    // Break-even with the groups recomputed (R-N03: groups = ⌈headcount ÷ size⌉).
+    let cost_of = |m: &NomModel, labels: &[&str]| -> i64 {
+        let r = super::nominal::run(m);
+        cohort_costs(m, &r)
+            .columns
+            .iter()
+            .find(|c| c.kind == CostColumnKind::Prorata)
+            .map_or(0, |c| {
+                c.cohorts
+                    .iter()
+                    .filter(|k| labels.contains(&k.label.as_str()))
+                    .map(|k| k.full_cost)
+                    .sum()
+            })
+    };
+    for r in &mut cohorts {
+        let Some(label) = r.cohort.clone() else { continue };
+        recompute(r, |n| {
+            let mut m = model.clone();
+            m.cohorts
+                .iter_mut()
+                .filter(|c| c.label == label)
+                .for_each(|c| c.headcount = n);
+            Some((n, cost_of(&m, &[label.as_str()])))
+        });
+    }
+    let members: Vec<(String, i64)> = model
+        .cohorts
+        .iter()
+        .filter(|c| c.active)
+        .map(|c| (c.label.clone(), c.headcount))
+        .collect();
+    let heads: Vec<i64> = members.iter().map(|m| m.1).collect();
+    let labels: Vec<&str> = members.iter().map(|m| m.0.as_str()).collect();
+    recompute(&mut total, |n| {
+        let mut m = model.clone();
+        let new = scaled(&heads, n);
+        for (c, h) in m.cohorts.iter_mut().filter(|c| c.active).zip(&new) {
+            c.headcount = *h;
+        }
+        Some((new.iter().sum(), cost_of(&m, &labels)))
+    });
     Profitability {
         method: WorkbookKind::Nominative,
         programs: vec![total.clone()],
@@ -539,6 +725,24 @@ mod tests {
         let free = row(None, None, "C".into(), 10, Some(1_000), 10_000, 0);
         assert_eq!(free.coverage, ProfitCoverage::NoCost);
         assert_eq!(free.margin, None);
+    }
+
+    #[test]
+    fn the_search_follows_the_steps_of_the_groups() {
+        // One group of 30 costs 1 000; each student pays 50: 20 students
+        // cover one group, but the 31st opens a second group.
+        let cost = |n: i64| Some((n, 1_000 * ceil_div(n, 30)));
+        assert_eq!(break_even_search(50, 1_000, cost), Some(20));
+        // Each group of 10 costs 1 000 and a student pays 50: never covered.
+        assert_eq!(
+            break_even_search(50, 1_000, |n| Some((n, 1_000 * ceil_div(n, 10)))),
+            None
+        );
+        // Brute force on a stepped cost: the search finds the smallest solution.
+        let steps = |n: i64| 700 * ceil_div(n, 25) + 300 * ceil_div(n, 60);
+        let brute = (1..2_000).find(|n| n * 40 >= steps(*n));
+        assert_eq!(break_even_search(40, 2_000, |n| Some((n, steps(n)))), brute);
+        assert_eq!(scaled(&[30, 10], 20), vec![15, 5]);
     }
 
     #[test]

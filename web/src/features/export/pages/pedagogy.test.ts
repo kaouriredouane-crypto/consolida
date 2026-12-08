@@ -17,8 +17,11 @@ const row = (label: string, cohort: string | null, margin: number | null): Profi
   margin,
   marginRatePpm: margin === null ? null : 125_000,
   costPerStudent: 350_000,
-  breakEven: margin === null ? null : 88,
-  safety: margin === null ? null : 12,
+  breakEven: margin === null ? null : 80,
+  safety: margin === null ? null : 20,
+  breakEvenFixed: margin === null ? null : 88,
+  safetyFixed: margin === null ? null : 12,
+  unreachable: false,
 });
 
 const alert: PedAlert = {
@@ -61,6 +64,12 @@ describe('teaching budget steering export', () => {
     expect(page.sheets[2]?.rows[1]?.[5]).toEqual({ k: 'money', v: 5_000_000 });
     expect(page.sheets[2]?.bold).toEqual([1]);
     expect(page.sheets[1]?.rows[0]?.[2]).toEqual({ k: 'text', v: 'Pharmacie' });
+    // Break-even with the groups recomputed, then at the current groups.
+    expect(page.sheets[2]?.rows[0]?.slice(7)).toEqual([
+      { k: 'int', v: 80 },
+      { k: 'int', v: 20 },
+      { k: 'int', v: 88 },
+    ]);
   });
 
   it('leaves the margin empty when the fees are missing (invariant 6)', () => {

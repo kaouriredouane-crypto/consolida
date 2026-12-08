@@ -18,10 +18,19 @@ cohort: string | null, label: string, headcount: number,
  */
 fee: number | null, revenue: number, cost: number, coverage: ProfitCoverage, margin: number | null, marginRatePpm: number | null, costPerStudent: number, 
 /**
- * Students needed to cover the cost, at an unchanged group structure.
+ * Students needed to cover the cost, the engine recomputing the groups
+ * for each headcount (`None`: no margin, mixed fees, or out of reach).
  */
 breakEven: number | null, 
 /**
  * Headcount − break-even (negative: below the break-even).
  */
-safety: number | null, };
+safety: number | null, 
+/**
+ * Students needed at the current groups: ⌈cost ÷ fee⌉.
+ */
+breakEvenFixed: number | null, safetyFixed: number | null, 
+/**
+ * The cost grows faster than the revenue: no headcount covers it.
+ */
+unreachable: boolean, };

@@ -13,16 +13,25 @@ interface ProfitTableProps {
   head: string;
   totalLabel: string;
   testId: string;
+  /** Break-even with the groups recomputed by the engine, or at the current groups. */
+  groups: 'recomputed' | 'current';
 }
 
 /** Margin and break-even headcount by program or by cohort (v1.1). */
-export function ProfitTable({ rows, total, head, totalLabel, testId }: ProfitTableProps) {
+export function ProfitTable({ rows, total, head, totalLabel, testId, groups }: ProfitTableProps) {
   const { t, tc } = useCodeT();
   const na = t('pedagogy.steering.profit.na');
   const naTitle = (r: ProfitRow) => tc(`pedagogy.steering.profit.coverage.${r.coverage}`);
   // A total over programs with different fees has no single fee nor break-even.
+  const current = groups === 'current';
+  const breakEven = (r: ProfitRow) => (current ? r.breakEvenFixed : r.breakEven);
+  const safety = (r: ProfitRow) => (current ? r.safetyFixed : r.safety);
   const missing = (r: ProfitRow) =>
-    r.coverage === 'FULL' ? (
+    !current && r.unreachable ? (
+      <span className="text-negative-text" title={t('pedagogy.steering.profit.unreachableHint')}>
+        {t('pedagogy.steering.profit.unreachable')}
+      </span>
+    ) : r.coverage === 'FULL' ? (
       <span title={t('pedagogy.steering.profit.mixed')}>—</span>
     ) : (
       <span title={naTitle(r)}>{na}</span>
@@ -80,28 +89,32 @@ export function ProfitTable({ rows, total, head, totalLabel, testId }: ProfitTab
       key: 'b',
       label: t('pedagogy.steering.profit.col.breakEven'),
       numeric: true,
-      cell: (r) =>
-        r.breakEven === null ? (
+      cell: (r) => {
+        const b = breakEven(r);
+        return b === null ? (
           missing(r)
         ) : (
           <span className="inline-flex items-center justify-end gap-2">
-            <BreakEvenBar headcount={r.headcount} breakEven={r.breakEven} />
-            {formatInteger(r.breakEven)}
+            <BreakEvenBar headcount={r.headcount} breakEven={b} />
+            {formatInteger(b)}
           </span>
-        ),
+        );
+      },
     },
     {
       key: 's',
       label: t('pedagogy.steering.profit.col.safety'),
       numeric: true,
-      cell: (r) =>
-        r.safety === null ? (
+      cell: (r) => {
+        const v = safety(r);
+        return v === null ? (
           missing(r)
         ) : (
-          <StatusChip tone={r.safety < 0 ? 'negative' : 'positive'}>
-            {t('pedagogy.steering.profit.students', { count: formatInteger(r.safety, { signed: true }) })}
+          <StatusChip tone={v < 0 ? 'negative' : 'positive'}>
+            {t('pedagogy.steering.profit.students', { count: formatInteger(v, { signed: true }) })}
           </StatusChip>
-        ),
+        );
+      },
     },
   ];
   return (

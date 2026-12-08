@@ -108,6 +108,13 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await expect(programs.locator('tbody tr').nth(1)).toContainText(/−\d+ étud\./);
     await expect(page.getByTestId('steering-cohorts').locator('tbody tr')).toHaveCount(6);
     await expect(page.getByTestId('alert-NEGATIVE_MARGIN')).toContainText('Pharmacie');
+    // Break-even with the groups recomputed by the engine (default), or at
+    // the current groups: Médecine needs 298 students, 422 at its current groups.
+    const medecine = programs.locator('tbody tr').first();
+    await expect(medecine).toContainText('298');
+    await page.getByTestId('steering-groups').getByText('Actuels').click();
+    await expect(medecine).toContainText('422');
+    await page.getByTestId('steering-groups').getByText('Recalculés').click();
     // Nominative method: the share of the permanents is below its target.
     await page.getByTestId('pedagogy-method').getByText('Méthode nominative').click();
     await expect(page.getByTestId('alert-PERM_SHARE_BELOW_TARGET')).toContainText(/44,0.%.*60,0.%/);

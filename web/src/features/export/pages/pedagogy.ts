@@ -31,7 +31,7 @@ function profitSheet(
   return {
     name,
     title,
-    subtitle: `${tr('pedagogy.steering.profit.subtitle')} · ${d.methodLabel}`,
+    subtitle: `${tr('pedagogy.steering.profit.subtitle.recomputed')} · ${d.methodLabel}`,
     source,
     header: [
       tr(`${k}.${rows[0]?.cohort !== null && rows[0]?.cohort !== undefined ? 'cohort' : 'program'}`),
@@ -43,6 +43,7 @@ function profitSheet(
       tr(`${k}.rate`),
       tr(`${k}.breakEven`),
       tr(`${k}.safety`),
+      tr(`${k}.breakEvenFixed`),
     ],
     rows: all.map((r) => [
       text(r === total ? tr('pedagogy.steering.profit.total') : r.label),
@@ -52,12 +53,13 @@ function profitSheet(
       money(r.cost),
       money(r.margin),
       ratio(r.marginRatePpm),
-      int(r.breakEven),
+      r.unreachable ? text(tr('pedagogy.steering.profit.unreachable')) : int(r.breakEven),
       int(r.safety),
+      int(r.breakEvenFixed),
     ]),
     labelCols: 1,
     bold: total ? [all.length - 1] : [],
-    widths: [3, 1.4, 1.6, 1.8, 1.8, 1.8, 1.2, 1.6, 1.6],
+    widths: [3, 1.4, 1.6, 1.8, 1.8, 1.8, 1.2, 1.6, 1.6, 1.8],
     chart: {
       kind: 'bar',
       categories: rows.map((r) => r.label),

@@ -544,8 +544,14 @@ fn steering_matches_the_engines_on_the_fixtures() {
         assert_eq!(r.revenue, fee * r.headcount);
         if r.coverage == ProfitCoverage::Full {
             assert_eq!(r.margin, Some(r.revenue - r.cost));
-            let b = r.break_even.expect("break-even");
+            let b = r.break_even_fixed.expect("break-even at the current groups");
             assert!(b * fee >= r.cost && (b - 1) * fee < r.cost);
+            // Groups recomputed: a scope that covers its cost today has a
+            // break-even at or below its headcount, and conversely.
+            match r.break_even {
+                Some(be) => assert!(r.margin.is_none_or(|m| m < 0) || be <= r.headcount, "{}", r.label),
+                None => assert!(r.unreachable, "{}", r.label),
+            }
         }
     }
     for prog in &rep.programs[..rep.programs.len() - 1] {

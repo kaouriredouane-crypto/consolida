@@ -367,7 +367,10 @@ la source) à partir de vos **classeurs Excel de référence**.
      sous-service ou en heures complémentaires, intervenants absents du référentiel, frais de scolarité non
      saisis. Chaque alerte a un bouton qui mène à l'endroit où l'on corrige ;
    - la **rentabilité** par filière et par promotion : chiffre d'affaires de scolarité, coût complet, marge et
-     **seuil d'effectif** (le nombre d'étudiants qui couvre le coût, à structure de groupes inchangée). Pour la
+     **seuil d'effectif** (le nombre d'étudiants qui couvre le coût). Par défaut, le moteur recalcule les groupes
+     pour chaque effectif, d'après les tailles de groupe et les seuils d'ouverture des **Hypothèses** ; le choix
+     **Actuels** montre le seuil avec le nombre de groupes d'aujourd'hui. « Hors d'atteinte » signifie que chaque
+     groupe supplémentaire coûte plus que les frais des étudiants qu'il accueille. Pour la
      méthode statistique, les frais de scolarité se saisissent dans la passerelle ; sans eux, aucune marge
      n'est affichée ;
    - **Présenter** ouvre le mode comité (couverture, chiffres clés, alertes, rentabilité) ; **Exporter** produit

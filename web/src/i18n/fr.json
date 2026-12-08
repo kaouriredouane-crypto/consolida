@@ -1463,7 +1463,7 @@
           "overtime": "service assuré à {{value}}, {{amount}} d'heures complémentaires",
           "teachers": "{{count}} permanent(s) ; détail réservé aux rôles qui voient les salaires",
           "margin": "marge {{amount}} : {{headcount}} étudiants pour un seuil de {{breakEven}}",
-          "marginOnly": "marge {{amount}}",
+          "marginOnly": "marge {{amount}} ; aucun effectif ne couvre le coût (seuil hors d'atteinte)",
           "tuition": "aucune marge calculée tant que les frais ne sont pas saisis"
         }
       },
@@ -1471,7 +1471,10 @@
         "kicker": "Rentabilité",
         "programsTitle": "Marge et seuil d'effectif par filière",
         "cohortsTitle": "Marge et seuil d'effectif par promotion",
-        "subtitle": "Chiffre d'affaires de scolarité moins coût complet ; seuil calculé à structure de groupes inchangée",
+        "subtitle": {
+          "recomputed": "Chiffre d'affaires de scolarité moins coût complet ; seuil calculé par le moteur, qui recalcule les groupes pour chaque effectif",
+          "current": "Chiffre d'affaires de scolarité moins coût complet ; seuil calculé avec le nombre de groupes actuel"
+        },
         "total": "Ensemble",
         "na": "n.d.",
         "students": "{{count}} étud.",
@@ -1490,9 +1493,17 @@
           "margin": "Marge",
           "rate": "Taux",
           "breakEven": "Seuil d'effectif",
-          "safety": "Écart au seuil"
+          "safety": "Écart au seuil",
+          "breakEvenFixed": "Seuil à groupes actuels"
         },
-        "mixed": "Frais différents selon les filières : voir chaque filière"
+        "mixed": "Frais différents selon les filières : voir chaque filière",
+        "groups": {
+          "label": "Groupes pour le seuil",
+          "recomputed": "Recalculés",
+          "current": "Actuels"
+        },
+        "unreachable": "hors d'atteinte",
+        "unreachableHint": "Chaque groupe supplémentaire coûte plus que les frais des étudiants qu'il accueille : aucun effectif ne couvre le coût. Revoir les tailles de groupe ou les frais dans les hypothèses."
       },
       "present": {
         "cover": "Comité · Budget pédagogique",

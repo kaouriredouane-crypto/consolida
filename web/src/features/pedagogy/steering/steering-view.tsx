@@ -4,6 +4,7 @@ import type { PedagogyOverview } from '@/backend/generated/PedagogyOverview';
 import type { WorkbookKind } from '@/backend/generated/WorkbookKind';
 import { Button } from '@/components/ui/button';
 import { ChartFrame } from '@/components/ui/chart-frame';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { ExportMenu } from '@/features/export/export-menu';
 import { useRegisterExport } from '@/features/export/export-store';
 import { pedagogySteeringPage } from '@/features/export/pages/pedagogy';
@@ -26,6 +27,7 @@ interface SteeringViewProps {
 export function SteeringView({ data, kind, canEdit, onOpen }: SteeringViewProps) {
   const { t, tc } = useCodeT();
   const [presenting, setPresenting] = useState(false);
+  const [groups, setGroups] = useState<'recomputed' | 'current'>('recomputed');
   const overview = kind === 'STATISTICAL' ? data.statistical : data.nominal;
   const alerts = useMemo(() => data.alerts.filter((a) => a.method === kind), [data.alerts, kind]);
   const critical = alerts.filter((a) => a.severity === 'CRITICAL').length;
@@ -50,6 +52,19 @@ export function SteeringView({ data, kind, canEdit, onOpen }: SteeringViewProps)
   if (!overview || !p) return null;
   const source = t('pedagogy.steering.source', { file: fileName });
   const stat = kind === 'STATISTICAL';
+  const subtitle = t(`pedagogy.steering.profit.subtitle.${groups}`);
+  const groupsControl = (
+    <SegmentedControl
+      label={t('pedagogy.steering.profit.groups.label')}
+      value={groups}
+      options={(['recomputed', 'current'] as const).map((g) => ({
+        value: g,
+        label: t(`pedagogy.steering.profit.groups.${g}`),
+      }))}
+      onChange={setGroups}
+      testId="steering-groups"
+    />
+  );
 
   const kpis = <SteeringKpis total={p.total} critical={critical} />;
   const alertsPanel = <AlertsPanel alerts={alerts} canEdit={canEdit} source={source} onOpen={onOpen} />;
@@ -57,11 +72,13 @@ export function SteeringView({ data, kind, canEdit, onOpen }: SteeringViewProps)
     <ChartFrame
       figure={t('pedagogy.steering.profit.kicker')}
       title={t('pedagogy.steering.profit.programsTitle')}
-      subtitle={t('pedagogy.steering.profit.subtitle')}
+      subtitle={subtitle}
       source={source}
+      actions={groupsControl}
     >
       <ProfitTable
         testId="steering-programs"
+        groups={groups}
         rows={p.programs}
         total={p.total}
         head={t('pedagogy.steering.profit.col.program')}
@@ -73,11 +90,13 @@ export function SteeringView({ data, kind, canEdit, onOpen }: SteeringViewProps)
     <ChartFrame
       figure={stat ? undefined : t('pedagogy.steering.profit.kicker')}
       title={t('pedagogy.steering.profit.cohortsTitle')}
-      subtitle={t('pedagogy.steering.profit.subtitle')}
+      subtitle={subtitle}
       source={source}
+      actions={stat ? undefined : groupsControl}
     >
       <ProfitTable
         testId="steering-cohorts"
+        groups={groups}
         rows={p.cohorts}
         total={stat ? undefined : p.total}
         head={t('pedagogy.steering.profit.col.cohort')}

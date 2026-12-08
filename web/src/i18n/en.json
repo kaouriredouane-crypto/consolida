@@ -1463,7 +1463,7 @@
           "overtime": "service delivered at {{value}}, {{amount}} of overtime",
           "teachers": "{{count}} permanent teacher(s); detail reserved to the roles that see salaries",
           "margin": "margin {{amount}}: {{headcount}} students for a break-even of {{breakEven}}",
-          "marginOnly": "margin {{amount}}",
+          "marginOnly": "margin {{amount}}; no headcount covers the cost (break-even out of reach)",
           "tuition": "no margin is computed until the fees are entered"
         }
       },
@@ -1471,7 +1471,10 @@
         "kicker": "Profitability",
         "programsTitle": "Margin and break-even headcount by programme",
         "cohortsTitle": "Margin and break-even headcount by cohort",
-        "subtitle": "Tuition revenue less full cost; break-even at an unchanged group structure",
+        "subtitle": {
+          "recomputed": "Tuition revenue less full cost; break-even computed by the engine, which recomputes the groups for each headcount",
+          "current": "Tuition revenue less full cost; break-even with the current number of groups"
+        },
         "total": "Total",
         "na": "n/a",
         "students": "{{count}} stud.",
@@ -1490,9 +1493,17 @@
           "margin": "Margin",
           "rate": "Rate",
           "breakEven": "Break-even headcount",
-          "safety": "Gap to break-even"
+          "safety": "Gap to break-even",
+          "breakEvenFixed": "Break-even at current groups"
         },
-        "mixed": "Fees differ by programme: see each programme"
+        "mixed": "Fees differ by programme: see each programme",
+        "groups": {
+          "label": "Groups for the break-even",
+          "recomputed": "Recomputed",
+          "current": "Current"
+        },
+        "unreachable": "out of reach",
+        "unreachableHint": "Each extra group costs more than the fees of the students it takes: no headcount covers the cost. Review the group sizes or the fees in the hypotheses."
       },
       "present": {
         "cover": "Committee · Teaching budget",
