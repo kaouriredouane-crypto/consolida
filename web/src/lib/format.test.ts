@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatAmount,
   formatBps,
+  formatTimes,
   formatCents,
   formatCompact,
   formatHours,
@@ -58,5 +59,14 @@ describe('units and abbreviations (DESIGN §4)', () => {
     expect(formatPoints(-640)).toBe(`${m}6,4${n}pts`);
     expect(formatHours(1_213_200)).toBe(`12${s}132${n}h`);
     expect(formatInteger(120, { signed: true })).toBe('+120');
+  });
+});
+
+describe('formatTimes', () => {
+  it('shows a multiple with two decimals and an optional sign', () => {
+    expect(formatTimes(13_333)).toBe('1,33\u00a0×');
+    expect(formatTimes(-1_250, { signed: true })).toBe('−0,13\u00a0×');
+    expect(formatTimes(1_250, { signed: true })).toBe('+0,13\u00a0×');
+    expect(formatTimes(null)).toBe('n.d.');
   });
 });

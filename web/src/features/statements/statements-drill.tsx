@@ -13,7 +13,7 @@ import { useStatementsDrill } from './use-statements';
 /** Source lines of an amount of the statements, before eliminations. */
 export function StatementsDrill(props: {
   request: StatementsRequest;
-  view: StatementsView;
+  view: Pick<StatementsView, 'version' | 'period' | 'compare' | 'compareSheetPeriod' | 'compareIncomePeriod'>;
   target: StatementTarget | null;
   onClose: () => void;
 }) {

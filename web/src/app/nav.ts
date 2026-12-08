@@ -15,6 +15,7 @@ import {
   GitPullRequestArrow,
   TrendingUpDown,
   FileSpreadsheet,
+  Gauge,
   Landmark,
   GraduationCap,
   ListTree,
@@ -50,6 +51,7 @@ export type RoutePath =
   | '/analytic'
   | '/balance'
   | '/statements'
+  | '/cgnc-dashboard'
   | '/structure'
   | '/settings'
   | '/styleguide'
@@ -76,6 +78,7 @@ export interface NavItem {
     | 'analytic'
     | 'balance'
     | 'statements'
+    | 'cgncDashboard'
     | 'structure'
     | 'settings'
     | 'styleguide'
@@ -112,6 +115,7 @@ export const NAV: NavGroup[] = [
       { key: 'consolidation', to: '/consolidation', icon: Combine, requires: 'VIEW_DASHBOARDS' },
       { key: 'balance', to: '/balance', icon: Scale, requires: 'VIEW_DASHBOARDS' },
       { key: 'statements', to: '/statements', icon: Landmark, requires: 'VIEW_DASHBOARDS' },
+      { key: 'cgncDashboard', to: '/cgnc-dashboard', icon: Gauge, requires: 'VIEW_DASHBOARDS' },
       { key: 'kpi', to: '/kpi', icon: Target },
       { key: 'lines', to: '/lines', icon: ListTree },
       { key: 'views', to: '/views', icon: Table2 },

@@ -51,7 +51,8 @@
     "controls": "Controls and quality",
     "lines": "Line reporting",
     "views": "View builder",
-    "statements": "CGNC statements"
+    "statements": "CGNC statements",
+    "cgncDashboard": "Consolidated dashboard"
   },
   "topbar": {
     "theme": "Theme",
@@ -2015,6 +2016,131 @@
       "preTaxResult": "XI. Result before tax",
       "incomeTax": "XII. Income taxes",
       "netResult": "XIII. Net result (XI − XII)"
+    }
+  },
+  "cgncDashboard": {
+    "title": "Consolidated dashboard",
+    "subtitle": "Key group indicators after intragroup eliminations, compared with the prior year: activity, financial structure, profitability, management balances and entity contribution.",
+    "previous": "Prior year: {{value}}",
+    "source": "Source: consolidated trial balance after eliminations · computed by Consolida",
+    "figure": "Fig. {{n}}",
+    "groups": {
+      "activity": "Activity and result",
+      "structure": "Financial structure",
+      "profitability": "Profitability"
+    },
+    "indicators": {
+      "revenue": "Revenue",
+      "valueAdded": "Value added",
+      "ebitda": "EBITDA",
+      "netResult": "Net income",
+      "caf": "Cash flow from operations (CAF)",
+      "workingCapital": "Working capital",
+      "workingCapitalRequirement": "Working capital requirement",
+      "netCash": "Net cash",
+      "autonomy": "Equity ratio",
+      "gearing": "Gearing",
+      "liquidity": "Current ratio",
+      "roe": "Return on equity",
+      "ebitdaMargin": "EBITDA margin",
+      "netMargin": "Net margin"
+    },
+    "cascade": {
+      "revenue": "Revenue",
+      "otherProduction": "Stock change and own work",
+      "purchases": "Purchases and consumption",
+      "valueAdded": "Value added",
+      "taxesGrants": "Grants − taxes",
+      "staff": "Staff costs",
+      "ebitda": "EBITDA",
+      "operatingOther": "Other operating income and expenses",
+      "financialResult": "Financial result",
+      "nonCurrent": "Non-current result and gaps",
+      "incomeTax": "Income tax",
+      "netResult": "Net income"
+    },
+    "cascadeCard": {
+      "title": "From revenue to net income",
+      "subtitle": "Intermediate management balances · year to date {{period}} · in {{currency}}"
+    },
+    "structureCard": {
+      "title": "Balance sheet structure",
+      "subtitle": "Net amounts at {{period}} · in {{currency}}",
+      "assets": "Assets",
+      "liabilities": "Liabilities"
+    },
+    "structure": {
+      "fixedAssets": "Fixed assets",
+      "currentAssets": "Current assets (excl. cash)",
+      "cashAssets": "Cash – assets",
+      "totalAssets": "Total assets",
+      "equity": "Equity",
+      "otherPermanent": "Other long-term financing",
+      "currentLiabilities": "Current liabilities (excl. cash)",
+      "cashLiabilities": "Cash – liabilities",
+      "totalLiabilities": "Total liabilities"
+    },
+    "contributionCard": {
+      "title": "Contribution of each entity to group income",
+      "subtitle": "After intragroup eliminations · year to date {{period}} · in {{currency}}",
+      "source": "Source: consolidated trial balance · each elimination is attributed to the entity whose account is eliminated; the contributions add up to the group total"
+    },
+    "contribution": {
+      "entity": "Entity",
+      "revenue": "Revenue",
+      "valueAdded": "Value added",
+      "ebitda": "EBITDA",
+      "netResult": "Net income",
+      "total": "Group total"
+    },
+    "esgCard": {
+      "tfr": "Income formation table (TFR)",
+      "caf": "Cash flow from operations (CAF)",
+      "cafNote": "CGNC additive method · excluding allowances and reversals on current assets and cash · self-financing after dividends not shown (dividends are not in the trial balance)"
+    },
+    "esg": {
+      "salesGoods": "Sales of goods for resale",
+      "purchasesGoods": "Cost of goods resold",
+      "grossMargin": "I. Gross margin on goods for resale",
+      "production": "II. Production for the year",
+      "salesServices": "Sales of goods and services produced",
+      "stockChange": "Change in product inventories",
+      "ownWork": "Own work capitalised",
+      "consumption": "III. Consumption for the year",
+      "purchasesMaterials": "Materials and supplies consumed",
+      "externalCharges": "Other external charges",
+      "valueAdded": "IV. Value added (I + II − III)",
+      "operatingGrants": "Operating grants",
+      "taxes": "Taxes and duties",
+      "staff": "Staff costs",
+      "ebitda": "V. EBITDA",
+      "otherOperatingProducts": "Other operating income",
+      "otherOperatingCharges": "Other operating expenses",
+      "operatingReversals": "Operating reversals, expense transfers",
+      "operatingAllowances": "Operating allowances",
+      "operatingResult": "VI. Operating result",
+      "financialResult": "VII. Financial result",
+      "currentResult": "VIII. Current result",
+      "nonCurrentResult": "IX. Non-current result",
+      "otherResult": "Reciprocity gaps and unclassified accounts",
+      "incomeTax": "Income tax",
+      "netResult": "X. Net income for the year",
+      "netResultCaf": "Net income for the year",
+      "operatingAllowancesCaf": "+ Operating allowances (fixed assets, long-term provisions)",
+      "financialAllowancesCaf": "+ Financial allowances (fixed assets, long-term provisions)",
+      "nonCurrentAllowancesCaf": "+ Non-current allowances (fixed assets, long-term provisions)",
+      "operatingReversalsCaf": "− Operating reversals",
+      "financialReversalsCaf": "− Financial reversals",
+      "nonCurrentReversalsCaf": "− Non-current reversals (incl. investment grants)",
+      "disposalProceedsCaf": "− Proceeds from disposals of fixed assets",
+      "disposedAssetsCaf": "+ Net book value of fixed assets disposed",
+      "caf": "Cash flow from operations (CAF)"
+    },
+    "table": {
+      "heading": "Item",
+      "n": "Year N",
+      "previous": "Year N-1",
+      "delta": "Change"
     }
   },
   "structure": {

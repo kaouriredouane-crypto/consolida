@@ -51,7 +51,8 @@
     "controls": "Contrôles et qualité",
     "lines": "Reporting par poste",
     "views": "Constructeur de vues",
-    "statements": "États CGNC"
+    "statements": "États CGNC",
+    "cgncDashboard": "Tableau de bord consolidé"
   },
   "topbar": {
     "theme": "Thème",
@@ -2015,6 +2016,131 @@
       "preTaxResult": "XI. Résultat avant impôts",
       "incomeTax": "XII. Impôts sur les résultats",
       "netResult": "XIII. Résultat net (XI − XII)"
+    }
+  },
+  "cgncDashboard": {
+    "title": "Tableau de bord consolidé",
+    "subtitle": "Indicateurs clés du groupe après éliminations intragroupe, comparés à N-1 : activité, structure financière, rentabilité, soldes de gestion et contribution des entités.",
+    "previous": "N-1 : {{value}}",
+    "source": "Source : balance consolidée après éliminations · calcul Consolida",
+    "figure": "Fig. {{n}}",
+    "groups": {
+      "activity": "Activité et résultat",
+      "structure": "Structure financière",
+      "profitability": "Rentabilité"
+    },
+    "indicators": {
+      "revenue": "Chiffre d'affaires",
+      "valueAdded": "Valeur ajoutée",
+      "ebitda": "Excédent brut d'exploitation",
+      "netResult": "Résultat net",
+      "caf": "Capacité d'autofinancement",
+      "workingCapital": "Fonds de roulement",
+      "workingCapitalRequirement": "Besoin en fonds de roulement",
+      "netCash": "Trésorerie nette",
+      "autonomy": "Autonomie financière",
+      "gearing": "Endettement financier",
+      "liquidity": "Liquidité générale",
+      "roe": "Rentabilité des capitaux propres",
+      "ebitdaMargin": "Taux d'EBE",
+      "netMargin": "Taux de marge nette"
+    },
+    "cascade": {
+      "revenue": "Chiffre d'affaires",
+      "otherProduction": "Production stockée et immobilisée",
+      "purchases": "Achats et consommations",
+      "valueAdded": "Valeur ajoutée",
+      "taxesGrants": "Subventions − impôts et taxes",
+      "staff": "Charges de personnel",
+      "ebitda": "EBE",
+      "operatingOther": "Autres produits et charges d'exploitation",
+      "financialResult": "Résultat financier",
+      "nonCurrent": "Résultat non courant et écarts",
+      "incomeTax": "Impôts sur les résultats",
+      "netResult": "Résultat net"
+    },
+    "cascadeCard": {
+      "title": "Du chiffre d'affaires au résultat net",
+      "subtitle": "Soldes intermédiaires de gestion · cumul jusqu'à {{period}} · en {{currency}}"
+    },
+    "structureCard": {
+      "title": "Structure du bilan",
+      "subtitle": "Montants nets arrêtés à {{period}} · en {{currency}}",
+      "assets": "Actif",
+      "liabilities": "Passif"
+    },
+    "structure": {
+      "fixedAssets": "Actif immobilisé",
+      "currentAssets": "Actif circulant (hors trésorerie)",
+      "cashAssets": "Trésorerie – actif",
+      "totalAssets": "Total actif",
+      "equity": "Capitaux propres",
+      "otherPermanent": "Autres financements permanents",
+      "currentLiabilities": "Passif circulant (hors trésorerie)",
+      "cashLiabilities": "Trésorerie – passif",
+      "totalLiabilities": "Total passif"
+    },
+    "contributionCard": {
+      "title": "Contribution des entités au résultat du groupe",
+      "subtitle": "Après éliminations intragroupe · cumul jusqu'à {{period}} · en {{currency}}",
+      "source": "Source : balance consolidée · chaque élimination est imputée à l'entité dont le compte est éliminé ; la somme des contributions égale le total du groupe"
+    },
+    "contribution": {
+      "entity": "Entité",
+      "revenue": "Chiffre d'affaires",
+      "valueAdded": "Valeur ajoutée",
+      "ebitda": "EBE",
+      "netResult": "Résultat net",
+      "total": "Total groupe"
+    },
+    "esgCard": {
+      "tfr": "Tableau de formation des résultats (TFR)",
+      "caf": "Capacité d'autofinancement (CAF)",
+      "cafNote": "Méthode additive du CGNC · hors dotations et reprises sur actif circulant et trésorerie · autofinancement après dividendes non présenté (dividendes absents de la balance)"
+    },
+    "esg": {
+      "salesGoods": "Ventes de marchandises (en l'état)",
+      "purchasesGoods": "Achats revendus de marchandises",
+      "grossMargin": "I. Marge brute sur ventes en l'état",
+      "production": "II. Production de l'exercice",
+      "salesServices": "Ventes de biens et services produits",
+      "stockChange": "Variation de stocks de produits",
+      "ownWork": "Immobilisations produites par l'entreprise pour elle-même",
+      "consumption": "III. Consommation de l'exercice",
+      "purchasesMaterials": "Achats consommés de matières et fournitures",
+      "externalCharges": "Autres charges externes",
+      "valueAdded": "IV. Valeur ajoutée (I + II − III)",
+      "operatingGrants": "Subventions d'exploitation",
+      "taxes": "Impôts et taxes",
+      "staff": "Charges de personnel",
+      "ebitda": "V. Excédent brut d'exploitation (EBE)",
+      "otherOperatingProducts": "Autres produits d'exploitation",
+      "otherOperatingCharges": "Autres charges d'exploitation",
+      "operatingReversals": "Reprises d'exploitation, transferts de charges",
+      "operatingAllowances": "Dotations d'exploitation",
+      "operatingResult": "VI. Résultat d'exploitation",
+      "financialResult": "VII. Résultat financier",
+      "currentResult": "VIII. Résultat courant",
+      "nonCurrentResult": "IX. Résultat non courant",
+      "otherResult": "Écarts de réciprocité et comptes non classés",
+      "incomeTax": "Impôts sur les résultats",
+      "netResult": "X. Résultat net de l'exercice",
+      "netResultCaf": "Résultat net de l'exercice",
+      "operatingAllowancesCaf": "+ Dotations d'exploitation (immobilisations, provisions durables)",
+      "financialAllowancesCaf": "+ Dotations financières (immobilisations, provisions durables)",
+      "nonCurrentAllowancesCaf": "+ Dotations non courantes (immobilisations, provisions durables)",
+      "operatingReversalsCaf": "− Reprises d'exploitation",
+      "financialReversalsCaf": "− Reprises financières",
+      "nonCurrentReversalsCaf": "− Reprises non courantes (dont subventions d'investissement)",
+      "disposalProceedsCaf": "− Produits des cessions d'immobilisations",
+      "disposedAssetsCaf": "+ Valeurs nettes d'amortissements des immobilisations cédées",
+      "caf": "Capacité d'autofinancement (CAF)"
+    },
+    "table": {
+      "heading": "Rubrique",
+      "n": "Exercice N",
+      "previous": "Exercice N-1",
+      "delta": "Variation"
     }
   },
   "structure": {
