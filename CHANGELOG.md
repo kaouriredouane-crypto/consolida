@@ -2,6 +2,20 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.5.2] — Tableau de bord consolidé
+
+### Ajouté
+- **Tableau de bord consolidé** (Pilotage › Tableau de bord consolidé) : les indicateurs clés du groupe après
+  éliminations intragroupe, comparés à N-1.
+  - **Indicateurs** N, variation et N-1 : chiffre d'affaires, valeur ajoutée, EBE, résultat net, capacité
+    d'autofinancement ; fonds de roulement, BFR, trésorerie nette, autonomie financière, endettement financier,
+    liquidité générale ; rentabilité des capitaux propres, taux d'EBE, taux de marge nette.
+  - **Cascade** du chiffre d'affaires au résultat net (soldes intermédiaires de gestion).
+  - **Structure du bilan** par grandes masses, N et N-1.
+  - **Contribution des entités** après éliminations : la somme des contributions égale le total du groupe.
+  - **État des soldes de gestion** : tableau de formation des résultats (I à X) et capacité d'autofinancement
+    (méthode additive du CGNC) ; clic sur une ligne du TFR pour voir ses lignes sources.
+
 ## [1.5.1] — États CGNC consolidés
 
 ### Ajouté

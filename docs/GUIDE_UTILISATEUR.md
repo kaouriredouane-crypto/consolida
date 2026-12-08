@@ -339,6 +339,48 @@ Bon à savoir :
 - Les lignes dédiées n'apparaissent que lorsqu'elles portent un montant.
 - Un contrôleur d'entité ne voit que son entité.
 
+### Tableau de bord consolidé
+
+**Pilotage › Tableau de bord consolidé** réunit, sur une page, les indicateurs clés du groupe après éliminations
+intragroupe, comparés à N-1. Il se règle comme les états CGNC (version, mois d'arrêté, **Comparer à**).
+
+![Tableau de bord consolidé](guide/13-tableau-de-bord-consolide.jpg)
+
+1. **Indicateurs clés**, avec la valeur N, la variation et la valeur N-1. Une flèche verte signale une évolution
+   favorable, une rouge une évolution défavorable.
+   - **Activité et résultat** : chiffre d'affaires, valeur ajoutée, EBE, résultat net, capacité d'autofinancement.
+   - **Structure financière** :
+     - fonds de roulement = financement permanent − actif immobilisé net ;
+     - besoin en fonds de roulement = actif circulant − passif circulant, hors trésorerie ;
+     - trésorerie nette = trésorerie actif − trésorerie passif ;
+     - autonomie financière = capitaux propres ÷ total du bilan ;
+     - endettement financier = dettes de financement ÷ capitaux propres ;
+     - liquidité générale = (actif circulant + trésorerie actif) ÷ (passif circulant + trésorerie passif).
+   - **Rentabilité** : rentabilité des capitaux propres (résultat net ÷ capitaux propres), taux d'EBE et taux de
+     marge nette (rapportés au chiffre d'affaires).
+2. **Du chiffre d'affaires au résultat net** : la cascade des soldes intermédiaires de gestion.
+3. **Structure du bilan** : actif et passif par grandes masses, N et N-1.
+4. **Contribution des entités** : chiffre d'affaires, valeur ajoutée, EBE et résultat net de chaque entité, après
+   éliminations. Chaque élimination est imputée à l'entité dont le compte est éliminé. La somme des contributions
+   égale donc le total du groupe.
+5. **État des soldes de gestion** :
+   - le **tableau de formation des résultats (TFR)**, de la marge brute (I) au résultat net (X). Cliquez sur un
+     montant d'une ligne du CPC pour voir ses lignes sources ;
+   - la **capacité d'autofinancement (CAF)**, par la méthode additive du CGNC.
+
+Bon à savoir :
+
+- Le bilan N-1 est celui de la fin de l'exercice précédent ; le CPC N-1 est le cumul à la même date un an plus
+  tôt, comme pour les états CGNC.
+- La rentabilité des capitaux propres n'est pas annualisée. En cours d'exercice, elle porte sur le résultat cumulé
+  depuis le début de l'exercice.
+- Pour la CAF, seules les dotations et reprises sur immobilisations et provisions durables sont prises en compte
+  (pas celles sur l'actif circulant et la trésorerie). Les reprises sur subventions d'investissement (757) sont
+  déduites. Les dividendes ne figurent pas dans une balance : l'autofinancement après distribution n'est pas
+  présenté.
+- Un ratio dont le dénominateur est nul s'affiche « n.d. ».
+- Un contrôleur d'entité ne voit que son entité.
+
 ### Remonter jusqu'à la source
 
 Sur le compte de résultat et la consolidation, **cliquez sur un montant** : Consolida affiche les lignes qui

@@ -23,20 +23,25 @@ export function StatementsToolbar(props: {
   period: string | null;
   compare: string | null;
   onChange: (s: StatementsSelection) => void;
+  /** Shows the balance sheet / CPC switch (the statements page). */
+  showTab?: boolean;
+  /** Prefix of the test ids. */
+  testPrefix?: string;
 }) {
   const { t } = useCodeT();
-  const { selection, onChange } = props;
+  const { selection, onChange, showTab = true } = props;
+  const tid = (name: string) => `${props.testPrefix ?? 'st'}-${name}`;
   return (
     <div
-      className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto]"
-      data-testid="st-toolbar"
+      className={`grid grid-cols-1 items-end gap-4 md:grid-cols-2 ${showTab ? 'xl:grid-cols-[1fr_1fr_1fr_auto]' : 'xl:grid-cols-3'}`}
+      data-testid={tid('toolbar')}
     >
       <Field label={t('statements.toolbar.version')}>
         {({ id }) => (
           <Select
             id={id}
             value={selection.version}
-            data-testid="st-version"
+            data-testid={tid('version')}
             onChange={(e) => onChange({ ...selection, version: e.target.value, period: null, compare: null })}
           >
             {props.versions.map((v) => (
@@ -53,7 +58,7 @@ export function StatementsToolbar(props: {
             id={id}
             value={props.period ?? ''}
             disabled={props.periods.length === 0}
-            data-testid="st-period"
+            data-testid={tid('period')}
             onChange={(e) => onChange({ ...selection, period: e.target.value || null })}
           >
             {props.periods.length === 0 ? <option value="">—</option> : null}
@@ -70,7 +75,7 @@ export function StatementsToolbar(props: {
           <Select
             id={id}
             value={props.compare ?? NONE}
-            data-testid="st-compare"
+            data-testid={tid('compare')}
             onChange={(e) =>
               onChange({ ...selection, compare: e.target.value === NONE ? '' : e.target.value })
             }
@@ -86,16 +91,18 @@ export function StatementsToolbar(props: {
           </Select>
         )}
       </Field>
-      <SegmentedControl
-        label={t('statements.toolbar.statement')}
-        value={selection.tab}
-        testId="st-tab"
-        options={[
-          { value: 'sheet', label: t('statements.tabs.sheet') },
-          { value: 'income', label: t('statements.tabs.income') },
-        ]}
-        onChange={(tab) => onChange({ ...selection, tab })}
-      />
+      {showTab ? (
+        <SegmentedControl
+          label={t('statements.toolbar.statement')}
+          value={selection.tab}
+          testId="st-tab"
+          options={[
+            { value: 'sheet', label: t('statements.tabs.sheet') },
+            { value: 'income', label: t('statements.tabs.income') },
+          ]}
+          onChange={(tab) => onChange({ ...selection, tab })}
+        />
+      ) : null}
     </div>
   );
 }

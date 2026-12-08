@@ -68,6 +68,7 @@ export const ALL_SCREENS = [
   '/consolidation',
   '/balance',
   '/statements',
+  '/cgnc-dashboard',
   '/analysis',
   '/versions',
   '/import',

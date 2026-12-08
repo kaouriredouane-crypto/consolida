@@ -139,5 +139,10 @@ proptest! {
             .map(|(_, l)| l.consolidated())
             .sum();
         prop_assert_eq!(gaps, b.pairs.iter().map(|p| p.gap).sum::<i64>());
+        // The eliminations of each line split by entity add up.
+        for (k, l) in &b.lines {
+            let split: i64 = b.eliminations_by_entity.get(k).map_or(0, |v| v.iter().sum());
+            prop_assert_eq!(split, l.eliminations);
+        }
     }
 }

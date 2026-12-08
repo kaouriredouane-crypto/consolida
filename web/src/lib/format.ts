@@ -87,6 +87,16 @@ export function formatBps(bps: number | null | undefined, options: { signed?: bo
   return `${bps > 0 ? '+' : MINUS}${body}`;
 }
 
+/** Basis points of a multiple with two decimals: 13 333 → `1,33 ×`. */
+export function formatTimes(bps: number | null | undefined, options: { signed?: boolean } = {}): string {
+  if (bps === null || bps === undefined || !Number.isSafeInteger(bps)) return 'n.d.';
+  const hundredths = divRound(Math.abs(bps), 100);
+  const body = `${fixed(hundredths, 2)}${NBSP}×`;
+  if (hundredths === 0) return body;
+  if (!options.signed) return bps < 0 ? `${MINUS}${body}` : body;
+  return `${bps > 0 ? '+' : MINUS}${body}`;
+}
+
 /** Difference of two rates in points: -640 bps → `−6,4 pts`. */
 export function formatPoints(bps: number): string {
   if (!Number.isSafeInteger(bps)) return 'n.d.';

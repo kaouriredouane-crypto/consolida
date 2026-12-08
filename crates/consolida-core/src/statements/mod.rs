@@ -13,7 +13,10 @@
 //!   the CPC, so that total assets = total liabilities when the balance is
 //!   balanced.
 
+pub mod contribution;
 pub mod defs;
+pub mod esg;
+pub mod indicators;
 
 use std::collections::{BTreeSet, HashMap};
 

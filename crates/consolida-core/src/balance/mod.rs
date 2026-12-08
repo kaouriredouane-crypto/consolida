@@ -95,6 +95,10 @@ pub struct PairCheck {
 pub struct Balance {
     /// (kind, code truncated to the depth) → line, sorted.
     pub lines: BTreeMap<(BalanceRowKind, String), Line>,
+    /// Eliminations of each line by entity (same order as the entities):
+    /// the entity whose balance is cleared, or whose side is left on the
+    /// gap line. Σ = `Line.eliminations`.
+    pub eliminations_by_entity: BTreeMap<(BalanceRowKind, String), Vec<i64>>,
     pub pairs: Vec<PairCheck>,
 }
 
@@ -174,7 +178,7 @@ pub fn consolidate(entities: &[String], entries: &[Entry], depth: usize) -> Bala
             pairs.entry((side, p, c)).or_default().1.push(i);
         }
     }
-    let mut moves: Vec<((BalanceRowKind, String), i64)> = Vec::new();
+    let mut moves: Vec<((BalanceRowKind, String), usize, i64)> = Vec::new();
     for ((side, first, second), (a_idx, b_idx)) in pairs {
         let a: i64 = a_idx.iter().map(|i| entries[*i].cents).sum();
         let b: i64 = b_idx.iter().map(|i| entries[*i].cents).sum();
@@ -185,11 +189,11 @@ pub fn consolidate(entities: &[String], entries: &[Entry], depth: usize) -> Bala
             BalanceSide::Result => BalanceRowKind::ResultGap,
         };
         // The reconciled part leaves both sides; the rest moves to the gap.
-        for (idx, total, m) in [(&a_idx, a, m_a), (&b_idx, b, m_b)] {
+        for (idx, total, m, col) in [(&a_idx, a, m_a, first), (&b_idx, b, m_b, second)] {
             for (i, part) in spread(entries, idx, total) {
-                moves.push((key(&entries[i]), -part));
+                moves.push((key(&entries[i]), col, -part));
             }
-            moves.push(((gap_kind, String::new()), total - m));
+            moves.push(((gap_kind, String::new()), col, total - m));
         }
         out.pairs.push(PairCheck {
             side,
@@ -201,10 +205,13 @@ pub fn consolidate(entities: &[String], entries: &[Entry], depth: usize) -> Bala
             gap: a + b,
         });
     }
-    for (k, cents) in moves {
+    for (k, col, cents) in moves {
         if cents == 0 && k.0 != BalanceRowKind::Account {
             continue;
         }
+        out.eliminations_by_entity
+            .entry(k.clone())
+            .or_insert_with(|| vec![0; width])[col] += cents;
         out.lines
             .entry(k)
             .or_insert_with(|| Line {

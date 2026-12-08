@@ -100,11 +100,16 @@ fn shift(period: &str, months: i32) -> Option<String> {
     ))
 }
 
-/// Consolidated lines of a gathered balance, at 4 digits.
-fn items(g: &Gathered) -> Vec<Item> {
+/// Consolidated balance of a gathered balance, at 4 digits.
+pub(super) fn consolidated(g: &Gathered) -> balance::Balance {
     let codes: Vec<String> = g.entities.iter().map(|e| e.code.clone()).collect();
     let mut b = balance::consolidate(&codes, &g.entries, 4);
     balance::add_translation(&mut b, &codes, &g.translation);
+    b
+}
+
+/// Consolidated lines of a balance.
+pub(super) fn items_of(b: &balance::Balance) -> Vec<Item> {
     b.lines
         .iter()
         .map(|((kind, code), l)| Item {
@@ -113,6 +118,11 @@ fn items(g: &Gathered) -> Vec<Item> {
             cents: l.consolidated(),
         })
         .collect()
+}
+
+/// Consolidated lines of a gathered balance, at 4 digits.
+pub(super) fn items(g: &Gathered) -> Vec<Item> {
+    items_of(&consolidated(g))
 }
 
 fn lines(rows: &[Row], previous: Option<&[Row]>) -> Vec<StatementLine> {
@@ -130,7 +140,7 @@ fn lines(rows: &[Row], previous: Option<&[Row]>) -> Vec<StatementLine> {
         .collect()
 }
 
-fn merge(into: &mut Vec<BalanceWarning>, from: Vec<BalanceWarning>) {
+pub(super) fn merge(into: &mut Vec<BalanceWarning>, from: Vec<BalanceWarning>) {
     for w in from {
         if !into.contains(&w) {
             into.push(w);
@@ -140,15 +150,15 @@ fn merge(into: &mut Vec<BalanceWarning>, from: Vec<BalanceWarning>) {
 
 /// What a request resolves to: the version N, its closing month, the
 /// comparative version and its two closing months.
-struct Plan {
-    current: Gathered,
-    compare: Option<Version>,
-    sheet_period: Option<String>,
-    income_period: Option<String>,
+pub(super) struct Plan {
+    pub(super) current: Gathered,
+    pub(super) compare: Option<Version>,
+    pub(super) sheet_period: Option<String>,
+    pub(super) income_period: Option<String>,
 }
 
 impl ProjectService {
-    fn plan(&mut self, req: &StatementsRequest, now_ms: i64) -> ServiceResult<Plan> {
+    pub(super) fn plan(&mut self, req: &StatementsRequest, now_ms: i64) -> ServiceResult<Plan> {
         let settings = self.load_settings()?;
         let version = settings
             .versions
@@ -294,7 +304,7 @@ impl ProjectService {
     }
 }
 
-fn balance_req(version: &str, period: Option<String>) -> BalanceRequest {
+pub(super) fn balance_req(version: &str, period: Option<String>) -> BalanceRequest {
     BalanceRequest {
         version: version.to_owned(),
         period,

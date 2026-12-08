@@ -21,6 +21,8 @@ mod settings_tests;
 #[cfg(test)]
 mod balance_tests;
 #[cfg(test)]
+mod dashboard_cgnc_tests;
+#[cfg(test)]
 mod import_tests;
 #[cfg(test)]
 mod positions_tests;

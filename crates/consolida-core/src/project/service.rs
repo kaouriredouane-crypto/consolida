@@ -926,6 +926,7 @@ mod balance_ops;
 mod comment_ops;
 mod consolidation_ops;
 mod controls_ops;
+mod dashboard_cgnc_ops;
 mod dashboard_ops;
 mod export_ops;
 mod global_budget_ops;
@@ -951,6 +952,7 @@ pub use balance_ops::{
     BalanceWarning,
 };
 pub use controls_ops::{ControlCheck, ControlsReport, ImportAnomaly};
+pub use dashboard_cgnc_ops::{CgncContribution, CgncDashboardView, CgncFigure, CgncIndicator, CgncStep};
 pub use dashboard_ops::DashboardTitle;
 pub use export_ops::{ExportContext, ExportFormat, ExportPage, ExportRequest};
 pub use global_budget_ops::{

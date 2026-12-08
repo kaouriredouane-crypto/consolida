@@ -259,6 +259,7 @@ pub enum Request {
     /// Consolidated CGNC statements N / N-1 (v1.5.1).
     Statements(StatementsRequest),
     StatementsDrill(StatementsDrillRequest),
+    DashboardCgnc(StatementsRequest),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -472,6 +473,7 @@ impl Workspace {
             Request::BalanceDrill(r) => to_value(self.service()?.balance_drill(r, now_ms)?),
             Request::Statements(r) => to_value(self.service()?.statements(r, now_ms)?),
             Request::StatementsDrill(r) => to_value(self.service()?.statements_drill(r, now_ms)?),
+            Request::DashboardCgnc(r) => to_value(self.service()?.dashboard_cgnc(r, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),

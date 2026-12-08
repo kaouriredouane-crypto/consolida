@@ -18,6 +18,8 @@ interface BarChartProps {
   horizontal?: boolean;
   className?: string;
   showLegend?: boolean;
+  /** Space kept above the bars for the legend, in pixels (default 32). */
+  legendSpace?: number;
 }
 
 /** Sorted bars, grouped or stacked, with end-of-bar labels (DESIGN §6.4). */
@@ -29,6 +31,7 @@ export function BarChart({
   horizontal = false,
   className,
   showLegend,
+  legendSpace = 32,
 }: BarChartProps) {
   const option = useCallback(
     (theme: ChartTheme) => {
@@ -47,7 +50,13 @@ export function BarChart({
       };
       const legend = showLegend ?? series.length > 2;
       return {
-        grid: { left: 8, right: horizontal ? 64 : 8, top: legend ? 32 : 16, bottom: 8, containLabel: true },
+        grid: {
+          left: 8,
+          right: horizontal ? 64 : 8,
+          top: legend ? legendSpace : 16,
+          bottom: 8,
+          containLabel: true,
+        },
         legend: legend
           ? {
               top: 0,
@@ -90,7 +99,7 @@ export function BarChart({
         })),
       };
     },
-    [categories, series, format, horizontal, showLegend],
+    [categories, series, format, horizontal, showLegend, legendSpace],
   );
   return <EChart option={option} label={label} className={className} />;
 }

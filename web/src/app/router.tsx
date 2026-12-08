@@ -15,6 +15,7 @@ import { ImportPage } from '@/features/import/import-page';
 import { AnalyticPage } from '@/features/analytic/analytic-page';
 import { BalancePage } from '@/features/balance/balance-page';
 import { StatementsPage } from '@/features/statements/statements-page';
+import { CgncDashboardPage } from '@/features/cgnc-dashboard/cgnc-dashboard-page';
 import { GlobalBudgetPage } from '@/features/global-budget/global-budget-page';
 import { PedagogyPage } from '@/features/pedagogy/pedagogy-page';
 import { AnalysisPage } from '@/features/analysis/analysis-page';
@@ -95,6 +96,7 @@ const routes = [
   createRoute({ getParentRoute, path: '/analytic', component: AnalyticPage }),
   createRoute({ getParentRoute, path: '/balance', component: BalancePage }),
   createRoute({ getParentRoute, path: '/statements', component: StatementsPage }),
+  createRoute({ getParentRoute, path: '/cgnc-dashboard', component: CgncDashboardPage }),
   createRoute({ getParentRoute, path: '/pedagogy', component: PedagogyPage }),
   createRoute({ getParentRoute, path: '/structure', component: StructurePage }),
   createRoute({ getParentRoute, path: '/styleguide', component: StyleguidePage }),
