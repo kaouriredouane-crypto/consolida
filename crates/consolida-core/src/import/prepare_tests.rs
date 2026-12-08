@@ -518,3 +518,45 @@ fn a_trial_balance_needs_an_account_and_is_not_a_driver_sheet() {
         "import.config.balanceDrivers"
     );
 }
+
+#[test]
+fn cgnc_numbering_is_recognised_by_the_longest_unique_prefix() {
+    use crate::project::settings::templates::{chart, ChartTemplate};
+    let mut f = fixture();
+    f.settings.accounts = chart(ChartTemplate::HigherEducation);
+    f.settings.mapping_rules.clear();
+    let g = grid(&[
+        &["Compte", "Libellé", "Débit", "Crédit"],
+        &["61311000", "Loyers bâtiments", "100", ""],
+        &["61740000", "Charges sociales", "50", ""],
+        &["61330000", "Locations mobilières", "20", ""],
+        &["71241100", "Frais de scolarité", "", "900"],
+        &["61710000", "Rémunérations", "70", ""],
+        &["ABC", "Compte libre", "5", ""],
+        &["", "RESULTAT", "", "655"],
+    ]);
+    let p = prepare(&g, &config(&g, Some("UA"), Some("ADM")), &ctx(&f, "TO_CLASSIFY")).unwrap();
+    assert!(!p.check.blocking, "{:?}", p.check.issues);
+    let account_of = |code: &str| {
+        p.records
+            .iter()
+            .find(|r| r.source_code == code)
+            .and_then(|r| r.account.clone())
+    };
+    // The longest posting group code that starts the source code.
+    assert_eq!(account_of("61311000").as_deref(), Some("61311"));
+    assert_eq!(account_of("61740000").as_deref(), Some("6174"));
+    assert_eq!(account_of("71241100").as_deref(), Some("712411"));
+    // Then the CGNC reference of a single posting account (6133 → 61312).
+    assert_eq!(account_of("61330000").as_deref(), Some("61312"));
+    // 6171 is the reference of two group accounts: left to classify.
+    assert_eq!(account_of("61710000"), None);
+    assert_eq!(account_of("ABC"), None);
+    let unmapped: Vec<_> = p.check.unmapped.iter().map(|u| u.code.as_str()).collect();
+    assert_eq!(unmapped, ["61710000", "ABC"]);
+    // The result row has no account number: left aside, with a warning.
+    assert_eq!(p.check.rows_read, 6);
+    assert_eq!(p.check.rows_ignored, 1);
+    assert!(keys(&p).contains(&"import.issues.balanceNoCode"));
+    assert_eq!(account_total(&p, Some("712411")), 90_000);
+}

@@ -114,7 +114,9 @@ test.describe('Import réel (phase 2)', () => {
     await expect(page.getByTestId('import-period-2')).toHaveValue('y');
     await next(page);
     await page.getByTestId('import-entity').selectOption('UA');
-    await page.getByTestId('import-bu').selectOption('MED');
+    // A trial balance has no BU yet: « Non réparti » is proposed.
+    await expect(page.getByTestId('import-bu')).toHaveValue('*');
+    await expect(page.getByText('Les montants vont dans la BU « Non réparti »')).toBeVisible();
     await page.getByTestId('import-version').selectOption('R2027');
     await expect(page.getByTestId('import-config-error')).toHaveCount(0);
     await next(page);

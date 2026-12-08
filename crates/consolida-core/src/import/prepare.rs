@@ -210,13 +210,56 @@ fn validate_config(cfg: &ImportConfig, rows: usize) -> Result<(), ConfigError> {
     Ok(())
 }
 
+/// Group account recognised from the chart of accounts (CGNC numbering):
+/// the longest posting (leaf) group code that starts the source code, then
+/// the longest CGNC reference of a single posting account. An ambiguous
+/// reference (several group accounts share it) recognises nothing.
+fn recognise(leaves: &[&Account], source: &str) -> Option<String> {
+    let source = source.trim();
+    if source.is_empty() || !source.chars().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    if let Some(a) = leaves
+        .iter()
+        .filter(|a| !a.code.is_empty() && source.starts_with(a.code.as_str()))
+        .max_by_key(|a| a.code.len())
+    {
+        return Some(a.code.clone());
+    }
+    let best = leaves
+        .iter()
+        .filter_map(|a| {
+            a.cgnc_ref
+                .as_deref()
+                .filter(|r| !r.is_empty() && source.starts_with(r))
+        })
+        .map(str::len)
+        .max()?;
+    let mut hits = leaves.iter().filter(|a| {
+        a.cgnc_ref
+            .as_deref()
+            .is_some_and(|r| r.len() == best && source.starts_with(r))
+    });
+    match (hits.next(), hits.next()) {
+        (Some(a), None) => Some(a.code.clone()),
+        _ => None,
+    }
+}
+
 /// Mapping of each distinct (entity, code, label) to a group account:
-/// the entity's rules first, then an identical group code.
+/// the entity's rules first, then an identical group code, then the
+/// recognition of the CGNC numbering (`recognise`).
 fn map_lines(
     ctx: &ImportContext<'_>,
     lines: &BTreeSet<(String, String, String)>,
 ) -> HashMap<(String, String, String), Option<String>> {
-    let codes: BTreeSet<&str> = ctx.settings.accounts.iter().map(|a| a.code.as_str()).collect();
+    let accounts = &ctx.settings.accounts;
+    let codes: BTreeSet<&str> = accounts.iter().map(|a| a.code.as_str()).collect();
+    let parents: BTreeSet<&str> = accounts.iter().filter_map(|a| a.parent.as_deref()).collect();
+    let leaves: Vec<&Account> = accounts
+        .iter()
+        .filter(|a| !parents.contains(a.code.as_str()))
+        .collect();
     let mut by_entity: BTreeMap<&str, Vec<&(String, String, String)>> = BTreeMap::new();
     for l in lines {
         by_entity.entry(l.0.as_str()).or_default().push(l);
@@ -234,7 +277,8 @@ fn map_lines(
         for (l, m) in list.into_iter().zip(preview.lines) {
             let account = m
                 .account
-                .or_else(|| codes.contains(l.1.as_str()).then(|| l.1.clone()));
+                .or_else(|| codes.contains(l.1.as_str()).then(|| l.1.clone()))
+                .or_else(|| recognise(&leaves, &l.1));
             out.insert(l.clone(), account);
         }
     }
@@ -368,6 +412,7 @@ pub fn prepare(
         .iter()
         .any(|c| matches!(c.field, Field::Debit | Field::Credit));
     let mut balance_sheet_rows = 0u32;
+    let mut uncoded_rows = 0u32;
     let used_cols: Vec<u32> = cfg
         .columns
         .iter()
@@ -408,7 +453,12 @@ pub fn prepare(
                 .transpose()
         };
     let fixed_entity = fixed(&cfg.entity, &entities, "import.config.unknownEntity")?;
-    let fixed_bu = fixed(&cfg.bu, &bus, "import.config.unknownBu")?;
+    let unallocated = cfg.bu.as_deref() == Some(super::UNALLOCATED);
+    let fixed_bu = if unallocated {
+        None
+    } else {
+        fixed(&cfg.bu, &bus, "import.config.unknownBu")?
+    };
     let fixed_version = fixed(&cfg.version, &versions, "import.config.unknownVersion")?;
 
     let mut records = Vec::new();
@@ -448,6 +498,13 @@ pub fn prepare(
             balance_sheet_rows += 1;
             continue;
         }
+        // A trial balance row with no account number (« RESULTAT », a
+        // class heading) is a subtotal, not an account.
+        if balance && c_code.is_some() && code.trim().is_empty() {
+            rows_ignored += 1;
+            uncoded_rows += 1;
+            continue;
+        }
         rows_read += 1;
         let mut resolve =
             |fixed: &Option<String>, column: Option<u32>, lookup: &Lookup, missing: &str, unknown: &str| {
@@ -472,13 +529,17 @@ pub fn prepare(
             "import.issues.noEntity",
             "import.issues.unknownEntity",
         );
-        let bu = resolve(
-            &fixed_bu,
-            c_bu,
-            &bus,
-            "import.issues.noBu",
-            "import.issues.unknownBu",
-        );
+        let bu = if unallocated {
+            entity.as_deref().map(super::unallocated_bu)
+        } else {
+            resolve(
+                &fixed_bu,
+                c_bu,
+                &bus,
+                "import.issues.noBu",
+                "import.issues.unknownBu",
+            )
+        };
         let version = resolve(
             &fixed_version,
             c_version,
@@ -698,6 +759,15 @@ pub fn prepare(
                 None,
                 c_code,
                 &balance_sheet_rows.to_string(),
+            );
+        }
+        if uncoded_rows > 0 {
+            issues.push(
+                Severity::Warning,
+                "import.issues.balanceNoCode",
+                None,
+                c_code,
+                &uncoded_rows.to_string(),
             );
         }
     }

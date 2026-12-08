@@ -394,6 +394,8 @@
       "version": "Target version",
       "entity": "Entity",
       "bu": "BU",
+      "unallocated": "Unallocated (no BU yet)",
+      "unallocatedHelp": "Amounts go to the entity’s « Unallocated » BU, created if needed. You will split them later by sub-account, percentage or allocation key.",
       "choose": "— choose —",
       "fromColumn": "Read from column {{column}}",
       "start": "Start of the fiscal year",
@@ -559,6 +561,7 @@
       "outOfScope": "Outside your scope",
       "totalMismatch": "File total differs from the imported total",
       "unknownDriver": "Unknown driver",
+      "balanceNoCode": "Rows without an account number (result, subtotals) left aside",
       "balanceSheet": "Balance-sheet accounts (classes 1 to 5) left aside"
     },
     "kinds": {

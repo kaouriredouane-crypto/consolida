@@ -87,6 +87,21 @@ export function fiscalStart(year: number, startMonth: number): string {
   return `${y}-${String(m).padStart(2, '0')}`;
 }
 
+/** BU value for figures without a BU: the « Non réparti » BU of the entity (core `UNALLOCATED`). */
+export const UNALLOCATED = '*';
+
+/** BU proposed: none for a trial balance (no analytical split yet), else the first active BU. */
+function defaultBu(
+  cols: SheetAnalysis['columns'],
+  bus: { code: string; active: boolean }[],
+  target: ImportTarget,
+) {
+  if (hasField(cols, 'BU')) return null;
+  const balance = hasField(cols, 'DEBIT') || hasField(cols, 'CREDIT');
+  if (target === 'AMOUNTS' && (balance || bus.every((b) => !b.active))) return UNALLOCATED;
+  return bus.find((b) => b.active)?.code ?? null;
+}
+
 /** Configuration proposed after the analysis of a sheet. */
 export function defaultConfig(
   analysis: SheetAnalysis,
@@ -109,7 +124,7 @@ export function defaultConfig(
     columns: cols,
     startPeriod: fiscalStart(year, entity?.fyStartMonth ?? 1),
     entity: entity?.code ?? null,
-    bu: hasField(cols, 'BU') ? null : (bus.find((b) => b.active)?.code ?? null),
+    bu: defaultBu(cols, bus, target),
     version: version?.code ?? null,
   };
 }

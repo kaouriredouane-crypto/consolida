@@ -2,6 +2,20 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.1.1] — Balances d'entité : CGNC et BU facultative
+
+### Ajouté
+- **Reconnaissance des comptes CGNC** à l'import : après les règles de l'entité et le code identique, un compte est
+  relié au poste du groupe le plus long dont le numéro le commence (postes de saisie seulement), puis au seul poste
+  qui porte sa référence CGNC ; une référence partagée par plusieurs postes n'est pas devinée (choix à l'étape 6).
+- **BU facultative** : option « Non réparti (pas encore de BU) » à l'étape 5, proposée d'office pour une balance.
+  Les montants vont dans la BU « Non réparti » de l'entité (`<entité>-NR`, type mixte, rôle support), créée
+  automatiquement à la validation et tracée dans le journal d'audit.
+
+### Modifié
+- Balance : les lignes sans numéro de compte (« RESULTAT », sous-totaux) sont écartées et comptées dans les
+  contrôles.
+
 ## [1.1.0] — Budget pédagogique : pilotage
 
 ### Ajouté
