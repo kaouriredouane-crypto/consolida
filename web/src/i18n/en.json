@@ -19,6 +19,7 @@
     "pnl": "Income statement",
     "import": "Import",
     "pedagogy": "Teaching budget",
+    "globalBudget": "Global budget",
     "structure": "Structure",
     "styleguide": "Design system",
     "kpi": "KPIs",
@@ -1556,6 +1557,86 @@
         "cover": "Committee · Teaching budget",
         "marginLabel": "Teaching margin"
       }
+    }
+  },
+  "globalBudget": {
+    "title": "Global budget",
+    "subtitle": "Budget trial balance of classes 6 and 7, account by account, for one entity",
+    "intro": "The amounts entered are written to the version, on the entity's BU {{bu}} (“Unallocated”). Amounts from the teaching budget and other imports are shown locked: only enter the complement.",
+    "unit": "Amounts in {{currency}}.",
+    "save": "Save",
+    "saved": "Global budget saved and written to the version.",
+    "savedLine": "Saved on {{date}} by {{author}}.",
+    "notSaved": "Not saved yet for this entity.",
+    "locked": "Locked version: read only.",
+    "empty": {
+      "title": "No budget version",
+      "body": "First create a budget version (initial, revised or scenario) and an entity in the reference data."
+    },
+    "noAccounts": {
+      "title": "No account for this entity",
+      "body": "Import the entity's trial balance, publish the teaching budget, or add an account with “Add an account”."
+    },
+    "toolbar": {
+      "version": "Budget version",
+      "entity": "Entity",
+      "reference": "Reference",
+      "referenceHelp": "Prior-year actuals, prior-year budget or another version: starting point and monthly profile.",
+      "noReference": "None (blank page)",
+      "locked": "locked"
+    },
+    "grid": {
+      "caption": "Global budget by account",
+      "account": "Account",
+      "reference": "Reference",
+      "locked": "Teaching and imports",
+      "lockedHelp": "Teaching budget: {{pedagogy}} · other imports: {{imported}} (changed at their source)",
+      "entry": "Entry",
+      "phasing": "Phasing",
+      "total": "Budget",
+      "products": "Total revenue (class 7)",
+      "charges": "Total expenses (class 6)",
+      "result": "Result",
+      "months": "Monthly detail of account {{account}}",
+      "clear": "Clear the entry of account {{account}}"
+    },
+    "phasing": {
+      "EVEN": "12 equal parts",
+      "PROFILE": "Reference profile",
+      "MONTHLY": "12 months entered"
+    },
+    "months": {
+      "title": "Month",
+      "entry": "Entry",
+      "locked": "Teaching and imports",
+      "reference": "Reference",
+      "help": "Changing a month switches the account to “12 months entered”: the annual becomes the sum of the months."
+    },
+    "add": {
+      "button": "Add an account",
+      "title": "Add an account",
+      "body": "Accounts of the chart that the entity does not use yet.",
+      "account": "Account",
+      "submit": "Add"
+    },
+    "uplift": {
+      "button": "Reference + %",
+      "title": "Take the reference",
+      "body": "Every account with a reference amount receives that amount raised by the percentage, spread on the reference profile.",
+      "rate": "Uplift (%)",
+      "help": "Example: 5 for +5 %, -3 for -3 %, 0 to take the reference as is.",
+      "submit": "Apply"
+    },
+    "errors": {
+      "months": "Twelve monthly amounts are required.",
+      "profile": "The reference has no usable profile for this account (no amount or a negative month): choose another phasing.",
+      "overflow": "Amount too large.",
+      "version": "Version not found.",
+      "kind": "The global budget is entered in a budget version (initial, revised or scenario).",
+      "entity": "Entity not found.",
+      "reference": "Reference version not found.",
+      "account": "Account not in the chart of accounts.",
+      "duplicate": "An account appears twice in the entry."
     }
   },
   "structure": {

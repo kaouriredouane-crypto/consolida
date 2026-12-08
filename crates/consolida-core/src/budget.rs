@@ -121,6 +121,71 @@ pub fn uplift(base: i64, bps: i64) -> Result<i64, BudgetError> {
     i64::try_from((num + half) / 10_000).map_err(|_| BudgetError::Overflow)
 }
 
+/// A line to preview while it is being entered.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct PreviewItem {
+    pub line: BudgetLine,
+    /// Reference months on the same account (profile and uplift base).
+    #[cfg_attr(feature = "ts", ts(type = "Array<number>"))]
+    pub reference: Vec<i64>,
+    /// « Take the reference + x % »: basis points (1 % = 100).
+    #[cfg_attr(feature = "ts", ts(type = "number | null"))]
+    pub uplift_bps: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct PreviewResult {
+    /// The line with its months; `None` when it cannot be computed.
+    pub line: Option<BudgetLine>,
+    /// i18n key of the error.
+    pub error: Option<String>,
+}
+
+fn usable(profile: &[i64]) -> bool {
+    profile.iter().all(|m| *m >= 0) && profile.iter().any(|m| *m > 0)
+}
+
+/// Months of a line being entered. With an uplift, the annual becomes the
+/// reference total raised by the percentage, spread on the profile of the
+/// reference when it is usable, in equal parts otherwise.
+pub fn preview(item: &PreviewItem) -> PreviewResult {
+    let mut line = item.line.clone();
+    if let Some(bps) = item.uplift_bps {
+        let base = item.reference.iter().try_fold(0i64, |acc, m| acc.checked_add(*m));
+        match base.ok_or(BudgetError::Overflow).and_then(|b| uplift(b, bps)) {
+            Ok(annual) => line.annual = annual,
+            Err(e) => {
+                return PreviewResult {
+                    line: None,
+                    error: Some(e.key().into()),
+                }
+            }
+        }
+        if line.phasing == Phasing::Monthly || (line.phasing == Phasing::Profile && !usable(&item.reference))
+        {
+            line.phasing = if usable(&item.reference) {
+                Phasing::Profile
+            } else {
+                Phasing::Even
+            };
+        }
+    }
+    match normalize(&line, 12, Some(&item.reference)) {
+        Ok(l) => PreviewResult {
+            line: Some(l),
+            error: None,
+        },
+        Err(e) => PreviewResult {
+            line: None,
+            error: Some(e.key().into()),
+        },
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -179,6 +244,38 @@ mod tests {
         assert_eq!(uplift(5, 1_000), Ok(6)); // 5.5
         assert_eq!(uplift(-5, 1_000), Ok(-6));
         assert_eq!(uplift(10_000, -10_000), Ok(0));
+    }
+
+    #[test]
+    fn preview_takes_the_reference_plus_a_percentage() {
+        let mut reference = vec![0; 12];
+        reference[0] = 1_000;
+        reference[1] = 3_000;
+        let item = PreviewItem {
+            line: line(Phasing::Monthly, 0, vec![0; 12]),
+            reference: reference.clone(),
+            uplift_bps: Some(1_000),
+        };
+        let l = preview(&item).line.unwrap();
+        assert_eq!(
+            (l.phasing, l.annual, l.months[0], l.months[1]),
+            (Phasing::Profile, 4_400, 1_100, 3_300)
+        );
+        let empty = PreviewItem {
+            reference: vec![0; 12],
+            ..item
+        };
+        let l = preview(&empty).line.unwrap();
+        assert_eq!((l.phasing, l.annual), (Phasing::Even, 0));
+        let bad = PreviewItem {
+            line: line(Phasing::Profile, 10, vec![]),
+            reference: vec![0; 12],
+            uplift_bps: None,
+        };
+        assert_eq!(
+            preview(&bad).error.as_deref(),
+            Some("globalBudget.errors.profile")
+        );
     }
 
     proptest! {

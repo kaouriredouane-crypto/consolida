@@ -244,6 +244,10 @@ pub enum Request {
     /// Global budget of an entity (roadmap step 3).
     GlobalBudget(GlobalBudgetRequest),
     GlobalBudgetSave(GlobalBudgetSaveRequest),
+    /// Months of lines being entered (no session needed: pure computation).
+    GlobalBudgetPreview {
+        items: Vec<crate::budget::PreviewItem>,
+    },
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -447,6 +451,9 @@ impl Workspace {
             Request::PedagogyPublish(r) => to_value(self.service()?.pedagogy_publish(r, now_ms)?),
             Request::GlobalBudget(r) => to_value(self.service()?.global_budget(r, now_ms)?),
             Request::GlobalBudgetSave(r) => to_value(self.service()?.global_budget_save(r, now_ms)?),
+            Request::GlobalBudgetPreview { items } => {
+                to_value(items.iter().map(crate::budget::preview).collect::<Vec<_>>())
+            }
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),
