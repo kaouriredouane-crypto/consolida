@@ -564,7 +564,7 @@
       "totalMismatch": "Total du fichier différent du total importé",
       "unknownDriver": "Inducteur inconnu",
       "balanceNoCode": "Lignes sans numéro de compte (résultat, sous-totaux) écartées",
-      "balanceSheet": "Comptes de bilan (classes 1 à 5) écartés"
+      "balanceSheetKept": "Comptes de bilan (classes 1 à 5) conservés pour le bilan"
     },
     "kinds": {
       "label": "Que voulez-vous importer ?",

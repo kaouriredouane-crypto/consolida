@@ -953,6 +953,7 @@ pub use global_budget_ops::{
 };
 pub use import_ops::{
     BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult,
+    POSITIONS_KIND,
 };
 pub use pedagogy_bridge_ops::{GatewayRequest, GatewaySaveRequest, GatewayTarget, GatewayView};
 pub use pedagogy_edit_ops::{

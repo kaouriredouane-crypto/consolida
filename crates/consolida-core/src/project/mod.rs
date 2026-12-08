@@ -19,6 +19,8 @@ mod settings_tests;
 
 #[cfg(test)]
 mod import_tests;
+#[cfg(test)]
+mod positions_tests;
 
 #[cfg(test)]
 mod analytic_tests;

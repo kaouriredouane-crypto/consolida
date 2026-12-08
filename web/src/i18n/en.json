@@ -564,7 +564,7 @@
       "totalMismatch": "File total differs from the imported total",
       "unknownDriver": "Unknown driver",
       "balanceNoCode": "Rows without an account number (result, subtotals) left aside",
-      "balanceSheet": "Balance-sheet accounts (classes 1 to 5) left aside"
+      "balanceSheetKept": "Balance-sheet accounts (classes 1 to 5) kept for the balance sheet"
     },
     "kinds": {
       "label": "What do you want to import?",
