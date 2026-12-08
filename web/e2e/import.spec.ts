@@ -96,7 +96,7 @@ test.describe('Import réel (phase 2)', () => {
     await expect(page.getByTestId('import-preview-total')).toHaveText('32 220 000,01');
   });
 
-  test('imports a trial balance: debit and credit netted by nature, balance-sheet accounts left aside', async ({
+  test('imports a trial balance: debit and credit netted by nature, balance-sheet accounts kept as a sibling batch', async ({
     page,
     isMobile,
   }) => {
@@ -122,11 +122,22 @@ test.describe('Import réel (phase 2)', () => {
     await next(page);
     await expect(page.getByTestId('import-all-mapped')).toBeVisible();
     await next(page);
-    await expect(page.getByTestId('import-issues')).toContainText('Comptes de bilan (classes 1 à 5) écartés');
+    await expect(page.getByTestId('import-issues')).toContainText(
+      'Comptes de bilan (classes 1 à 5) conservés pour le bilan',
+    );
     await next(page);
     // 1 668 000 (rent, debit − credit) + 7 440 000 (salaries)
     // + 14 975 000 (tuition, credit − debit).
     await expect(page.getByTestId('import-preview-total')).toHaveText('24 083 000,00');
+    await next(page);
+    await page.getByTestId('import-commit').click();
+    await expect(page.getByTestId('import-done')).toBeVisible();
+    // Two sibling batches: the result and the balance sheet.
+    await page.getByTestId('import-tabs').getByRole('radio', { name: 'Historique' }).click();
+    const rows = page.locator('[data-testid^="import-batch-"]');
+    await expect(rows.nth(0)).toContainText('balance_ua_debit_credit.xlsx');
+    await expect(rows.nth(1)).toContainText('balance_ua_debit_credit.xlsx');
+    await expect(page.getByTestId('import-history')).toContainText('Bilan');
   });
 
   test('a read-only role sees the history but cannot import', async ({ page, isMobile }) => {

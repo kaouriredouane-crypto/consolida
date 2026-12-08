@@ -66,6 +66,7 @@ export const ALL_SCREENS = [
   '/lines',
   '/views',
   '/consolidation',
+  '/balance',
   '/analysis',
   '/versions',
   '/import',

@@ -8,8 +8,8 @@ export type PairCheck = { side: BalanceSide, first: string, second: string,
 /**
  * Balance of `first` with `second`, and the opposite one.
  */
-firstCents: bigint, secondCents: bigint, eliminated: bigint, 
+firstCents: number, secondCents: number, eliminated: number, 
 /**
  * `first_cents + second_cents`: zero when reciprocal.
  */
-gap: bigint, };
+gap: number, };

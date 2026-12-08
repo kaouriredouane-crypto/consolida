@@ -72,7 +72,7 @@ export function ImportHistory({ currency, onNew }: { currency: string; onNew: ()
               {imports.data.map((b) => {
                 const active = b.status === 'ACTIVE';
                 // Reference tables are corrected in their pages, not cancelled.
-                const facts = b.kind === 'AMOUNTS' || b.kind === 'DRIVERS';
+                const facts = b.kind === 'AMOUNTS' || b.kind === 'DRIVERS' || b.kind === 'POSITIONS';
                 return (
                   <tr
                     key={b.id}

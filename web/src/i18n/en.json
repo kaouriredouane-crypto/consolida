@@ -41,6 +41,7 @@
     "backups": "Backups",
     "settings": "Reference data",
     "consolidation": "Consolidation",
+    "balance": "Consolidated trial balance",
     "analysis": "Variance analysis",
     "versions": "Versions and approval",
     "bridge": "Variance bridge",
@@ -577,6 +578,11 @@
         "title": "Drivers",
         "short": "Headcount, hours, beds…",
         "hint": "Activity quantities by driver and month."
+      },
+      "POSITIONS": {
+        "title": "Balance sheet",
+        "short": "Classes 1 to 5 of a trial balance",
+        "hint": "Balances of the balance-sheet accounts, at the last month of the trial balance."
       },
       "RATES": {
         "title": "Exchange rates",
@@ -1765,6 +1771,89 @@
       "bu": "A BU does not belong to the entity (or it is the « Unallocated » BU).",
       "version": "Unknown version.",
       "entity": "Unknown entity."
+    }
+  },
+  "balance": {
+    "title": "Consolidated trial balance",
+    "subtitle": "One column per entity, the intragroup eliminations and the group total, from the balance sheet to the income statement.",
+    "toolbar": {
+      "version": "Version",
+      "period": "Closing month",
+      "depth": "Level of detail"
+    },
+    "depth": {
+      "1": "Class",
+      "2": "Heading",
+      "3": "Item",
+      "4": "Account"
+    },
+    "status": {
+      "balanced": "Balanced",
+      "unbalanced": "Out of balance by {{amount}}",
+      "gaps_one": "{{count}} reciprocity gap to explain",
+      "gaps_other": "{{count}} reciprocity gaps to explain",
+      "reciprocal": "Intragroup accounts reciprocal",
+      "closing": "Closing {{period}}",
+      "sign": "debit balances positive, credit balances in brackets"
+    },
+    "warnings": {
+      "rateMissing": "Missing exchange rate ({{value}}): the amounts concerned are left out.",
+      "unbalanced": "The trial balance of entity {{value}} does not balance: check that the balance sheet and the result come from the same trial balance.",
+      "noPositions": "Version {{value}} has no balance sheet: only the result is shown. Import a trial balance (classes 1 to 7) for the balance sheet."
+    },
+    "table": {
+      "title": "Trial balance by entity",
+      "subtitle": "Amounts in {{currency}}. Click an amount to see its source lines.",
+      "caption": "Consolidated trial balance of version {{version}}",
+      "account": "Account",
+      "aggregate": "Aggregate",
+      "eliminations": "Eliminations",
+      "consolidated": "Consolidated",
+      "total": "Total (balance)"
+    },
+    "rows": {
+      "ACCOUNT": "Account",
+      "UNCLASSIFIED": "Result lines to classify",
+      "SHEET_GAP": "Reciprocity gap — balance sheet",
+      "RESULT_GAP": "Reciprocity gap — result",
+      "TRANSLATION": "Translation difference"
+    },
+    "pairs": {
+      "title": "Intragroup reciprocity",
+      "subtitle": "For each pair of entities, the reciprocal part is eliminated; the rest is isolated on the gap line, never absorbed.",
+      "side": "Side",
+      "pair": "Entities",
+      "first": "Balance of the 1st",
+      "second": "Balance of the 2nd",
+      "eliminated": "Eliminated",
+      "gap": "Gap",
+      "matched": "Reciprocal",
+      "gapChip": "To explain",
+      "sides": {
+        "SHEET": "Balance sheet",
+        "RESULT": "Result"
+      },
+      "emptyTitle": "No intragroup account",
+      "emptyBody": "Intragroup receivables and payables are found by the « Partner entity » column of the imported trial balance; result flows also by the intragroup rules of the settings."
+    },
+    "drill": {
+      "subtitle": "Source lines · {{entity}}",
+      "allEntities": "all entities",
+      "source": "Line",
+      "trace": "Origin",
+      "amount": "Amount",
+      "partner": "partner {{partner}}",
+      "batchRow": "Batch {{batch}}, row {{row}}",
+      "emptyTitle": "No line",
+      "emptyBody": "No source line for this amount."
+    },
+    "empty": {
+      "title": "No version",
+      "body": "Create a version in Settings › Versions, then import a trial balance."
+    },
+    "noData": {
+      "title": "No data for this version",
+      "body": "Import a trial balance (classes 1 to 7) or amounts for this version."
     }
   },
   "structure": {

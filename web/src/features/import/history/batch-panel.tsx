@@ -22,7 +22,7 @@ export function BatchPanel({
   const detail = useImportDetail(id);
   const batch = detail.data?.batch;
   const drivers = batch?.kind === 'DRIVERS';
-  const table = batch !== undefined && !drivers && batch.kind !== 'AMOUNTS';
+  const table = batch !== undefined && !drivers && batch.kind !== 'AMOUNTS' && batch.kind !== 'POSITIONS';
   return (
     <SidePanel
       open={id !== null}

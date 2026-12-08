@@ -80,10 +80,14 @@ pub struct PairCheck {
     pub first: String,
     pub second: String,
     /// Balance of `first` with `second`, and the opposite one.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub first_cents: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub second_cents: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub eliminated: i64,
     /// `first_cents + second_cents`: zero when reciprocal.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub gap: i64,
 }
 
