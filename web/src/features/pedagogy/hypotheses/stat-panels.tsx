@@ -1,13 +1,13 @@
 import type { StatModel } from '@/backend/generated/StatModel';
 import { CurriculaEditor } from './curricula-editor';
-import { HeadcountsEditor } from './headcounts-editor';
-import { curriculaOf } from './model-ops';
 import { STAT_FIELDS } from './param-fields';
 import { ParamsEditor } from './params-editor';
+import { ProgramsEditor } from './programs-editor';
 import { RatesEditor } from './rates-editor';
 import { ScenariosEditor } from './scenarios-editor';
+import { StatCohortsEditor } from './stat-cohorts-editor';
 
-export type StatTab = 'params' | 'scenarios' | 'headcounts' | 'curricula' | 'rates';
+export type StatTab = 'programs' | 'params' | 'scenarios' | 'headcounts' | 'curricula' | 'rates';
 
 interface Props {
   tab: StatTab;
@@ -23,25 +23,10 @@ export function StatPanels({ tab, model: s, disabled, onChange }: Props) {
       return <ParamsEditor model={s} fields={STAT_FIELDS} disabled={disabled} onChange={onChange} />;
     case 'scenarios':
       return <ScenariosEditor model={s} disabled={disabled} onChange={onChange} />;
+    case 'programs':
+      return <ProgramsEditor model={s} disabled={disabled} onChange={onChange} />;
     case 'headcounts':
-      return (
-        <HeadcountsEditor
-          rows={s.cohorts.map((c) => ({
-            label: c.label,
-            detail: c.program,
-            headcount: c.headcount,
-            curriculum: c.curriculum,
-            curricula: curriculaOf(s, c.program),
-          }))}
-          disabled={disabled}
-          onChange={(i, headcount) =>
-            onChange({ ...s, cohorts: s.cohorts.map((c, k) => (k === i ? { ...c, headcount } : c)) })
-          }
-          onCurriculum={(i, curriculum) =>
-            onChange({ ...s, cohorts: s.cohorts.map((c, k) => (k === i ? { ...c, curriculum } : c)) })
-          }
-        />
-      );
+      return <StatCohortsEditor model={s} disabled={disabled} onChange={onChange} />;
     case 'curricula':
       return <CurriculaEditor model={s} disabled={disabled} onChange={onChange} />;
     case 'rates':

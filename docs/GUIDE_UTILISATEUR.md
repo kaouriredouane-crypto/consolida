@@ -355,21 +355,35 @@ Sur la Synthèse, le bouton **Détail** d'un indicateur ouvre sa décomposition 
 ## 9. Budget pédagogique
 
 **Métiers › Budget pédagogique** calcule le coût des enseignements (vacations, stages, surveillance, retenue à
-la source) à partir de vos **classeurs Excel de référence**.
+la source). Le budget se **saisit entièrement dans l'application** ; un classeur Excel de référence peut aussi
+être importé.
 
 ![Budget pédagogique](guide/19-pedagogie.jpg)
 
-1. Cliquez sur **Importer un classeur** et choisissez votre classeur de budget pédagogique. Consolida reconnaît
+1. **Créer un budget sans Excel** : cliquez sur **Créer un budget**, donnez-lui un nom, puis saisissez dans
+   l'onglet **Hypothèses**, dans cet ordre :
+   - **Filières** : ajoutez chaque filière (code court), le nombre d'enseignants par groupe APP et, si besoin,
+     le coût des permanents (coût horaire, ou masse salariale × quote-part) ;
+   - **Descriptifs** : **Nouveau descriptif** crée une maquette ; ajoutez ses modules avec leurs heures de CM,
+     APP, TD, TP, stage et évaluation ;
+   - **Effectifs** : ajoutez une promotion par année d'études, avec la maquette suivie et l'effectif ;
+   - **Taux horaires** : la grille des vacataires par grade et le poids de chaque grade par filière ;
+   - **Paramètres** et **Scénarios** : les valeurs proposées (tailles de groupes, part des vacataires…) sont à
+     adapter à votre établissement.
+
+   Cliquez sur **Enregistrer** : le tableau de bord se calcule aussitôt. Un budget statistique existant n'est
+   jamais écrasé : retirez-le d'abord pour en créer un autre.
+2. Ou cliquez sur **Importer un classeur** et choisissez votre classeur de budget pédagogique. Consolida reconnaît
    les deux modèles de référence, recalcule tout avec son propre moteur et **compare ses totaux à ceux
    d'Excel** : le message indique le nombre d'écarts éventuels.
-2. Choisissez la **méthode** :
+3. Choisissez la **méthode** :
    - **statistique** : à partir des effectifs, des heures des maquettes et des taux moyens ;
    - **nominative** : enseignant par enseignant, avec leurs affectations et leurs taux.
-3. L'onglet **Hypothèses** permet de modifier les effectifs, les taux, les affectations, les descriptifs de
+4. L'onglet **Hypothèses** permet de modifier les effectifs, les taux, les affectations, les descriptifs de
    formation, le calendrier et les scénarios ; les résultats se recalculent aussitôt.
-4. La **passerelle** publie le budget pédagogique dans la consolidation du groupe, poste par poste ; une
+5. La **passerelle** publie le budget pédagogique dans la consolidation du groupe, poste par poste ; une
    publication peut être annulée.
-5. L'affichage **Pilotage** sert à décider et à présenter :
+6. L'affichage **Pilotage** sert à décider et à présenter :
    - le **centre d'alertes** regroupe tout ce qui demande une action : marge négative, promotion sous son seuil
      d'effectif, part des vacataires au-dessus du plafond, part des permanents sous la cible, permanents en
      sous-service ou en heures complémentaires, intervenants absents du référentiel, frais de scolarité non

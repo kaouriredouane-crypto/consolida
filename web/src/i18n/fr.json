@@ -731,13 +731,13 @@
   },
   "pedagogy": {
     "title": "Budget pédagogique",
-    "subtitle": "Coût des enseignements calculé à partir de vos classeurs de référence",
+    "subtitle": "Coût des enseignements, saisi dans l'application ou importé d'un classeur de référence",
     "methods": {
       "STATISTICAL": "Méthode statistique",
       "NOMINATIVE": "Méthode nominative"
     },
     "methodLabel": "Méthode",
-    "source": "{{file}} · importé le {{date}} par {{author}}",
+    "source": "{{file}} · ajouté le {{date}} par {{author}}",
     "sourceLine": "Source : {{file}}, recalculé par le moteur Consolida",
     "import": {
       "button": "Importer un classeur",
@@ -749,9 +749,18 @@
       "removed": "Classeur retiré",
       "hint": "Classeurs acceptés : méthode statistique (onglets 01_Paramètres à 04_Effectifs) ou nominative (onglets PARAMETRES et MAQUETTE). Les onglets de saisie sont recalculés, puis comparés aux totaux d'Excel (06_Synthèse ou DASHBOARD) ; les formules ne sont jamais exécutées."
     },
+    "create": {
+      "button": "Créer un budget",
+      "title": "Créer un budget pédagogique",
+      "body": "Le budget démarre vide, en méthode statistique. Vous saisirez ensuite, dans l'onglet Hypothèses : les filières, les descriptifs (maquettes), les promotions et leurs effectifs, la grille des taux des vacataires et les paramètres. Les paramètres proposés sont à adapter.",
+      "name": "Nom du budget",
+      "nameHelp": "Par exemple « Budget pédagogique 2027 – Pôle Droit ».",
+      "submit": "Créer",
+      "done": "Budget créé : commencez par l'onglet Filières"
+    },
     "empty": {
-      "title": "Aucun classeur pédagogique",
-      "body": "Importez un classeur de budget pédagogique pour obtenir les coûts par filière, promotion et maquette.",
+      "title": "Aucun budget pédagogique",
+      "body": "Créez un budget pédagogique et saisissez-le dans l'application (filières, descriptifs, promotions, grille des taux), ou importez un classeur Excel existant.",
       "reader": "Aucun classeur n'a encore été importé. Seuls l'administrateur et le contrôleur groupe peuvent en importer un."
     },
     "errors": {
@@ -1210,6 +1219,7 @@
       "subtitle": "Modifiez les paramètres, les scénarios, les effectifs, les descriptifs, les taux et les affectations sans repasser par Excel ; le budget est recalculé par le moteur à l'enregistrement.",
       "tabsLabel": "Partie",
       "tabs": {
+        "programs": "Filières",
         "params": "Paramètres",
         "headcounts": "Effectifs",
         "assignments": "Affectations",
@@ -1261,7 +1271,9 @@
         "curriculumName": "Un descriptif n'a pas de nom.",
         "scenarioName": "Deux scénarios portent le même nom, ou un nom est vide.",
         "natureName": "Deux natures portent le même nom, ou un nom est vide.",
-        "grade": "Un grade de la grille des taux n'a pas de nom."
+        "grade": "Un grade de la grille des taux n'a pas de nom.",
+        "name": "Le nom du budget est vide ou trop long.",
+        "exists": "Un budget en méthode statistique existe déjà : retirez-le avant d'en créer un autre."
       },
       "unknown": "{{code}} (inconnu)",
       "names": {
@@ -1315,7 +1327,12 @@
           "PROGRAMME": "Séances (programme)",
           "INITIATION": "Séances (initiation)",
           "HOURS": "Heures"
-        }
+        },
+        "new": "Nouveau descriptif",
+        "newTitle": "Nouveau descriptif",
+        "newBody": "Nom de la maquette (par exemple « Maquette 2027 »). Une première ligne vide est créée ; complétez-la puis ajoutez les autres.",
+        "noProgram": "Ajoutez d'abord une filière (onglet Filières).",
+        "none": "Cette filière n'a pas encore de descriptif."
       },
       "rates": {
         "help": "Taux horaires nets des vacataires par grade ; « Non autorisé » exclut la nature pour ce grade. Le poids de chaque grade par filière sert au taux moyen retenu.",
@@ -1379,6 +1396,33 @@
           "EVEN": "Pair (S2, S4…)",
           "NONE": "Aucun"
         }
+      },
+      "programs": {
+        "help": "Les filières du pôle. Saisissez ensuite leurs descriptifs, leurs promotions et le poids de chaque grade de la grille des taux. Les coûts des permanents (coût horaire, ou masse salariale × quote-part) ne servent que si l'option « permanents inclus » est cochée dans les paramètres.",
+        "add": "Ajouter une filière",
+        "addTitle": "Nouvelle filière",
+        "addBody": "Code court de la filière (par exemple « Droit », « MED »). Il identifie la filière dans les descriptifs, les promotions et la grille des taux.",
+        "rename": "Renommer la filière",
+        "renameTitle": "Renommer la filière",
+        "renameBody": "Le nouveau code remplace l'ancien partout : descriptifs, promotions, grille des taux, scénarios.",
+        "remove": "Supprimer la filière",
+        "inUse": "Filière utilisée par un descriptif ou une promotion",
+        "empty": "Aucune filière pour l'instant : commencez par en ajouter une.",
+        "cols": {
+          "code": "Code",
+          "label": "Libellé",
+          "app": "Enseignants par groupe APP",
+          "hourly": "Coût horaire permanent",
+          "payroll": "Masse salariale permanents",
+          "share": "Quote-part (%)"
+        }
+      },
+      "cohorts": {
+        "add": "Ajouter une promotion",
+        "remove": "Supprimer la promotion",
+        "level": "Année",
+        "empty": "Aucune promotion : ajoutez-en une par année d'études.",
+        "noCurriculum": "Créez d'abord un descriptif pour cette filière (onglet Descriptifs)."
       }
     },
     "compare": {

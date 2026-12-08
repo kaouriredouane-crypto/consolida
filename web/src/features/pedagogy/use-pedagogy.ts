@@ -69,3 +69,12 @@ export function useCurriculumComparison(req: PedagogyCompareRequest | null) {
     placeholderData: keepPreviousData,
   });
 }
+
+/** Starts a statistical budget without a workbook (v1.2). */
+export function usePedagogyCreate() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => rpc<null>({ cmd: 'pedagogyCreate', args: { name } }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['pedagogy-overview'] }),
+  });
+}

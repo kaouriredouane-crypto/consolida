@@ -249,6 +249,7 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
 
     // A value out of bounds is refused by the core.
     await page.getByTestId('pedagogy-view').getByText('Hypothèses').click();
+    await page.getByTestId('hyp-tabs').getByText('Paramètres').click();
     await page.getByTestId('hyp-param-s1Key').fill('150');
     await page.getByTestId('hyp-param-s1Key').blur();
     await page.getByTestId('hyp-save').click();
@@ -367,6 +368,52 @@ test.describe('Budget pédagogique (D08) sur les moteurs', () => {
     await natures.last().locator('input').first().fill('séminaire');
     await page.getByTestId('hyp-save').click();
     await expect(page.getByTestId('hyp-error')).toContainText('même nom');
+    expect(errors).toEqual([]);
+  });
+
+  test('a budget created in the application, without workbook (v1.2)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/pedagogy');
+    // The demo holds a statistical budget: remove it first.
+    await expect(page.getByTestId('pedagogy-create')).toHaveCount(0);
+    await page.getByTestId('pedagogy-remove').click();
+    await page.getByTestId('confirm-dialog').getByRole('button', { name: 'Retirer ce classeur' }).click();
+    await page.getByTestId('pedagogy-create').click();
+    await page.getByTestId('pedagogy-create-name').fill('Budget 2027 – Pôle Droit');
+    await page.getByTestId('pedagogy-create-dialog').getByRole('button', { name: 'Créer' }).click();
+    await expect(page.getByTestId('pedagogy-source')).toContainText('Budget 2027 – Pôle Droit');
+    await expect(page.getByTestId('hyp-programs-empty')).toBeVisible();
+
+    // Programme, curriculum line, cohort and grade entered by hand.
+    await page.getByTestId('hyp-programs-add').click();
+    await page.getByTestId('hyp-programs-add-dialog-input').fill('Droit');
+    await page.getByTestId('hyp-programs-add-dialog').getByRole('button', { name: 'Valider' }).click();
+    await expect(page.getByTestId('hyp-program-0')).toContainText('Droit');
+    await page.getByTestId('hyp-tabs').getByText('Descriptifs').click();
+    await page.getByTestId('hyp-curricula-new').click();
+    await page.getByTestId('hyp-curricula-new-dialog-input').fill('Maquette 2027');
+    await page.getByTestId('hyp-curricula-new-dialog').getByRole('button', { name: 'Valider' }).click();
+    await page.getByLabel('Module — nouvelle ligne').fill('Droit civil');
+    await page.getByTestId('hyp-line-0-cm').fill('30');
+    await page.getByTestId('hyp-line-0-cm').blur();
+    await page.getByTestId('hyp-tabs').getByText('Effectifs').click();
+    await page.getByTestId('hyp-cohorts-add').click();
+    await page.getByTestId('hyp-headcount-0').fill('120');
+    await page.getByTestId('hyp-headcount-0').blur();
+    await page.getByTestId('hyp-tabs').getByText('Taux horaires').click();
+    await page.getByTestId('hyp-rates-add').click();
+    await page.getByLabel('Grade — #1', { exact: true }).fill('Vacataire');
+    await page.getByLabel('CM (MAD/h) — Vacataire').fill('500');
+    await page.getByLabel('Poids Droit (%) — Vacataire').fill('100');
+    await page.getByLabel('Poids Droit (%) — Vacataire').blur();
+    await page.getByTestId('hyp-save').click();
+    await expect(page.getByText('Hypothèses enregistrées')).toBeVisible();
+
+    // The dashboard computes the budget of the new programme.
+    await page.getByTestId('pedagogy-view').getByText('Tableau de bord').click();
+    await expect(page.getByTestId('stat-programs').locator('tbody tr').first()).toContainText('Droit');
+    await expect(page.getByTestId('stat-cohorts').locator('tbody tr')).toHaveCount(1);
     expect(errors).toEqual([]);
   });
 });

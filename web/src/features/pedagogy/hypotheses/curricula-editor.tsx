@@ -1,4 +1,4 @@
-import { CopyPlus, PencilLine, Plus, Trash2 } from 'lucide-react';
+import { CopyPlus, FilePlus2, PencilLine, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { StatModel } from '@/backend/generated/StatModel';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import {
   curriculumInUse,
   deleteCurriculum,
   duplicateCurriculum,
+  newCurriculum,
   removeLine,
   renameCurriculum,
   setLine,
@@ -25,12 +26,13 @@ interface Props {
   onChange: (model: StatModel) => void;
 }
 
-type Dialog = 'copy' | 'rename' | 'delete' | null;
+type Dialog = 'new' | 'copy' | 'rename' | 'delete' | null;
 
 /** Versioned curricula of each program (EX-PE10): lines, copies, names. */
 export function CurriculaEditor({ model, disabled, onChange }: Props) {
   const { t } = useCodeT();
-  const [program, setProgram] = useState(model.programs[0]?.code ?? '');
+  const [chosen, setProgram] = useState(model.programs[0]?.code ?? '');
+  const program = model.programs.some((p) => p.code === chosen) ? chosen : (model.programs[0]?.code ?? '');
   const list = curriculaOf(model, program);
   const [picked, setPicked] = useState(list[0] ?? '');
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -85,6 +87,16 @@ export function CurriculaEditor({ model, disabled, onChange }: Props) {
           <Button
             variant="secondary"
             size="sm"
+            disabled={disabled || !program}
+            onClick={() => setDialog('new')}
+            data-testid="hyp-curricula-new"
+          >
+            <FilePlus2 aria-hidden="true" />
+            {t('pedagogy.edit.curricula.new')}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={disabled || !curriculum}
             onClick={() => setDialog('copy')}
             data-testid="hyp-curricula-copy"
@@ -125,13 +137,34 @@ export function CurriculaEditor({ model, disabled, onChange }: Props) {
           </Button>
         </div>
       </div>
-      <p className="text-caption text-text-3">{t('pedagogy.edit.curricula.help')}</p>
+      <p className="text-caption text-text-3">
+        {!program
+          ? t('pedagogy.edit.curricula.noProgram')
+          : !curriculum
+            ? t('pedagogy.edit.curricula.none')
+            : t('pedagogy.edit.curricula.help')}
+      </p>
       <CurriculumLines
         key={`${program}/${curriculum}`}
         rows={rows}
         disabled={disabled}
         onChange={(i, line) => onChange(setLine(model, i, line))}
         onRemove={(i) => onChange(removeLine(model, i))}
+      />
+      <NameDialog
+        key={`new-${program}`}
+        open={dialog === 'new'}
+        title={t('pedagogy.edit.curricula.newTitle')}
+        body={t('pedagogy.edit.curricula.newBody')}
+        initial=""
+        taken={list}
+        testId="hyp-curricula-new-dialog"
+        onCancel={close}
+        onSubmit={(name) => {
+          onChange(newCurriculum(model, program, name));
+          setPicked(name);
+          close();
+        }}
       />
       <NameDialog
         key={`copy-${curriculum}`}

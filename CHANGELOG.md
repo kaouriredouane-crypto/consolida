@@ -2,6 +2,23 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.2.0] — Budget pédagogique saisi dans l'application
+
+### Ajouté
+- **Créer un budget pédagogique sans classeur Excel** (méthode statistique) : bouton « Créer un budget », nom du
+  budget, puis saisie complète dans l'onglet Hypothèses. Création journalisée (`PEDAGOGY_CREATED`) ; un budget
+  statistique existant n'est jamais remplacé.
+- Onglet **Filières** : ajout, renommage (le code est repris partout : descriptifs, promotions, grille des taux,
+  scénarios), suppression d'une filière inutilisée ; enseignants par groupe APP ; coûts des permanents (coût
+  horaire, masse salariale, quote-part).
+- **Nouveau descriptif** : création d'une maquette à partir de rien.
+- **Effectifs** : ajout et suppression de promotions (nom, année, maquette suivie, effectif).
+
+### Modifié
+- Un nouveau grade de la grille des taux est autorisé par défaut en CM, TD et TP (au lieu de « Non autorisé »).
+- Le premier onglet des hypothèses statistiques est « Filières » ; la ligne de source indique « ajouté le » (import
+  ou création).
+
 ## [1.1.1] — Balances d'entité : CGNC et BU facultative
 
 ### Ajouté

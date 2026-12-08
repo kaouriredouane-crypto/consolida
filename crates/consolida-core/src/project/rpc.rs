@@ -10,9 +10,9 @@ use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
     CommitRequest, ExportRequest, GatewayRequest, GatewaySaveRequest, NewProject, NewUser,
-    PedagogyCompareRequest, PedagogyImportRequest, PedagogySwitchRequest, PedagogyUpdateRequest,
-    ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest, ShareFileRequest,
-    ShareStartRequest, ShareTunnelRequest, StageRequest, UserUpdate,
+    PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest, PedagogySwitchRequest,
+    PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest,
+    ShareFileRequest, ShareStartRequest, ShareTunnelRequest, StageRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -219,6 +219,7 @@ pub enum Request {
         kind: WorkbookKind,
     },
     PedagogyUpdate(Box<PedagogyUpdateRequest>),
+    PedagogyCreate(PedagogyCreateRequest),
     PedagogySwitch(PedagogySwitchRequest),
     PedagogyCompare(PedagogyCompareRequest),
     ExportStart(ExportRequest),
@@ -426,6 +427,7 @@ impl Workspace {
             Request::PedagogyExport { kind } => to_value(self.service()?.pedagogy_export(kind, now_ms)?),
             Request::PedagogyModel { kind } => to_value(self.service()?.pedagogy_model(kind, now_ms)?),
             Request::PedagogyUpdate(r) => to_value(self.service()?.pedagogy_update(*r, now_ms)?),
+            Request::PedagogyCreate(r) => to_value(self.service()?.pedagogy_create(r, now_ms)?),
             Request::PedagogySwitch(r) => to_value(self.service()?.pedagogy_switch(r, now_ms)?),
             Request::PedagogyCompare(r) => to_value(self.service()?.pedagogy_compare(r, now_ms)?),
             Request::ExportStart(r) => to_value(self.service()?.export_start(r, now_ms)?),

@@ -18,7 +18,7 @@ import { useModel, useUpdateModel } from './use-hypotheses';
 type Tab = StatTab | NominalTab | 'switch';
 
 const TABS: Record<WorkbookKind, Tab[]> = {
-  STATISTICAL: ['params', 'scenarios', 'headcounts', 'curricula', 'rates', 'switch'],
+  STATISTICAL: ['programs', 'curricula', 'headcounts', 'rates', 'params', 'scenarios', 'switch'],
   NOMINATIVE: ['params', 'headcounts', 'natures', 'calendar', 'assignments', 'teachers'],
 };
 
@@ -34,7 +34,7 @@ export function HypothesesView({ kind, hasNominal, onSwitched }: Props) {
   const push = useToasts((s) => s.push);
   const view = useModel(kind);
   const update = useUpdateModel();
-  const [tab, setTab] = useState<Tab>('params');
+  const [tab, setTab] = useState<Tab>(kind === 'STATISTICAL' ? 'programs' : 'params');
   const [stat, setStat] = useState<StatModel | null>(null);
   const [nom, setNom] = useState<NomModel | null>(null);
   if (view.isError) return <ErrorState onRetry={() => void view.refetch()} />;
