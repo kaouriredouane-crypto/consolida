@@ -50,7 +50,8 @@
     "axes": "Transverse axes",
     "controls": "Controls and quality",
     "lines": "Line reporting",
-    "views": "View builder"
+    "views": "View builder",
+    "statements": "CGNC statements"
   },
   "topbar": {
     "theme": "Theme",
@@ -1854,6 +1855,166 @@
     "noData": {
       "title": "No data for this version",
       "body": "Import a trial balance (classes 1 to 7) or amounts for this version."
+    }
+  },
+  "statements": {
+    "title": "Consolidated CGNC statements",
+    "subtitle": "Group balance sheet and income statement in the CGNC standard format, after intragroup eliminations, compared with the prior year.",
+    "toolbar": {
+      "version": "Version",
+      "period": "Closing month",
+      "compare": "Compare with (prior year)",
+      "noCompare": "No comparison",
+      "statement": "Statement"
+    },
+    "tabs": {
+      "sheet": "Balance sheet",
+      "income": "Income statement"
+    },
+    "assets": {
+      "title": "Balance sheet – assets",
+      "subtitle": "At {{period}} · prior year: year end {{previous}} · in {{currency}}"
+    },
+    "liabilities": {
+      "title": "Balance sheet – liabilities",
+      "subtitle": "At {{period}} · prior year: year end {{previous}} · in {{currency}}"
+    },
+    "income": {
+      "title": "Income statement (CPC)",
+      "subtitle": "Year to {{period}} · prior year: year to {{previous}} · in {{currency}}"
+    },
+    "table": {
+      "heading": "Heading",
+      "gross": "Gross",
+      "depreciation": "Depreciation and provisions",
+      "netN": "Net N",
+      "netPrevious": "Net N-1",
+      "n": "Year N",
+      "previous": "Year N-1"
+    },
+    "status": {
+      "balanced": "Total assets = total liabilities",
+      "unbalanced": "Assets − liabilities gap: {{amount}}",
+      "compare": "Prior year: {{version}} (balance sheet at {{sheet}}, income statement to {{income}})",
+      "noCompare": "No prior-year comparison"
+    },
+    "warnings": {
+      "rateMissing": "Missing exchange rate: {{value}}",
+      "noComparative": "No actual for the previous fiscal year: the prior-year column is empty. Pick a version in « Compare with ».",
+      "noComparativeSheet": "Version {{value}} has no imported balance sheet: the prior-year balance sheet is empty.",
+      "unmapped": "Accounts with no CGNC heading, shown on the « unclassified » lines: {{value}}",
+      "sheetUnbalanced": "Total assets differ from total liabilities: check the entities' trial balances in the consolidated balance."
+    },
+    "drill": {
+      "subtitle": "{{version}} · {{period}} · source lines before intragroup eliminations"
+    },
+    "empty": {
+      "title": "No version",
+      "body": "Create a version and import the entities' trial balances to get the statements."
+    },
+    "noData": {
+      "title": "No data for this version",
+      "body": "Import the entities' trial balances (classes 1 to 7) into this version."
+    },
+    "rows": {
+      "fixedAssets": "Fixed assets",
+      "preliminary": "Preliminary expenses",
+      "intangible": "Intangible assets",
+      "tangible": "Tangible assets",
+      "financial": "Financial assets",
+      "fxAssetsLong": "Translation differences – assets (long-term items)",
+      "totalFixedAssets": "Total I",
+      "currentAssets": "Current assets (excluding cash)",
+      "stocks": "Inventories",
+      "receivables": "Receivables",
+      "securities": "Marketable securities",
+      "fxAssetsShort": "Translation differences – assets (current items)",
+      "sheetGapAssets": "Intragroup reciprocity gaps to justify",
+      "unclassifiedAssets": "Unclassified accounts (debit)",
+      "totalCurrentAssets": "Total II",
+      "cashAssetsSection": "Cash",
+      "cashAssets": "Cash – assets",
+      "totalCashAssets": "Total III",
+      "totalAssets": "Total assets (I + II + III)",
+      "equity": "Permanent financing",
+      "capital": "Share capital",
+      "premiums": "Share premiums",
+      "revaluation": "Revaluation surplus",
+      "legalReserve": "Legal reserve",
+      "otherReserves": "Other reserves",
+      "retained": "Retained earnings",
+      "pending": "Net income awaiting appropriation",
+      "netIncome": "Net income for the year",
+      "translation": "Consolidation translation difference",
+      "totalEquity": "Total equity (A)",
+      "quasiEquity": "Quasi-equity (B)",
+      "financingDebts": "Financing debts (C)",
+      "longProvisions": "Long-term provisions for risks and charges (D)",
+      "fxLiabilitiesLong": "Translation differences – liabilities (long-term items) (E)",
+      "totalPermanent": "Total I (A + B + C + D + E)",
+      "currentLiabilities": "Current liabilities (excluding cash)",
+      "payables": "Current liabilities",
+      "otherProvisions": "Other provisions for risks and charges",
+      "fxLiabilitiesShort": "Translation differences – liabilities (current items)",
+      "sheetGapLiabilities": "Intragroup reciprocity gaps to justify",
+      "unclassifiedLiabilities": "Unclassified accounts (credit)",
+      "totalCurrentLiabilities": "Total II",
+      "cashLiabilitiesSection": "Cash",
+      "cashLiabilities": "Cash – liabilities",
+      "totalCashLiabilities": "Total III",
+      "totalLiabilities": "Total liabilities (I + II + III)",
+      "operatingProducts": "I. Operating revenue",
+      "salesGoods": "Sales of goods",
+      "salesServices": "Sales of goods and services produced",
+      "stockChange": "Change in inventories of products",
+      "ownWork": "Capitalised own work",
+      "operatingGrants": "Operating grants",
+      "otherOperatingProducts": "Other operating revenue",
+      "operatingReversals": "Operating reversals; expense transfers",
+      "totalOperatingProducts": "Total I",
+      "operatingCharges": "II. Operating expenses",
+      "purchasesGoods": "Cost of goods sold",
+      "purchasesMaterials": "Materials and supplies consumed",
+      "externalCharges": "Other external charges",
+      "taxes": "Taxes and duties",
+      "staff": "Staff costs",
+      "otherOperatingCharges": "Other operating expenses",
+      "operatingAllowances": "Operating allowances",
+      "totalOperatingCharges": "Total II",
+      "operatingResult": "III. Operating result (I − II)",
+      "financialProducts": "IV. Financial income",
+      "investmentIncome": "Income from investments",
+      "fxGains": "Foreign exchange gains",
+      "interestIncome": "Interest and other financial income",
+      "financialReversals": "Financial reversals; expense transfers",
+      "totalFinancialProducts": "Total IV",
+      "financialCharges": "V. Financial expenses",
+      "interestCharges": "Interest expenses",
+      "fxLosses": "Foreign exchange losses",
+      "otherFinancialCharges": "Other financial expenses",
+      "financialAllowances": "Financial allowances",
+      "totalFinancialCharges": "Total V",
+      "financialResult": "VI. Financial result (IV − V)",
+      "currentResult": "VII. Current result (III + VI)",
+      "nonCurrentProducts": "VIII. Non-recurring income",
+      "disposalProceeds": "Proceeds from asset disposals",
+      "balancingGrants": "Balancing grants",
+      "grantReversals": "Investment grants released",
+      "otherNonCurrentProducts": "Other non-recurring income",
+      "nonCurrentReversals": "Non-recurring reversals; expense transfers",
+      "totalNonCurrentProducts": "Total VIII",
+      "nonCurrentCharges": "IX. Non-recurring expenses",
+      "disposedAssets": "Net book value of assets disposed",
+      "grantsGiven": "Grants given",
+      "otherNonCurrentCharges": "Other non-recurring expenses",
+      "nonCurrentAllowances": "Non-recurring depreciation and provisions",
+      "totalNonCurrentCharges": "Total IX",
+      "nonCurrentResult": "X. Non-recurring result (VIII − IX)",
+      "resultGap": "Intragroup reciprocity gap to justify",
+      "unclassifiedResult": "Unclassified result accounts",
+      "preTaxResult": "XI. Result before tax",
+      "incomeTax": "XII. Income taxes",
+      "netResult": "XIII. Net result (XI − XII)"
     }
   },
   "structure": {
