@@ -9,11 +9,11 @@ use super::demo_project;
 use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
-    CommitRequest, ExportRequest, GatewayRequest, GatewaySaveRequest, GlobalBudgetRequest,
-    GlobalBudgetSaveRequest, NewProject, NewUser, PedagogyCompareRequest, PedagogyCreateRequest,
-    PedagogyImportRequest, PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState,
-    ProjectStatus, SaveProfileRequest, SaveViewRequest, ShareFileRequest, ShareStartRequest,
-    ShareTunnelRequest, StageRequest, UserUpdate,
+    AnalyticRequest, AnalyticRulesSaveRequest, CommitRequest, ExportRequest, GatewayRequest,
+    GatewaySaveRequest, GlobalBudgetRequest, GlobalBudgetSaveRequest, NewProject, NewUser,
+    PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest, PedagogySwitchRequest,
+    PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest,
+    ShareFileRequest, ShareStartRequest, ShareTunnelRequest, StageRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -248,6 +248,10 @@ pub enum Request {
     GlobalBudgetPreview {
         items: Vec<crate::budget::PreviewItem>,
     },
+    /// Analytical allocation of an entity (roadmap step 4).
+    Analytic(AnalyticRequest),
+    AnalyticSaveRules(AnalyticRulesSaveRequest),
+    AnalyticApply(AnalyticRequest),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -454,6 +458,9 @@ impl Workspace {
             Request::GlobalBudgetPreview { items } => {
                 to_value(items.iter().map(crate::budget::preview).collect::<Vec<_>>())
             }
+            Request::Analytic(r) => to_value(self.service()?.analytic(r, now_ms)?),
+            Request::AnalyticSaveRules(r) => to_value(self.service()?.analytic_save_rules(r, now_ms)?),
+            Request::AnalyticApply(r) => to_value(self.service()?.analytic_apply(r, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),

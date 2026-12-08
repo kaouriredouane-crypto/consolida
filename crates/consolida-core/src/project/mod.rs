@@ -21,6 +21,8 @@ mod settings_tests;
 mod import_tests;
 
 #[cfg(test)]
+mod analytic_tests;
+#[cfg(test)]
 mod consolidation_tests;
 #[cfg(test)]
 mod dashboard_tests;

@@ -8,6 +8,7 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used))]
 #![deny(clippy::float_arithmetic)]
 
+pub mod analytic;
 pub mod api;
 pub mod audit;
 pub mod backup;
