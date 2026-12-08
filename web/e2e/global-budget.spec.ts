@@ -47,11 +47,13 @@ test.describe('Budget global (v1.3)', () => {
 
     // The entry is a batch of the version, on the « Non réparti » BU.
     await open(page, '/import');
-    await expect(page.getByText('Budget global').first()).toBeVisible();
+    await page.getByTestId('import-tabs').getByRole('radio', { name: 'Historique' }).click();
+    await expect(page.getByTestId('import-history').getByText('Budget global').first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 
-  test('read only for the general management, no reference on demand', async ({ page }) => {
+  test('read only for the general management, no reference on demand', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the lock button is in the desktop top bar');
     await open(page, '/global-budget');
     await signInAs(page, 'direction');
     await page.goto('/#/global-budget');
