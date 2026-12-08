@@ -940,6 +940,7 @@ mod share_ops;
 mod share_tunnel_ops;
 mod statements_ops;
 mod table_ops;
+mod treasury_ops;
 mod views_ops;
 mod workflow_ops;
 
@@ -980,4 +981,8 @@ pub use statements_ops::{
     CgncStatement, StatementLine, StatementsDrillRequest, StatementsRequest, StatementsView,
 };
 pub use table_ops::TableResult;
+pub use treasury_ops::{
+    TreasuryAmount, TreasuryDrillRequest, TreasuryEntity, TreasuryIndicator, TreasuryPoint, TreasuryRequest,
+    TreasuryUnit, TreasuryVatRequest, TreasuryView,
+};
 pub use views_ops::{SaveViewRequest, SavedView};
