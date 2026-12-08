@@ -224,7 +224,7 @@ impl ProjectService {
                 continue;
             };
             let sheet = sheets.get(&f.batch).map(String::as_str).unwrap_or_default();
-            if sheet == GLOBAL_BUDGET_SHEET {
+            if sheet == GLOBAL_BUDGET_SHEET || sheet == super::analytic_ops::ANALYTIC_SHEET {
                 continue;
             }
             if sheet.starts_with(PEDAGOGY_PREFIX) {
@@ -433,8 +433,10 @@ impl ProjectService {
                         period: period.clone(),
                         cents: *cents,
                         partner: None,
-                        source_code: format!("BG-{:?}", l.phasing).to_uppercase(),
-                        source_label: l.account.clone(),
+                        // The account itself is the sub-account (analytical
+                        // allocation rules match it); the label keeps the phasing.
+                        source_code: l.account.clone(),
+                        source_label: format!("BG-{:?}", l.phasing).to_uppercase(),
                         row: u32::try_from(row + 1).unwrap_or(u32::MAX),
                     })
             })

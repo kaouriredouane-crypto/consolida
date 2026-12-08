@@ -20,6 +20,7 @@
     "import": "Import",
     "pedagogy": "Teaching budget",
     "globalBudget": "Global budget",
+    "analytic": "Analytical allocation",
     "structure": "Structure",
     "styleguide": "Design system",
     "kpi": "KPIs",
@@ -1637,6 +1638,133 @@
       "reference": "Reference version not found.",
       "account": "Account not in the chart of accounts.",
       "duplicate": "An account appears twice in the entry."
+    }
+  },
+  "analytic": {
+    "title": "Analytical allocation",
+    "subtitle": "Allocate the « Unallocated » BU to the entity's BUs",
+    "intro": "The amounts of BU {{bu}} (global budget entered or balance imported without a BU) are allocated to the BUs by the rules below. For each amount, the most precise rule applies: sub-account, then account, then nature. Whatever no rule allocates stays on {{bu}}.",
+    "appliedLine": "Last allocation on {{date}} by {{author}}",
+    "rulesSaved": "Rules saved",
+    "toolbar": {
+      "version": "Version",
+      "entity": "Entity",
+      "locked": "locked"
+    },
+    "empty": {
+      "title": "No version or entity",
+      "body": "Create an entity and a version to define an analytical allocation."
+    },
+    "status": {
+      "locked": "Locked version",
+      "stale": "To recompute",
+      "applied": "Allocation up to date",
+      "notApplied": "Not applied yet"
+    },
+    "apply": {
+      "button": "Apply the allocation",
+      "title": "Apply the allocation?",
+      "body": "The allocation of {{entity}} in version {{version}} will be written to an « Analytical allocation » batch that replaces the previous one. The original amounts are not changed and remain traceable.",
+      "confirm": "Apply",
+      "done": "Allocation applied"
+    },
+    "rules": {
+      "title": "Rules of the entity",
+      "subtitle": "They apply to every version, budget and actuals alike.",
+      "add": "New rule",
+      "emptyTitle": "No rule",
+      "emptyBody": "Add a rule to allocate a sub-account, an account or a whole nature by percentages or by an allocation key.",
+      "caption": "Analytical allocation rules",
+      "code": "Rule",
+      "scope": "Applies to",
+      "pattern": "Account or nature",
+      "target": "Allocation",
+      "status": "Status",
+      "byKey": "Key « {{key}} »",
+      "toggle": "Turn rule {{code}} on or off",
+      "active": "Active",
+      "inactive": "Inactive",
+      "edit": "Edit rule {{code}}",
+      "remove": "Delete rule {{code}}"
+    },
+    "scope": {
+      "SUB_ACCOUNT": "Sub-account",
+      "ACCOUNT": "Account",
+      "NATURE": "Nature"
+    },
+    "scopeHelp": {
+      "SUB_ACCOUNT": "Account of the entity, as in its trial balance: « 61311 » matches 61311000, 613115…",
+      "ACCOUNT": "Account of the group chart, with its sub-accounts.",
+      "NATURE": "All income, all charges, or everything."
+    },
+    "patternLabel": {
+      "SUB_ACCOUNT": "Start of the account number",
+      "ACCOUNT": "Account",
+      "NATURE": "Nature"
+    },
+    "nature": {
+      "ALL": "Income and charges",
+      "PRODUIT": "Income",
+      "CHARGE": "Charges"
+    },
+    "method": {
+      "SHARES": "Percentages by BU",
+      "KEY": "Allocation key"
+    },
+    "keyMethod": {
+      "FIXED": "fixed shares",
+      "DRIVER": "driver",
+      "REVENUE": "revenue"
+    },
+    "dialog": {
+      "newTitle": "New rule",
+      "editTitle": "Edit rule {{code}}",
+      "body": "Choose what the rule targets and how it allocates.",
+      "submit": "Save the rule",
+      "code": "Code",
+      "label": "Label (optional)",
+      "scope": "The rule applies to",
+      "method": "Method",
+      "key": "Allocation key",
+      "keyHelp": "Keys from Settings › Allocation keys, limited to the entity's BUs. Driver: over the months of the version; revenue: income of the BUs after the income is allocated.",
+      "chooseKey": "Choose a key",
+      "chooseAccount": "Choose an account",
+      "shares": "Percentage by BU",
+      "sharesHelp": "The total may stay below 100 %: the rest remains on the « Unallocated » BU (fixed charges that cannot be assigned).",
+      "share": "Percentage",
+      "active": "Active rule"
+    },
+    "table": {
+      "title": "Allocation by account",
+      "subtitle": "Amounts of {{bu}} over the fiscal year of the version, share of each BU and unallocated part.",
+      "emptyTitle": "Nothing to allocate",
+      "emptyBody": "No amount is booked on BU {{bu}} in this version. Enter a global budget or import a balance without a BU.",
+      "caption": "Allocation of the amounts of {{bu}} by BU",
+      "account": "Account",
+      "rule": "Rule",
+      "amount": "To allocate",
+      "kept": "Unallocated",
+      "subAccount": "Sub-account {{code}}",
+      "noRule": "No rule",
+      "emptyKey": "The key has no weight in this version: the amount stays unallocated.",
+      "products": "Total income",
+      "charges": "Total charges"
+    },
+    "errors": {
+      "code": "Every rule needs a code.",
+      "duplicateCode": "Two rules have the same code.",
+      "pattern": "Give the account the rule targets.",
+      "nature": "Unknown nature.",
+      "duplicatePattern": "Another active rule already targets the same account: turn one off.",
+      "noTarget": "Give at least one BU.",
+      "share": "Each percentage must be between 0 and 100 %.",
+      "total": "The percentages add up to more than 100 %.",
+      "duplicateTarget": "A BU appears twice.",
+      "key": "Choose an existing allocation key.",
+      "account": "This account does not exist in the group chart.",
+      "bu": "A BU does not belong to the entity (or it is the « Unallocated » BU).",
+      "version": "Unknown version.",
+      "entity": "Unknown entity."
     }
   },
   "structure": {

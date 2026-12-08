@@ -921,6 +921,7 @@ impl ProjectService {
     }
 }
 
+mod analytic_ops;
 mod comment_ops;
 mod consolidation_ops;
 mod controls_ops;
@@ -939,6 +940,10 @@ mod table_ops;
 mod views_ops;
 mod workflow_ops;
 
+pub use analytic_ops::{
+    AnalyticAmounts, AnalyticOption, AnalyticRequest, AnalyticRow, AnalyticRulesSaveRequest, AnalyticView,
+    ANALYTIC_SHEET,
+};
 pub use controls_ops::{ControlCheck, ControlsReport, ImportAnomaly};
 pub use dashboard_ops::DashboardTitle;
 pub use export_ops::{ExportContext, ExportFormat, ExportPage, ExportRequest};

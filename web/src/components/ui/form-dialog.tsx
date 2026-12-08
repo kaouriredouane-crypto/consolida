@@ -12,6 +12,8 @@ interface FormDialogProps {
   pending?: boolean;
   error?: string | null | undefined;
   destructive?: boolean;
+  /** Wider dialog, for a form with two columns. */
+  wide?: boolean;
   testId: string;
   onSubmit: () => void;
   onCancel: () => void;
@@ -29,6 +31,7 @@ export function FormDialog({
   pending = false,
   error,
   destructive = false,
+  wide = false,
   testId,
   onSubmit,
   onCancel,
@@ -40,7 +43,7 @@ export function FormDialog({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
         <Dialog.Content
           data-testid={testId}
-          className="fixed left-1/2 top-[15%] z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-lg border border-border bg-surface p-6 shadow-float"
+          className={`fixed left-1/2 top-[15%] z-50 max-h-[80vh] w-[calc(100%-2rem)] -translate-x-1/2 overflow-y-auto rounded-lg border border-border bg-surface p-6 shadow-float ${wide ? 'max-w-2xl' : 'max-w-md'}`}
         >
           <form
             onSubmit={(e) => {

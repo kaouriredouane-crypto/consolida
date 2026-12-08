@@ -20,6 +20,7 @@ const desktopScreens = [
   { name: '4-budget-pedagogique-hypotheses', path: '/pedagogy', hypotheses: true },
   { name: '4-budget-pedagogique-descriptifs', path: '/pedagogy', curricula: true },
   { name: '6-budget-global', path: '/global-budget' },
+  { name: '6-repartition-analytique', path: '/analytic' },
   { name: '5-structure', path: '/structure' },
   { name: '7-charte', path: '/styleguide' },
   { name: '10-referentiels-holding', path: '/settings' },
@@ -196,6 +197,7 @@ for (const theme of ['light', 'dark'] as const) {
     for (const screen of [
       { name: '4-mobile-budget-pedagogique', path: '/pedagogy' },
       { name: '6-mobile-budget-global', path: '/global-budget' },
+      { name: '6-mobile-repartition', path: '/analytic' },
       { name: '13-mobile-analyse', path: '/analysis' },
       { name: '14-mobile-versions', path: '/versions' },
       { name: '15-mobile-cascade', path: '/bridge' },

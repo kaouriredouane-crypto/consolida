@@ -417,10 +417,37 @@ automatiquement.
 4. **Référence + %** reprend la référence de chaque compte majorée du pourcentage choisi. **Ajouter un compte**
    ajoute un compte du plan que l'entité n'utilise pas encore.
 5. **Enregistrer** verse la saisie dans la version, sur la BU « Non réparti » de l'entité. Un nouvel
-   enregistrement remplace le précédent ; le lot apparaît dans **Import**, où il peut être annulé.
+   enregistrement remplace le précédent ; le lot apparaît dans **Import**, où il peut être annulé. La répartition
+   vers les BU se fait ensuite dans **Répartition analytique**.
 
 Les sous-totaux produits, charges et résultat se mettent à jour à chaque saisie. Une version verrouillée, ou un
 rôle sans droit de saisie, ouvre la page en lecture seule.
+
+### La répartition analytique
+
+Le menu **Métiers › Répartition analytique** ventile les montants de la BU « Non réparti » d'une entité (budget
+global saisi, ou balance importée sans BU) vers ses BU. Elle vaut pour le budget comme pour le réalisé, pour les
+produits comme pour les charges.
+
+1. Choisissez la **version** et l'**entité**. Le tableau « Répartition par compte » liste les montants de la BU
+   « Non réparti », compte par compte et sous-compte par sous-compte.
+2. **Nouvelle règle** : choisissez ce que la règle vise.
+   - un **sous-compte** de l'entité, par le début de son numéro (« 61311 » vise 61311000, 613115…) ;
+   - un **poste** du plan du groupe, avec ses sous-postes ;
+   - une **nature** : produits, charges, ou tout.
+3. Choisissez la méthode.
+   - **Pourcentages par BU** : le total peut rester sous 100 %, et le reste demeure non réparti (charges fixes non
+     imputables).
+   - **Clé de répartition** : une clé de *Paramètres › Clés de répartition* (parts fixes, inducteur ou chiffre
+     d'affaires), limitée aux BU de l'entité.
+4. Pour chaque montant, **la règle la plus précise s'applique** : sous-compte, puis poste, puis nature. Le tableau
+   montre la règle retenue, la part de chaque BU et la colonne **Non réparti**.
+5. **Appliquer la répartition** écrit le résultat dans un lot « Répartition analytique », qui remplace le
+   précédent. Les montants d'origine ne changent pas et restent traçables. Si le budget ou les règles changent
+   ensuite, l'état passe à **À recalculer** : appliquez de nouveau.
+
+Les règles valent pour toutes les versions de l'entité. Une version verrouillée, ou un rôle sans droit de saisie,
+ouvre la page en lecture seule.
 
 ---
 
