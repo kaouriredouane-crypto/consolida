@@ -401,6 +401,27 @@ la source). Le budget se **saisit entièrement dans l'application** ; un classeu
 Seuls l'administrateur groupe et le contrôleur groupe peuvent importer un classeur. Les salaires et taux
 individuels ne sont visibles que par ces deux rôles.
 
+### Le budget global de l'entité
+
+Le menu **Métiers › Budget global** construit la balance budgétaire des classes 6 et 7 de chaque entité, compte
+par compte. Le budget pédagogique en est la partie opérationnelle : ce qu'il publie par sa passerelle y apparaît
+automatiquement.
+
+1. Choisissez la **version budgétaire** (initiale, révisée ou scénario), l'**entité** et la **référence** : le
+   réalisé N-1 est proposé, mais vous pouvez prendre le budget N-1, une autre version, ou aucune.
+2. La grille montre, pour chaque compte, la référence, les montants **verrouillés** (cadenas : budget pédagogique
+   publié et autres imports de la version, modifiables à leur source), votre **saisie** et le **budget** total.
+3. Pour chaque compte, choisissez la **répartition** : 12 parts égales, profil de la référence, ou 12 mois saisis.
+   La flèche à gauche du compte ouvre le détail mensuel ; modifier un mois fait passer le compte en « 12 mois
+   saisis ».
+4. **Référence + %** reprend la référence de chaque compte majorée du pourcentage choisi. **Ajouter un compte**
+   ajoute un compte du plan que l'entité n'utilise pas encore.
+5. **Enregistrer** verse la saisie dans la version, sur la BU « Non réparti » de l'entité. Un nouvel
+   enregistrement remplace le précédent ; le lot apparaît dans **Import**, où il peut être annulé.
+
+Les sous-totaux produits, charges et résultat se mettent à jour à chaque saisie. Une version verrouillée, ou un
+rôle sans droit de saisie, ouvre la page en lecture seule.
+
 ---
 
 ## 10. Exporter et partager

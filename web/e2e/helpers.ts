@@ -70,6 +70,7 @@ export const ALL_SCREENS = [
   '/versions',
   '/import',
   '/pedagogy',
+  '/global-budget',
   '/structure',
   '/shares',
   '/settings',

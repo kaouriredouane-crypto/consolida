@@ -19,6 +19,7 @@
     "pnl": "Compte de résultat",
     "import": "Import",
     "pedagogy": "Budget pédagogique",
+    "globalBudget": "Budget global",
     "structure": "Structure",
     "styleguide": "Charte",
     "kpi": "KPI",
@@ -1556,6 +1557,86 @@
         "cover": "Comité · Budget pédagogique",
         "marginLabel": "Marge pédagogique"
       }
+    }
+  },
+  "globalBudget": {
+    "title": "Budget global",
+    "subtitle": "Balance budgétaire des classes 6 et 7, compte par compte, pour une entité",
+    "intro": "Les montants saisis sont versés dans la version, sur la BU {{bu}} (« Non réparti ») de l'entité. Les montants du budget pédagogique et des autres imports sont affichés verrouillés : saisissez seulement le complément.",
+    "unit": "Montants en {{currency}}.",
+    "save": "Enregistrer",
+    "saved": "Budget global enregistré et versé dans la version.",
+    "savedLine": "Enregistré le {{date}} par {{author}}.",
+    "notSaved": "Pas encore enregistré pour cette entité.",
+    "locked": "Version verrouillée : lecture seule.",
+    "empty": {
+      "title": "Aucune version budgétaire",
+      "body": "Créez d'abord une version de type budget (initial, révisé ou scénario) et une entité dans les référentiels."
+    },
+    "noAccounts": {
+      "title": "Aucun compte pour cette entité",
+      "body": "Importez la balance de l'entité, publiez le budget pédagogique, ou ajoutez un compte avec « Ajouter un compte »."
+    },
+    "toolbar": {
+      "version": "Version budgétaire",
+      "entity": "Entité",
+      "reference": "Référence",
+      "referenceHelp": "Réalisé N-1, budget N-1 ou autre version : point de départ et profil mensuel.",
+      "noReference": "Aucune (page blanche)",
+      "locked": "verrouillée"
+    },
+    "grid": {
+      "caption": "Budget global par compte",
+      "account": "Compte",
+      "reference": "Référence",
+      "locked": "Pédagogie et imports",
+      "lockedHelp": "Budget pédagogique : {{pedagogy}} · autres imports : {{imported}} (modifiables à leur source)",
+      "entry": "Saisie",
+      "phasing": "Répartition",
+      "total": "Budget",
+      "products": "Total produits (classe 7)",
+      "charges": "Total charges (classe 6)",
+      "result": "Résultat",
+      "months": "Détail mensuel du compte {{account}}",
+      "clear": "Effacer la saisie du compte {{account}}"
+    },
+    "phasing": {
+      "EVEN": "12 parts égales",
+      "PROFILE": "Profil de la référence",
+      "MONTHLY": "12 mois saisis"
+    },
+    "months": {
+      "title": "Mois",
+      "entry": "Saisie",
+      "locked": "Pédagogie et imports",
+      "reference": "Référence",
+      "help": "Modifier un mois fait passer le compte en « 12 mois saisis » : l'annuel devient la somme des mois."
+    },
+    "add": {
+      "button": "Ajouter un compte",
+      "title": "Ajouter un compte",
+      "body": "Comptes du plan que l'entité n'utilise pas encore.",
+      "account": "Compte",
+      "submit": "Ajouter"
+    },
+    "uplift": {
+      "button": "Référence + %",
+      "title": "Reprendre la référence",
+      "body": "Chaque compte qui a un montant de référence reçoit ce montant majoré du pourcentage, réparti selon le profil de la référence.",
+      "rate": "Majoration (%)",
+      "help": "Exemple : 5 pour +5 %, -3 pour -3 %, 0 pour reprendre la référence telle quelle.",
+      "submit": "Appliquer"
+    },
+    "errors": {
+      "months": "Il faut 12 montants mensuels.",
+      "profile": "La référence n'a pas de profil utilisable pour ce compte (aucun montant ou un mois négatif) : choisissez une autre répartition.",
+      "overflow": "Montant trop grand.",
+      "version": "Version introuvable.",
+      "kind": "Le budget global se saisit dans une version budgétaire (initial, révisé ou scénario).",
+      "entity": "Entité introuvable.",
+      "reference": "Version de référence introuvable.",
+      "account": "Compte inconnu du plan de comptes.",
+      "duplicate": "Un compte figure deux fois dans la saisie."
     }
   },
   "structure": {

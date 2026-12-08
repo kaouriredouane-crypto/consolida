@@ -2,6 +2,7 @@ import type { Permission } from '@/backend/generated/Permission';
 import {
   Archive,
   Blocks,
+  Calculator,
   ScrollText,
   Users,
   ChartColumn,
@@ -42,6 +43,7 @@ export type RoutePath =
   | '/versions'
   | '/import'
   | '/pedagogy'
+  | '/global-budget'
   | '/structure'
   | '/settings'
   | '/styleguide'
@@ -64,6 +66,7 @@ export interface NavItem {
     | 'versions'
     | 'import'
     | 'pedagogy'
+    | 'globalBudget'
     | 'structure'
     | 'settings'
     | 'styleguide'
@@ -114,6 +117,7 @@ export const NAV: NavGroup[] = [
   {
     key: 'business',
     items: [
+      { key: 'globalBudget', to: '/global-budget', icon: Calculator },
       { key: 'pedagogy', to: '/pedagogy', icon: GraduationCap },
       { key: 'share', to: '/shares', icon: Share2, requires: 'SHARE_EXPORT' },
     ],

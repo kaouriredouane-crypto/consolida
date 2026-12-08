@@ -2,6 +2,25 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.3.0] — Budget global par entité
+
+### Ajouté
+- **Budget global** (Métiers › Budget global) : balance budgétaire des classes 6 et 7, compte par compte, pour une
+  entité et une version budgétaire (initiale, révisée ou scénario).
+  - Comptes affichés : ceux que l'entité utilise déjà (balances importées, toutes versions), ceux alimentés par le
+    budget pédagogique, et ceux ajoutés avec « Ajouter un compte ».
+  - **Trois répartitions mensuelles au choix, compte par compte** : 12 parts égales, profil de la référence, ou
+    12 mois saisis ; modifier un mois fait passer le compte en « 12 mois saisis ». La somme des mois est toujours
+    égale à l'annuel, au centime près (règle du plus grand reste).
+  - **Référence au choix** : réalisé N-1 (par défaut), budget N-1, toute autre version, ou aucune ; bouton
+    « Référence + % » pour reprendre la référence majorée d'un pourcentage.
+  - Les montants **publiés par le budget pédagogique** et ceux des **autres imports** de la version sont affichés
+    verrouillés (modifiables à leur source) : on ne saisit que le complément, sans double compte.
+  - Sous-totaux produits, charges et résultat.
+  - L'enregistrement verse la saisie dans la version, sur la BU « Non réparti » de l'entité (créée au besoin), en un
+    lot qui remplace la saisie précédente (visible et annulable dans Import) ; journalisé (`GLOBAL_BUDGET_SAVED`).
+  - Lecture seule pour les rôles sans droit de saisie et pour une version verrouillée.
+
 ## [1.2.0] — Budget pédagogique saisi dans l'application
 
 ### Ajouté
