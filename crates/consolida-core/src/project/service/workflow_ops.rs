@@ -267,7 +267,7 @@ impl ProjectService {
             return Err(err("INTERNAL", "errors.internal"));
         };
         let batches = self.repo.batches().map_err(store)?;
-        for kind in ["AMOUNTS", "DRIVERS"] {
+        for kind in ["AMOUNTS", "DRIVERS", super::import_ops::POSITIONS_KIND] {
             let facts = self.repo.active_facts(kind, &source.code).map_err(store)?;
             for b in batches.iter().filter(|b| b.kind == kind) {
                 let rows: Vec<NewFact> = facts

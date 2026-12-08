@@ -13,6 +13,7 @@ import { UsersPage } from '@/features/admin/users-page';
 import { ProjectGate } from '@/features/auth/project-gate';
 import { ImportPage } from '@/features/import/import-page';
 import { AnalyticPage } from '@/features/analytic/analytic-page';
+import { BalancePage } from '@/features/balance/balance-page';
 import { GlobalBudgetPage } from '@/features/global-budget/global-budget-page';
 import { PedagogyPage } from '@/features/pedagogy/pedagogy-page';
 import { AnalysisPage } from '@/features/analysis/analysis-page';
@@ -91,6 +92,7 @@ const routes = [
   createRoute({ getParentRoute, path: '/import', component: ImportPage }),
   createRoute({ getParentRoute, path: '/global-budget', component: GlobalBudgetPage }),
   createRoute({ getParentRoute, path: '/analytic', component: AnalyticPage }),
+  createRoute({ getParentRoute, path: '/balance', component: BalancePage }),
   createRoute({ getParentRoute, path: '/pedagogy', component: PedagogyPage }),
   createRoute({ getParentRoute, path: '/structure', component: StructurePage }),
   createRoute({ getParentRoute, path: '/styleguide', component: StyleguidePage }),

@@ -407,7 +407,7 @@ fn account_total(p: &Prepared, account: Option<&str>) -> i64 {
 }
 
 #[test]
-fn a_trial_balance_is_signed_by_nature_and_skips_balance_sheet_accounts() {
+fn a_trial_balance_is_signed_by_nature_and_keeps_balance_sheet_positions() {
     let f = fixture();
     let g = grid(&[
         &["UPM_PEDAGOGIQUE", "", "", ""],
@@ -455,12 +455,26 @@ fn a_trial_balance_is_signed_by_nature_and_skips_balance_sheet_accounts() {
         .map(|u| (u.code.as_str(), u.cents))
         .collect();
     assert_eq!(unmapped, [("6999", 5_000), ("7999", 7_000), ("8800", 1_200)]);
-    // The two balance-sheet rows and the total row are left aside, without
-    // a total mismatch (a trial balance totals debits and credits).
-    assert_eq!(p.check.rows_read, 6);
-    assert_eq!(p.check.rows_ignored, 3);
+    // The two balance-sheet rows are kept as positions (debit − credit, at
+    // the last month); the total row is left aside, without a total
+    // mismatch (a trial balance totals debits and credits).
+    let positions: Vec<_> = p
+        .positions
+        .iter()
+        .map(|r| (r.source_code.as_str(), r.cents, r.row))
+        .collect();
+    assert_eq!(
+        positions,
+        [("1111000000", -500_000_000, 5), ("2332000000", 4_385_387_589, 6)]
+    );
+    let last = p.positions[0].period.clone();
+    assert!(p.positions.iter().all(|r| r.period == last));
+    assert!(p.records.iter().all(|r| r.period <= last));
+    assert_eq!(p.check.positions, 2);
+    assert_eq!(p.check.rows_read, 8);
+    assert_eq!(p.check.rows_ignored, 1);
     assert_eq!(p.check.file_total, None);
-    assert!(keys(&p).contains(&"import.issues.balanceSheet"));
+    assert!(keys(&p).contains(&"import.issues.balanceSheetKept"));
     assert!(!keys(&p).contains(&"import.issues.totalMismatch"));
     // One fact per row and month: debit and credit are netted.
     let rent: Vec<_> = p

@@ -21,6 +21,7 @@ import {
   Network,
   Palette,
   Share2,
+  Scale,
   Split,
   SlidersHorizontal,
   Table2,
@@ -46,6 +47,7 @@ export type RoutePath =
   | '/pedagogy'
   | '/global-budget'
   | '/analytic'
+  | '/balance'
   | '/structure'
   | '/settings'
   | '/styleguide'
@@ -70,6 +72,7 @@ export interface NavItem {
     | 'pedagogy'
     | 'globalBudget'
     | 'analytic'
+    | 'balance'
     | 'structure'
     | 'settings'
     | 'styleguide'
@@ -104,6 +107,7 @@ export const NAV: NavGroup[] = [
       { key: 'axes', to: '/axes', icon: Shapes },
       { key: 'analysis', to: '/analysis', icon: TrendingUpDown, requires: 'VIEW_DASHBOARDS' },
       { key: 'consolidation', to: '/consolidation', icon: Combine, requires: 'VIEW_DASHBOARDS' },
+      { key: 'balance', to: '/balance', icon: Scale, requires: 'VIEW_DASHBOARDS' },
       { key: 'kpi', to: '/kpi', icon: Target },
       { key: 'lines', to: '/lines', icon: ListTree },
       { key: 'views', to: '/views', icon: Table2 },

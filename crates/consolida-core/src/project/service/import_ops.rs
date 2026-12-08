@@ -12,7 +12,7 @@ use crate::import::profile::{self, ImportProfile, MAX_PROFILES};
 use crate::import::unallocated_bu;
 use crate::import::{
     self, prepare, ImportCheck, ImportConfig, ImportContext, ImportTarget, Issue, IssueCount, Prepared,
-    Severity, SheetAnalysis, MAX_CELL_BYTES, MAX_ROWS,
+    Record, Severity, SheetAnalysis, MAX_CELL_BYTES, MAX_ROWS,
 };
 use crate::project::data::{BatchSummary, Fact, ImportBatch, NewFact};
 use crate::project::time::iso8601;
@@ -96,6 +96,94 @@ fn batch_kind(target: ImportTarget) -> &'static str {
     match target {
         ImportTarget::Amounts => "AMOUNTS",
         ImportTarget::Drivers => "DRIVERS",
+    }
+}
+
+/// Kind of the batches of balance-sheet positions (classes 1 to 5 of a
+/// trial balance), signed debit − credit.
+pub const POSITIONS_KIND: &str = "POSITIONS";
+
+/// What the sibling batches of one file share.
+struct BatchHeader {
+    file_name: String,
+    file_sha256: String,
+    sheet: String,
+    mode: String,
+    rows_read: u32,
+    created_at: String,
+    created_by: String,
+}
+
+impl BatchHeader {
+    fn batch(&self, kind: &str, records: &[Record], replaced: usize) -> ImportBatch {
+        let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
+        let set = |f: fn(&Record) -> &String| -> Vec<String> {
+            records
+                .iter()
+                .map(f)
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .cloned()
+                .collect()
+        };
+        ImportBatch {
+            id: 0,
+            kind: kind.into(),
+            file_name: self.file_name.clone(),
+            file_sha256: self.file_sha256.clone(),
+            sheet: self.sheet.clone(),
+            mode: self.mode.clone(),
+            rows_read: self.rows_read,
+            facts: count(records.len()),
+            status: "ACTIVE".into(),
+            created_at: self.created_at.clone(),
+            created_by: self.created_by.clone(),
+            cancelled_at: None,
+            cancelled_by: None,
+            summary: BatchSummary {
+                versions: set(|r| &r.version),
+                entities: set(|r| &r.entity),
+                bus: set(|r| &r.bu),
+                periods: set(|r| &r.period),
+                total_cents: records.iter().map(|r| r.cents).sum(),
+                replaced: count(replaced),
+                to_classify: if kind == POSITIONS_KIND {
+                    0
+                } else {
+                    count(records.iter().filter(|r| r.account.is_none()).count())
+                },
+            },
+        }
+    }
+}
+
+/// Another active batch written from the same file at the same commit
+/// (the result and balance-sheet halves of a trial balance).
+fn is_sibling(of: &ImportBatch, b: &ImportBatch) -> bool {
+    let halves = |k: &str| k == "AMOUNTS" || k == POSITIONS_KIND;
+    b.id != of.id
+        && b.kind != of.kind
+        && b.status == "ACTIVE"
+        && halves(&b.kind)
+        && halves(&of.kind)
+        && b.file_sha256 == of.file_sha256
+        && b.sheet == of.sheet
+        && b.created_at == of.created_at
+        && b.created_by == of.created_by
+}
+
+fn new_fact(r: Record) -> NewFact {
+    NewFact {
+        version: r.version,
+        entity: r.entity,
+        bu: r.bu,
+        account: r.account,
+        period: r.period,
+        cents: r.cents,
+        partner: r.partner,
+        source_code: r.source_code,
+        source_label: r.source_label,
+        row: r.row,
     }
 }
 
@@ -259,7 +347,7 @@ impl ProjectService {
         if p.check.blocking {
             return Err(invalid("import.errors.blocking"));
         }
-        if p.records.is_empty() {
+        if p.records.is_empty() && p.positions.is_empty() {
             return Err(invalid("import.errors.nothing"));
         }
         self.create_unallocated_bus(&p, now_ms)?;
@@ -268,91 +356,98 @@ impl ProjectService {
             .as_ref()
             .map(|s| s.user.login.clone())
             .unwrap_or_default();
-        let mut supersede = Vec::new();
-        if req.mode == "REPLACE" {
-            let mut scope: BTreeMap<(&str, &str, &str), HashSet<&str>> = BTreeMap::new();
-            for r in &p.records {
-                scope
-                    .entry((r.version.as_str(), r.entity.as_str(), r.bu.as_str()))
-                    .or_default()
-                    .insert(r.period.as_str());
-            }
-            for version in &p.check.versions {
-                let kind = batch_kind(req.config.target);
-                for f in self.repo.active_facts(kind, version).map_err(store)? {
-                    let key = (
-                        f.data.version.as_str(),
-                        f.data.entity.as_str(),
-                        f.data.bu.as_str(),
-                    );
-                    if scope
-                        .get(&key)
-                        .is_some_and(|periods| periods.contains(f.data.period.as_str()))
-                    {
-                        supersede.push(f.id);
-                    }
-                }
-            }
-        }
-        let facts: Vec<NewFact> = p
-            .records
-            .into_iter()
-            .map(|r| NewFact {
-                version: r.version,
-                entity: r.entity,
-                bu: r.bu,
-                account: r.account,
-                period: r.period,
-                cents: r.cents,
-                partner: r.partner,
-                source_code: r.source_code,
-                source_label: r.source_label,
-                row: r.row,
-            })
-            .collect();
         let staged = self
             .staged
             .as_ref()
             .ok_or_else(|| invalid("import.errors.noFile"))?;
-        let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
-        let mut batch = ImportBatch {
-            id: 0,
-            kind: batch_kind(req.config.target).into(),
+        let header = BatchHeader {
             file_name: staged.file_name.clone(),
             file_sha256: staged.file_sha256.clone(),
             sheet: staged.sheet.clone(),
             mode: req.mode.clone(),
             rows_read: p.check.rows_read,
-            facts: count(facts.len()),
-            status: "ACTIVE".into(),
             created_at: iso8601(now_ms),
             created_by: login,
-            cancelled_at: None,
-            cancelled_by: None,
-            summary: BatchSummary {
-                versions: p.check.versions.clone(),
-                entities: p.check.entities.clone(),
-                bus: p.check.bus.clone(),
-                periods: p.check.periods.clone(),
-                total_cents: p.check.imported_total,
-                replaced: count(supersede.len()),
-                to_classify: count(facts.iter().filter(|f| f.account.is_none()).count()),
-            },
         };
-        batch.id = self
-            .repo
-            .insert_import(&batch, &facts, &supersede)
-            .map_err(store)?;
+        // The result accounts first, then the balance-sheet positions of
+        // the same file (a trial balance): two sibling batches, written,
+        // shown and cancelled together.
+        let mut parts = Vec::new();
+        if !p.records.is_empty() {
+            parts.push((batch_kind(req.config.target), p.records));
+        }
+        if !p.positions.is_empty() {
+            parts.push((POSITIONS_KIND, p.positions));
+        }
+        let mut written: Vec<ImportBatch> = Vec::new();
+        for (kind, records) in parts {
+            let supersede = if req.mode == "REPLACE" {
+                self.replaced_facts(kind, &records)?
+            } else {
+                Vec::new()
+            };
+            let mut batch = header.batch(kind, &records, supersede.len());
+            let facts: Vec<NewFact> = records.into_iter().map(new_fact).collect();
+            match self.repo.insert_import(&batch, &facts, &supersede) {
+                Ok(id) => batch.id = id,
+                Err(e) => {
+                    // Never leave half of a file: the batch already
+                    // written is withdrawn.
+                    for b in &written {
+                        let _ = self
+                            .repo
+                            .cancel_import(b.id, &header.created_at, &header.created_by);
+                    }
+                    return Err(store(e));
+                }
+            }
+            written.push(batch);
+        }
         self.staged = None;
-        self.audit(
-            now_ms,
-            "IMPORT",
-            "import_batch",
-            &batch.id.to_string(),
-            None::<&()>,
-            Some(&batch),
-        )?;
-        Ok(batch)
+        for batch in &written {
+            self.audit(
+                now_ms,
+                "IMPORT",
+                "import_batch",
+                &batch.id.to_string(),
+                None::<&()>,
+                Some(batch),
+            )?;
+        }
+        written
+            .into_iter()
+            .next()
+            .ok_or_else(|| invalid("import.errors.nothing"))
+    }
+
+    /// Active facts of `kind` that a `REPLACE` of `records` supersedes:
+    /// same version, entity and BU, on the periods concerned.
+    fn replaced_facts(&self, kind: &str, records: &[Record]) -> ServiceResult<Vec<i64>> {
+        let mut scope: BTreeMap<(&str, &str, &str), HashSet<&str>> = BTreeMap::new();
+        for r in records {
+            scope
+                .entry((r.version.as_str(), r.entity.as_str(), r.bu.as_str()))
+                .or_default()
+                .insert(r.period.as_str());
+        }
+        let versions: BTreeSet<&str> = records.iter().map(|r| r.version.as_str()).collect();
+        let mut out = Vec::new();
+        for version in versions {
+            for f in self.repo.active_facts(kind, version).map_err(store)? {
+                let key = (
+                    f.data.version.as_str(),
+                    f.data.entity.as_str(),
+                    f.data.bu.as_str(),
+                );
+                if scope
+                    .get(&key)
+                    .is_some_and(|periods| periods.contains(f.data.period.as_str()))
+                {
+                    out.push(f.id);
+                }
+            }
+        }
+        Ok(out)
     }
 
     /// Forgets the sheet being imported (wizard closed).
@@ -423,14 +518,21 @@ impl ProjectService {
             return Err(invalid("import.errors.alreadyCancelled"));
         }
         // Reference tables (rates, structure) are corrected where they live.
-        if batch.kind != "AMOUNTS" && batch.kind != "DRIVERS" {
+        if !matches!(batch.kind.as_str(), "AMOUNTS" | "DRIVERS" | POSITIONS_KIND) {
             return Err(invalid("import.errors.notCancellable"));
         }
+        // The result and balance-sheet batches of one trial balance go
+        // together.
+        let group: Vec<ImportBatch> = batches
+            .iter()
+            .filter(|b| b.id == id || is_sibling(&batch, b))
+            .cloned()
+            .collect();
         let settings = self.load_settings()?;
         if settings
             .versions
             .iter()
-            .any(|v| v.locked && batch.summary.versions.contains(&v.code))
+            .any(|v| v.locked && group.iter().any(|b| b.summary.versions.contains(&v.code)))
         {
             let _ = self.audit(
                 now_ms,
@@ -442,14 +544,17 @@ impl ProjectService {
             );
             return Err(invalid("import.errors.locked"));
         }
-        let later: BTreeSet<i64> = self
-            .repo
-            .batch_facts(id, 0)
-            .map_err(store)?
-            .iter()
-            .filter_map(|f| f.superseded_by)
-            .filter(|b| batches.iter().any(|x| x.id == *b && x.status == "ACTIVE"))
-            .collect();
+        let mut later = BTreeSet::new();
+        for b in &group {
+            later.extend(
+                self.repo
+                    .batch_facts(b.id, 0)
+                    .map_err(store)?
+                    .iter()
+                    .filter_map(|f| f.superseded_by)
+                    .filter(|l| batches.iter().any(|x| x.id == *l && x.status == "ACTIVE")),
+            );
+        }
         if let Some(first) = later.iter().next() {
             return Err(crate::error::AppError::new(
                 "INVALID_INPUT",
@@ -459,22 +564,28 @@ impl ProjectService {
         }
         let at = iso8601(now_ms);
         let login = user.login.clone();
-        self.repo.cancel_import(id, &at, &login).map_err(store)?;
-        let after = ImportBatch {
-            status: "CANCELLED".into(),
-            cancelled_at: Some(at),
-            cancelled_by: Some(login),
-            ..batch.clone()
-        };
-        self.audit(
-            now_ms,
-            "IMPORT_CANCEL",
-            "import_batch",
-            &id.to_string(),
-            Some(&batch),
-            Some(&after),
-        )?;
-        Ok(after)
+        let mut out = None;
+        for b in group {
+            self.repo.cancel_import(b.id, &at, &login).map_err(store)?;
+            let after = ImportBatch {
+                status: "CANCELLED".into(),
+                cancelled_at: Some(at.clone()),
+                cancelled_by: Some(login.clone()),
+                ..b.clone()
+            };
+            self.audit(
+                now_ms,
+                "IMPORT_CANCEL",
+                "import_batch",
+                &b.id.to_string(),
+                Some(&b),
+                Some(&after),
+            )?;
+            if b.id == id {
+                out = Some(after);
+            }
+        }
+        out.ok_or_else(|| err("NOT_FOUND", "errors.notFound"))
     }
 
     fn profiles(&self) -> ServiceResult<Vec<ImportProfile>> {

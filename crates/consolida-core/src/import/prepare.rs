@@ -46,6 +46,9 @@ pub struct Record {
 pub struct Prepared {
     pub check: ImportCheck,
     pub records: Vec<Record>,
+    /// Balance-sheet balances of a trial balance (classes 1 to 5): debit −
+    /// credit, at the last month of the period, never mapped to the chart.
+    pub positions: Vec<Record>,
 }
 
 /// Entity, BU, version, source code and label, partner, period.
@@ -118,7 +121,7 @@ fn is_amount(field: Field) -> bool {
 }
 
 /// Balance-sheet account of a trial balance (classes 1 to 5 of the plan
-/// comptable): not a budget line, left aside.
+/// comptable): kept as a position (balance at a date), not a flow.
 fn is_balance_sheet(code: &str) -> bool {
     matches!(code.trim().chars().next(), Some('1'..='5'))
 }
@@ -462,6 +465,7 @@ pub fn prepare(
     let fixed_version = fixed(&cfg.version, &versions, "import.config.unknownVersion")?;
 
     let mut records = Vec::new();
+    let mut positions: Vec<Record> = Vec::new();
     // Column kind of each record, to sign a trial balance once mapped.
     let mut sides: Vec<Field> = Vec::new();
     let mut rows_read = 0u32;
@@ -493,10 +497,9 @@ pub fn prepare(
             }
             continue;
         }
-        if balance && is_balance_sheet(code) {
-            rows_ignored += 1;
+        let position = balance && is_balance_sheet(code);
+        if position {
             balance_sheet_rows += 1;
-            continue;
         }
         // A trial balance row with no account number (« RESULTAT », a
         // class heading) is a subtotal, not an account.
@@ -663,6 +666,24 @@ pub fn prepare(
                     &periods.join(" "),
                 );
             }
+            // A balance-sheet balance is a position at the end of the period.
+            if position {
+                if let Some(last) = periods.last() {
+                    positions.push(Record {
+                        row,
+                        entity: entity.clone(),
+                        bu: bu.clone(),
+                        version: version.clone(),
+                        source_code: src_code.clone(),
+                        source_label: src_label.clone(),
+                        account: None,
+                        partner: partner.clone(),
+                        period: last.clone(),
+                        cents: if c.field == Field::Credit { -cents } else { cents },
+                    });
+                }
+                continue;
+            }
             // A quarter, half-year or year is spread evenly over its months,
             // to the cent (largest remainder). A driver averaged or taken at
             // its last value (headcount, beds) is a level, not a flow: each
@@ -752,10 +773,11 @@ pub fn prepare(
     }
     if balance {
         records = merge_sides(records);
+        positions = merge_sides(positions);
         if balance_sheet_rows > 0 {
             issues.push(
                 Severity::Warning,
-                "import.issues.balanceSheet",
+                "import.issues.balanceSheetKept",
                 None,
                 c_code,
                 &balance_sheet_rows.to_string(),
@@ -936,6 +958,7 @@ pub fn prepare(
     let set = |f: fn(&Record) -> &String| -> Vec<String> {
         records
             .iter()
+            .chain(&positions)
             .map(|r| f(r).clone())
             .collect::<BTreeSet<_>>()
             .into_iter()
@@ -943,6 +966,7 @@ pub fn prepare(
     };
     let check = ImportCheck {
         records: u32::try_from(records.len()).unwrap_or(u32::MAX),
+        positions: u32::try_from(positions.len()).unwrap_or(u32::MAX),
         rows_read,
         rows_ignored,
         entities: set(|r| &r.entity),
@@ -988,7 +1012,11 @@ pub fn prepare(
         file_total,
         imported_total,
     };
-    Ok(Prepared { check, records })
+    Ok(Prepared {
+        check,
+        records,
+        positions,
+    })
 }
 
 #[cfg(test)]

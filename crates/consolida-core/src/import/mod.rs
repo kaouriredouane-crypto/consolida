@@ -220,6 +220,10 @@ pub struct Pivot {
 pub struct ImportCheck {
     /// Facts that would be written.
     pub records: u32,
+    /// Balance-sheet balances that would be written (classes 1 to 5 of a
+    /// trial balance).
+    #[serde(default)]
+    pub positions: u32,
     pub rows_read: u32,
     /// Empty rows and total rows, left aside.
     pub rows_ignored: u32,

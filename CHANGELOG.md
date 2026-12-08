@@ -2,6 +2,32 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.5.0] — Balance consolidée
+
+### Ajouté
+- **Balance consolidée** (Pilotage › Balance consolidée) : la balance du groupe, du bilan (classes 1 à 5) au compte
+  de résultat (classes 6 et 7), avec **une colonne par entité**, l'**agrégé**, les **éliminations** et le
+  **consolidé**.
+  - Mois d'arrêté au choix : chaque entité prend son dernier bilan à cette date ; le résultat est cumulé jusqu'à ce
+    mois.
+  - Niveau de détail : classe, rubrique (2 chiffres), poste (3 chiffres) ou compte (4 chiffres), avec les libellés
+    du CGNC ; sous-total par classe et total d'équilibre (nul pour une balance équilibrée).
+  - **Éliminations intragroupe par paire d'entités**, au bilan (créances et dettes réciproques) comme au résultat :
+    la part réciproque est éliminée, le reste est isolé sur les lignes « Écart de réciprocité — bilan » et
+    « — résultat », jamais absorbé. Tableau de réciprocité par paire (soldes, éliminé, écart à justifier).
+  - Conversion des entités en devise : taux de clôture pour le bilan, taux de la version pour le résultat, écart sur
+    la ligne « Écart de conversion ». Un taux manquant est signalé.
+  - Clic sur un montant : ses lignes sources (lot, ligne du fichier, montant d'origine).
+  - Périmètre de l'utilisateur respecté (un contrôleur d'entité ne voit que son entité).
+- Démonstration : bilans fictifs des quatre entités pour les réalisés 2026 et 2027, équilibrés avec leur résultat,
+  avec des comptes intragroupe envers le holding et un écart de 5 000 MAD à justifier.
+
+### Modifié
+- **Import d'une balance** : les comptes de bilan (classes 1 à 5) ne sont plus écartés ; ils sont conservés au solde
+  débit − crédit, au dernier mois de la balance, dans un lot « Bilan » lié au lot du résultat. Annuler l'un annule
+  l'autre ; une balance qui ne contient que des comptes de bilan s'importe aussi. La copie d'une version copie
+  aussi son bilan.
+
 ## [1.4.0] — Répartition analytique
 
 ### Ajouté

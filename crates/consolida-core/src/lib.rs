@@ -12,6 +12,7 @@ pub mod analytic;
 pub mod api;
 pub mod audit;
 pub mod backup;
+pub mod balance;
 pub mod budget;
 pub mod consolidation;
 pub mod demo;

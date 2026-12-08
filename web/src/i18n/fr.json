@@ -41,6 +41,7 @@
     "backups": "Sauvegardes",
     "settings": "Référentiels",
     "consolidation": "Consolidation",
+    "balance": "Balance consolidée",
     "analysis": "Analyse des écarts",
     "versions": "Versions et validation",
     "bridge": "Cascade des écarts",
@@ -564,7 +565,7 @@
       "totalMismatch": "Total du fichier différent du total importé",
       "unknownDriver": "Inducteur inconnu",
       "balanceNoCode": "Lignes sans numéro de compte (résultat, sous-totaux) écartées",
-      "balanceSheet": "Comptes de bilan (classes 1 à 5) écartés"
+      "balanceSheetKept": "Comptes de bilan (classes 1 à 5) conservés pour le bilan"
     },
     "kinds": {
       "label": "Que voulez-vous importer ?",
@@ -577,6 +578,11 @@
         "title": "Inducteurs",
         "short": "Effectifs, heures, lits…",
         "hint": "Quantités d'activité par inducteur et par mois."
+      },
+      "POSITIONS": {
+        "title": "Bilan",
+        "short": "Classes 1 à 5 d'une balance",
+        "hint": "Soldes des comptes de bilan, au dernier mois de la balance."
       },
       "RATES": {
         "title": "Taux de change",
@@ -1765,6 +1771,89 @@
       "bu": "Une BU n'appartient pas à l'entité (ou c'est la BU « Non réparti »).",
       "version": "Version inconnue.",
       "entity": "Entité inconnue."
+    }
+  },
+  "balance": {
+    "title": "Balance consolidée",
+    "subtitle": "Une colonne par entité, les éliminations intragroupe et le total groupe, du bilan au compte de résultat.",
+    "toolbar": {
+      "version": "Version",
+      "period": "Mois d'arrêté",
+      "depth": "Niveau de détail"
+    },
+    "depth": {
+      "1": "Classe",
+      "2": "Rubrique",
+      "3": "Poste",
+      "4": "Compte"
+    },
+    "status": {
+      "balanced": "Balance équilibrée",
+      "unbalanced": "Balance déséquilibrée de {{amount}}",
+      "gaps_one": "{{count}} écart de réciprocité à justifier",
+      "gaps_other": "{{count}} écarts de réciprocité à justifier",
+      "reciprocal": "Comptes intragroupe réciproques",
+      "closing": "Arrêté à {{period}}",
+      "sign": "soldes débiteurs positifs, créditeurs entre parenthèses"
+    },
+    "warnings": {
+      "rateMissing": "Taux de change manquant ({{value}}) : les montants concernés sont écartés.",
+      "unbalanced": "La balance de l'entité {{value}} n'est pas équilibrée : vérifiez que le bilan et le résultat viennent de la même balance.",
+      "noPositions": "La version {{value}} n'a pas de bilan : seul le résultat est présenté. Importez une balance (classes 1 à 7) pour le bilan."
+    },
+    "table": {
+      "title": "Balance par entité",
+      "subtitle": "Montants en {{currency}}. Cliquez sur un montant pour voir ses lignes sources.",
+      "caption": "Balance consolidée de la version {{version}}",
+      "account": "Compte",
+      "aggregate": "Agrégé",
+      "eliminations": "Éliminations",
+      "consolidated": "Consolidé",
+      "total": "Total (équilibre)"
+    },
+    "rows": {
+      "ACCOUNT": "Compte",
+      "UNCLASSIFIED": "Lignes du résultat à classer",
+      "SHEET_GAP": "Écart de réciprocité — bilan",
+      "RESULT_GAP": "Écart de réciprocité — résultat",
+      "TRANSLATION": "Écart de conversion"
+    },
+    "pairs": {
+      "title": "Réciprocité intragroupe",
+      "subtitle": "Pour chaque paire d'entités, la part réciproque est éliminée ; le reste est isolé sur la ligne d'écart, jamais absorbé.",
+      "side": "Partie",
+      "pair": "Entités",
+      "first": "Solde de la 1re",
+      "second": "Solde de la 2e",
+      "eliminated": "Éliminé",
+      "gap": "Écart",
+      "matched": "Réciproque",
+      "gapChip": "À justifier",
+      "sides": {
+        "SHEET": "Bilan",
+        "RESULT": "Résultat"
+      },
+      "emptyTitle": "Aucun compte intragroupe",
+      "emptyBody": "Les créances et dettes intragroupe sont repérées par la colonne « Entité partenaire » de la balance importée ; les flux du résultat aussi par les règles intragroupe des paramètres."
+    },
+    "drill": {
+      "subtitle": "Lignes sources · {{entity}}",
+      "allEntities": "toutes les entités",
+      "source": "Ligne",
+      "trace": "Origine",
+      "amount": "Montant",
+      "partner": "partenaire {{partner}}",
+      "batchRow": "Lot {{batch}}, ligne {{row}}",
+      "emptyTitle": "Aucune ligne",
+      "emptyBody": "Aucune ligne source pour ce montant."
+    },
+    "empty": {
+      "title": "Aucune version",
+      "body": "Créez une version dans Paramètres › Versions, puis importez une balance."
+    },
+    "noData": {
+      "title": "Aucune donnée pour cette version",
+      "body": "Importez une balance (classes 1 à 7) ou des montants pour cette version."
     }
   },
   "structure": {

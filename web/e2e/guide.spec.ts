@@ -72,6 +72,7 @@ for (const screen of [
   { name: '10-synthese', path: '/' },
   { name: '11-compte-de-resultat', path: '/pnl' },
   { name: '13-consolidation', path: '/consolidation' },
+  { name: '12-balance-consolidee', path: '/balance' },
   { name: '14-analyse', path: '/analysis' },
   { name: '15-versions', path: '/versions' },
   { name: '16-cascade', path: '/bridge' },

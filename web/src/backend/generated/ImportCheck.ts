@@ -11,7 +11,12 @@ export type ImportCheck = {
 /**
  * Facts that would be written.
  */
-records: number, rowsRead: number, 
+records: number, 
+/**
+ * Balance-sheet balances that would be written (classes 1 to 5 of a
+ * trial balance).
+ */
+positions: number, rowsRead: number, 
 /**
  * Empty rows and total rows, left aside.
  */

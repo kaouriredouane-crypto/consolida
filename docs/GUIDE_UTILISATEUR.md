@@ -243,8 +243,10 @@ Bon à savoir :
 - **Une balance comptable** (colonnes « Débit » et « Crédit ») s'importe telle quelle : à l'étape 4, les colonnes
   sont reconnues comme **Débit** et **Crédit**, sur l'année entière. Le montant retenu vaut **débit − crédit pour un
   poste de charge** et **crédit − débit pour un poste de produit** (selon la nature du poste du groupe). Les
-  **comptes de bilan (classes 1 à 5)** sont écartés automatiquement et comptés à l'étape 7. Une balance annuelle est
-  répartie à parts égales sur les 12 mois ; pour un profil mensuel réel, importez des balances mensuelles.
+  **comptes de bilan (classes 1 à 5)** sont conservés pour la balance consolidée, au solde débit − crédit, au
+  dernier mois de la balance ; ils forment un lot « Bilan » lié au lot du résultat (annuler l'un annule l'autre).
+  Une balance annuelle est répartie à parts égales sur les 12 mois ; pour un profil mensuel réel, importez des
+  balances mensuelles. Pour les créances et dettes intragroupe, ajoutez une colonne **Entité partenaire**.
 - **Reconnaissance des comptes (CGNC)** : un compte de la balance est relié automatiquement au poste du groupe dont
   le numéro le commence (61311000 → 61311), sinon au seul poste du groupe qui porte sa référence CGNC (61330000 →
   le poste de référence 6133). Si plusieurs postes partagent la même référence, l'étape 6 vous laisse choisir. Les
@@ -280,6 +282,33 @@ des devises et répartitions des charges de structure, toutes tracées.
 - La **couverture des marges** indique sur quelles BU la marge est calculable (produits **et** charges).
 - Les **points d'attention** signalent un taux de change manquant, une clé de répartition vide ou des lignes
   « à classer ».
+
+### Balance consolidée
+
+**Pilotage › Balance consolidée** présente la balance du groupe, du bilan (classes 1 à 5) au compte de résultat
+(classes 6 et 7) : **une colonne par entité**, puis l'**agrégé**, les **éliminations** et le **consolidé**.
+
+![Balance consolidée](guide/12-balance-consolidee.jpg)
+
+1. Choisissez la **version** (un réalisé porte le bilan), le **mois d'arrêté** et le **niveau de détail** : classe,
+   rubrique (2 chiffres), poste (3 chiffres) ou compte (4 chiffres).
+2. Les soldes débiteurs sont positifs, les soldes créditeurs entre parenthèses. Une balance équilibrée donne un
+   total nul : la puce **Balance équilibrée** le confirme.
+3. **Éliminations intragroupe** : pour chaque paire d'entités, la part réciproque des créances et dettes (et des
+   flux du résultat) est éliminée. Ce qui ne se correspond pas est isolé sur la ligne **Écart de réciprocité**,
+   jamais absorbé ; le tableau **Réciprocité intragroupe** montre chaque paire, ce qui a été éliminé et l'écart à
+   justifier.
+4. **Cliquez sur un montant** pour voir ses lignes sources (lot, ligne du fichier, montant d'origine).
+
+Bon à savoir :
+
+- Les créances et dettes intragroupe sont repérées par la colonne **Entité partenaire** de la balance importée ;
+  les flux du résultat aussi par les règles de *Paramètres › Flux intragroupe*.
+- Chaque entité prend son dernier bilan à la date d'arrêté ; le résultat est cumulé jusqu'à ce mois.
+- Une entité dans une autre devise est convertie au **taux de clôture** pour le bilan et au taux de la version
+  pour le résultat ; la différence apparaît sur la ligne **Écart de conversion**.
+- Un budget n'a pas de bilan : seul le résultat est présenté, et la page le signale.
+- Un contrôleur d'entité ne voit que son entité.
 
 ### Remonter jusqu'à la source
 
