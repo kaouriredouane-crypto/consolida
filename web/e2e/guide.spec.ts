@@ -75,6 +75,7 @@ for (const screen of [
   { name: '12-balance-consolidee', path: '/balance' },
   { name: '13-etats-cgnc', path: '/statements' },
   { name: '13-tableau-de-bord-consolide', path: '/cgnc-dashboard' },
+  { name: '13-tresorerie', path: '/treasury' },
   { name: '14-analyse', path: '/analysis' },
   { name: '15-versions', path: '/versions' },
   { name: '16-cascade', path: '/bridge' },

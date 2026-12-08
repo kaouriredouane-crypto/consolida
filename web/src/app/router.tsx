@@ -48,6 +48,7 @@ import { SettingsLayout } from '@/features/settings/settings-layout';
 import { StructurePage } from '@/features/structure/structure-page';
 import { StyleguidePage } from '@/features/styleguide/styleguide-page';
 import { SummaryPage } from '@/features/summary/summary-page';
+import { TreasuryPage } from '@/features/treasury/treasury-page';
 import { fromSearch, useFilters } from '@/stores/filters';
 
 const rootRoute = createRootRoute({
@@ -97,6 +98,7 @@ const routes = [
   createRoute({ getParentRoute, path: '/balance', component: BalancePage }),
   createRoute({ getParentRoute, path: '/statements', component: StatementsPage }),
   createRoute({ getParentRoute, path: '/cgnc-dashboard', component: CgncDashboardPage }),
+  createRoute({ getParentRoute, path: '/treasury', component: TreasuryPage }),
   createRoute({ getParentRoute, path: '/pedagogy', component: PedagogyPage }),
   createRoute({ getParentRoute, path: '/structure', component: StructurePage }),
   createRoute({ getParentRoute, path: '/styleguide', component: StyleguidePage }),

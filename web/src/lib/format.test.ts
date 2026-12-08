@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatAmount,
   formatBps,
+  formatTenths,
   formatTimes,
   formatCents,
   formatCompact,
@@ -68,5 +69,15 @@ describe('formatTimes', () => {
     expect(formatTimes(-1_250, { signed: true })).toBe('−0,13\u00a0×');
     expect(formatTimes(1_250, { signed: true })).toBe('+0,13\u00a0×');
     expect(formatTimes(null)).toBe('n.d.');
+  });
+});
+
+describe('formatTenths', () => {
+  it('shows tenths with one decimal and a sign on demand', () => {
+    expect(formatTenths(624)).toBe('62,4');
+    expect(formatTenths(-15)).toBe('−1,5');
+    expect(formatTenths(15, { signed: true })).toBe('+1,5');
+    expect(formatTenths(0, { signed: true })).toBe('0,0');
+    expect(formatTenths(null)).toBe('n.d.');
   });
 });

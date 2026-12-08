@@ -106,6 +106,15 @@ export function formatPoints(bps: number): string {
   return tenths === 0 ? body : `${bps > 0 ? '+' : MINUS}${body}`;
 }
 
+/** Tenths as a decimal with one digit: 624 → `62,4`, signed on demand. */
+export function formatTenths(tenths: number | null | undefined, options: { signed?: boolean } = {}): string {
+  if (tenths === null || tenths === undefined || !Number.isSafeInteger(tenths)) return 'n.d.';
+  const body = fixed(Math.abs(tenths), 1);
+  if (tenths === 0) return body;
+  if (tenths < 0) return `${MINUS}${body}`;
+  return options.signed ? `+${body}` : body;
+}
+
 /** Signed compact variance: `+2,4 M MAD`, `−826 k MAD`. */
 export function formatSignedCompact(cents: number): string {
   if (cents === 0) return formatCompact(0);

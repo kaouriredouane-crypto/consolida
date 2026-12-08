@@ -286,7 +286,9 @@ impl ProjectService {
             .collect();
         let group_start = g.entities.first().and_then(|e| starts.get(&e.code)).cloned();
         let (now, entities) = self.treasury_at(&g, &rates, &starts, group_start.as_deref());
-        // Monthly trend of the group, up to the closing month.
+        // Monthly trend of the group, up to the closing month: only the
+        // months with a balance sheet imported (stale positions against
+        // fresh flows would make up delays).
         let mut series = Vec::new();
         let current = g.period.clone();
         for p in g
@@ -298,6 +300,9 @@ impl ProjectService {
                 None
             } else {
                 let gp = self.gather(&balance_req(&req.version, Some(p.clone())), now_ms)?;
+                if !gp.entities.iter().any(|e| e.positions_period.as_ref() == Some(p)) {
+                    continue;
+                }
                 Some(self.treasury_at(&gp, &rates, &starts, group_start.as_deref()).0)
             };
             let s = snap.as_ref().unwrap_or(&now);

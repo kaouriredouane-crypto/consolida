@@ -50,7 +50,14 @@ fn the_demo_treasury_follows_the_consolidated_balance() {
     assert!(indicator(&v, "dpo").0.is_some());
     // The trend ends on the closing month; the previous month is compared.
     assert_eq!(v.series.last().map(|p| p.period.as_str()), Some("2027-03"));
-    assert!(v.series.len() > 1);
+    assert_eq!(
+        v.series.len(),
+        7,
+        "{:?} {:?}",
+        v.series.iter().map(|p| &p.period).collect::<Vec<_>>(),
+        v.periods
+    );
+    assert_eq!(v.series.first().map(|p| p.period.as_str()), Some("2026-09"));
     assert_eq!(indicator(&v, "netCash").0, Some(amount(&v, "netCash")));
     assert!(indicator(&v, "netCash").1.is_some());
     assert_eq!(v.entities.len(), 4);
@@ -110,4 +117,21 @@ fn an_amount_leads_to_its_source_lines() {
         )
         .unwrap();
     assert!(one.iter().all(|l| l.entity == "UA"));
+}
+
+#[test]
+fn the_trend_skips_the_months_without_a_balance_sheet() {
+    let mut s = open_demo(T).unwrap();
+    // R2026 has a balance sheet at one month only.
+    let v = s
+        .treasury(
+            TreasuryRequest {
+                version: "R2026".into(),
+                period: None,
+            },
+            T,
+        )
+        .unwrap();
+    assert!(v.series.len() <= 2, "{:?}", v.series);
+    assert!(v.periods.len() > v.series.len());
 }

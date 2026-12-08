@@ -52,7 +52,8 @@
     "lines": "Line reporting",
     "views": "View builder",
     "statements": "CGNC statements",
-    "cgncDashboard": "Consolidated dashboard"
+    "cgncDashboard": "Consolidated dashboard",
+    "treasury": "Treasury"
   },
   "topbar": {
     "theme": "Theme",
@@ -1801,7 +1802,8 @@
     "warnings": {
       "rateMissing": "Missing exchange rate ({{value}}): the amounts concerned are left out.",
       "unbalanced": "The trial balance of entity {{value}} does not balance: check that the balance sheet and the result come from the same trial balance.",
-      "noPositions": "Version {{value}} has no balance sheet: only the result is shown. Import a trial balance (classes 1 to 7) for the balance sheet."
+      "noPositions": "Version {{value}} has no balance sheet: only the result is shown. Import a trial balance (classes 1 to 7) for the balance sheet.",
+      "noTreasurySheet": "Version {{value}} has no balance sheet imported: receivables, payables, inventory and cash are zero. Import a full trial balance (classes 1 to 7)."
     },
     "table": {
       "title": "Trial balance by entity",
@@ -2141,6 +2143,81 @@
       "n": "Year N",
       "previous": "Year N-1",
       "delta": "Change"
+    }
+  },
+  "treasury": {
+    "title": "Treasury",
+    "subtitle": "Customer and supplier payment terms, inventory turnover, working capital requirement in days and net cash, computed from the imported trial balances, for the group and by entity.",
+    "days": "{{value}} d",
+    "previous": "Previous month: {{value}}",
+    "band": "Indicators at closing",
+    "summary": "Fiscal year to date from {{start}} to {{period}}: {{days}} actual days. Flows are taken including tax at each entity's VAT rate.",
+    "source": "Source: consolidated trial balance after eliminations · Consolida calculation",
+    "figure": "Fig. {{n}}",
+    "indicators": {
+      "dso": "Days sales outstanding (DSO)",
+      "dpo": "Days payables outstanding (DPO)",
+      "dio": "Days inventory outstanding (DIO)",
+      "cycle": "Cash conversion cycle",
+      "wcrDays": "WCR in days of revenue",
+      "netCash": "Net cash"
+    },
+    "short": {
+      "dso": "DSO",
+      "dpo": "DPO",
+      "dio": "DIO",
+      "cycle": "Cycle",
+      "wcrDays": "WCR (d)"
+    },
+    "hints": {
+      "dso": "Receivables ÷ revenue incl. tax × days",
+      "dpo": "Payables ÷ purchases incl. tax × days",
+      "dio": "Net inventory ÷ purchases consumed × days",
+      "cycle": "DSO + DIO − DPO",
+      "wcrDays": "WCR ÷ revenue excl. tax × days",
+      "netCash": "Cash assets − cash liabilities"
+    },
+    "amounts": {
+      "receivables": "Trade receivables (3421 to 3425)",
+      "revenue": "Revenue excluding tax",
+      "revenueTtc": "Revenue including tax",
+      "payables": "Trade payables (4411 to 4417)",
+      "purchases": "Purchases and external charges excl. tax",
+      "purchasesTtc": "Purchases and external charges incl. tax",
+      "stocks": "Net inventory",
+      "consumed": "Purchases consumed (611 + 612)",
+      "workingCapitalRequirement": "Working capital requirement",
+      "netCash": "Net cash"
+    },
+    "delaysCard": {
+      "title": "Payment and inventory terms over time",
+      "subtitle": "End of each month, from {{first}} to {{last}} · in days"
+    },
+    "cashCard": {
+      "title": "Net cash over time",
+      "subtitle": "End of each month, from {{first}} to {{last}} · in {{currency}}"
+    },
+    "amountsCard": {
+      "title": "Balances and flows used",
+      "subtitle": "From {{start}} to {{period}} ({{days}} days) · in {{currency}}",
+      "source": "Click an amount to see its source lines · advances (4421, 3411) excluded",
+      "heading": "Item",
+      "value": "Amount"
+    },
+    "entitiesCard": {
+      "title": "Indicators by entity",
+      "subtitle": "Each entity's own trial balance, before eliminations · at {{period}} · in {{currency}}",
+      "source": "Days counted from the start of each entity's fiscal year · VAT editable by administrators",
+      "entity": "Entity",
+      "vat": "VAT rate",
+      "days": "Days"
+    },
+    "vat": {
+      "label": "VAT rate of {{entity}}",
+      "saved": "VAT rate of {{entity}} saved."
+    },
+    "errors": {
+      "vat": "The VAT rate must be between 0 and 100%."
     }
   },
   "structure": {
