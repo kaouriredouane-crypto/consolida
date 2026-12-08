@@ -9,11 +9,13 @@ use serde::{Deserialize, Serialize};
 
 use super::{err, forbidden, store, ProjectService, ServiceResult};
 use crate::import::profile::{self, ImportProfile, MAX_PROFILES};
+use crate::import::unallocated_bu;
 use crate::import::{
     self, prepare, ImportCheck, ImportConfig, ImportContext, ImportTarget, Issue, IssueCount, Prepared,
     Severity, SheetAnalysis, MAX_CELL_BYTES, MAX_ROWS,
 };
 use crate::project::data::{BatchSummary, Fact, ImportBatch, NewFact};
+use crate::project::model::BusinessUnit;
 use crate::project::time::iso8601;
 use crate::security::permissions::{access, allowed, Access, Permission, Target};
 
@@ -24,6 +26,9 @@ pub struct Staged {
     pub(super) sheet: String,
     pub(super) grid: Vec<Vec<String>>,
 }
+
+/// Name of the BU created for figures imported without a BU.
+const UNALLOCATED_NAME: &str = "Non réparti";
 
 /// Catalog kind of the import profiles (EX-I11).
 const PROFILE_KIND: &str = "IMPORT_PROFILE";
@@ -213,6 +218,39 @@ impl ProjectService {
         Ok(self.prepared(config, now_ms)?.check)
     }
 
+    /// Creates the « Non réparti » BU of each entity that receives figures
+    /// without a BU (`UNALLOCATED`), before the batch is written.
+    fn create_unallocated_bus(&mut self, p: &Prepared, now_ms: i64) -> ServiceResult<()> {
+        let existing: BTreeSet<String> = self
+            .repo
+            .business_units()
+            .map_err(store)?
+            .into_iter()
+            .map(|b| b.code)
+            .collect();
+        let missing: BTreeSet<(&str, &str)> = p
+            .records
+            .iter()
+            .filter(|r| r.bu == unallocated_bu(&r.entity) && !existing.contains(&r.bu))
+            .map(|r| (r.entity.as_str(), r.bu.as_str()))
+            .collect();
+        for (entity, code) in missing {
+            let bu = BusinessUnit {
+                code: code.to_owned(),
+                name: UNALLOCATED_NAME.to_owned(),
+                entity: entity.to_owned(),
+                budget_type: "MIXTE".into(),
+                role: "SUPPORT".into(),
+                owner: String::new(),
+                active: true,
+            };
+            bu.validate().map_err(invalid)?;
+            self.repo.upsert_business_unit(&bu).map_err(store)?;
+            self.audit(now_ms, "BU_CREATE", "bu", &bu.code, None::<&()>, Some(&bu))?;
+        }
+        Ok(())
+    }
+
     /// Step 9: writes the batch (`ADD`), or replaces the data of the same
     /// version, entity and BU on the periods concerned (`REPLACE`).
     pub fn commit_import(&mut self, req: CommitRequest, now_ms: i64) -> ServiceResult<ImportBatch> {
@@ -243,6 +281,7 @@ impl ProjectService {
         if p.records.is_empty() {
             return Err(invalid("import.errors.nothing"));
         }
+        self.create_unallocated_bus(&p, now_ms)?;
         let login = self
             .session
             .as_ref()

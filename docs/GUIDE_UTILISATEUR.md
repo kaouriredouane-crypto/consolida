@@ -245,6 +245,14 @@ Bon à savoir :
   poste de charge** et **crédit − débit pour un poste de produit** (selon la nature du poste du groupe). Les
   **comptes de bilan (classes 1 à 5)** sont écartés automatiquement et comptés à l'étape 7. Une balance annuelle est
   répartie à parts égales sur les 12 mois ; pour un profil mensuel réel, importez des balances mensuelles.
+- **Reconnaissance des comptes (CGNC)** : un compte de la balance est relié automatiquement au poste du groupe dont
+  le numéro le commence (61311000 → 61311), sinon au seul poste du groupe qui porte sa référence CGNC (61330000 →
+  le poste de référence 6133). Si plusieurs postes partagent la même référence, l'étape 6 vous laisse choisir. Les
+  lignes sans numéro de compte (« RESULTAT », sous-totaux) sont écartées et comptées à l'étape 7.
+- **Pas encore de BU ?** À l'étape 5, choisissez **« Non réparti (pas encore de BU) »** (proposé d'office pour une
+  balance) : les montants vont dans la BU « Non réparti » de l'entité (code `<entité>-NR`), créée automatiquement.
+  Vous les répartirez plus tard par sous-compte, par pourcentage ou par clé de répartition ; la part non répartie
+  reste visible.
 - **L'exercice** d'une entité (par exemple de juillet à juin) se règle dans **Paramétrage › Structure**, champ
   « Début d'exercice ». Le champ « Exercice » d'une version est l'**année de clôture** : juillet 2025 – juin 2026
   s'écrit 2026.

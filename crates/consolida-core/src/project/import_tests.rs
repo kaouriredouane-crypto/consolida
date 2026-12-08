@@ -446,3 +446,40 @@ fn an_auditor_cannot_import_reference_tables() {
     s.login("auditeur", DEMO_PASSWORD, T).unwrap();
     assert!(s.analyze_table(TableKind::Rates, T).is_err());
 }
+
+#[test]
+fn an_entity_balance_without_bu_goes_to_its_unallocated_bu() {
+    let mut s = open_demo(T).unwrap();
+    let mut cfg = stage(&mut s, budget_ua(), SHA);
+    cfg.bu = Some(crate::import::UNALLOCATED.into());
+    let check = s.check_import(&cfg, T).unwrap();
+    assert!(!check.blocking, "{:?}", check.issues);
+    assert_eq!(check.bus, ["UA-NR"]);
+    let batch = commit(&mut s, cfg.clone(), "ADD");
+    assert_eq!(batch.summary.bus, ["UA-NR"]);
+    // Created once, for the entity, with an audited trace.
+    let bus = s.repository_mut().business_units().unwrap();
+    let nr: Vec<_> = bus.iter().filter(|b| b.code == "UA-NR").collect();
+    assert_eq!(nr.len(), 1);
+    assert_eq!(
+        (nr[0].entity.as_str(), nr[0].name.as_str()),
+        ("UA", "Non réparti")
+    );
+    let entries = s.repository_mut().audit_all().unwrap();
+    assert_eq!(
+        entries
+            .iter()
+            .filter(|e| e.action == "BU_CREATE" && e.object_id == "UA-NR")
+            .count(),
+        1
+    );
+    // A second import reuses the BU.
+    let cfg = {
+        let mut c = stage(&mut s, budget_ua(), SHA);
+        c.bu = Some(crate::import::UNALLOCATED.into());
+        c
+    };
+    commit(&mut s, cfg, "REPLACE");
+    let bus = s.repository_mut().business_units().unwrap();
+    assert_eq!(bus.iter().filter(|b| b.code == "UA-NR").count(), 1);
+}

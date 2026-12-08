@@ -21,6 +21,17 @@ pub use prepare::{prepare, ImportContext, Prepared, Record};
 /// Largest sheet accepted (rows) and largest cell (bytes), ARCHITECTURE §4.
 pub const MAX_ROWS: usize = 2_000_000;
 pub const MAX_CELL_BYTES: usize = 32 * 1024;
+/// Value of `ImportConfig::bu` for figures with no business unit yet (an
+/// entity's trial balance before any analytical split): each row goes to
+/// the « Non réparti » BU of its entity, created when the batch is written.
+pub const UNALLOCATED: &str = "*";
+
+/// Code of the « Non réparti » BU of an entity (20 characters at most).
+pub fn unallocated_bu(entity: &str) -> String {
+    let head: String = entity.chars().take(17).collect();
+    format!("{head}-NR")
+}
+
 /// Issues listed one by one (the others are counted).
 pub const MAX_LISTED_ISSUES: usize = 300;
 

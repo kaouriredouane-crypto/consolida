@@ -394,6 +394,8 @@
       "version": "Version cible",
       "entity": "Entité",
       "bu": "BU",
+      "unallocated": "Non réparti (pas encore de BU)",
+      "unallocatedHelp": "Les montants vont dans la BU « Non réparti » de l'entité, créée si besoin. Vous les répartirez ensuite par sous-compte, par pourcentage ou par clé de répartition.",
       "choose": "— choisir —",
       "fromColumn": "Lue dans la colonne {{column}}",
       "start": "Début de l'exercice",
@@ -559,6 +561,7 @@
       "outOfScope": "Hors de votre périmètre",
       "totalMismatch": "Total du fichier différent du total importé",
       "unknownDriver": "Inducteur inconnu",
+      "balanceNoCode": "Lignes sans numéro de compte (résultat, sous-totaux) écartées",
       "balanceSheet": "Comptes de bilan (classes 1 à 5) écartés"
     },
     "kinds": {

@@ -3,7 +3,7 @@ import type { StructureView } from '@/backend/generated/StructureView';
 import type { Version } from '@/backend/generated/Version';
 import { Field, Input, Select } from '@/components/ui/field';
 import { useCodeT } from '@/lib/i18n-helpers';
-import { columnName, fiscalStart, hasField } from './config';
+import { columnName, fiscalStart, hasField, UNALLOCATED } from './config';
 import { useWizard } from './store';
 
 const FROM_COLUMN = '';
@@ -95,7 +95,13 @@ export function ContextStep({
               id={id}
               aria-describedby={describedBy}
               value={config.entity ?? FROM_COLUMN}
-              onChange={(e) => setConfig({ ...config, entity: e.target.value || null, bu: null })}
+              onChange={(e) =>
+                setConfig({
+                  ...config,
+                  entity: e.target.value || null,
+                  bu: config.bu === UNALLOCATED ? UNALLOCATED : null,
+                })
+              }
               data-testid="import-entity"
             >
               {hasField(config.columns, 'ENTITY') || !config.entity ? (
@@ -109,7 +115,12 @@ export function ContextStep({
             </Select>
           )}
         </Field>
-        <Field label={t('import.context.bu')} help={fromColumn('BU') ?? undefined}>
+        <Field
+          label={t('import.context.bu')}
+          help={
+            fromColumn('BU') ?? (config.bu === UNALLOCATED ? t('import.context.unallocatedHelp') : undefined)
+          }
+        >
           {({ id, describedBy }) => (
             <Select
               id={id}
@@ -119,6 +130,9 @@ export function ContextStep({
               data-testid="import-bu"
             >
               <option value={FROM_COLUMN}>{fromColumn('BU') ?? t('import.context.choose')}</option>
+              {config.target === 'AMOUNTS' && (
+                <option value={UNALLOCATED}>{t('import.context.unallocated')}</option>
+              )}
               {bus.map((b) => (
                 <option key={`${b.entity}-${b.code}`} value={b.code}>
                   {b.code} · {b.name}
