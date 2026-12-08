@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use super::pedagogy_ops::{key, PedagogyRecord};
 use super::{err, ProjectService, ServiceResult};
+use crate::pedagogy::blank::blank_stat;
 use crate::pedagogy::nominal::NomModel;
 use crate::pedagogy::stat::StatModel;
 use crate::pedagogy::switch::{nominal_from_stat, SwitchReport};
@@ -35,6 +36,15 @@ pub struct PedagogyUpdateRequest {
     /// The whole model of the method, as changed in the editors.
     pub stat: Option<StatModel>,
     pub nominal: Option<NomModel>,
+}
+
+/// A teaching budget started in the application (statistical method).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct PedagogyCreateRequest {
+    /// Name of the budget (e.g. « Budget pédagogique 2027 »).
+    pub name: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -119,6 +129,42 @@ impl ProjectService {
             stat: record.stat,
             nominal: record.nominal,
         })
+    }
+
+    /// Starts a statistical budget without a workbook: its programs,
+    /// curricula, cohorts and rates are then entered in the editors. An
+    /// existing statistical budget is never replaced (remove it first).
+    pub fn pedagogy_create(&mut self, req: PedagogyCreateRequest, now_ms: i64) -> ServiceResult<()> {
+        let user = self.require(now_ms, Permission::EditData, Target::Global)?;
+        self.require(now_ms, Permission::ViewSalaries, Target::Global)?;
+        let name = req.name.trim();
+        if name.is_empty() || name.chars().count() > 120 || name.chars().any(char::is_control) {
+            return Err(invalid("name"));
+        }
+        if self.load_pedagogy(WorkbookKind::Statistical)?.is_some() {
+            return Err(invalid("exists"));
+        }
+        let now = iso8601(now_ms);
+        let record = PedagogyRecord {
+            kind: WorkbookKind::Statistical,
+            file_name: name.to_owned(),
+            imported_at: now.clone(),
+            author: user.login.clone(),
+            stat: Some(blank_stat()),
+            nominal: None,
+            concordance: None,
+            bridge: None,
+            edited: Some((now, user.login.clone())),
+        };
+        self.store_pedagogy(&record)?;
+        self.audit(
+            now_ms,
+            "PEDAGOGY_CREATED",
+            "pedagogy",
+            key(WorkbookKind::Statistical),
+            None::<&()>,
+            Some(&name),
+        )
     }
 
     /// Saves the hypotheses changed in the editors. The check against the

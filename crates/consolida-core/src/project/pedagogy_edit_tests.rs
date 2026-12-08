@@ -2,7 +2,10 @@
 //! to the nominative method (EX-PE02).
 
 use super::demo_project::{open_demo, DEMO_PASSWORD};
-use super::service::{PedagogyCompareRequest, PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService};
+use super::service::{
+    PedagogyCompareRequest, PedagogyCreateRequest, PedagogySwitchRequest, PedagogyUpdateRequest,
+    ProjectService,
+};
 use crate::pedagogy::nominal_report::NomFilter;
 use crate::pedagogy::workbook::WorkbookKind;
 
@@ -238,4 +241,89 @@ fn a_new_variant_appears_side_by_side_with_the_active_scenario() {
         T,
     );
     assert!(refused.is_err());
+}
+
+#[test]
+fn a_budget_is_started_without_workbook_then_entered_in_the_application() {
+    use crate::pedagogy::stat::{
+        BudgetSemester, Cohort, CurriculumLine, InternshipNature, RateRow, StatProgram,
+    };
+    let mut s = demo_as("cg.groupe");
+    let create = |s: &mut ProjectService, name: &str| {
+        s.pedagogy_create(PedagogyCreateRequest { name: name.into() }, T)
+    };
+    // The demo already holds a statistical budget: never replaced.
+    assert_eq!(
+        create(&mut s, "Budget 2027").unwrap_err().message_key,
+        "pedagogy.edit.errors.exists"
+    );
+    s.pedagogy_remove(WorkbookKind::Statistical, T).unwrap();
+    assert!(create(&mut s, "  ").is_err());
+    create(&mut s, "Budget 2027").unwrap();
+    let view = s.pedagogy_model(WorkbookKind::Statistical, T).unwrap();
+    let mut m = view.stat.unwrap();
+    assert!(m.programs.is_empty() && m.lines.is_empty() && m.cohorts.is_empty());
+
+    // A program, a curriculum line, a cohort and a grade, entered by hand.
+    m.programs.push(StatProgram {
+        code: "Droit".into(),
+        label: "Droit".into(),
+        app_teachers: 1,
+    });
+    m.lines.push(CurriculumLine {
+        program: "Droit".into(),
+        curriculum: "Maquette 2027".into(),
+        year: 1,
+        semester_cursus: "1".into(),
+        semester: BudgetSemester::S1,
+        code: "DR101".into(),
+        label: "Droit civil".into(),
+        internship: false,
+        cm: 30 * crate::pedagogy::HOUR,
+        app: 0,
+        td: 0,
+        tp: 0,
+        stage: 0,
+        eval: 0,
+        weeks: 0,
+        nature: InternshipNature::None,
+        source_row: 0,
+    });
+    m.cohorts.push(Cohort {
+        label: "Droit L1".into(),
+        program: "Droit".into(),
+        level: 1,
+        curriculum: "Maquette 2027".into(),
+        headcount: 120,
+    });
+    m.rates.push(RateRow {
+        grade: "Vacataire".into(),
+        attachment: "Externe".into(),
+        cm: Some(50_000),
+        td: Some(40_000),
+        tp: Some(40_000),
+        weights: [("Droit".to_owned(), 1_000_000)].into_iter().collect(),
+    });
+    s.pedagogy_update(
+        PedagogyUpdateRequest {
+            kind: WorkbookKind::Statistical,
+            stat: Some(m),
+            nominal: None,
+        },
+        T,
+    )
+    .unwrap();
+    assert!(full_cost(&mut s) > 0);
+    let o = s
+        .pedagogy_overview(
+            NomFilter {
+                year: None,
+                semester: None,
+            },
+            T,
+        )
+        .unwrap();
+    assert_eq!(o.statistical.unwrap().source.file_name, "Budget 2027");
+    let entries = s.repository_mut().audit_all().unwrap();
+    assert!(entries.iter().any(|e| e.action == "PEDAGOGY_CREATED"));
 }

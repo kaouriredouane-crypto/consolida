@@ -731,13 +731,13 @@
   },
   "pedagogy": {
     "title": "Teaching budget",
-    "subtitle": "Teaching costs computed from your reference workbooks",
+    "subtitle": "Teaching costs, entered in the application or imported from a reference workbook",
     "methods": {
       "STATISTICAL": "Statistical method",
       "NOMINATIVE": "Nominative method"
     },
     "methodLabel": "Method",
-    "source": "{{file}} · imported on {{date}} by {{author}}",
+    "source": "{{file}} · added on {{date}} by {{author}}",
     "sourceLine": "Source: {{file}}, recomputed by the Consolida engine",
     "import": {
       "button": "Import a workbook",
@@ -749,9 +749,18 @@
       "removed": "Workbook removed",
       "hint": "Accepted workbooks: statistical method (sheets 01_Paramètres to 04_Effectifs) or nominative method (sheets PARAMETRES and MAQUETTE). The input sheets are recomputed, then compared with Excel's totals (06_Synthèse or DASHBOARD); formulas are never executed."
     },
+    "create": {
+      "button": "Create a budget",
+      "title": "Create a teaching budget",
+      "body": "The budget starts empty, with the statistical method. You will then enter, in the Hypotheses tab: the programmes, the curricula, the cohorts and their headcounts, the vacataire rate grid and the parameters. The proposed parameters are to be adapted.",
+      "name": "Budget name",
+      "nameHelp": "For example « Teaching budget 2027 – Law school ».",
+      "submit": "Create",
+      "done": "Budget created: start with the Programmes tab"
+    },
     "empty": {
-      "title": "No teaching workbook",
-      "body": "Import a teaching budget workbook to get costs by programme, cohort and curriculum.",
+      "title": "No teaching budget",
+      "body": "Create a teaching budget and enter it in the application (programmes, curricula, cohorts, rate grid), or import an existing Excel workbook.",
       "reader": "No workbook has been imported yet. Only the group administrator and group controller can import one."
     },
     "errors": {
@@ -1210,6 +1219,7 @@
       "subtitle": "Change the parameters, scenarios, headcounts, curricula, rates and assignments without going back to Excel; the engine recalculates the budget on saving.",
       "tabsLabel": "Part",
       "tabs": {
+        "programs": "Programmes",
         "params": "Parameters",
         "headcounts": "Headcounts",
         "assignments": "Assignments",
@@ -1261,7 +1271,9 @@
         "curriculumName": "A curriculum has no name.",
         "scenarioName": "Two scenarios have the same name, or a name is empty.",
         "natureName": "Two session types have the same name, or a name is empty.",
-        "grade": "A grade of the rate grid has no name."
+        "grade": "A grade of the rate grid has no name.",
+        "name": "The budget name is empty or too long.",
+        "exists": "A statistical budget already exists: remove it before creating another one."
       },
       "unknown": "{{code}} (unknown)",
       "names": {
@@ -1315,7 +1327,12 @@
           "PROGRAMME": "Sessions (programme)",
           "INITIATION": "Sessions (initiation)",
           "HOURS": "Hours"
-        }
+        },
+        "new": "New curriculum",
+        "newTitle": "New curriculum",
+        "newBody": "Name of the curriculum (e.g. « Curriculum 2027 »). A first empty line is created; fill it in, then add the others.",
+        "noProgram": "First add a programme (Programmes tab).",
+        "none": "This programme has no curriculum yet."
       },
       "rates": {
         "help": "Net hourly rates of adjunct lecturers by grade; “Not allowed” excludes the session type for this grade. The weight of each grade by program gives the average rate used.",
@@ -1379,6 +1396,33 @@
           "EVEN": "Even (S2, S4…)",
           "NONE": "None"
         }
+      },
+      "programs": {
+        "help": "The programmes of the pole. Then enter their curricula, cohorts and the weight of each grade of the rate grid. Permanent staff costs (hourly cost, or payroll × share) are used only when « permanents included » is ticked in the parameters.",
+        "add": "Add a programme",
+        "addTitle": "New programme",
+        "addBody": "Short code of the programme (e.g. « Law », « MED »). It identifies the programme in the curricula, cohorts and rate grid.",
+        "rename": "Rename the programme",
+        "renameTitle": "Rename the programme",
+        "renameBody": "The new code replaces the old one everywhere: curricula, cohorts, rate grid, scenarios.",
+        "remove": "Delete the programme",
+        "inUse": "Programme used by a curriculum or a cohort",
+        "empty": "No programme yet: start by adding one.",
+        "cols": {
+          "code": "Code",
+          "label": "Label",
+          "app": "Teachers per APP group",
+          "hourly": "Permanent hourly cost",
+          "payroll": "Permanent payroll",
+          "share": "Share (%)"
+        }
+      },
+      "cohorts": {
+        "add": "Add a cohort",
+        "remove": "Delete the cohort",
+        "level": "Year",
+        "empty": "No cohort: add one per year of study.",
+        "noCurriculum": "First create a curriculum for this programme (Curricula tab)."
       }
     },
     "compare": {

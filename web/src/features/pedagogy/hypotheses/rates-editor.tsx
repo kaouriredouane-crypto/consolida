@@ -39,9 +39,9 @@ export function RatesEditor({ rows, programs, disabled, onChange }: Props) {
               {
                 grade: '',
                 attachment: '',
-                cm: null,
-                td: null,
-                tp: null,
+                cm: 0,
+                td: 0,
+                tp: 0,
                 weights: Object.fromEntries(programs.map((p) => [p.code, 0])),
               },
             ])

@@ -1,5 +1,5 @@
-import { FileUp, Trash2 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import type { NomFilter } from '@/backend/generated/NomFilter';
 import type { PedagogyOverview } from '@/backend/generated/PedagogyOverview';
 import type { PedagogySource } from '@/backend/generated/PedagogySource';
@@ -12,7 +12,6 @@ import { PageHeader } from '@/components/ui/page-header';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToasts } from '@/components/ui/toast';
-import { ReadError } from '@/features/import/workbook';
 import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { ConcordancePanel } from './concordance-panel';
@@ -22,7 +21,8 @@ import { HypothesesView } from './hypotheses/hypotheses-view';
 import { NominalView } from './nominal-view';
 import { StatView } from './stat-view';
 import { SteeringView } from './steering/steering-view';
-import { usePedagogyImport, usePedagogyOverview, usePedagogyRemove } from './use-pedagogy';
+import { BudgetActions } from './budget-actions';
+import { usePedagogyOverview, usePedagogyRemove } from './use-pedagogy';
 
 function SourceLine({ source }: { source: PedagogySource }) {
   const { t, locale } = useCodeT();
@@ -60,9 +60,7 @@ export function PedagogyPage() {
   const [removing, setRemoving] = useState(false);
   const [view, setView] = useState<View>('report');
   const [importError, setImportError] = useState<string | null>(null);
-  const input = useRef<HTMLInputElement>(null);
   const overview = usePedagogyOverview(filter);
-  const importer = usePedagogyImport();
   const remover = usePedagogyRemove();
   const push = useToasts((s) => s.push);
   const data = overview.data;
@@ -71,54 +69,23 @@ export function PedagogyPage() {
   const source = kind === 'STATISTICAL' ? data?.statistical?.source : data?.nominal?.source;
   const methodName = (k: WorkbookKind) => tc(`pedagogy.methods.${k}`);
 
-  const onFile = (file: File | undefined) => {
-    if (!file) return;
-    setImportError(null);
-    importer.mutate(file, {
-      onSuccess: (r) => {
-        setChosen(r.kind);
-        push({
-          text: t('pedagogy.import.success', {
-            method: methodName(r.kind),
-            count: r.warnings,
-            gaps: r.concordance.gaps,
-            checked: r.concordance.checked,
-          }),
-        });
-      },
-      onError: (e) => setImportError(e instanceof ReadError ? tc(e.key) : errorMessage(t, e)),
-    });
-  };
-  const importButton = data?.canImport ? (
-    <>
-      <input
-        ref={input}
-        type="file"
-        accept=".xlsx,.xlsm,.xls,.ods"
-        className="sr-only"
-        data-testid="pedagogy-file"
-        aria-label={t('pedagogy.import.button')}
-        onChange={(e) => {
-          onFile(e.target.files?.[0]);
-          e.target.value = '';
-        }}
-      />
-      <Button
-        onClick={() => input.current?.click()}
-        disabled={importer.isPending}
-        data-testid="pedagogy-import"
-      >
-        <FileUp className="size-4" aria-hidden="true" />
-        {importer.isPending ? t('pedagogy.import.reading') : t('pedagogy.import.button')}
-      </Button>
-    </>
+  const actions = data?.canImport ? (
+    <BudgetActions
+      canCreate={!data.statistical}
+      onImported={setChosen}
+      onCreated={() => {
+        setChosen('STATISTICAL');
+        setView('edit');
+      }}
+      onError={setImportError}
+    />
   ) : null;
   const header = (
     <PageHeader
       breadcrumb={[t('nav.groups.business'), t('nav.pedagogy')]}
       title={t('pedagogy.title')}
       subtitle={t('pedagogy.subtitle')}
-      actions={importButton}
+      actions={actions}
     />
   );
 
@@ -160,7 +127,7 @@ export function PedagogyPage() {
                 ? `${t('pedagogy.empty.body')} ${t('pedagogy.import.hint')}`
                 : t('pedagogy.empty.reader')
             }
-            action={importButton}
+            action={actions}
           />
         </div>
       ) : (

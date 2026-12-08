@@ -1,4 +1,6 @@
+import type { Cohort } from '@/backend/generated/Cohort';
 import type { CurriculumLine } from '@/backend/generated/CurriculumLine';
+import type { ProgramPermanents } from '@/backend/generated/ProgramPermanents';
 import type { StatModel } from '@/backend/generated/StatModel';
 import type { StatScenario } from '@/backend/generated/StatScenario';
 
@@ -120,4 +122,100 @@ export function activate(m: StatModel, index: number): StatModel {
     scenario: chosen,
     variants: m.variants.map((v, i) => (i === index - 1 ? m.scenario : v)),
   };
+}
+
+// -------------------------------------------------------------- programs
+
+/** Whether a curriculum line or a cohort belongs to the program. */
+export function programInUse(m: StatModel, code: string): boolean {
+  return m.lines.some((l) => l.program === code) || m.cohorts.some((c) => c.program === code);
+}
+
+/** New program, with an empty weight in every grade of the rate grid. */
+export function addProgram(m: StatModel, code: string): StatModel {
+  return {
+    ...m,
+    programs: [...m.programs, { code, label: code, appTeachers: 1 }],
+    rates: m.rates.map((r) => ({ ...r, weights: { ...r.weights, [code]: 0 } })),
+  };
+}
+
+const rekey = <T>(record: Record<string, T>, from: string, to: string): Record<string, T> =>
+  Object.fromEntries(Object.entries(record).map(([k, v]) => [k === from ? to : k, v]));
+
+/** Renames a program code everywhere it is used. */
+export function renameProgram(m: StatModel, from: string, to: string): StatModel {
+  const move = (p: string) => (p === from ? to : p);
+  return {
+    ...m,
+    programs: m.programs.map((p) => (p.code === from ? { ...p, code: to } : p)),
+    lines: m.lines.map((l) => ({ ...l, program: move(l.program) })),
+    cohorts: m.cohorts.map((c) => ({ ...c, program: move(c.program) })),
+    rates: m.rates.map((r) => ({ ...r, weights: rekey(r.weights, from, to) })),
+    params: {
+      ...m.params,
+      permanents: m.params.permanents.map((x) => ({ ...x, program: move(x.program) })),
+    },
+    scenario: { ...m.scenario, cursorsPpm: rekey(m.scenario.cursorsPpm, from, to) },
+    variants: m.variants.map((v) => ({ ...v, cursorsPpm: rekey(v.cursorsPpm, from, to) })),
+  };
+}
+
+/** Removes an unused program and what refers to it (weights, permanents, cursors). */
+export function removeProgram(m: StatModel, code: string): StatModel {
+  const drop = <T>(record: Record<string, T>) =>
+    Object.fromEntries(Object.entries(record).filter(([k]) => k !== code));
+  return {
+    ...m,
+    programs: m.programs.filter((p) => p.code !== code),
+    rates: m.rates.map((r) => ({ ...r, weights: drop(r.weights) })),
+    params: { ...m.params, permanents: m.params.permanents.filter((x) => x.program !== code) },
+    scenario: { ...m.scenario, cursorsPpm: drop(m.scenario.cursorsPpm) },
+    variants: m.variants.map((v) => ({ ...v, cursorsPpm: drop(v.cursorsPpm) })),
+  };
+}
+
+/** Permanent staff costs of a program (payroll, share, hourly cost), zero when not entered. */
+export function permanentsOf(m: StatModel, program: string): ProgramPermanents {
+  return (
+    m.params.permanents.find((x) => x.program === program) ?? {
+      program,
+      payrollCents: 0,
+      sharePpm: 0,
+      hourlyCents: 0,
+    }
+  );
+}
+
+export function setPermanents(m: StatModel, value: ProgramPermanents): StatModel {
+  const others = m.params.permanents.filter((x) => x.program !== value.program);
+  return { ...m, params: { ...m.params, permanents: [...others, value] } };
+}
+
+// --------------------------------------------------------------- cohorts
+
+/** New curriculum of a program: one empty line, to be filled in. */
+export function newCurriculum(m: StatModel, program: string, name: string): StatModel {
+  return addLine(m, program, name);
+}
+
+/** New cohort of a program, following its first curriculum. */
+export function addCohort(m: StatModel, program: string): StatModel {
+  const level = Math.max(0, ...m.cohorts.filter((c) => c.program === program).map((c) => c.level)) + 1;
+  const cohort: Cohort = {
+    label: `${program} ${level}`,
+    program,
+    level,
+    curriculum: curriculaOf(m, program)[0] ?? '',
+    headcount: 0,
+  };
+  return { ...m, cohorts: [...m.cohorts, cohort] };
+}
+
+export function setCohort(m: StatModel, index: number, cohort: Cohort): StatModel {
+  return { ...m, cohorts: m.cohorts.map((c, i) => (i === index ? cohort : c)) };
+}
+
+export function removeCohort(m: StatModel, index: number): StatModel {
+  return { ...m, cohorts: m.cohorts.filter((_, i) => i !== index) };
 }
