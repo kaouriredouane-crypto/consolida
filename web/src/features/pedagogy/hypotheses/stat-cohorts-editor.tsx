@@ -15,10 +15,10 @@ interface Props {
 
 /** Cohorts of the statistical method (EX-PE11, v1.2): added, named and removed in the application. */
 export function StatCohortsEditor({ model, disabled, onChange }: Props) {
-  const { t } = useCodeT();
+  const { t, tc } = useCodeT();
   const [picked, setPicked] = useState('');
   const program = model.programs.some((p) => p.code === picked) ? picked : (model.programs[0]?.code ?? '');
-  const head = (k: string) => t(`pedagogy.export.cols.${k}`);
+  const head = (k: string) => tc(`pedagogy.export.cols.${k}`);
   const noCurriculum = program !== '' && curriculaOf(model, program).length === 0;
   return (
     <div className="flex flex-col gap-3" data-testid="hyp-headcounts">
