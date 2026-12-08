@@ -15,6 +15,7 @@ const desktopScreens = [
   { name: '3-compte-de-resultat-export', path: '/pnl', exportMenu: true },
   { name: '4-budget-pedagogique', path: '/pedagogy' },
   { name: '4-budget-pedagogique-nominatif', path: '/pedagogy', nominal: true },
+  { name: '4-budget-pedagogique-pilotage', path: '/pedagogy', steering: true },
   { name: '4-budget-pedagogique-passerelle', path: '/pedagogy', gateway: true },
   { name: '4-budget-pedagogique-hypotheses', path: '/pedagogy', hypotheses: true },
   { name: '4-budget-pedagogique-descriptifs', path: '/pedagogy', curricula: true },
@@ -57,17 +58,21 @@ for (const theme of ['light', 'dark'] as const) {
         }
         if (screen.hypotheses) {
           await page.getByTestId('pedagogy-method').getByRole('radio').nth(1).click();
-          await page.getByTestId('pedagogy-view').getByRole('radio').nth(1).click();
+          await page.getByTestId('pedagogy-view').getByRole('radio').nth(2).click();
           await page.getByTestId('hyp-tabs').getByRole('radio', { name: 'Affectations' }).click();
           await expect(page.getByTestId('hyp-assignments')).toBeVisible();
         }
         if (screen.curricula) {
-          await page.getByTestId('pedagogy-view').getByRole('radio').nth(1).click();
+          await page.getByTestId('pedagogy-view').getByRole('radio').nth(2).click();
           await page.getByTestId('hyp-tabs').getByRole('radio', { name: 'Descriptifs' }).click();
           await expect(page.getByTestId('hyp-curriculum-lines')).toBeVisible();
         }
+        if (screen.steering) {
+          await page.getByTestId('pedagogy-view').getByRole('radio').nth(1).click();
+          await expect(page.getByTestId('steering-programs')).toBeVisible();
+        }
         if (screen.gateway) {
-          await page.getByTestId('pedagogy-view').getByRole('radio').nth(2).click();
+          await page.getByTestId('pedagogy-view').getByRole('radio').nth(3).click();
           await expect(page.getByTestId('gateway-preview')).toBeVisible();
         }
         if (screen.exportMenu) {
@@ -211,10 +216,22 @@ for (const theme of ['light', 'dark'] as const) {
       });
     }
 
+    test('4-mobile-pilotage', async ({ page, isMobile }, info) => {
+      test.skip(!isMobile, 'mobile screen');
+      await open(page, '/pedagogy', theme);
+      await page.getByTestId('pedagogy-view').getByRole('radio').nth(1).click();
+      await expect(page.getByTestId('steering-programs')).toBeVisible();
+      await settle(page);
+      await page.screenshot({
+        path: `${DIR}/4-mobile-pilotage-${info.project.name}-${theme}.png`,
+        fullPage: true,
+      });
+    });
+
     test('4-mobile-passerelle', async ({ page, isMobile }, info) => {
       test.skip(!isMobile, 'mobile screen');
       await open(page, '/pedagogy', theme);
-      await page.getByTestId('pedagogy-view').getByRole('radio').nth(2).click();
+      await page.getByTestId('pedagogy-view').getByRole('radio').nth(3).click();
       await expect(page.getByTestId('gateway-preview')).toBeVisible();
       await settle(page);
       await page.screenshot({

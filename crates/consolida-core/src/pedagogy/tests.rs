@@ -495,3 +495,95 @@ fn import_concordance_matches_cached_excel_totals() {
     assert_eq!(c.gaps, 1);
     assert!(c.lines.iter().any(|l| !l.ok && l.cell == "G19"));
 }
+
+/// Steering (v1.1) on the reference workbooks: the margin is revenue − cost,
+/// the parts add up to the totals, the costs are those of the engines, and
+/// the break-even headcount is the smallest one that covers the cost.
+#[test]
+fn steering_matches_the_engines_on_the_fixtures() {
+    use super::bridge::TuitionFee;
+    use super::steering::{
+        nominal_alerts, nominal_profitability, stat_alerts, stat_profitability, AlertCode, ProfitCoverage,
+    };
+
+    let sheets = load("Budget_Pedagogique_PoleSante_ANONYMISE.xlsx");
+    let model = read_statistical(&sheets).expect("santé");
+    let run = stat::run(&model);
+    let rep = report(&model, &run);
+    // Without fees: no revenue, no margin, one alert per program.
+    let none = stat_profitability(&model, &run, &[]);
+    assert_eq!(none.total.coverage, ProfitCoverage::NoRevenue);
+    assert!(none.total.margin.is_none());
+    assert_eq!(none.missing_fees.len(), none.programs.len());
+    let alerts = stat_alerts(&model, &run, &none);
+    assert_eq!(
+        alerts
+            .iter()
+            .filter(|a| a.code == AlertCode::MissingTuition)
+            .count(),
+        none.programs.len()
+    );
+    // With a fee for every program.
+    let fees: Vec<TuitionFee> = model
+        .programs
+        .iter()
+        .enumerate()
+        .map(|(i, p)| TuitionFee {
+            program: p.code.clone(),
+            cents: 6_000_000 + 1_000_000 * i as i64,
+        })
+        .collect();
+    let p = stat_profitability(&model, &run, &fees);
+    let pole = rep.programs.last().expect("pole");
+    assert_eq!(p.total.cost, pole.indicators.full_cost);
+    assert_eq!(p.total.headcount, pole.indicators.headcount);
+    assert_eq!(p.total.cost, p.programs.iter().map(|r| r.cost).sum::<i64>());
+    assert_eq!(p.total.revenue, p.cohorts.iter().map(|r| r.revenue).sum::<i64>());
+    for r in p.programs.iter().chain(&p.cohorts) {
+        let fee = r.fee.expect("fee");
+        assert_eq!(r.revenue, fee * r.headcount);
+        if r.coverage == ProfitCoverage::Full {
+            assert_eq!(r.margin, Some(r.revenue - r.cost));
+            let b = r.break_even_fixed.expect("break-even at the current groups");
+            assert!(b * fee >= r.cost && (b - 1) * fee < r.cost);
+            // Groups recomputed: a scope that covers its cost today has a
+            // break-even at or below its headcount, and conversely.
+            match r.break_even {
+                Some(be) => assert!(r.margin.is_none_or(|m| m < 0) || be <= r.headcount, "{}", r.label),
+                None => assert!(r.unreachable, "{}", r.label),
+            }
+        }
+    }
+    for prog in &rep.programs[..rep.programs.len() - 1] {
+        let row = p
+            .programs
+            .iter()
+            .find(|r| r.program == prog.program)
+            .expect("program");
+        assert_eq!(row.cost, prog.indicators.full_cost);
+    }
+
+    let sheets = load("Budget_Pedagogique_PoleArchitecture_ANONYMISE.xlsx");
+    let model = read_nominative(&sheets).expect("architecture");
+    let run = nominal::run(&model);
+    let p = nominal_profitability(&model, &run);
+    let costs = cohort_costs(&model, &run);
+    let prorata = &costs.columns[1];
+    assert_eq!(p.total.cost, prorata.full_cost);
+    assert_eq!(p.total.margin, Some(prorata.margin));
+    for (r, c) in p.cohorts.iter().zip(&prorata.cohorts) {
+        assert_eq!(
+            (r.revenue, r.cost, r.margin),
+            (c.revenue, c.full_cost, Some(c.margin))
+        );
+    }
+    // Individual alerts only for the readers of the salaries.
+    let detailed = nominal_alerts(&model, &run, &p, true);
+    let merged = nominal_alerts(&model, &run, &p, false);
+    for code in [AlertCode::UnderService, AlertCode::Overtime] {
+        let n = detailed.iter().filter(|a| a.code == code).count() as i64;
+        let m: Vec<_> = merged.iter().filter(|a| a.code == code).collect();
+        assert_eq!(m.iter().map(|a| a.count).sum::<i64>(), n);
+        assert!(m.iter().all(|a| a.subject.is_empty() && a.amount.is_none()));
+    }
+}

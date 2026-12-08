@@ -2,6 +2,22 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.1.0] — Budget pédagogique : pilotage
+
+### Ajouté
+- **Pilotage du budget pédagogique** (nouvel affichage, ouvert à tous les lecteurs, agrégats seulement) :
+  - **centre d'alertes** : marge négative (filière ou promotion), part des vacataires au-dessus du plafond
+    interne, part des permanents sous la cible, permanents en sous-service ou en heures complémentaires (détail
+    par code réservé aux rôles qui voient les salaires), avertissements des moteurs, frais de scolarité non
+    saisis ; classement par gravité et bouton vers l'endroit où l'on corrige ;
+  - **rentabilité par filière et par promotion** : chiffre d'affaires de scolarité, coût complet, marge, taux,
+    **seuil d'effectif** et écart au seuil ; par défaut, le moteur **recalcule les groupes pour chaque effectif**
+    (tailles de groupe et seuils d'ouverture des hypothèses) et cherche le plus petit effectif qui couvre le coût,
+    avec la mention « hors d'atteinte » quand aucun ne le couvre ; le seuil à groupes actuels (⌈coût ÷ frais⌉)
+    reste consultable ; aucune marge sans produits et charges (invariant 6) ;
+  - **mode comité**, **exports PowerPoint, PDF et Excel** et **partage** de cet affichage.
+- Démonstration : frais de scolarité fictifs (Médecine 4 000 MAD, Pharmacie 3 400 MAD).
+
 ## [1.0.2] — Import des balances comptables
 
 ### Ajouté

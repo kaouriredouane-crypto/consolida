@@ -921,6 +921,7 @@
     },
     "views": {
       "report": "Tableau de bord",
+      "steering": "Pilotage",
       "bridge": "Passerelle vers le budget",
       "edit": "Hypothèses"
     },
@@ -1397,6 +1398,117 @@
       "subtitle": "Le scénario actif et ses variantes, recalculés par le moteur ; écarts par rapport au scénario actif",
       "indicator": "Indicateur",
       "programCost": "Coût variable {{program}}"
+    },
+    "steering": {
+      "kicker": "Pilotage",
+      "source": "Source : {{file}}, recalculé par le moteur · frais de scolarité : paramètres de la passerelle",
+      "headline": {
+        "covered": "La marge pédagogique atteint {{margin}} ({{rate}}) et chaque {{unitOne}} couvre son coût ; {{critical}} alerte(s) critique(s)",
+        "below": "La marge pédagogique atteint {{margin}} ({{rate}}), mais {{below}} {{unit}} sur {{scopes}} restent sous leur seuil d'effectif ; {{critical}} alerte(s) critique(s)",
+        "noRevenue": "Renseignez les frais de scolarité pour calculer la marge ; {{critical}} alerte(s) critique(s) à traiter",
+        "units": {
+          "STATISTICAL": "filière(s)",
+          "NOMINATIVE": "promotion(s)"
+        },
+        "unitsOne": {
+          "STATISTICAL": "filière",
+          "NOMINATIVE": "promotion"
+        }
+      },
+      "kpi": {
+        "revenue": "Chiffre d'affaires de scolarité",
+        "cost": "Coût complet",
+        "margin": "Marge pédagogique",
+        "rate": "Taux de marge",
+        "headcount": "Effectif",
+        "critical": "Alertes critiques"
+      },
+      "alerts": {
+        "kicker": "Centre d'alertes",
+        "title": "{{count}} point(s) à traiter, dont {{critical}} critique(s)",
+        "titleNone": "Aucun seuil dépassé",
+        "subtitle": "Plafonds, cibles, service des permanents et marges, recalculés à chaque lecture",
+        "none": "Tous les seuils sont respectés",
+        "more": "Afficher {{count}} de plus",
+        "less": "Réduire",
+        "severity": {
+          "CRITICAL": "Critique",
+          "WARNING": "À surveiller",
+          "INFO": "Information"
+        },
+        "open": {
+          "report": "Voir le détail",
+          "edit": "Corriger les hypothèses",
+          "bridge": "Saisir les frais"
+        },
+        "codes": {
+          "NEGATIVE_MARGIN": "Marge négative",
+          "NEGATIVE_COHORT_MARGIN": "Promotion sous son seuil d'effectif",
+          "VAC_SHARE_ABOVE_CAP": "Part des vacataires au-dessus du plafond interne",
+          "NO_RATE": "Aucun taux autorisé pour un type d'enseignement",
+          "PERM_SHARE_BELOW_TARGET": "Part des permanents sous la cible",
+          "UNDER_SERVICE": "Permanents en sous-service",
+          "OVERTIME": "Permanents en heures complémentaires",
+          "COVERAGE_GAP": "Groupes affectés différents des groupes à ouvrir",
+          "UNKNOWN_TEACHER": "Intervenants absents du référentiel",
+          "INCONSISTENT_STATUS": "Statut « Permanent » non confirmé par le référentiel",
+          "UNKNOWN_PROGRAM": "Filière inconnue de la grille des taux",
+          "MISSING_TUITION": "Frais de scolarité non renseignés",
+          "EMPTY_COHORT": "Promotion sans effectif"
+        },
+        "detail": {
+          "vacShare": "{{value}} des heures pour un plafond de {{threshold}}",
+          "permShare": "{{value}} des heures pour une cible de {{threshold}}",
+          "service": "service assuré à {{value}} (seuil {{threshold}})",
+          "overtime": "service assuré à {{value}}, {{amount}} d'heures complémentaires",
+          "teachers": "{{count}} permanent(s) ; détail réservé aux rôles qui voient les salaires",
+          "margin": "marge {{amount}} : {{headcount}} étudiants pour un seuil de {{breakEven}}",
+          "marginOnly": "marge {{amount}} ; aucun effectif ne couvre le coût (seuil hors d'atteinte)",
+          "tuition": "aucune marge calculée tant que les frais ne sont pas saisis"
+        }
+      },
+      "profit": {
+        "kicker": "Rentabilité",
+        "programsTitle": "Marge et seuil d'effectif par filière",
+        "cohortsTitle": "Marge et seuil d'effectif par promotion",
+        "subtitle": {
+          "recomputed": "Chiffre d'affaires de scolarité moins coût complet ; seuil calculé par le moteur, qui recalcule les groupes pour chaque effectif",
+          "current": "Chiffre d'affaires de scolarité moins coût complet ; seuil calculé avec le nombre de groupes actuel"
+        },
+        "total": "Ensemble",
+        "na": "n.d.",
+        "students": "{{count}} étud.",
+        "coverage": {
+          "FULL": "Marge calculée",
+          "NO_REVENUE": "Frais de scolarité non renseignés : pas de marge",
+          "NO_COST": "Aucun coût : pas de marge"
+        },
+        "col": {
+          "program": "Filière",
+          "cohort": "Promotion",
+          "headcount": "Effectif",
+          "fee": "Frais par étudiant",
+          "revenue": "Chiffre d'affaires",
+          "cost": "Coût complet",
+          "margin": "Marge",
+          "rate": "Taux",
+          "breakEven": "Seuil d'effectif",
+          "safety": "Écart au seuil",
+          "breakEvenFixed": "Seuil à groupes actuels"
+        },
+        "mixed": "Frais différents selon les filières : voir chaque filière",
+        "groups": {
+          "label": "Groupes pour le seuil",
+          "recomputed": "Recalculés",
+          "current": "Actuels"
+        },
+        "unreachable": "hors d'atteinte",
+        "unreachableHint": "Chaque groupe supplémentaire coûte plus que les frais des étudiants qu'il accueille : aucun effectif ne couvre le coût. Revoir les tailles de groupe ou les frais dans les hypothèses."
+      },
+      "present": {
+        "cover": "Comité · Budget pédagogique",
+        "marginLabel": "Marge pédagogique"
+      }
     }
   },
   "structure": {
@@ -3498,7 +3610,12 @@
       "allMonths": "Tous les mois",
       "open": "Ouvert",
       "page": "Page {{n}} sur {{total}}"
-    }
+    },
+    "value": "Valeur",
+    "severity": "Gravité",
+    "alert": "Alerte",
+    "subject": "Objet",
+    "detail": "Détail"
   },
   "kpiPer": {
     "FTE": "ETP",

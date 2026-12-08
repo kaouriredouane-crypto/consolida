@@ -21,6 +21,7 @@ import { GatewayView } from './gateway/gateway-view';
 import { HypothesesView } from './hypotheses/hypotheses-view';
 import { NominalView } from './nominal-view';
 import { StatView } from './stat-view';
+import { SteeringView } from './steering/steering-view';
 import { usePedagogyImport, usePedagogyOverview, usePedagogyRemove } from './use-pedagogy';
 
 function SourceLine({ source }: { source: PedagogySource }) {
@@ -42,6 +43,8 @@ function SourceLine({ source }: { source: PedagogySource }) {
   );
 }
 
+type View = 'report' | 'steering' | 'edit' | 'bridge';
+
 function kinds(o: PedagogyOverview): WorkbookKind[] {
   return [
     ...(o.statistical ? (['STATISTICAL'] as const) : []),
@@ -55,7 +58,7 @@ export function PedagogyPage() {
   const [filter, setFilter] = useState<NomFilter>({ year: null, semester: null });
   const [chosen, setChosen] = useState<WorkbookKind | null>(null);
   const [removing, setRemoving] = useState(false);
-  const [view, setView] = useState<'report' | 'edit' | 'bridge'>('report');
+  const [view, setView] = useState<View>('report');
   const [importError, setImportError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const overview = usePedagogyOverview(filter);
@@ -171,18 +174,19 @@ export function PedagogyPage() {
                 onChange={setChosen}
                 testId="pedagogy-method"
               />
-              {data.canImport ? (
-                <SegmentedControl
-                  label={t('pedagogy.viewLabel')}
-                  value={view}
-                  options={(['report', 'edit', 'bridge'] as const).map((v) => ({
-                    value: v,
-                    label: t(`pedagogy.views.${v}`),
-                  }))}
-                  onChange={setView}
-                  testId="pedagogy-view"
-                />
-              ) : null}
+              <SegmentedControl
+                label={t('pedagogy.viewLabel')}
+                value={view}
+                options={(data.canImport
+                  ? (['report', 'steering', 'edit', 'bridge'] as const)
+                  : (['report', 'steering'] as const)
+                ).map((v) => ({
+                  value: v,
+                  label: t(`pedagogy.views.${v}`),
+                }))}
+                onChange={setView}
+                testId="pedagogy-view"
+              />
             </div>
             <div className="flex items-center gap-3">
               {source ? <SourceLine source={source} /> : null}
@@ -201,7 +205,9 @@ export function PedagogyPage() {
               ) : null}
             </div>
           </div>
-          {view === 'bridge' && data.canImport ? (
+          {view === 'steering' ? (
+            <SteeringView data={data} kind={kind} canEdit={data.canImport} onOpen={setView} />
+          ) : view === 'bridge' && data.canImport ? (
             <GatewayView key={kind} kind={kind} />
           ) : view === 'edit' && data.canImport ? (
             <HypothesesView
