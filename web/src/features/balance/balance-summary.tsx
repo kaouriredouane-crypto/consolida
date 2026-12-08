@@ -12,7 +12,10 @@ export function BalanceSummary({ view }: { view: BalanceView }) {
   const balanced = view.total.consolidated === 0;
   const gaps = view.pairs.filter((p) => p.gap !== 0).length;
   return (
-    <div className="flex flex-col gap-2" data-testid="bal-summary">
+    <div
+      className="flex flex-col gap-2 rounded-md border border-border bg-surface px-4 py-3"
+      data-testid="bal-summary"
+    >
       <p className="flex flex-wrap items-center gap-2 text-small text-text-2">
         {balanced ? (
           <StatusChip tone="positive">{t('balance.status.balanced')}</StatusChip>

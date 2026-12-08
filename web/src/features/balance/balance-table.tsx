@@ -78,7 +78,10 @@ export function BalanceTable({ view, onDrill }: { view: BalanceView; onDrill: (t
   const special = view.rows.filter((r) => r.kind !== 'ACCOUNT');
   const classes = view.classes.filter((c) => c.kind === 'ACCOUNT');
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface shadow-card">
+    <div
+      tabIndex={0}
+      className="scroll-region overflow-x-auto rounded-md border border-border bg-surface shadow-card"
+    >
       <table className="w-full min-w-[56rem] text-small" data-testid="bal-table">
         <caption className="sr-only">{t('balance.table.caption', { version: view.version })}</caption>
         <thead className="text-caption text-text-3">

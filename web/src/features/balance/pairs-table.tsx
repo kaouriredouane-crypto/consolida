@@ -11,7 +11,7 @@ export function PairsTable({ view }: { view: BalanceView }) {
   const { t } = useCodeT();
   const amount = show(useFilters((s) => s.unit));
   return (
-    <div className="overflow-x-auto rounded-md border border-border bg-surface">
+    <div tabIndex={0} className="scroll-region overflow-x-auto rounded-md border border-border bg-surface">
       <table className="w-full min-w-[40rem] text-small" data-testid="bal-pairs">
         <caption className="sr-only">{t('balance.pairs.title')}</caption>
         <thead className="text-caption text-text-3">
