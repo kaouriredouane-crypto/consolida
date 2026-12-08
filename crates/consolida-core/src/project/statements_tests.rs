@@ -2,7 +2,7 @@
 
 use super::demo_project::{open_demo, DEMO_PASSWORD};
 use super::service::{
-    ProjectService, StatementKind, StatementLine, StatementsDrillRequest, StatementsRequest,
+    CgncStatement, ProjectService, StatementLine, StatementsDrillRequest, StatementsRequest,
 };
 
 const T: i64 = 1_798_761_600_000;
@@ -80,13 +80,13 @@ fn an_amount_of_the_statements_leads_to_its_source_lines() {
         )
         .unwrap()
     };
-    let receivables = drill(&mut s, StatementKind::Assets, "receivables", false);
+    let receivables = drill(&mut s, CgncStatement::Assets, "receivables", false);
     assert!(!receivables.is_empty());
     assert!(receivables.iter().all(|l| l.source_code.starts_with("34")));
     assert!(receivables.iter().all(|l| l.period == "2027-03"));
-    let before = drill(&mut s, StatementKind::Assets, "receivables", true);
+    let before = drill(&mut s, CgncStatement::Assets, "receivables", true);
     assert!(!before.is_empty() && before.iter().all(|l| l.period == "2026-08"));
-    let staff = drill(&mut s, StatementKind::Income, "staff", true);
+    let staff = drill(&mut s, CgncStatement::Income, "staff", true);
     assert!(!staff.is_empty() && staff.iter().all(|l| l.period.as_str() <= "2026-03"));
 }
 

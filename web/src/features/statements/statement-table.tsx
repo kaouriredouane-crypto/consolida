@@ -1,11 +1,11 @@
-import type { StatementKind } from '@/backend/generated/StatementKind';
+import type { CgncStatement } from '@/backend/generated/CgncStatement';
 import type { StatementLine } from '@/backend/generated/StatementLine';
 import { formatAmount } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 
 export interface StatementTarget {
-  statement: StatementKind;
+  statement: CgncStatement;
   key: string;
   previous: boolean;
   label: string;
@@ -20,7 +20,7 @@ export function visible(rows: StatementLine[]) {
 
 /** One CGNC statement: sections, lines, subtotals, totals, N and N-1. */
 export function StatementTable(props: {
-  statement: StatementKind;
+  statement: CgncStatement;
   rows: StatementLine[];
   caption: string;
   onDrill: (t: StatementTarget) => void;

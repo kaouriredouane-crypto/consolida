@@ -975,7 +975,7 @@ pub use share_ops::{
 };
 pub use share_tunnel_ops::{ShareSettings, ShareTunnelRequest, MAX_TUNNEL_MS};
 pub use statements_ops::{
-    StatementKind, StatementLine, StatementsDrillRequest, StatementsRequest, StatementsView,
+    CgncStatement, StatementLine, StatementsDrillRequest, StatementsRequest, StatementsView,
 };
 pub use table_ops::TableResult;
 pub use views_ops::{SaveViewRequest, SavedView};

@@ -20,7 +20,7 @@ use crate::statements::{self, Item, Row, StatementLevel, NET_INCOME};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub enum StatementKind {
+pub enum CgncStatement {
     Assets,
     Liabilities,
     Income,
@@ -83,7 +83,7 @@ pub struct StatementsView {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct StatementsDrillRequest {
     pub request: StatementsRequest,
-    pub statement: StatementKind,
+    pub statement: CgncStatement,
     pub key: String,
     /// `true`: the source lines of the N-1 amount.
     pub previous: bool,
@@ -269,7 +269,7 @@ impl ProjectService {
             (None, true) => return Ok(Vec::new()),
             (Some(c), true) => {
                 let period = match req.statement {
-                    StatementKind::Income => plan.income_period.clone(),
+                    CgncStatement::Income => plan.income_period.clone(),
                     _ => plan.sheet_period.clone(),
                 };
                 self.gather(&balance_req(&c.code, period), now_ms)?

@@ -16,7 +16,7 @@ import { useStatements } from './use-statements';
 
 /** Consolidated CGNC statements N / N-1: balance sheet and CPC (v1.5.1). */
 export function StatementsPage() {
-  const { t } = useCodeT();
+  const { t, tc } = useCodeT();
   const settings = useSettings();
   const versions = settings.data?.settings.versions ?? [];
   // The latest actual: the comparative is the actual of the year before.
@@ -69,7 +69,7 @@ export function StatementsPage() {
 
   const currency = `${unit === 'kMAD' ? 'k ' : unit === 'MMAD' ? 'M ' : ''}${data.currency}`;
   const subtitle = (key: string, period: string | null) =>
-    t(key, { period: data.period ?? '—', previous: period ?? '—', currency });
+    tc(key, { period: data.period ?? '—', previous: period ?? '—', currency });
   return (
     <div className="flex flex-col gap-6" data-testid="statements">
       {header}
