@@ -105,7 +105,11 @@ jobs:
       - name: Serveur de partage Wi-Fi pour les tests de bout en bout
         run: cargo build -p consolida-share-server --example lan_fixture
       - name: Tests de bout en bout et captures (Playwright)
-        run: pnpm test:e2e
+        # Quota saving (owner's choice, 08/12/2026): the PR runs one PC size
+        # and the mobile; the 1280 × 720 size runs in the cloud session before
+        # each PR and in the Release captures. To restore the full check,
+        # replace this line with `run: pnpm test:e2e`.
+        run: pnpm --filter @consolida/web exec playwright test --trace off --project=desktop-1440 --project=mobile-390
       - name: Guide utilisateur en PDF
         run: GUIDE_PDF=1 pnpm --filter @consolida/web exec playwright test e2e/guide-pdf.spec.ts --project=desktop-1440 --trace off
       - name: Captures d'écran
