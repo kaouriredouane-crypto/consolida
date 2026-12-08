@@ -9,11 +9,12 @@ use super::demo_project;
 use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
-    AnalyticRequest, AnalyticRulesSaveRequest, CommitRequest, ExportRequest, GatewayRequest,
-    GatewaySaveRequest, GlobalBudgetRequest, GlobalBudgetSaveRequest, NewProject, NewUser,
-    PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest, PedagogySwitchRequest,
-    PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest,
-    ShareFileRequest, ShareStartRequest, ShareTunnelRequest, StageRequest, UserUpdate,
+    AnalyticRequest, AnalyticRulesSaveRequest, BalanceDrillRequest, BalanceRequest, CommitRequest,
+    ExportRequest, GatewayRequest, GatewaySaveRequest, GlobalBudgetRequest, GlobalBudgetSaveRequest,
+    NewProject, NewUser, PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest,
+    PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus,
+    SaveProfileRequest, SaveViewRequest, ShareFileRequest, ShareStartRequest, ShareTunnelRequest,
+    StageRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -252,6 +253,9 @@ pub enum Request {
     Analytic(AnalyticRequest),
     AnalyticSaveRules(AnalyticRulesSaveRequest),
     AnalyticApply(AnalyticRequest),
+    /// Consolidated trial balance (v1.5.0).
+    Balance(BalanceRequest),
+    BalanceDrill(BalanceDrillRequest),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -461,6 +465,8 @@ impl Workspace {
             Request::Analytic(r) => to_value(self.service()?.analytic(r, now_ms)?),
             Request::AnalyticSaveRules(r) => to_value(self.service()?.analytic_save_rules(r, now_ms)?),
             Request::AnalyticApply(r) => to_value(self.service()?.analytic_apply(r, now_ms)?),
+            Request::Balance(r) => to_value(self.service()?.balance(r, now_ms)?),
+            Request::BalanceDrill(r) => to_value(self.service()?.balance_drill(r, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),

@@ -128,7 +128,11 @@ fn a_balance_sheet_only_file_is_imported_and_replaced() {
     assert_eq!(second.summary.replaced, 4);
     assert_eq!(own_positions(&mut s).len(), 4);
     // The result facts of the demo are untouched by a positions batch.
-    assert!(!s.repository_mut().active_facts("AMOUNTS", "R2027").unwrap().is_empty());
+    assert!(!s
+        .repository_mut()
+        .active_facts("AMOUNTS", "R2027")
+        .unwrap()
+        .is_empty());
     // Cancelling the replacement restores the first batch alone.
     s.cancel_import(second.id, T + 20).unwrap();
     let list = s.list_imports(T + 20).unwrap();

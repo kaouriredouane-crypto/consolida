@@ -11,8 +11,8 @@ use super::{err, forbidden, store, ProjectService, ServiceResult};
 use crate::import::profile::{self, ImportProfile, MAX_PROFILES};
 use crate::import::unallocated_bu;
 use crate::import::{
-    self, prepare, ImportCheck, ImportConfig, ImportContext, ImportTarget, Issue, IssueCount, Prepared, Record,
-    Severity, SheetAnalysis, MAX_CELL_BYTES, MAX_ROWS,
+    self, prepare, ImportCheck, ImportConfig, ImportContext, ImportTarget, Issue, IssueCount, Prepared,
+    Record, Severity, SheetAnalysis, MAX_CELL_BYTES, MAX_ROWS,
 };
 use crate::project::data::{BatchSummary, Fact, ImportBatch, NewFact};
 use crate::project::time::iso8601;
@@ -118,7 +118,13 @@ impl BatchHeader {
     fn batch(&self, kind: &str, records: &[Record], replaced: usize) -> ImportBatch {
         let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
         let set = |f: fn(&Record) -> &String| -> Vec<String> {
-            records.iter().map(f).collect::<BTreeSet<_>>().into_iter().cloned().collect()
+            records
+                .iter()
+                .map(f)
+                .collect::<BTreeSet<_>>()
+                .into_iter()
+                .cloned()
+                .collect()
         };
         ImportBatch {
             id: 0,
@@ -388,7 +394,9 @@ impl ProjectService {
                     // Never leave half of a file: the batch already
                     // written is withdrawn.
                     for b in &written {
-                        let _ = self.repo.cancel_import(b.id, &header.created_at, &header.created_by);
+                        let _ = self
+                            .repo
+                            .cancel_import(b.id, &header.created_at, &header.created_by);
                     }
                     return Err(store(e));
                 }
@@ -521,12 +529,11 @@ impl ProjectService {
             .cloned()
             .collect();
         let settings = self.load_settings()?;
-        if settings.versions.iter().any(|v| {
-            v.locked
-                && group
-                    .iter()
-                    .any(|b| b.summary.versions.contains(&v.code))
-        }) {
+        if settings
+            .versions
+            .iter()
+            .any(|v| v.locked && group.iter().any(|b| b.summary.versions.contains(&v.code)))
+        {
             let _ = self.audit(
                 now_ms,
                 "DENIED_LOCKED",

@@ -107,6 +107,9 @@ fn truncate(code: &str, depth: usize) -> String {
     code.chars().take(depth.max(1)).collect()
 }
 
+/// Entries of the first entity with the second, and back (indexes).
+type PairEntries = (Vec<usize>, Vec<usize>);
+
 /// Splits `amount` over the entries at `idx`, by the size of their amounts.
 fn spread(entries: &[Entry], idx: &[usize], amount: i64) -> Vec<(usize, i64)> {
     if amount == 0 || idx.is_empty() {
@@ -152,7 +155,7 @@ pub fn consolidate(entities: &[String], entries: &[Entry], depth: usize) -> Bala
         line.entities[c] += e.cents;
     }
     // (side, first, second) → entries of first with second, and back.
-    let mut pairs: BTreeMap<(Side, usize, usize), (Vec<usize>, Vec<usize>)> = BTreeMap::new();
+    let mut pairs: BTreeMap<(Side, usize, usize), PairEntries> = BTreeMap::new();
     for (i, e) in entries.iter().enumerate() {
         let (Some(c), Some(p)) = (col(&e.entity), e.partner.as_deref().and_then(col)) else {
             continue;

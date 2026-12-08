@@ -922,6 +922,7 @@ impl ProjectService {
 }
 
 mod analytic_ops;
+mod balance_ops;
 mod comment_ops;
 mod consolidation_ops;
 mod controls_ops;
@@ -944,6 +945,10 @@ pub use analytic_ops::{
     AnalyticAmounts, AnalyticOption, AnalyticRequest, AnalyticRow, AnalyticRulesSaveRequest, AnalyticView,
     ANALYTIC_SHEET,
 };
+pub use balance_ops::{
+    BalanceDrillRequest, BalanceEntity, BalanceRequest, BalanceRow, BalanceSource, BalanceView,
+    BalanceWarning,
+};
 pub use controls_ops::{ControlCheck, ControlsReport, ImportAnomaly};
 pub use dashboard_ops::DashboardTitle;
 pub use export_ops::{ExportContext, ExportFormat, ExportPage, ExportRequest};
@@ -952,8 +957,7 @@ pub use global_budget_ops::{
     GLOBAL_BUDGET_SHEET,
 };
 pub use import_ops::{
-    BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult,
-    POSITIONS_KIND,
+    BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult, POSITIONS_KIND,
 };
 pub use pedagogy_bridge_ops::{GatewayRequest, GatewaySaveRequest, GatewayTarget, GatewayView};
 pub use pedagogy_edit_ops::{
