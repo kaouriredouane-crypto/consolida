@@ -2,6 +2,20 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.5.1] — États CGNC consolidés
+
+### Ajouté
+- **États CGNC consolidés** (Pilotage › États CGNC) : bilan et compte de produits et charges du groupe au **modèle
+  normal du CGNC**, après éliminations intragroupe, comparés à N-1.
+  - **Actif** : brut, amortissements et provisions (comptes 28, 29, 39, 59 en déduction), net N, net N-1 ;
+    **passif** : capitaux propres (le résultat net de l'exercice reprend le résultat de la période), financement
+    permanent, passif circulant, trésorerie ; **CPC** de I à XIII.
+  - **Comparatif** : bilan à la fin de l'exercice précédent, CPC à la même date un an plus tôt ; version N-1
+    proposée d'office (réalisé de l'exercice précédent), modifiable ou désactivable.
+  - Écarts de réciprocité, écart de conversion et comptes sans rubrique CGNC sur des **lignes dédiées**, jamais
+    absorbés ; contrôle « Total actif = total passif ».
+  - Clic sur un montant : ses lignes sources, avant éliminations.
+
 ## [1.5.0] — Balance consolidée
 
 ### Ajouté
