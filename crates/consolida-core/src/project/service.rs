@@ -926,6 +926,7 @@ mod consolidation_ops;
 mod controls_ops;
 mod dashboard_ops;
 mod export_ops;
+mod global_budget_ops;
 mod import_ops;
 mod kpi_file_ops;
 mod pedagogy_bridge_ops;
@@ -941,6 +942,10 @@ mod workflow_ops;
 pub use controls_ops::{ControlCheck, ControlsReport, ImportAnomaly};
 pub use dashboard_ops::DashboardTitle;
 pub use export_ops::{ExportContext, ExportFormat, ExportPage, ExportRequest};
+pub use global_budget_ops::{
+    GlobalBudgetRequest, GlobalBudgetRow, GlobalBudgetSaveRequest, GlobalBudgetView, BUDGET_KINDS,
+    GLOBAL_BUDGET_SHEET,
+};
 pub use import_ops::{
     BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult,
 };

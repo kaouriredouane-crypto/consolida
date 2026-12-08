@@ -11,6 +11,7 @@
 pub mod api;
 pub mod audit;
 pub mod backup;
+pub mod budget;
 pub mod consolidation;
 pub mod demo;
 pub mod error;

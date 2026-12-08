@@ -9,10 +9,11 @@ use super::demo_project;
 use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
-    CommitRequest, ExportRequest, GatewayRequest, GatewaySaveRequest, NewProject, NewUser,
-    PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest, PedagogySwitchRequest,
-    PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest,
-    ShareFileRequest, ShareStartRequest, ShareTunnelRequest, StageRequest, UserUpdate,
+    CommitRequest, ExportRequest, GatewayRequest, GatewaySaveRequest, GlobalBudgetRequest,
+    GlobalBudgetSaveRequest, NewProject, NewUser, PedagogyCompareRequest, PedagogyCreateRequest,
+    PedagogyImportRequest, PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState,
+    ProjectStatus, SaveProfileRequest, SaveViewRequest, ShareFileRequest, ShareStartRequest,
+    ShareTunnelRequest, StageRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -240,6 +241,9 @@ pub enum Request {
     PedagogyBridge(GatewayRequest),
     PedagogyBridgeSave(GatewaySaveRequest),
     PedagogyPublish(GatewayRequest),
+    /// Global budget of an entity (roadmap step 3).
+    GlobalBudget(GlobalBudgetRequest),
+    GlobalBudgetSave(GlobalBudgetSaveRequest),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -441,6 +445,8 @@ impl Workspace {
             Request::PedagogyBridge(r) => to_value(self.service()?.pedagogy_bridge(r, now_ms)?),
             Request::PedagogyBridgeSave(r) => to_value(self.service()?.pedagogy_bridge_save(r, now_ms)?),
             Request::PedagogyPublish(r) => to_value(self.service()?.pedagogy_publish(r, now_ms)?),
+            Request::GlobalBudget(r) => to_value(self.service()?.global_budget(r, now_ms)?),
+            Request::GlobalBudgetSave(r) => to_value(self.service()?.global_budget_save(r, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),
