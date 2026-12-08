@@ -33,7 +33,7 @@ pub struct Entry {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub enum RowKind {
+pub enum BalanceRowKind {
     Account,
     /// Lines of the result not mapped to a CGNC account.
     Unclassified,
@@ -45,11 +45,11 @@ pub enum RowKind {
     Translation,
 }
 
-/// Side of the statements of an intragroup pair.
+/// BalanceSide of the statements of an intragroup pair.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
-pub enum Side {
+pub enum BalanceSide {
     Sheet,
     Result,
 }
@@ -76,7 +76,7 @@ impl Line {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct PairCheck {
-    pub side: Side,
+    pub side: BalanceSide,
     pub first: String,
     pub second: String,
     /// Balance of `first` with `second`, and the opposite one.
@@ -90,15 +90,15 @@ pub struct PairCheck {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Balance {
     /// (kind, code truncated to the depth) → line, sorted.
-    pub lines: BTreeMap<(RowKind, String), Line>,
+    pub lines: BTreeMap<(BalanceRowKind, String), Line>,
     pub pairs: Vec<PairCheck>,
 }
 
-/// Side of a CGNC code: classes 1 to 5 are the balance sheet.
-pub fn side_of(code: &str) -> Side {
+/// BalanceSide of a CGNC code: classes 1 to 5 are the balance sheet.
+pub fn side_of(code: &str) -> BalanceSide {
     match code.chars().next() {
-        Some('1'..='5') => Side::Sheet,
-        _ => Side::Result,
+        Some('1'..='5') => BalanceSide::Sheet,
+        _ => BalanceSide::Result,
     }
 }
 
@@ -141,9 +141,9 @@ pub fn consolidate(entities: &[String], entries: &[Entry], depth: usize) -> Bala
     let mut out = Balance::default();
     let key = |e: &Entry| {
         if e.code.is_empty() {
-            (RowKind::Unclassified, String::new())
+            (BalanceRowKind::Unclassified, String::new())
         } else {
-            (RowKind::Account, truncate(&e.code, depth))
+            (BalanceRowKind::Account, truncate(&e.code, depth))
         }
     };
     for e in entries {
@@ -155,7 +155,7 @@ pub fn consolidate(entities: &[String], entries: &[Entry], depth: usize) -> Bala
         line.entities[c] += e.cents;
     }
     // (side, first, second) → entries of first with second, and back.
-    let mut pairs: BTreeMap<(Side, usize, usize), PairEntries> = BTreeMap::new();
+    let mut pairs: BTreeMap<(BalanceSide, usize, usize), PairEntries> = BTreeMap::new();
     for (i, e) in entries.iter().enumerate() {
         let (Some(c), Some(p)) = (col(&e.entity), e.partner.as_deref().and_then(col)) else {
             continue;
@@ -170,15 +170,15 @@ pub fn consolidate(entities: &[String], entries: &[Entry], depth: usize) -> Bala
             pairs.entry((side, p, c)).or_default().1.push(i);
         }
     }
-    let mut moves: Vec<((RowKind, String), i64)> = Vec::new();
+    let mut moves: Vec<((BalanceRowKind, String), i64)> = Vec::new();
     for ((side, first, second), (a_idx, b_idx)) in pairs {
         let a: i64 = a_idx.iter().map(|i| entries[*i].cents).sum();
         let b: i64 = b_idx.iter().map(|i| entries[*i].cents).sum();
         let m_a = reconciled(a, b);
         let m_b = -m_a;
         let gap_kind = match side {
-            Side::Sheet => RowKind::SheetGap,
-            Side::Result => RowKind::ResultGap,
+            BalanceSide::Sheet => BalanceRowKind::SheetGap,
+            BalanceSide::Result => BalanceRowKind::ResultGap,
         };
         // The reconciled part leaves both sides; the rest moves to the gap.
         for (idx, total, m) in [(&a_idx, a, m_a), (&b_idx, b, m_b)] {
@@ -198,7 +198,7 @@ pub fn consolidate(entities: &[String], entries: &[Entry], depth: usize) -> Bala
         });
     }
     for (k, cents) in moves {
-        if cents == 0 && k.0 != RowKind::Account {
+        if cents == 0 && k.0 != BalanceRowKind::Account {
             continue;
         }
         out.lines
@@ -221,7 +221,7 @@ pub fn add_translation(balance: &mut Balance, entities: &[String], by_entity: &B
         };
         balance
             .lines
-            .entry((RowKind::Translation, String::new()))
+            .entry((BalanceRowKind::Translation, String::new()))
             .or_insert_with(|| Line {
                 entities: vec![0; width],
                 eliminations: 0,

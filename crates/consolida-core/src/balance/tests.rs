@@ -15,7 +15,7 @@ fn names(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-fn line<'a>(b: &'a Balance, kind: RowKind, code: &str) -> &'a Line {
+fn line<'a>(b: &'a Balance, kind: BalanceRowKind, code: &str) -> &'a Line {
     &b.lines[&(kind, code.to_owned())]
 }
 
@@ -29,11 +29,11 @@ fn lines_are_summed_by_entity_at_the_requested_depth() {
         e("A", "", None, 7),
     ];
     let b = consolidate(&names(&["A", "B"]), &entries, 3);
-    assert_eq!(line(&b, RowKind::Account, "342").entities, [150, 30]);
-    assert_eq!(line(&b, RowKind::Account, "441").entities, [0, -180]);
-    assert_eq!(line(&b, RowKind::Unclassified, "").entities, [7, 0]);
+    assert_eq!(line(&b, BalanceRowKind::Account, "342").entities, [150, 30]);
+    assert_eq!(line(&b, BalanceRowKind::Account, "441").entities, [0, -180]);
+    assert_eq!(line(&b, BalanceRowKind::Unclassified, "").entities, [7, 0]);
     let b = consolidate(&names(&["A", "B"]), &entries, 1);
-    assert_eq!(line(&b, RowKind::Account, "3").aggregate(), 180);
+    assert_eq!(line(&b, BalanceRowKind::Account, "3").aggregate(), 180);
     assert!(b.pairs.is_empty());
 }
 
@@ -47,14 +47,14 @@ fn reciprocal_receivable_and_payable_are_eliminated() {
         e("B", "5141", None, 1_000),
     ];
     let b = consolidate(&names(&["A", "B"]), &entries, 4);
-    assert_eq!(line(&b, RowKind::Account, "3481").consolidated(), 0);
-    assert_eq!(line(&b, RowKind::Account, "4481").consolidated(), 0);
-    assert_eq!(line(&b, RowKind::Account, "3481").eliminations, -1_000);
-    assert!(!b.lines.contains_key(&(RowKind::SheetGap, String::new())));
+    assert_eq!(line(&b, BalanceRowKind::Account, "3481").consolidated(), 0);
+    assert_eq!(line(&b, BalanceRowKind::Account, "4481").consolidated(), 0);
+    assert_eq!(line(&b, BalanceRowKind::Account, "3481").eliminations, -1_000);
+    assert!(!b.lines.contains_key(&(BalanceRowKind::SheetGap, String::new())));
     assert_eq!(
         b.pairs,
         [PairCheck {
-            side: Side::Sheet,
+            side: BalanceSide::Sheet,
             first: "A".into(),
             second: "B".into(),
             first_cents: 1_000,
@@ -76,20 +76,23 @@ fn a_reciprocity_gap_is_isolated_on_its_own_line() {
         e("B", "6131", Some("A"), 500),
     ];
     let b = consolidate(&names(&["A", "B"]), &entries, 4);
-    assert_eq!(line(&b, RowKind::Account, "3481").consolidated(), 0);
-    assert_eq!(line(&b, RowKind::Account, "4481").consolidated(), 0);
-    assert_eq!(line(&b, RowKind::SheetGap, "").consolidated(), 100);
+    assert_eq!(line(&b, BalanceRowKind::Account, "3481").consolidated(), 0);
+    assert_eq!(line(&b, BalanceRowKind::Account, "4481").consolidated(), 0);
+    assert_eq!(line(&b, BalanceRowKind::SheetGap, "").consolidated(), 100);
     // The result flows match: no result gap.
-    assert!(!b.lines.contains_key(&(RowKind::ResultGap, String::new())));
+    assert!(!b.lines.contains_key(&(BalanceRowKind::ResultGap, String::new())));
     let gaps: Vec<_> = b.pairs.iter().map(|p| (p.side, p.eliminated, p.gap)).collect();
-    assert_eq!(gaps, [(Side::Sheet, 900, 100), (Side::Result, 500, 0)]);
+    assert_eq!(
+        gaps,
+        [(BalanceSide::Sheet, 900, 100), (BalanceSide::Result, 500, 0)]
+    );
 }
 
 #[test]
 fn a_partner_outside_the_perimeter_is_not_eliminated() {
     let entries = [e("A", "3481", Some("Z"), 1_000), e("A", "3481", Some("A"), 5)];
     let b = consolidate(&names(&["A"]), &entries, 4);
-    assert_eq!(line(&b, RowKind::Account, "3481").consolidated(), 1_005);
+    assert_eq!(line(&b, BalanceRowKind::Account, "3481").consolidated(), 1_005);
     assert!(b.pairs.is_empty());
 }
 
@@ -98,7 +101,7 @@ fn the_translation_difference_has_its_own_line() {
     let mut b = consolidate(&names(&["A", "B"]), &[e("B", "2332", None, 10)], 2);
     let by = BTreeMap::from([("B".to_owned(), -10), ("A".to_owned(), 0)]);
     add_translation(&mut b, &names(&["A", "B"]), &by);
-    assert_eq!(line(&b, RowKind::Translation, "").entities, [0, -10]);
+    assert_eq!(line(&b, BalanceRowKind::Translation, "").entities, [0, -10]);
 }
 
 fn entry() -> impl Strategy<Value = Entry> {
@@ -132,7 +135,7 @@ proptest! {
             prop_assert_eq!(p.gap, p.first_cents + p.second_cents);
         }
         let gaps: i64 = b.lines.iter()
-            .filter(|((k, _), _)| matches!(k, RowKind::SheetGap | RowKind::ResultGap))
+            .filter(|((k, _), _)| matches!(k, BalanceRowKind::SheetGap | BalanceRowKind::ResultGap))
             .map(|(_, l)| l.consolidated())
             .sum();
         prop_assert_eq!(gaps, b.pairs.iter().map(|p| p.gap).sum::<i64>());

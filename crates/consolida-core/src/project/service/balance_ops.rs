@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 
 use super::import_ops::POSITIONS_KIND;
 use super::{err, store, ProjectService, ServiceResult};
-use crate::balance::{self, chart, Entry, PairCheck, RowKind};
+use crate::balance::{self, chart, BalanceRowKind, Entry, PairCheck};
 use crate::consolidation::dataset::{default_rate_type, parse_period};
 use crate::consolidation::fx::{convert, Lookup, Rates};
 use crate::project::data::Fact;
@@ -41,7 +41,7 @@ pub struct BalanceRequest {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct BalanceDrillRequest {
     pub request: BalanceRequest,
-    pub kind: RowKind,
+    pub kind: BalanceRowKind,
     pub code: String,
     /// `None`: every entity.
     pub entity: Option<String>,
@@ -51,7 +51,7 @@ pub struct BalanceDrillRequest {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct BalanceRow {
-    pub kind: RowKind,
+    pub kind: BalanceRowKind,
     pub code: String,
     pub label_fr: String,
     pub label_en: String,
@@ -372,8 +372,8 @@ impl ProjectService {
             .zip(&g.entries)
             .map(|(s, e)| (e.code.as_str(), s.source_label.as_str()))
             .collect();
-        let label = |kind: RowKind, code: &str| -> (String, String) {
-            if kind != RowKind::Account {
+        let label = |kind: BalanceRowKind, code: &str| -> (String, String) {
+            if kind != BalanceRowKind::Account {
                 return (String::new(), String::new());
             }
             if let Some((fr, en)) = chart::label(code) {
@@ -390,7 +390,7 @@ impl ProjectService {
                 |(fr, en)| (fr.into(), en.into()),
             )
         };
-        let row = |kind: RowKind, code: &str, l: &balance::Line| {
+        let row = |kind: BalanceRowKind, code: &str, l: &balance::Line| {
             let (label_fr, label_en) = label(kind, code);
             BalanceRow {
                 kind,
@@ -405,13 +405,13 @@ impl ProjectService {
         };
         let rows: Vec<BalanceRow> = b.lines.iter().map(|((k, c), l)| row(*k, c, l)).collect();
         let width = codes.len();
-        let mut classes: BTreeMap<(RowKind, String), balance::Line> = BTreeMap::new();
+        let mut classes: BTreeMap<(BalanceRowKind, String), balance::Line> = BTreeMap::new();
         let mut total = balance::Line {
             entities: vec![0; width],
             eliminations: 0,
         };
         for ((k, c), l) in &b.lines {
-            let class = if *k == RowKind::Account {
+            let class = if *k == BalanceRowKind::Account {
                 c.chars().take(1).collect()
             } else {
                 String::new()
@@ -438,7 +438,7 @@ impl ProjectService {
         }
         if g.entries
             .iter()
-            .all(|e| balance::side_of(&e.code) != balance::Side::Sheet)
+            .all(|e| balance::side_of(&e.code) != balance::BalanceSide::Sheet)
             && !g.entries.is_empty()
         {
             warnings.push(BalanceWarning {
@@ -450,7 +450,7 @@ impl ProjectService {
             .iter()
             .map(|((k, c), l)| {
                 let mut r = row(*k, c, l);
-                if *k == RowKind::Account {
+                if *k == BalanceRowKind::Account {
                     let (fr, en) = chart::label(c).unwrap_or_default();
                     r.label_fr = fr.into();
                     r.label_en = en.into();
@@ -467,7 +467,7 @@ impl ProjectService {
             entities: g.entities,
             rows,
             classes,
-            total: row(RowKind::Account, "", &total),
+            total: row(BalanceRowKind::Account, "", &total),
             pairs: b.pairs,
             warnings,
         })
@@ -485,15 +485,15 @@ impl ProjectService {
             .zip(g.sources)
             .filter(|(e, _)| req.entity.as_deref().is_none_or(|x| x == e.entity))
             .filter(|(e, _)| match req.kind {
-                RowKind::Account => !e.code.is_empty() && e.code.starts_with(&req.code),
-                RowKind::Unclassified => e.code.is_empty(),
-                RowKind::SheetGap | RowKind::ResultGap => {
+                BalanceRowKind::Account => !e.code.is_empty() && e.code.starts_with(&req.code),
+                BalanceRowKind::Unclassified => e.code.is_empty(),
+                BalanceRowKind::SheetGap | BalanceRowKind::ResultGap => {
                     e.partner.is_some()
                         && !e.code.is_empty()
-                        && (balance::side_of(&e.code) == balance::Side::Sheet)
-                            == (req.kind == RowKind::SheetGap)
+                        && (balance::side_of(&e.code) == balance::BalanceSide::Sheet)
+                            == (req.kind == BalanceRowKind::SheetGap)
                 }
-                RowKind::Translation => false,
+                BalanceRowKind::Translation => false,
             })
             .map(|(_, s)| s)
             .take(MAX_SOURCES)

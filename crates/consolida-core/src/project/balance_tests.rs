@@ -2,7 +2,7 @@
 
 use super::demo_project::{open_demo, DEMO_PASSWORD};
 use super::service::{BalanceDrillRequest, BalanceRequest, BalanceView, ProjectService};
-use crate::balance::{RowKind, Side};
+use crate::balance::{BalanceRowKind, BalanceSide};
 
 const T: i64 = 1_798_761_600_000;
 
@@ -21,7 +21,7 @@ fn req(version: &str, depth: u8) -> BalanceRequest {
     }
 }
 
-fn row<'a>(v: &'a BalanceView, kind: RowKind, code: &str) -> Option<&'a super::service::BalanceRow> {
+fn row<'a>(v: &'a BalanceView, kind: BalanceRowKind, code: &str) -> Option<&'a super::service::BalanceRow> {
     v.rows.iter().find(|r| r.kind == kind && r.code == code)
 }
 
@@ -49,21 +49,27 @@ fn the_demo_balance_is_balanced_with_its_eliminations() {
         assert_eq!(r.aggregate + r.eliminations, r.consolidated);
     }
     // Intragroup accounts are cleared; the clinic's 5 000 MAD stays apart.
-    assert_eq!(row(&v, RowKind::Account, "3481").unwrap().consolidated, 0);
-    assert_eq!(row(&v, RowKind::Account, "4481").unwrap().consolidated, 0);
-    assert_eq!(row(&v, RowKind::SheetGap, "").unwrap().consolidated, 500_000);
+    assert_eq!(row(&v, BalanceRowKind::Account, "3481").unwrap().consolidated, 0);
+    assert_eq!(row(&v, BalanceRowKind::Account, "4481").unwrap().consolidated, 0);
+    assert_eq!(
+        row(&v, BalanceRowKind::SheetGap, "").unwrap().consolidated,
+        500_000
+    );
     let sheet: Vec<_> = v
         .pairs
         .iter()
-        .filter(|p| p.side == Side::Sheet)
+        .filter(|p| p.side == BalanceSide::Sheet)
         .map(|p| (p.first.as_str(), p.second.as_str(), p.gap))
         .collect();
     assert_eq!(sheet, [("UA", "HO", 0), ("UB", "HO", 0), ("CC", "HO", 500_000)]);
     // The management fees of the result are eliminated too.
-    assert!(v.pairs.iter().any(|p| p.side == Side::Result && p.eliminated > 0));
+    assert!(v
+        .pairs
+        .iter()
+        .any(|p| p.side == BalanceSide::Result && p.eliminated > 0));
     // A 4-digit account takes the imported label.
     assert_eq!(
-        row(&v, RowKind::Account, "1111").unwrap().label_fr,
+        row(&v, BalanceRowKind::Account, "1111").unwrap().label_fr,
         "Capital social"
     );
     // Class subtotals add up to the total.
@@ -78,10 +84,10 @@ fn depth_and_closing_month_change_the_view() {
     assert!(v
         .rows
         .iter()
-        .filter(|r| r.kind == RowKind::Account)
+        .filter(|r| r.kind == BalanceRowKind::Account)
         .all(|r| r.code.len() <= 2));
     assert_eq!(
-        row(&v, RowKind::Account, "34").unwrap().label_fr,
+        row(&v, BalanceRowKind::Account, "34").unwrap().label_fr,
         "Créances de l'actif circulant"
     );
     let prior = s.balance(req("R2026", 1), T).unwrap();
@@ -101,13 +107,13 @@ fn a_cell_traces_back_to_its_source_lines() {
     let mut s = open_demo(T).unwrap();
     let request = req("R2027", 3);
     let v = s.balance(request.clone(), T).unwrap();
-    let cell = row(&v, RowKind::Account, "348").unwrap();
+    let cell = row(&v, BalanceRowKind::Account, "348").unwrap();
     let ho = v.entities.iter().position(|e| e.code == "HO").unwrap();
     let lines = s
         .balance_drill(
             BalanceDrillRequest {
                 request,
-                kind: RowKind::Account,
+                kind: BalanceRowKind::Account,
                 code: "348".into(),
                 entity: Some("HO".into()),
             },
