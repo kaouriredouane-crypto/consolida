@@ -20,6 +20,7 @@
     "import": "Import",
     "pedagogy": "Budget pédagogique",
     "globalBudget": "Budget global",
+    "analytic": "Répartition analytique",
     "structure": "Structure",
     "styleguide": "Charte",
     "kpi": "KPI",
@@ -1637,6 +1638,133 @@
       "reference": "Version de référence introuvable.",
       "account": "Compte inconnu du plan de comptes.",
       "duplicate": "Un compte figure deux fois dans la saisie."
+    }
+  },
+  "analytic": {
+    "title": "Répartition analytique",
+    "subtitle": "Ventiler la BU « Non réparti » vers les BU de l'entité",
+    "intro": "Les montants de la BU {{bu}} (budget global saisi ou balance importée sans BU) sont répartis vers les BU par les règles ci-dessous. Pour chaque montant, la règle la plus précise s'applique : sous-compte, puis poste, puis nature. Ce qu'aucune règle ne répartit reste sur {{bu}}.",
+    "appliedLine": "Dernière répartition le {{date}} par {{author}}",
+    "rulesSaved": "Règles enregistrées",
+    "toolbar": {
+      "version": "Version",
+      "entity": "Entité",
+      "locked": "verrouillée"
+    },
+    "empty": {
+      "title": "Aucune version ni entité",
+      "body": "Créez une entité et une version pour définir une répartition analytique."
+    },
+    "status": {
+      "locked": "Version verrouillée",
+      "stale": "À recalculer",
+      "applied": "Répartition à jour",
+      "notApplied": "Pas encore appliquée"
+    },
+    "apply": {
+      "button": "Appliquer la répartition",
+      "title": "Appliquer la répartition ?",
+      "body": "La répartition de {{entity}} dans la version {{version}} sera écrite dans un lot « Répartition analytique » qui remplace le précédent. Les montants d'origine ne sont pas modifiés et restent traçables.",
+      "confirm": "Appliquer",
+      "done": "Répartition appliquée"
+    },
+    "rules": {
+      "title": "Règles de l'entité",
+      "subtitle": "Elles valent pour toutes les versions, budget comme réalisé.",
+      "add": "Nouvelle règle",
+      "emptyTitle": "Aucune règle",
+      "emptyBody": "Ajoutez une règle pour répartir un sous-compte, un poste ou toute une nature par pourcentages ou par une clé de répartition.",
+      "caption": "Règles de répartition analytique",
+      "code": "Règle",
+      "scope": "Porte sur",
+      "pattern": "Compte ou nature",
+      "target": "Répartition",
+      "status": "État",
+      "byKey": "Clé « {{key}} »",
+      "toggle": "Activer ou désactiver la règle {{code}}",
+      "active": "Active",
+      "inactive": "Inactive",
+      "edit": "Modifier la règle {{code}}",
+      "remove": "Supprimer la règle {{code}}"
+    },
+    "scope": {
+      "SUB_ACCOUNT": "Sous-compte",
+      "ACCOUNT": "Poste",
+      "NATURE": "Nature"
+    },
+    "scopeHelp": {
+      "SUB_ACCOUNT": "Compte de l'entité, tel qu'il figure dans sa balance : « 61311 » vise 61311000, 613115…",
+      "ACCOUNT": "Poste du plan du groupe, avec ses sous-postes.",
+      "NATURE": "Tous les produits, toutes les charges, ou tout."
+    },
+    "patternLabel": {
+      "SUB_ACCOUNT": "Début du numéro de compte",
+      "ACCOUNT": "Poste",
+      "NATURE": "Nature"
+    },
+    "nature": {
+      "ALL": "Produits et charges",
+      "PRODUIT": "Produits",
+      "CHARGE": "Charges"
+    },
+    "method": {
+      "SHARES": "Pourcentages par BU",
+      "KEY": "Clé de répartition"
+    },
+    "keyMethod": {
+      "FIXED": "parts fixes",
+      "DRIVER": "inducteur",
+      "REVENUE": "chiffre d'affaires"
+    },
+    "dialog": {
+      "newTitle": "Nouvelle règle",
+      "editTitle": "Modifier la règle {{code}}",
+      "body": "Choisissez ce que la règle vise et comment elle répartit.",
+      "submit": "Enregistrer la règle",
+      "code": "Code",
+      "label": "Libellé (facultatif)",
+      "scope": "La règle porte sur",
+      "method": "Méthode",
+      "key": "Clé de répartition",
+      "keyHelp": "Clés de Paramètres › Clés de répartition, limitées aux BU de l'entité. Inducteur : sur les mois de la version ; chiffre d'affaires : produits des BU après répartition des produits.",
+      "chooseKey": "Choisir une clé",
+      "chooseAccount": "Choisir un poste",
+      "shares": "Pourcentage par BU",
+      "sharesHelp": "Le total peut rester sous 100 % : le reste demeure sur la BU « Non réparti » (charges fixes non imputables).",
+      "share": "Pourcentage",
+      "active": "Règle active"
+    },
+    "table": {
+      "title": "Répartition par compte",
+      "subtitle": "Montants de {{bu}} sur l'exercice de la version, part de chaque BU et part non répartie.",
+      "emptyTitle": "Rien à répartir",
+      "emptyBody": "Aucun montant n'est imputé à la BU {{bu}} dans cette version. Saisissez un budget global ou importez une balance sans BU.",
+      "caption": "Répartition des montants de {{bu}} par BU",
+      "account": "Compte",
+      "rule": "Règle",
+      "amount": "À répartir",
+      "kept": "Non réparti",
+      "subAccount": "Sous-compte {{code}}",
+      "noRule": "Aucune règle",
+      "emptyKey": "La clé n'a aucun poids pour cette version : le montant reste non réparti.",
+      "products": "Total des produits",
+      "charges": "Total des charges"
+    },
+    "errors": {
+      "code": "Chaque règle doit avoir un code.",
+      "duplicateCode": "Deux règles ont le même code.",
+      "pattern": "Indiquez le compte visé par la règle.",
+      "nature": "Nature inconnue.",
+      "duplicatePattern": "Une autre règle active vise déjà le même compte : désactivez-en une.",
+      "noTarget": "Indiquez au moins une BU.",
+      "share": "Chaque pourcentage doit être compris entre 0 et 100 %.",
+      "total": "Le total des pourcentages dépasse 100 %.",
+      "duplicateTarget": "Une BU apparaît deux fois.",
+      "key": "Choisissez une clé de répartition existante.",
+      "account": "Ce poste n'existe pas dans le plan du groupe.",
+      "bu": "Une BU n'appartient pas à l'entité (ou c'est la BU « Non réparti »).",
+      "version": "Version inconnue.",
+      "entity": "Entité inconnue."
     }
   },
   "structure": {

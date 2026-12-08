@@ -21,6 +21,7 @@ import {
   Network,
   Palette,
   Share2,
+  Split,
   SlidersHorizontal,
   Table2,
   Target,
@@ -44,6 +45,7 @@ export type RoutePath =
   | '/import'
   | '/pedagogy'
   | '/global-budget'
+  | '/analytic'
   | '/structure'
   | '/settings'
   | '/styleguide'
@@ -67,6 +69,7 @@ export interface NavItem {
     | 'import'
     | 'pedagogy'
     | 'globalBudget'
+    | 'analytic'
     | 'structure'
     | 'settings'
     | 'styleguide'
@@ -118,6 +121,7 @@ export const NAV: NavGroup[] = [
     key: 'business',
     items: [
       { key: 'globalBudget', to: '/global-budget', icon: Calculator },
+      { key: 'analytic', to: '/analytic', icon: Split },
       { key: 'pedagogy', to: '/pedagogy', icon: GraduationCap },
       { key: 'share', to: '/shares', icon: Share2, requires: 'SHARE_EXPORT' },
     ],

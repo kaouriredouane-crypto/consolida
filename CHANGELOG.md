@@ -2,6 +2,32 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.4.0] — Répartition analytique
+
+### Ajouté
+- **Répartition analytique** (Métiers › Répartition analytique) : les montants de la BU « Non réparti » d'une
+  entité (budget global saisi, balance importée sans BU) sont ventilés vers ses BU, pour le budget comme pour le
+  réalisé, pour les produits comme pour les charges.
+  - Règles par entité, valables pour toutes les versions : par **sous-compte** de l'entité (début du numéro), par
+    **poste** du plan du groupe (avec ses sous-postes) ou par **nature** (produits, charges, tout).
+  - Deux méthodes : **pourcentages par BU** (le total peut rester sous 100 % : le reste demeure non réparti) ou
+    **clé de répartition** des paramètres (parts fixes, inducteur sur les mois de la version, chiffre d'affaires
+    des BU après répartition des produits), limitée aux BU de l'entité.
+  - **La règle la plus précise l'emporte** : sous-compte (le plus long d'abord), puis poste (le poste lui-même
+    avant ses parents), puis nature.
+  - Tableau par compte et sous-compte : montant à répartir, règle retenue, part de chaque BU, part **non répartie**,
+    totaux des produits et des charges. Une clé sans poids dans la version est signalée.
+  - **Appliquer la répartition** écrit un lot « Répartition analytique » qui remplace le précédent : pour chaque
+    montant d'origine, les parts sur les BU et l'opposé sur « Non réparti » (aucun centime créé ni perdu, règle du
+    plus grand reste). Les montants d'origine restent intacts et traçables. État « À recalculer » quand le budget
+    ou les règles ont changé depuis. Journalisé (`ANALYTIC_RULES_SAVED`, `ANALYTIC_APPLIED`) ; version verrouillée
+    refusée.
+
+### Modifié
+- Budget global : le numéro de compte sert désormais de sous-compte d'origine des montants saisis (la répartition
+  mensuelle reste indiquée dans le libellé d'origine).
+- Les fenêtres de saisie défilent quand elles dépassent la hauteur de l'écran.
+
 ## [1.3.0] — Budget global par entité
 
 ### Ajouté
