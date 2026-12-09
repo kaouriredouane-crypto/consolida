@@ -70,6 +70,7 @@ export const ALL_SCREENS = [
   '/statements',
   '/cgnc-dashboard',
   '/treasury',
+  '/treasury-plan',
   '/analysis',
   '/versions',
   '/import',

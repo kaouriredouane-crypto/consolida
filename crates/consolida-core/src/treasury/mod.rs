@@ -123,7 +123,7 @@ pub fn kpis(x: &Inputs, revenue_ttc: i64, purchases_ttc: i64, days: i64) -> Kpis
 }
 
 /// Days in month `m` (1–12) of year `y`.
-fn month_days(y: i32, m: u32) -> i64 {
+pub(crate) fn month_days(y: i32, m: u32) -> i64 {
     match m {
         4 | 6 | 9 | 11 => 30,
         2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
@@ -132,7 +132,7 @@ fn month_days(y: i32, m: u32) -> i64 {
     }
 }
 
-fn parse(period: &str) -> Option<(i32, u32)> {
+pub(crate) fn parse(period: &str) -> Option<(i32, u32)> {
     let (y, m) = period.split_once('-')?;
     let (y, m) = (y.parse().ok()?, m.parse().ok()?);
     (1..=12).contains(&m).then_some((y, m))
@@ -157,5 +157,8 @@ pub fn days_between(start: &str, end: &str) -> i64 {
     days
 }
 
+pub mod plan;
+#[cfg(test)]
+mod plan_tests;
 #[cfg(test)]
 mod tests;

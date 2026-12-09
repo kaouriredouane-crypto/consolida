@@ -941,6 +941,7 @@ mod share_tunnel_ops;
 mod statements_ops;
 mod table_ops;
 mod treasury_ops;
+mod treasury_plan_ops;
 mod views_ops;
 mod workflow_ops;
 
@@ -984,5 +985,9 @@ pub use table_ops::TableResult;
 pub use treasury_ops::{
     TreasuryAmount, TreasuryDrillRequest, TreasuryEntity, TreasuryIndicator, TreasuryPoint, TreasuryRequest,
     TreasuryUnit, TreasuryVatRequest, TreasuryView,
+};
+pub use treasury_plan_ops::{
+    DelayMode, DelaySetting, PlanColumn, PlanEntity, PlanFlow, PlanHorizon, PlanLine, TreasuryDelayRequest,
+    TreasuryFlowsRequest, TreasuryPlanRequest, TreasuryPlanView,
 };
 pub use views_ops::{SaveViewRequest, SavedView};
