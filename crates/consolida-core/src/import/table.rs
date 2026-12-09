@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use super::number::parse_amount;
 use super::period::{parse_label, Label};
 use super::table_invest as invest;
+use super::table_links as links;
 use super::table_receivables as recv;
 use super::text::fold;
 use super::MAX_LISTED_ISSUES;
@@ -33,6 +34,8 @@ pub enum TableKind {
     Receivables,
     /// Aged balance of the customers, computed elsewhere (v1.8.0).
     AgedReceivables,
+    /// Register of the holding links (v1.9.0).
+    Participations,
 }
 
 impl TableKind {
@@ -46,6 +49,7 @@ impl TableKind {
             TableKind::Investments => "INVESTMENTS",
             TableKind::Receivables => "RECEIVABLES",
             TableKind::AgedReceivables => "AGED_RECEIVABLES",
+            TableKind::Participations => "PARTICIPATIONS",
         }
     }
     /// Fields of this kind; the required ones first.
@@ -106,6 +110,17 @@ impl TableKind {
                 F::Over360,
                 F::Total,
             ],
+            TableKind::Participations => &[
+                F::Holder,
+                F::Subsidiary,
+                F::Interest,
+                F::Acquired,
+                F::Control,
+                F::Joint,
+                F::Cost,
+                F::Equity,
+                F::GoodwillYears,
+            ],
         }
     }
     fn required(self) -> &'static [TableField] {
@@ -126,6 +141,7 @@ impl TableKind {
             ],
             TableKind::Receivables => &[F::Entity, F::Customer, F::DocDate],
             TableKind::AgedReceivables => &[F::Entity, F::Customer, F::AsOf],
+            TableKind::Participations => &[F::Holder, F::Subsidiary, F::Interest, F::Acquired],
         }
     }
     /// At least one of these columns is needed.
@@ -187,11 +203,22 @@ pub enum TableField {
     Days360,
     Over360,
     Total,
+    Holder,
+    Subsidiary,
+    Interest,
+    Control,
+    Joint,
+    Acquired,
+    Equity,
+    GoodwillYears,
 }
 
 /// Header texts recognised for each field (folded: no case, no accents).
 fn synonyms(kind: TableKind, field: TableField) -> &'static [&'static str] {
     use TableField as F;
+    if kind == TableKind::Participations {
+        return links::synonyms(field);
+    }
     match (kind, field) {
         (_, F::Customer) => &[
             "client",
@@ -426,7 +453,18 @@ fn synonyms(kind: TableKind, field: TableField) -> &'static [&'static str] {
         (_, F::Period) => &["periode", "mois", "date", "period", "month"],
         (_, F::RateType) => &["type", "type de taux", "rate type"],
         (_, F::Rate) => &["taux", "cours", "rate", "taux de change"],
-        (_, F::Ignore) => &[],
+        (
+            _,
+            F::Ignore
+            | F::Holder
+            | F::Subsidiary
+            | F::Interest
+            | F::Control
+            | F::Joint
+            | F::Acquired
+            | F::Equity
+            | F::GoodwillYears,
+        ) => &[],
     }
 }
 
@@ -504,6 +542,8 @@ pub struct TableContext<'a> {
     /// Customer data already imported: `L|entity` (ledger) and
     /// `A|entity|date` (aged balance), replaced by a new import.
     pub receivables: &'a HashSet<String>,
+    /// Register of the holding links (rows already there are updated).
+    pub participations: &'a [crate::statutory::Link],
     /// Entities the user may write to; `None`: all.
     pub editable: Option<&'a HashSet<String>>,
 }
@@ -531,6 +571,7 @@ pub enum TableRecord {
         name: String,
         line: AgedLine,
     },
+    Link(crate::statutory::Link),
 }
 
 /// Detects the header row (first of the first 20 rows with two known
@@ -613,7 +654,7 @@ fn month_number(text: &str) -> Option<u32> {
 }
 
 /// « 100 », « 75,5 % », « 51% » → basis points.
-fn ownership(text: &str) -> Option<i32> {
+pub(super) fn ownership(text: &str) -> Option<i32> {
     let cleaned = text.replace('%', "");
     let v = parse_amount(&cleaned).ok().flatten()?;
     i32::try_from(v).ok().filter(|v| (0..=10_000).contains(v))
@@ -988,6 +1029,17 @@ pub fn prepare_table(
                     };
                     Ok((key, exists, record))
                 }
+                TableKind::Participations => {
+                    let (key, record) = links::read(&|c| entities.contains_key(c), &get, &col)?;
+                    let exists = match &record {
+                        TableRecord::Link(l) => ctx
+                            .participations
+                            .iter()
+                            .any(|p| p.holder == l.holder && p.subsidiary == l.subsidiary),
+                        _ => false,
+                    };
+                    Ok((key, exists, record))
+                }
                 TableKind::Investments => {
                     let entity = get(F::Entity).to_ascii_uppercase();
                     if !entities.contains_key(&entity) {
@@ -1095,6 +1147,27 @@ pub fn prepare_table(
                     value,
                 });
             }
+        }
+    }
+    if cfg.kind == TableKind::Participations && check.errors == 0 {
+        let mut merged: Vec<crate::statutory::Link> = ctx.participations.to_vec();
+        for r in &records {
+            if let TableRecord::Link(l) = r {
+                merged.retain(|p| !(p.holder == l.holder && p.subsidiary == l.subsidiary));
+                merged.push(l.clone());
+            }
+        }
+        let codes: Vec<String> = ctx.entities.iter().map(|e| e.code.clone()).collect();
+        if let Err(e) = crate::statutory::validate(&codes, &merged) {
+            check.errors += 1;
+            errors.push(TableRow {
+                row: 0,
+                key: String::new(),
+                action: "ERROR".into(),
+                error: Some(e.key().into()),
+                column: None,
+                value: e.to_string(),
+            });
         }
     }
     check.blocking = check.errors > 0;

@@ -37,6 +37,8 @@ mod receivables_tests;
 #[cfg(test)]
 mod statements_tests;
 #[cfg(test)]
+mod statutory_tests;
+#[cfg(test)]
 mod treasury_plan_tests;
 #[cfg(test)]
 mod treasury_tests;

@@ -76,6 +76,7 @@ impl ProjectService {
         let register = self.register()?;
         let planned = self.planned()?;
         let receivables = self.receivable_keys()?;
+        let participations = self.participations()?;
         let ctx = TableContext {
             settings: &settings,
             entities: &entities,
@@ -84,6 +85,7 @@ impl ProjectService {
             register: &register,
             planned: &planned,
             receivables: &receivables,
+            participations: &participations,
             editable: editable.as_ref(),
         };
         prepare_table(&staged.grid, config, &ctx).map_err(invalid)
@@ -145,6 +147,10 @@ impl ProjectService {
                     if let Some(p) = entry.date.get(..7) {
                         periods.insert(p.to_owned());
                     }
+                }
+                TableRecord::Link(l) => {
+                    entities.insert(l.subsidiary.clone());
+                    self.put_participation(l)?;
                 }
                 TableRecord::AgedLine { entity, date, .. } => {
                     entities.insert(entity.clone());

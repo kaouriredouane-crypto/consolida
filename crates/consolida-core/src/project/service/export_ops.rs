@@ -30,6 +30,7 @@ pub enum ExportPage {
     Lines,
     /// Customer accounts: provisions and collection follow-up (v1.8.1).
     Receivables,
+    Statutory,
 }
 
 /// File format (EX-E01 to EX-E03).

@@ -125,7 +125,7 @@ pub(super) fn items(g: &Gathered) -> Vec<Item> {
     items_of(&consolidated(g))
 }
 
-fn lines(rows: &[Row], previous: Option<&[Row]>) -> Vec<StatementLine> {
+pub(super) fn lines(rows: &[Row], previous: Option<&[Row]>) -> Vec<StatementLine> {
     rows.iter()
         .enumerate()
         .map(|(i, r)| StatementLine {

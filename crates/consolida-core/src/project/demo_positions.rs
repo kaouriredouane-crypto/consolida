@@ -13,6 +13,7 @@ use super::service::{store_error, ProjectService, ServiceResult, POSITIONS_KIND}
 use crate::demo::data::{BuRole, BUS};
 use crate::demo::facts::{CURRENT_FY, LAST_ACTUAL_MONTH, PRIOR_FY};
 use crate::demo::views::period;
+use crate::statutory::Link;
 
 const HOLDING: &str = "HO";
 /// Shares of the revenue, in basis points: (code, label, bps).
@@ -43,15 +44,55 @@ fn bu_of(entity: &str) -> &'static str {
         .map_or("", |b| b.code)
 }
 
+/// Register of the demo (v1.9.0): (subsidiary, % held, acquisition,
+/// cost / held capital in %, goodwill years). The equity at acquisition is
+/// the capital of the subsidiary; its reserves came after.
+const LINKS: &[(&str, u32, &str, i64, u32)] = &[
+    ("UA", 10_000, "2019-09-01", 100, 0),
+    ("UB", 8_500, "2021-09-01", 130, 10),
+    ("CC", 10_000, "2023-01-01", 115, 20),
+];
+
+/// Holding links of the demo, sized on the capital of each subsidiary.
+fn demo_links(base: &BTreeMap<String, (i64, i64)>) -> Vec<Link> {
+    LINKS
+        .iter()
+        .filter_map(|(sub, bps, acquired, premium, years)| {
+            let capital = base.get(*sub)?.0 * 3_000 / 10_000;
+            Some(Link {
+                holder: HOLDING.into(),
+                subsidiary: (*sub).into(),
+                interest_bps: *bps,
+                control_bps: *bps,
+                joint: false,
+                acquired: (*acquired).into(),
+                cost_cents: capital * i64::from(*bps) / 10_000 * premium / 100,
+                equity_cents: capital,
+                goodwill_years: *years,
+            })
+        })
+        .collect()
+}
+
 pub(super) fn demo_positions(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()> {
     let at = super::time::iso8601(now_ms);
+    let base = sums(service, "R2027", &period(CURRENT_FY, LAST_ACTUAL_MONTH))?;
+    let links = demo_links(&base);
     for (version, fy, first, last) in [
         ("R2026", PRIOR_FY, 11u8, 11u8),
         ("R2027", CURRENT_FY, 0, LAST_ACTUAL_MONTH),
     ] {
         let mut facts: Vec<NewFact> = Vec::new();
         for month in first..=last {
-            month_positions(service, version, &period(fy, month), month, last, &mut facts)?;
+            month_positions(
+                service,
+                version,
+                &period(fy, month),
+                month,
+                last,
+                &links,
+                &mut facts,
+            )?;
         }
         let periods: Vec<String> = (first..=last).map(|m| period(fy, m)).collect();
         let batch = ImportBatch {
@@ -80,19 +121,18 @@ pub(super) fn demo_positions(service: &mut ProjectService, now_ms: i64) -> Servi
             .insert_import(&batch, &facts, &[])
             .map_err(store_error)?;
     }
+    for l in &links {
+        service.put_participation(l)?;
+    }
     Ok(())
 }
 
-/// Positions of every entity at the end of `month` (0-based in the year).
-fn month_positions(
+/// (entity) → (revenue, result debit − credit) up to the closing.
+fn sums(
     service: &mut ProjectService,
     version: &str,
     closing: &str,
-    month: u8,
-    last: u8,
-    facts: &mut Vec<NewFact>,
-) -> ServiceResult<()> {
-    // (entity) → (revenue, result debit − credit) up to the closing.
+) -> ServiceResult<BTreeMap<String, (i64, i64)>> {
     let mut sums: BTreeMap<String, (i64, i64)> = BTreeMap::new();
     for f in service
         .repository_mut()
@@ -111,6 +151,20 @@ fn month_positions(
             s.1 += f.data.cents;
         }
     }
+    Ok(sums)
+}
+
+/// Positions of every entity at the end of `month` (0-based in the year).
+fn month_positions(
+    service: &mut ProjectService,
+    version: &str,
+    closing: &str,
+    month: u8,
+    last: u8,
+    links: &[Link],
+    facts: &mut Vec<NewFact>,
+) -> ServiceResult<()> {
+    let sums = sums(service, version, closing)?;
     let mut holding_ic: Vec<(String, i64)> = Vec::new();
     let mut lines: BTreeMap<String, Vec<DemoLine>> = BTreeMap::new();
     for (entity, (cumulated, _)) in &sums {
@@ -134,6 +188,14 @@ fn month_positions(
         }
     }
     if let Some(list) = lines.get_mut(HOLDING) {
+        for l in links {
+            list.push((
+                "2511".into(),
+                format!("Titres de participation {}", l.subsidiary),
+                l.cost_cents,
+                None,
+            ));
+        }
         for (entity, cents) in holding_ic {
             list.push((
                 "3481".into(),
