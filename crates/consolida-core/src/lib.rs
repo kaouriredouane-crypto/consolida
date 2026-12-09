@@ -27,6 +27,7 @@ pub mod receivables;
 pub mod security;
 pub mod share;
 pub mod statements;
+pub mod statutory;
 pub mod treasury;
 
 pub use error::AppError;
