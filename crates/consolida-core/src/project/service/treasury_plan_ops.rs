@@ -431,6 +431,7 @@ impl ProjectService {
                     .remove(&e.code)
                     .unwrap_or_else(|| vec![MonthFlows::default(); months.len()]),
                 manual,
+                investments: Vec::new(),
             };
             if req.entity.as_ref().is_none_or(|x| *x == e.code) {
                 plans.push(plan::entity_plan(&input));

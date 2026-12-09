@@ -167,7 +167,7 @@ impl Manual {
 }
 
 /// Lines of the plan, in the order shown.
-pub const LINES: [&str; 19] = [
+pub const LINES: [&str; 20] = [
     "customers",
     "otherReceipts",
     "disposals",
@@ -183,6 +183,7 @@ pub const LINES: [&str; 19] = [
     "vat",
     "corporateTax",
     "investments",
+    "budgetedInvestments",
     "loansOut",
     "dividendsOut",
     "netFlow",
@@ -206,6 +207,9 @@ pub struct EntityInput {
     pub months: Vec<MonthFlows>,
     /// (category, month index, amount as entered).
     pub manual: Vec<(Manual, usize, i64)>,
+    /// Payments of the budgeted investments: (month index, excluding VAT,
+    /// VAT). The VAT is recovered with the return of the next month.
+    pub investments: Vec<(usize, i64, i64)>,
 }
 
 /// One line of the plan: a cash effect per column (+ in, − out).
@@ -331,9 +335,19 @@ pub fn entity_plan(input: &EntityInput) -> Plan {
     if n > 0 {
         vat[0] = -due_of(input.closing_vat);
     }
-    for (v, m) in vat.iter_mut().skip(1).zip(&input.months) {
-        let net =
-            with_vat(m.sales, input.vat_bps) - m.sales - (with_vat(m.purchases, input.vat_bps) - m.purchases);
+    let mut deductible = vec![0; n];
+    let mut budgeted = vec![0; n];
+    for (i, net, tax) in &input.investments {
+        if let (Some(d), Some(b)) = (deductible.get_mut(*i), budgeted.get_mut(*i)) {
+            *d += tax;
+            *b -= net + tax;
+        }
+    }
+    for (i, (v, m)) in vat.iter_mut().skip(1).zip(&input.months).enumerate() {
+        let net = with_vat(m.sales, input.vat_bps)
+            - m.sales
+            - (with_vat(m.purchases, input.vat_bps) - m.purchases)
+            - deductible[i];
         *v = -due_of(net);
     }
     let month = |f: fn(&MonthFlows) -> i64, sign: i64| -> Vec<i64> {
@@ -414,6 +428,10 @@ pub fn entity_plan(input: &EntityInput) -> Plan {
         Line {
             key: "investments",
             values: manual(Manual::Investments),
+        },
+        Line {
+            key: "budgetedInvestments",
+            values: budgeted,
         },
         Line {
             key: "loansOut",
