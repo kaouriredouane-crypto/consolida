@@ -2,6 +2,23 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.9.0] — Consolidation statutaire CGNC
+
+### Ajouté
+- **Consolidation statutaire** (Pilotage › Consolidation statutaire), réservée aux rôles groupe :
+  - **Registre des participations** : société détentrice, filiale, % d'intérêt et de contrôle, contrôle conjoint,
+    date d'acquisition, coût des titres, capitaux propres à l'acquisition, durée d'amortissement de l'écart ;
+    saisie, modification et suppression journalisées ; import depuis Excel avec modèle.
+  - **Périmètre** : % d'intérêt direct et indirect, % de contrôle et méthode de chaque entité (intégration
+    globale, intégration proportionnelle, mise en équivalence, hors périmètre).
+  - **Élimination des titres** contre les capitaux propres, **écart d'acquisition** et son amortissement,
+    **réserves consolidées**, **intérêts minoritaires** au bilan et au résultat, mise en équivalence, dividendes
+    intragroupe.
+  - **Bilan et CPC consolidés statutaires**, N et N-1, et **journal de consolidation** par filiale.
+  - **Rapprochement** du coût des titres du registre avec les comptes 251 des sociétés détentrices.
+  - **Export** Excel, PowerPoint et PDF : périmètre, bilan, CPC, journal et registre.
+- Données de démonstration : HO détient UA (100 %), UB (85 %) et CC (100 %).
+
 ## [1.8.1] — Provisions et relances
 
 ### Ajouté

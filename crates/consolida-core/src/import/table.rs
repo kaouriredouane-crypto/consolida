@@ -468,7 +468,7 @@ fn synonyms(kind: TableKind, field: TableField) -> &'static [&'static str] {
     }
 }
 
-fn recognise(kind: TableKind, header: &str) -> TableField {
+pub(super) fn recognise(kind: TableKind, header: &str) -> TableField {
     let h = fold(header);
     let h = h.trim_end_matches([':', '*', ' ']);
     kind.fields()

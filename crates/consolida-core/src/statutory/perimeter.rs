@@ -88,6 +88,7 @@ pub fn perimeter(
         .collect();
     let act: Vec<&Link> = active_idx.iter().filter_map(|i| links.get(*i)).collect();
     let registered: BTreeSet<&str> = links.iter().map(|l| l.subsidiary.as_str()).collect();
+    let holders: BTreeSet<&str> = links.iter().map(|l| l.holder.as_str()).collect();
     let mut interest: BTreeMap<String, Decimal> = BTreeMap::new();
     let mut method: BTreeMap<String, Method> = BTreeMap::new();
     let mut rows = Vec::new();
@@ -101,8 +102,11 @@ pub fn perimeter(
                     0,
                     Some(PerimeterNote::AcquiredLater),
                 )
-            } else {
+            } else if links.is_empty() || holders.contains(e.as_str()) {
                 (Method::Parent, Decimal::ONE, 10_000, None)
+            } else {
+                // A stand-alone entity of a non-empty register is outside the group.
+                (Method::Excluded, Decimal::ZERO, 0, Some(PerimeterNote::NotHeld))
             }
         } else {
             let controlling = |h: &str| {

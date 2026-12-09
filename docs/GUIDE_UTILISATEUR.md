@@ -342,6 +342,44 @@ Bon à savoir :
 - Les lignes dédiées n'apparaissent que lorsqu'elles portent un montant.
 - Un contrôleur d'entité ne voit que son entité.
 
+### Consolidation statutaire (CGNC)
+
+**Pilotage › Consolidation statutaire** établit le bilan et le CPC consolidés **au sens statutaire** : chaque
+filiale est intégrée selon la méthode qui découle du **registre des participations**, les titres sont éliminés
+contre les capitaux propres, et Consolida calcule l'**écart d'acquisition**, les **réserves consolidées** et les
+**intérêts minoritaires**. La page est réservée aux rôles groupe (Administrateur groupe, Contrôleur groupe,
+Auditeur).
+
+![Consolidation statutaire](guide/13-consolidation-statutaire.jpg)
+
+1. Choisissez la **version**, le **mois d'arrêté** et la comparaison N-1, comme pour les États CGNC.
+2. Le bandeau donne le total du bilan consolidé, le **résultat part du groupe**, les **intérêts minoritaires** et
+   les **écarts d'acquisition nets**.
+3. Onglet **Périmètre** : pour chaque entité, sa méthode, son **% d'intérêt** (produit des détentions directes et
+   indirectes), son **% de contrôle** et la part intégrée. En dessous, le **rapprochement des titres** compare le
+   coût des titres du registre aux comptes 251 de chaque société détentrice.
+4. Onglets **Bilan** et **CPC** : les états consolidés, avec les lignes Écarts d'acquisition, Titres mis en
+   équivalence, Réserves consolidées, Intérêts minoritaires, puis au CPC Résultat des sociétés intégrées, Quote-part
+   des sociétés mises en équivalence, Dotation aux amortissements des écarts d'acquisition, Résultat consolidé,
+   part des minoritaires et part du groupe.
+5. Onglet **Écritures** : le journal de consolidation, filiale par filiale (élimination des titres, part des
+   minoritaires dans le résultat, amortissement de l'écart, mise en équivalence, dividendes intragroupe).
+6. Onglet **Registre** : un lien par ligne (société détentrice, filiale, % d'intérêt, % de contrôle, contrôle
+   conjoint, date d'acquisition, coût des titres, capitaux propres de la filiale à l'acquisition, durée
+   d'amortissement de l'écart). **Ajouter un lien**, le modifier ou le supprimer est journalisé. Le registre
+   s'importe aussi depuis Excel : Données › Import › **Registre des participations** (un modèle est proposé).
+
+Méthode retenue :
+
+- **Intégration globale** au-delà de 50 % de contrôle ; **intégration proportionnelle** en cas de contrôle
+  conjoint ; **mise en équivalence** de 20 % à 50 % ; en dessous de 20 %, l'entité est **hors périmètre**.
+- Une entité qui n'apparaît pas dans un registre non vide (ni détenue, ni détentrice) est hors périmètre. Si le
+  registre est vide, toutes les entités sont additionnées et la page le signale.
+- Un lien acquis après la date d'arrêté n'est pas encore pris en compte ; un lien acquis pendant l'exercice est
+  signalé.
+- Le bouton **Exporter** produit le périmètre, le bilan, le CPC, le journal et le registre (Excel, PowerPoint,
+  PDF).
+
 ### Tableau de bord consolidé
 
 **Pilotage › Tableau de bord consolidé** réunit, sur une page, les indicateurs clés du groupe après éliminations

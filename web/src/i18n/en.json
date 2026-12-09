@@ -5366,7 +5366,8 @@
     "notes": {
       "ACQUIRED_LATER": "Acquired after the closing date",
       "NO_INFLUENCE": "Control below 20%",
-      "ACQUIRED_IN_YEAR": "Joined during the year"
+      "ACQUIRED_IN_YEAR": "Joined during the year",
+      "NOT_HELD": "Neither held nor holding in the register"
     },
     "shares": {
       "title": "Shares reconciliation",

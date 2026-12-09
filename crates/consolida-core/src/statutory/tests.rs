@@ -260,6 +260,17 @@ fn later_acquisitions_and_invalid_registers() {
     assert_eq!(validate(&ents, &[l]), Ok(()));
 }
 
+#[test]
+fn stand_alone_entities_of_a_register_are_outside_the_group() {
+    let ents = names(&["HO", "B", "C"]);
+    let o = run(&ents, &books("C", 10, 0, 5, 2, 0), &[link("HO", "B", 100, 0, 0)]);
+    assert_eq!(row(&o, "HO").method, Method::Parent);
+    assert_eq!(row(&o, "B").method, Method::Full);
+    assert_eq!(row(&o, "C").method, Method::Excluded);
+    assert_eq!(row(&o, "C").note, Some(PerimeterNote::NotHeld));
+    assert_eq!(row(&o, "C").factor_bps, 0);
+}
+
 proptest! {
     #[test]
     fn statutory_statements_always_balance(

@@ -83,6 +83,8 @@ pub enum PerimeterNote {
     NoInfluence,
     /// Acquired during the fiscal year: its whole result is integrated.
     AcquiredInYear,
+    /// Neither held nor holding in a non-empty register.
+    NotHeld,
 }
 
 /// One entity of the perimeter.

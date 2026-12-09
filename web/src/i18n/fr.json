@@ -5366,7 +5366,8 @@
     "notes": {
       "ACQUIRED_LATER": "Acquise après la date d'arrêté",
       "NO_INFLUENCE": "Contrôle inférieur à 20 %",
-      "ACQUIRED_IN_YEAR": "Entrée pendant l'exercice"
+      "ACQUIRED_IN_YEAR": "Entrée pendant l'exercice",
+      "NOT_HELD": "Ni détenue ni détentrice dans le registre"
     },
     "shares": {
       "title": "Rapprochement des titres",

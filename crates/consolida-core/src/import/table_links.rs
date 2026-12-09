@@ -31,6 +31,7 @@ pub(super) fn synonyms(field: TableField) -> &'static [&'static str] {
         ],
         F::Interest => &[
             "% interet",
+            "% d'interet",
             "pourcentage d'interet",
             "% detention",
             "detention",
@@ -41,6 +42,7 @@ pub(super) fn synonyms(field: TableField) -> &'static [&'static str] {
         ],
         F::Control => &[
             "% controle",
+            "% de controle",
             "pourcentage de controle",
             "droits de vote",
             "% droits de vote",
@@ -79,6 +81,10 @@ pub(super) fn synonyms(field: TableField) -> &'static [&'static str] {
         ],
         F::GoodwillYears => &[
             "duree d'amortissement",
+            "duree d'amortissement de l'ecart (ans)",
+            "duree d'amortissement de l'ecart",
+            "goodwill amortization (years)",
+            "goodwill amortization",
             "duree ecart d'acquisition",
             "amortissement (ans)",
             "goodwill years",

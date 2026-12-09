@@ -3,4 +3,4 @@
 /**
  * Why an entity is out of the perimeter, or how it entered it.
  */
-export type PerimeterNote = "ACQUIRED_LATER" | "NO_INFLUENCE" | "ACQUIRED_IN_YEAR";
+export type PerimeterNote = "ACQUIRED_LATER" | "NO_INFLUENCE" | "ACQUIRED_IN_YEAR" | "NOT_HELD";
