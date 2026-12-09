@@ -14,7 +14,7 @@ export function SourcesCard({
   sources: ReceivableSource[];
   onDelete: (s: ReceivableSource) => void;
 }) {
-  const { t } = useCodeT();
+  const { t, tc } = useCodeT();
   const period = (s: ReceivableSource) =>
     s.kind === 'AGED' ? shortDate(s.date) : `${shortDate(s.from)} → ${shortDate(s.to)}`;
   return (
@@ -66,7 +66,7 @@ export function SourcesCard({
                     <th scope="row" className="px-3 py-2 text-start font-medium">
                       {s.entity}
                     </th>
-                    <td className="px-3 py-2">{t(sourceKey(s.kind))}</td>
+                    <td className="px-3 py-2">{tc(sourceKey(s.kind))}</td>
                     <td className="px-3 py-2 tabular whitespace-nowrap">{period(s)}</td>
                     <td className="px-3 py-2 text-end tabular">{s.lines}</td>
                     <td className="px-3 py-2 text-end font-mono text-caption text-text-3">

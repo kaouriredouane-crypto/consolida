@@ -11,7 +11,7 @@ const HEAD = 'px-3 py-2 text-end font-medium whitespace-nowrap';
 
 /** Customer data against the balance: receivables 3421 to 3425 and credits 4421. */
 export function ReconciliationCard({ view, currency }: { view: ReceivablesView; currency: string }) {
-  const { t } = useCodeT();
+  const { t, tc } = useCodeT();
   const unit = useFilters((s) => s.unit);
   const gap = (cents: number) => (
     <td className={`${CELL} ${cents !== 0 ? 'font-medium text-warning-text' : 'text-text-3'}`}>
@@ -67,8 +67,8 @@ export function ReconciliationCard({ view, currency }: { view: ReceivablesView; 
                   {e.entity} · {e.name}
                 </th>
                 <td className="px-3 py-2 whitespace-nowrap">
-                  <StatusChip tone={e.source === null ? 'neutral' : 'info'}>
-                    {t(sourceKey(e.source))}
+                  <StatusChip tone={e.source === null ? 'neutral' : 'accent'}>
+                    {tc(sourceKey(e.source))}
                   </StatusChip>
                   {e.asOf ? <span className="ms-2 text-caption text-text-3">{shortDate(e.asOf)}</span> : null}
                 </td>
