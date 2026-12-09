@@ -39,6 +39,8 @@ const desktopScreens = [
   { name: '13-immobilisations', path: '/assets' },
   { name: '13-investissements', path: '/investments' },
   { name: '13-comptes-clients', path: '/receivables' },
+  { name: '13-comptes-clients-provisions', path: '/receivables', tab: 'Provisions' },
+  { name: '13-comptes-clients-relances', path: '/receivables', tab: 'Relances' },
   { name: '13-analyse', path: '/analysis' },
   { name: '14-versions', path: '/versions' },
   { name: '15-cascade', path: '/bridge' },
@@ -61,6 +63,7 @@ for (const theme of ['light', 'dark'] as const) {
       test(screen.name, async ({ page, isMobile }, info) => {
         test.skip(isMobile, 'desktop screens');
         await open(page, screen.path, theme);
+        if (screen.tab) await page.getByTestId('rc-tabs').getByRole('radio', { name: screen.tab }).click();
         if (screen.drill) await page.locator('tr[data-row="A:6172"] td').nth(1).click();
         if (screen.nominal) {
           await page.getByTestId('pedagogy-method').getByRole('radio').nth(1).click();

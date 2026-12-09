@@ -96,6 +96,16 @@ for (const screen of [
   });
 }
 
+test('provisions et relances', async ({ page }) => {
+  await open(page, '/receivables');
+  await page.getByTestId('rc-tabs').getByRole('radio', { name: 'Provisions' }).click();
+  await expect(page.getByTestId('rc-grid')).toBeVisible();
+  await shot(page, '13-comptes-clients-provisions');
+  await page.getByTestId('rc-tabs').getByRole('radio', { name: 'Relances' }).click();
+  await expect(page.getByTestId('rc-dunning')).toBeVisible();
+  await shot(page, '13-comptes-clients-relances');
+});
+
 test('remontée jusqu’à la source', async ({ page }) => {
   await open(page, '/pnl');
   await page.locator('tr[data-row="A:6172"] td').nth(1).click();

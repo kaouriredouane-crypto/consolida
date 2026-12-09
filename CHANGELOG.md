@@ -2,6 +2,22 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.8.1] — Provisions et relances
+
+### Ajouté
+- **Comptes clients › Provisions** :
+  - **Grille de provisionnement** par tranche d'antériorité (par défaut 0 % jusqu'à 90 jours, 25 %, 50 %, puis
+    100 % au-delà de 360 jours), modifiable par l'Administrateur groupe et le Contrôleur groupe.
+  - Provisions proposées sur la **base hors taxes** (taux de TVA de l'entité), comparées au compte **3942** :
+    écart à passer en **dotation 6196** ou en **reprise 7196**, par entité (rien n'est comptabilisé).
+  - **Exceptions par client** : exclu ou taux forcé, avec un motif obligatoire ; journalisées.
+- **Comptes clients › Relances** : clients en retard avec le niveau proposé (amiable, 2e relance, mise en
+  demeure), dernière relance enregistrée (date, niveau, commentaire), alerte « relance en retard » ; saisie et
+  effacement journalisés.
+- **Export** de la page Comptes clients (Excel, PowerPoint, PDF) : balance âgée, provisions et relances, avec les
+  **codes clients seulement**.
+- Données de démonstration : une exclusion, un taux forcé et trois relances.
+
 ## [1.8.0] — Comptes clients
 
 ### Ajouté

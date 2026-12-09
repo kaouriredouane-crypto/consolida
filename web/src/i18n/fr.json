@@ -5172,7 +5172,95 @@
       "amount": "Montant invalide (en dirhams).",
       "zero": "Montant nul : la ligne ne porte ni débit ni crédit.",
       "asOf": "Date d'arrêté invalide.",
-      "total": "Le total ne correspond pas à la somme des tranches."
+      "total": "Le total ne correspond pas à la somme des tranches.",
+      "grid": "La grille doit compter 7 taux entre 0 et 100 %, croissants avec l'ancienneté.",
+      "rate": "Saisissez un taux entre 0 et 100 %.",
+      "reason": "Le motif est obligatoire.",
+      "dunningDate": "Saisissez une date valide.",
+      "comment": "Le commentaire ne doit pas dépasser 500 caractères."
+    },
+    "tabs": {
+      "label": "Vue",
+      "overview": "Vue d'ensemble",
+      "provisions": "Provisions",
+      "dunning": "Relances"
+    },
+    "grid": {
+      "title": "Grille de provisionnement par antériorité",
+      "subtitle": "Taux appliqué à la base hors taxes de chaque tranche · grille modifiée",
+      "subtitleDefault": "Taux appliqué à la base hors taxes de chaque tranche · grille par défaut",
+      "source": "Source : paramètres du fichier projet ; seuls l'Administrateur et le Contrôleur groupe peuvent la modifier",
+      "save": "Enregistrer la grille",
+      "reset": "Revenir à la grille par défaut",
+      "saved": "Grille de provisionnement enregistrée",
+      "readOnly": "Seuls l'Administrateur groupe et le Contrôleur groupe peuvent modifier la grille."
+    },
+    "provision": {
+      "entitiesTitle": "Provisions proposées et provisions comptabilisées",
+      "entitiesSubtitle": "Par entité, en {{currency}} · écart à passer en dotation (6196) ou en reprise (7196)",
+      "entitiesSource": "Source : balance âgée × grille ; provisions comptabilisées = compte 3942 de la balance. Aucune écriture n'est passée.",
+      "vat": "TVA",
+      "base": "Base HT",
+      "proposed": "Provision proposée",
+      "booked": "Comptabilisée (3942)",
+      "adjustment": "Écart",
+      "entry": "Écriture à passer",
+      "allowance": "Dotation 6196",
+      "reversal": "Reprise 7196",
+      "none": "Aucune",
+      "customersTitle": "Clients à provisionner",
+      "customersSubtitle": "{{n}} clients avec une provision ou une exception, en {{currency}}",
+      "customersSource": "Source : créances ouvertes par tranche, converties hors taxes au taux de TVA de l'entité",
+      "debit": "Créances TTC",
+      "noCustomers": "Aucun client à provisionner avec la grille actuelle."
+    },
+    "rule": {
+      "add": "Ajouter une exception",
+      "newTitle": "Nouvelle exception de provisionnement",
+      "editTitle": "Exception de {{customer}}",
+      "body": "Une exception remplace la grille pour ce client. Le motif est obligatoire et la modification est journalisée.",
+      "submit": "Enregistrer",
+      "customer": "Code client",
+      "kind": "Traitement",
+      "grid": "Grille",
+      "exclude": "Exclu",
+      "rate": "Taux forcé",
+      "forced": "Taux forcé {{rate}}",
+      "rateLabel": "Taux forcé (%)",
+      "reason": "Motif",
+      "reasonHelp": "Par exemple : litige, garantie, procédure collective.",
+      "saved": "Exception de {{customer}} enregistrée"
+    },
+    "dunning": {
+      "title": "Relances à mener",
+      "subtitle": "{{n}} clients en retard, dont {{behind}} à relancer d'un niveau supérieur · montants en {{currency}}",
+      "source": "Niveau proposé selon la plus ancienne créance échue : amiable au-delà de 30 jours, 2e relance au-delà de 60 jours, mise en demeure au-delà de 90 jours",
+      "proposed": "Niveau proposé",
+      "last": "Dernière relance",
+      "never": "Jamais relancé",
+      "behind": "Relance en retard sur le niveau proposé",
+      "none": "Aucun client en retard de plus de 30 jours.",
+      "levels": {
+        "FIRST": "Relance amiable",
+        "SECOND": "2e relance",
+        "NOTICE": "Mise en demeure"
+      },
+      "dialogTitle": "Enregistrer une relance pour {{customer}}",
+      "dialogBody": "Indiquez la dernière relance envoyée. L'enregistrement est journalisé.",
+      "submit": "Enregistrer",
+      "level": "Niveau",
+      "date": "Date",
+      "comment": "Commentaire",
+      "commentHelp": "Facultatif, 500 caractères au plus. N'est pas exporté quand les noms sont masqués.",
+      "saved": "Relance de {{customer}} enregistrée",
+      "clearTitle": "Effacer le suivi de {{customer}}",
+      "clearBody": "La dernière relance enregistrée sera effacée. L'opération est journalisée.",
+      "clear": "Effacer",
+      "cleared": "Suivi de {{customer}} effacé"
+    },
+    "export": {
+      "customerCode": "Code client",
+      "rate": "Taux"
     }
   }
 }

@@ -1,28 +1,42 @@
 import { AlertTriangle } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import type { ExportContext } from '@/backend/generated/ExportContext';
 import type { ReceivableSource } from '@/backend/generated/ReceivableSource';
 import type { ReceivablesRequest } from '@/backend/generated/ReceivablesRequest';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToasts } from '@/components/ui/toast';
 import { shortDate } from '@/features/assets/format';
+import { ExportMenu } from '@/features/export/export-menu';
+import { useRegisterExport } from '@/features/export/export-store';
 import { useSettings } from '@/features/settings/use-settings';
 import { errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { AgingCard } from './aging-card';
 import { DebtorsCard } from './debtors-card';
+import { DunningCard } from './dunning-card';
+import { GridCard } from './grid-card';
+import { ProvisionCustomers } from './provision-customers';
+import { ProvisionEntities } from './provision-entities';
 import { ReceivablesBand } from './receivables-band';
+import { receivablesPage } from './receivables-export';
 import { ReceivablesToolbar } from './receivables-toolbar';
 import { ReconciliationCard } from './reconciliation-card';
 import { SourcesCard } from './sources-card';
 import { ReceivablesTrend } from './trend-card';
 import { useReceivables, useReceivablesDelete } from './use-receivables';
 
-/** Customer accounts: aged balance, debtors, DSO and reconciliation with the balance (v1.8.0). */
+type Tab = 'overview' | 'provisions' | 'dunning';
+
+/**
+ * Customer accounts: aged balance, debtors, DSO and reconciliation with the
+ * balance (v1.8.0); provisions and reminders (v1.8.1).
+ */
 export function ReceivablesPage() {
   const { t, tc } = useCodeT();
   const push = useToasts((s) => s.push);
@@ -41,6 +55,19 @@ export function ReceivablesPage() {
   const unit = useFilters((s) => s.unit);
   const remove = useReceivablesDelete();
   const [deleting, setDeleting] = useState<ReceivableSource | null>(null);
+  const [tab, setTab] = useState<Tab>('overview');
+  const currency = data ? `${unit === 'kMAD' ? 'k ' : unit === 'MMAD' ? 'M ' : ''}${data.currency}` : '';
+  const exportEntry = useMemo(
+    () =>
+      data && data.entities.some((e) => e.source !== null)
+        ? {
+            page: 'RECEIVABLES' as const,
+            build: (ctx: ExportContext) => receivablesPage(data, tc, ctx, currency),
+          }
+        : null,
+    [data, tc, currency],
+  );
+  useRegisterExport(exportEntry);
   const deletingLabel = deleting
     ? `${deleting.entity} · ${tc(deleting.kind === 'AGED' ? 'receivables.sources.aged' : 'receivables.sources.ledger')}${deleting.date ? ` ${shortDate(deleting.date)}` : ''}`
     : '';
@@ -50,6 +77,7 @@ export function ReceivablesPage() {
       breadcrumb={[t('nav.groups.steering'), t('nav.receivables')]}
       title={t('receivables.title')}
       subtitle={t('receivables.subtitle')}
+      actions={<ExportMenu />}
     />
   );
   if (settings.isError || view.isError)
@@ -76,7 +104,6 @@ export function ReceivablesPage() {
       </div>
     );
 
-  const currency = `${unit === 'kMAD' ? 'k ' : unit === 'MMAD' ? 'M ' : ''}${data.currency}`;
   const noData = data.entities.every((e) => e.source === null);
   // The empty state below already says that no customer data is imported.
   const warnings = data.warnings.filter((w) => !(noData && w.key === 'noReceivables'));
@@ -109,13 +136,42 @@ export function ReceivablesPage() {
       ) : (
         <>
           <ReceivablesBand view={data} />
-          <AgingCard view={data} currency={currency} />
-          <DebtorsCard view={data} currency={currency} />
-          <ReceivablesTrend series={data.trend} currency={currency} />
-          <ReconciliationCard view={data} currency={currency} />
+          <SegmentedControl<Tab>
+            label={t('receivables.tabs.label')}
+            value={tab}
+            onChange={setTab}
+            testId="rc-tabs"
+            options={[
+              { value: 'overview', label: t('receivables.tabs.overview') },
+              { value: 'provisions', label: t('receivables.tabs.provisions') },
+              { value: 'dunning', label: t('receivables.tabs.dunning') },
+            ]}
+          />
+          {tab === 'overview' ? (
+            <>
+              <AgingCard view={data} currency={currency} />
+              <DebtorsCard view={data} currency={currency} />
+              <ReceivablesTrend series={data.trend} currency={currency} />
+              <ReconciliationCard view={data} currency={currency} />
+            </>
+          ) : tab === 'provisions' ? (
+            <>
+              <GridCard key={data.provision.grid.join('|')} view={data.provision} />
+              <ProvisionEntities view={data.provision} currency={currency} />
+              <ProvisionCustomers
+                view={data.provision}
+                currency={currency}
+                editable={data.entities
+                  .filter((e) => e.canEdit && e.source !== null)
+                  .map((e) => ({ code: e.entity, name: e.name }))}
+              />
+            </>
+          ) : (
+            <DunningCard rows={data.dunning} currency={currency} closing={data.closing ?? ''} />
+          )}
         </>
       )}
-      <SourcesCard sources={data.sources} onDelete={setDeleting} />
+      {noData || tab === 'overview' ? <SourcesCard sources={data.sources} onDelete={setDeleting} /> : null}
       <ConfirmDialog
         open={deleting !== null}
         title={t('receivables.delete.title', { source: deletingLabel })}
