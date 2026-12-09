@@ -5136,12 +5136,13 @@
     "reco": {
       "title": "Rapprochement avec la balance",
       "subtitle": "Comptes clients et balance générale à la clôture, en {{currency}}",
-      "source": "Source",
+      "source": "Balance de la version {{version}} à {{period}} ; comptes clients importés",
       "data": "Clients (débits)",
       "balance": "Balance 3421-3425",
       "gap": "Écart",
       "creditData": "Clients (crédits)",
-      "creditBalance": "Balance 4421"
+      "creditBalance": "Balance 4421",
+      "sourceCol": "Source"
     },
     "sources": {
       "title": "Fichiers clients importés",

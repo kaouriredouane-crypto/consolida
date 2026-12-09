@@ -1,0 +1,3 @@
+﻿Entité;Code client;Nom du client;Date d'arrêté;Non échu;0-30 jours;31-60 jours;61-90 jours;91-180 jours;181-360 jours;Plus de 360 jours;Total
+HO;K001;Client fictif A;31/03/2027;50 000,00;30 000,00;;;;;;80 000,00
+HO;K002;Client fictif B;31/03/2027;;;;45 000,00;;;;45 000,00

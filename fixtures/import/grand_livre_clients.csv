@@ -1,0 +1,6 @@
+﻿Entité;Code client;Nom du client;N° de pièce;Date de pièce;Échéance;Débit;Crédit;Lettrage
+HO;K001;Client fictif A;FA-0001;15/12/2026;14/01/2027;120 000,00;;A
+HO;K001;Client fictif A;RG-0001;20/01/2027;;;120 000,00;A
+HO;K001;Client fictif A;FA-0002;10/02/2027;12/03/2027;80 000,00;;
+HO;K002;Client fictif B;FA-0003;05/11/2026;05/12/2026;45 000,00;;
+HO;K003;Client fictif C;FA-0004;25/03/2027;;30 000,00;;

@@ -35,7 +35,7 @@ export function ReconciliationCard({ view, currency }: { view: ReceivablesView; 
                 {t('receivables.aging.entity')}
               </th>
               <th scope="col" className="px-3 py-2 text-start font-medium">
-                {t('receivables.reco.source')}
+                {t('receivables.reco.sourceCol')}
               </th>
               <th scope="col" className={HEAD}>
                 {t('receivables.reco.data')}

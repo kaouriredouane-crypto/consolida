@@ -5136,12 +5136,13 @@
     "reco": {
       "title": "Reconciliation with the balance",
       "subtitle": "Customer accounts and trial balance at closing, in {{currency}}",
-      "source": "Source",
+      "source": "Trial balance of version {{version}} at {{period}}; imported customer accounts",
       "data": "Customers (debits)",
       "balance": "Balance 3421-3425",
       "gap": "Gap",
       "creditData": "Customers (credits)",
-      "creditBalance": "Balance 4421"
+      "creditBalance": "Balance 4421",
+      "sourceCol": "Source"
     },
     "sources": {
       "title": "Imported customer files",
