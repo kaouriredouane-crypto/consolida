@@ -9,7 +9,8 @@ async function load(page: Page, name: string) {
 /** Chooses the kind of import (the switch resets the wizard first). */
 async function pick(page: Page, kind: string) {
   const radio = page.getByTestId(`import-kind-${kind}`);
-  await radio.click({ force: true });
+  // Click the visible card (the radio is sr-only): Playwright scrolls it clear of the mobile bottom bar.
+  await page.locator('label', { has: radio }).click();
   await expect(radio).toBeChecked();
 }
 
