@@ -10,7 +10,7 @@ import { useCodeT } from '@/lib/i18n-helpers';
 import { useCan, useStructure } from '@/project/use-project';
 import { useSettings } from '../../settings/use-settings';
 import { FileStep } from '../wizard/file-step';
-import { useWizard } from '../wizard/store';
+import { isEntityData, useWizard } from '../wizard/store';
 import { discardImport, useStageSheet } from '../wizard/use-import';
 import { TableColumns } from './table-columns';
 import { TableResults } from './table-results';
@@ -25,7 +25,7 @@ export function TableImport({ kind, onHistory }: { kind: TableKind; onHistory: (
   const canManage = useCan('MANAGE_STRUCTURE');
   const canEditData = useCan('EDIT_DATA');
   // The register of fixed assets and the planned investments are data of the entities.
-  const canEdit = kind === 'ASSETS' || kind === 'INVESTMENTS' ? canEditData : canManage;
+  const canEdit = isEntityData(kind) ? canEditData : canManage;
   const structure = useStructure().data;
   const versions = useSettings().data?.settings.versions ?? [];
   const { file, sheet, stage, table, tableCheck, tableDone } = useWizard();
@@ -89,9 +89,7 @@ export function TableImport({ kind, onHistory }: { kind: TableKind; onHistory: (
               className="mb-4 rounded-sm bg-surface-2 px-4 py-2.5 text-small text-text-2"
               data-testid="table-readonly"
             >
-              {kind === 'ASSETS' || kind === 'INVESTMENTS'
-                ? t('import.table.readOnlyData')
-                : t('import.table.readOnly')}
+              {isEntityData(kind) ? t('import.table.readOnlyData') : t('import.table.readOnly')}
             </p>
           ) : null}
           {step === 0 ? (

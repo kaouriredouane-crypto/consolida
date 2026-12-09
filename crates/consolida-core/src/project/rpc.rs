@@ -14,9 +14,10 @@ use super::service::{
     GlobalBudgetRequest, GlobalBudgetSaveRequest, InvestmentKey, InvestmentSaveRequest, InvestmentsRequest,
     NewProject, NewUser, PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest,
     PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus,
-    SaveProfileRequest, SaveViewRequest, ShareFileRequest, ShareStartRequest, ShareTunnelRequest,
-    StageRequest, StatementsDrillRequest, StatementsRequest, TreasuryDelayRequest, TreasuryDrillRequest,
-    TreasuryFlowsRequest, TreasuryPlanRequest, TreasuryRequest, TreasuryVatRequest, UserUpdate,
+    ReceivablesDeleteRequest, ReceivablesRequest, SaveProfileRequest, SaveViewRequest, ShareFileRequest,
+    ShareStartRequest, ShareTunnelRequest, StageRequest, StatementsDrillRequest, StatementsRequest,
+    TreasuryDelayRequest, TreasuryDrillRequest, TreasuryFlowsRequest, TreasuryPlanRequest, TreasuryRequest,
+    TreasuryVatRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -277,6 +278,9 @@ pub enum Request {
     InvestmentSave(InvestmentSaveRequest),
     InvestmentDelete(InvestmentKey),
     InvestmentPublish(InvestmentsRequest),
+    /// Customer accounts (v1.8.0).
+    Receivables(ReceivablesRequest),
+    ReceivablesDelete(ReceivablesDeleteRequest),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -509,6 +513,8 @@ impl Workspace {
             Request::InvestmentDelete(r) => to_value(self.service()?.investment_delete(r, now_ms)?),
             Request::InvestmentPublish(r) => to_value(self.service()?.investment_publish(r, now_ms)?),
             Request::AssetDelete(r) => to_value(self.service()?.asset_delete(r, now_ms)?),
+            Request::Receivables(r) => to_value(self.service()?.receivables(r, now_ms)?),
+            Request::ReceivablesDelete(r) => to_value(self.service()?.receivables_delete(r, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),

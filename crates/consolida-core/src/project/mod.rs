@@ -4,6 +4,7 @@ pub mod data;
 mod demo_assets;
 mod demo_positions;
 pub mod demo_project;
+mod demo_receivables;
 pub mod memory;
 pub mod model;
 pub mod repository;
@@ -31,6 +32,8 @@ mod import_tests;
 mod investment_tests;
 #[cfg(test)]
 mod positions_tests;
+#[cfg(test)]
+mod receivables_tests;
 #[cfg(test)]
 mod statements_tests;
 #[cfg(test)]

@@ -137,6 +137,30 @@ console.log('fixtures/import written');
   writeFileSync(out('registre_immobilisations.csv'), `\ufeff${text}\r\n`);
 }
 
+// 9. Customer ledger (UTF-8 CSV, « ; »): debit and credit columns, a
+//    matched payment, a document without due date (due on its date).
+{
+  const text = [
+    'Entité;Code client;Nom du client;N° de pièce;Date de pièce;Échéance;Débit;Crédit;Lettrage',
+    'HO;K001;Client fictif A;FA-0001;15/12/2026;14/01/2027;120 000,00;;A',
+    'HO;K001;Client fictif A;RG-0001;20/01/2027;;;120 000,00;A',
+    'HO;K001;Client fictif A;FA-0002;10/02/2027;12/03/2027;80 000,00;;',
+    'HO;K002;Client fictif B;FA-0003;05/11/2026;05/12/2026;45 000,00;;',
+    'HO;K003;Client fictif C;FA-0004;25/03/2027;;30 000,00;;',
+  ].join('\r\n');
+  writeFileSync(out('grand_livre_clients.csv'), `\ufeff${text}\r\n`);
+}
+
+// 10. Aged receivables at a month end (UTF-8 CSV, « ; »), with a total.
+{
+  const text = [
+    "Entité;Code client;Nom du client;Date d'arrêté;Non échu;0-30 jours;31-60 jours;61-90 jours;91-180 jours;181-360 jours;Plus de 360 jours;Total",
+    'HO;K001;Client fictif A;31/03/2027;50 000,00;30 000,00;;;;;;80 000,00',
+    'HO;K002;Client fictif B;31/03/2027;;;;45 000,00;;;;45 000,00',
+  ].join('\r\n');
+  writeFileSync(out('balance_agee_clients.csv'), `\ufeff${text}\r\n`);
+}
+
 // 7. Group structure: an entity sheet (one new, one update) and a BU sheet.
 {
   const wb = XLSX.utils.book_new();

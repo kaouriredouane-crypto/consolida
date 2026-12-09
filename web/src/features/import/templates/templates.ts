@@ -175,6 +175,55 @@ export function buildTemplate(kind: ImportKind, t: Tr, src: Sources): Template {
       ];
       break;
     }
+    case 'RECEIVABLES':
+      data = [
+        [
+          h('entity'),
+          h('customerCode'),
+          h('customerName'),
+          h('piece'),
+          h('docDate'),
+          h('dueDate'),
+          h('amount'),
+          h('letter'),
+        ],
+        [ent, 'C0001', h('exampleCustomer'), 'FA-2027-0001', '15/01/2027', '14/02/2027', '45 000,00', 'A'],
+        [ent, 'C0001', h('exampleCustomer'), 'RG-2027-0001', '10/02/2027', '', '-45 000,00', 'A'],
+        [ent, 'C0001', h('exampleCustomer'), 'FA-2027-0102', '15/03/2027', '14/04/2027', '45 000,00', ''],
+      ];
+      break;
+    case 'AGED_RECEIVABLES':
+      data = [
+        [
+          h('entity'),
+          h('customerCode'),
+          h('customerName'),
+          h('asOf'),
+          h('notDue'),
+          h('d30'),
+          h('d60'),
+          h('d90'),
+          h('d180'),
+          h('d360'),
+          h('over360'),
+          h('total'),
+        ],
+        [
+          ent,
+          'C0001',
+          h('exampleCustomer'),
+          '31/03/2027',
+          '45 000,00',
+          '12 000,00',
+          '',
+          '',
+          '3 500,00',
+          '',
+          '',
+          '60 500,00',
+        ],
+      ];
+      break;
     default:
       data = [
         [h('buCode'), h('name'), h('entity'), h('budgetType'), h('role'), h('owner')],

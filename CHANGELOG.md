@@ -2,6 +2,22 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.8.0] — Comptes clients
+
+### Ajouté
+- **Comptes clients** (Pilotage › Comptes clients), par version réalisée, mois d'arrêté et périmètre :
+  - Bandeau : encours, échu, échu depuis plus de 90 jours, DSO, poids des 10 premiers débiteurs, écart avec la
+    balance.
+  - **Balance âgée** par tranche (non échu à plus de 360 jours), par entité, avec les crédits non affectés.
+  - **Principaux débiteurs** (100 premiers), part et DSO de chacun ; noms masqués sauf pour les rôles
+    Administrateur groupe et Contrôleur groupe (loi 09-08).
+  - Évolution de l'encours, de l'échu et du DSO sur 12 fins de mois.
+  - **Rapprochement** avec la balance (3421 à 3425 et 4421).
+  - Liste des fichiers clients importés, avec suppression journalisée.
+- **Import › Grand livre clients** (factures, avoirs, règlements, lettrage) et **Import › Balance âgée clients**,
+  au choix pour chaque entité, avec modèles Excel.
+- Données de démonstration : grands livres pour UA et UB, balances âgées mensuelles pour CC.
+
 ## [1.7.1] — Budget d'investissements
 
 ### Ajouté

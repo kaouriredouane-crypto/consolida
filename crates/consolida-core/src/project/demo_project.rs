@@ -129,6 +129,7 @@ pub fn open_demo(now_ms: i64) -> ServiceResult<ProjectService> {
     demo_facts(&mut service, now_ms)?;
     super::demo_positions::demo_positions(&mut service, now_ms)?;
     super::demo_assets::demo_assets(&mut service)?;
+    super::demo_receivables::demo_receivables(&mut service)?;
     demo_pedagogy(&mut service, now_ms)?;
     if let Some(mut meta) = service.repository_mut().meta().ok().flatten() {
         meta.demo = true;

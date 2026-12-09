@@ -937,6 +937,8 @@ mod kpi_file_ops;
 mod pedagogy_bridge_ops;
 mod pedagogy_edit_ops;
 mod pedagogy_ops;
+mod receivables_ops;
+mod receivables_view;
 mod settings_ops;
 mod share_ops;
 mod share_tunnel_ops;
@@ -981,6 +983,11 @@ pub use pedagogy_edit_ops::{
 pub use pedagogy_ops::{
     CohortOption, NomOverview, PedagogyCompareRequest, PedagogyExport, PedagogyImportRequest,
     PedagogyImportResult, PedagogyOverview, PedagogyRecord, PedagogySource, StatOverview,
+};
+pub use receivables_ops::{ReceivableSourceKind, ReceivablesDeleteRequest};
+pub use receivables_view::{
+    ReceivableAmounts, ReceivableCustomer, ReceivableEntity, ReceivablePoint, ReceivableSource,
+    ReceivablesRequest, ReceivablesView,
 };
 pub use settings_ops::{ImportReport, SettingsView};
 pub use share_ops::{

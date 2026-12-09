@@ -42,6 +42,9 @@ fn fixture() -> Fixture {
     }
 }
 
+static NO_RECEIVABLES: std::sync::LazyLock<std::collections::HashSet<String>> =
+    std::sync::LazyLock::new(std::collections::HashSet::new);
+
 fn ctx(f: &Fixture) -> TableContext<'_> {
     TableContext {
         settings: &f.settings,
@@ -50,6 +53,7 @@ fn ctx(f: &Fixture) -> TableContext<'_> {
         currency: "MAD",
         register: &[],
         planned: &[],
+        receivables: &NO_RECEIVABLES,
         editable: None,
     }
 }
@@ -279,4 +283,129 @@ fn useful_lives_in_years_or_months() {
     assert_eq!(life_months("3 years"), Some(36));
     assert_eq!(life_months("2,55"), None);
     assert_eq!(life_months("abc"), None);
+}
+
+#[test]
+fn reads_a_customer_ledger_with_debit_and_credit() {
+    let f = fixture();
+    let g = grid(&[
+        &[
+            "Entité",
+            "Code client",
+            "Nom du client",
+            "N° pièce",
+            "Date pièce",
+            "Échéance",
+            "Débit",
+            "Crédit",
+            "Lettrage",
+        ],
+        &[
+            "ua",
+            "C001",
+            "Client A",
+            "FA-1",
+            "15/01/2027",
+            "14/02/2027",
+            "1 200,00",
+            "",
+            "",
+        ],
+        &[
+            "UA",
+            "C001",
+            "Client A",
+            "RG-1",
+            "2027-02-01",
+            "",
+            "",
+            "1 000,00",
+            "A",
+        ],
+        &[
+            "UA",
+            "C001",
+            "Client A",
+            "FA-1",
+            "2027-01-15",
+            "2027-03-14",
+            "300",
+            "",
+            "",
+        ],
+        &["UA", "", "", "FA-2", "2027-01-15", "", "100", "", ""],
+        &["UA", "C002", "", "FA-3", "pas une date", "", "100", "", ""],
+        &["UA", "C003", "", "FA-4", "2027-01-15", "", "0", "", ""],
+    ]);
+    let cfg = analyze_table(TableKind::Receivables, &g);
+    assert!(cfg.columns.iter().all(|c| c.field != TableField::Ignore));
+    let p = prepare_table(&g, &cfg, &ctx(&f)).unwrap();
+    assert_eq!(p.check.rows_read, 6);
+    assert_eq!(p.check.created, 3, "{:?}", p.check.rows);
+    assert_eq!(p.check.errors, 3);
+    assert!(p.check.blocking);
+    let errors: Vec<_> = p.check.rows.iter().filter_map(|r| r.error.clone()).collect();
+    assert!(errors.contains(&"receivables.errors.customer".to_owned()));
+    assert!(errors.contains(&"receivables.errors.date".to_owned()));
+    assert!(errors.contains(&"receivables.errors.zero".to_owned()));
+    let TableRecord::LedgerEntry { entity, name, entry } = &p.records[1] else {
+        panic!("ledger entry expected");
+    };
+    assert_eq!(entity, "UA");
+    assert_eq!(name, "Client A");
+    assert_eq!(entry.amount, -100000);
+    assert_eq!(entry.letter.as_deref(), Some("A"));
+    assert_eq!(entry.date, "2027-02-01");
+    assert_eq!(entry.row, 3);
+}
+
+#[test]
+fn reads_an_aged_balance_and_checks_its_total() {
+    let f = fixture();
+    let g = grid(&[
+        &[
+            "Entité",
+            "Client",
+            "Date d'arrêté",
+            "Non échu",
+            "1-30 jours",
+            "31-60",
+            "61-90",
+            "91-180",
+            "181-360",
+            "> 360",
+            "Total",
+        ],
+        &[
+            "UA",
+            "C001",
+            "31/03/2027",
+            "100",
+            "50",
+            "",
+            "",
+            "",
+            "",
+            "10",
+            "160",
+        ],
+        &["UA", "C002", "31/03/2027", "100", "", "", "", "", "", "", "90"],
+    ]);
+    let p = run(TableKind::AgedReceivables, &g, &f);
+    assert_eq!(p.check.created, 1);
+    assert_eq!(p.check.errors, 1);
+    assert_eq!(p.check.rows[0].error.as_deref(), Some("receivables.errors.total"));
+    let TableRecord::AgedLine { date, line, .. } = &p.records[0] else {
+        panic!("aged line expected");
+    };
+    assert_eq!(date, "2027-03-31");
+    assert_eq!(line.buckets, [10000, 5000, 0, 0, 0, 0, 1000]);
+}
+
+#[test]
+fn a_ledger_without_amount_column_is_refused() {
+    let f = fixture();
+    let g = grid(&[&["Entité", "Client", "Date"], &["UA", "C1", "2027-01-01"]]);
+    let cfg = analyze_table(TableKind::Receivables, &g);
+    assert!(prepare_table(&g, &cfg, &ctx(&f)).is_err());
 }

@@ -23,6 +23,7 @@ pub mod info;
 pub mod money;
 pub mod pedagogy;
 pub mod project;
+pub mod receivables;
 pub mod security;
 pub mod share;
 pub mod statements;

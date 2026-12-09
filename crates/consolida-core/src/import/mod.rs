@@ -11,6 +11,7 @@ mod prepare;
 pub mod profile;
 pub mod table;
 mod table_invest;
+mod table_receivables;
 pub mod text;
 
 use serde::{Deserialize, Serialize};
