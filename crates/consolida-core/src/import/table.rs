@@ -140,6 +140,10 @@ fn synonyms(kind: TableKind, field: TableField) -> &'static [&'static str] {
             "numero d'immobilisation",
             "asset code",
             "asset",
+            "code projet",
+            "code du projet",
+            "project code",
+            "project",
         ],
         (TableKind::Assets | TableKind::Investments, F::Name) => &[
             "libelle",
@@ -167,6 +171,8 @@ fn synonyms(kind: TableKind, field: TableField) -> &'static [&'static str] {
         ],
         (TableKind::Investments, F::Cost) => &[
             "montant ht",
+            "amount excl. vat",
+            "cost excl. vat",
             "cout ht",
             "montant hors taxes",
             "valeur d'origine",

@@ -27,6 +27,7 @@ export const PAYMENTS = [
   'vat',
   'corporateTax',
   'investments',
+  'budgetedInvestments',
   'loansOut',
   'dividendsOut',
 ] as const;

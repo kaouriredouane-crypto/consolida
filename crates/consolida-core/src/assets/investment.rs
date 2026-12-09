@@ -28,6 +28,7 @@ pub struct Payment {
     /// `AAAA-MM`.
     pub period: String,
     /// Share of the cost, in basis points.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub bps: i64,
 }
 

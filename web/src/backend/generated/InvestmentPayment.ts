@@ -11,4 +11,4 @@ period: string,
 /**
  * Share of the cost, in basis points.
  */
-bps: bigint, };
+bps: number, };

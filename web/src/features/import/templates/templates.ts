@@ -127,6 +127,54 @@ export function buildTemplate(kind: ImportKind, t: Tr, src: Sources): Template {
         ],
       ];
       break;
+    case 'INVESTMENTS': {
+      const budget =
+        (src.settings?.versions ?? []).find((v) =>
+          ['BUDGET_INITIAL', 'BUDGET_REVISE', 'SCENARIO'].includes(v.kind),
+        )?.code ?? 'B2027';
+      data = [
+        [
+          h('version'),
+          h('entity'),
+          h('projectCode'),
+          h('label'),
+          h('account'),
+          h('inService'),
+          h('costHt'),
+          h('life'),
+          h('method'),
+          h('vat'),
+          h('schedule'),
+        ],
+        [
+          budget,
+          ent,
+          'INV-001',
+          h('exampleProject'),
+          '2355',
+          '03/05/2027',
+          '600 000,00',
+          5,
+          h('declining'),
+          '',
+          '',
+        ],
+        [
+          budget,
+          ent,
+          'INV-002',
+          h('exampleExtension'),
+          '2321',
+          '01/06/2027',
+          '4 500 000,00',
+          25,
+          h('linear'),
+          '20 %',
+          '04/2027 : 30 ; 05/2027 : 40 ; 06/2027 : 30',
+        ],
+      ];
+      break;
+    }
     default:
       data = [
         [h('buCode'), h('name'), h('entity'), h('budgetType'), h('role'), h('owner')],
