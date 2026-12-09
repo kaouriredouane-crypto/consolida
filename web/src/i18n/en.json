@@ -5172,7 +5172,95 @@
       "amount": "Invalid amount (in dirhams).",
       "zero": "Zero amount: the row holds neither a debit nor a credit.",
       "asOf": "Invalid as-of date.",
-      "total": "The total does not match the sum of the bands."
+      "total": "The total does not match the sum of the bands.",
+      "grid": "The grid needs 7 rates between 0 and 100%, increasing with age.",
+      "rate": "Enter a rate between 0 and 100%.",
+      "reason": "The reason is required.",
+      "dunningDate": "Enter a valid date.",
+      "comment": "The comment must not exceed 500 characters."
+    },
+    "tabs": {
+      "label": "View",
+      "overview": "Overview",
+      "provisions": "Provisions",
+      "dunning": "Reminders"
+    },
+    "grid": {
+      "title": "Provision grid by age",
+      "subtitle": "Rate applied to the base excluding VAT of each bucket · modified grid",
+      "subtitleDefault": "Rate applied to the base excluding VAT of each bucket · default grid",
+      "source": "Source: project file settings; only the Group administrator and Group controller may change it",
+      "save": "Save the grid",
+      "reset": "Back to the default grid",
+      "saved": "Provision grid saved",
+      "readOnly": "Only the Group administrator and the Group controller may change the grid."
+    },
+    "provision": {
+      "entitiesTitle": "Proposed and booked provisions",
+      "entitiesSubtitle": "By entity, in {{currency}} · gap to book as an allowance (6196) or a reversal (7196)",
+      "entitiesSource": "Source: aged balance × grid; booked provisions = account 3942 of the balance. No entry is booked.",
+      "vat": "VAT",
+      "base": "Base excl. VAT",
+      "proposed": "Proposed provision",
+      "booked": "Booked (3942)",
+      "adjustment": "Gap",
+      "entry": "Entry to book",
+      "allowance": "Allowance 6196",
+      "reversal": "Reversal 7196",
+      "none": "None",
+      "customersTitle": "Customers to provision",
+      "customersSubtitle": "{{n}} customers with a provision or an exception, in {{currency}}",
+      "customersSource": "Source: open receivables by bucket, converted excluding VAT at the entity's VAT rate",
+      "debit": "Receivables incl. VAT",
+      "noCustomers": "No customer to provision with the current grid."
+    },
+    "rule": {
+      "add": "Add an exception",
+      "newTitle": "New provision exception",
+      "editTitle": "Exception of {{customer}}",
+      "body": "An exception replaces the grid for this customer. The reason is required and the change is journaled.",
+      "submit": "Save",
+      "customer": "Customer code",
+      "kind": "Treatment",
+      "grid": "Grid",
+      "exclude": "Excluded",
+      "rate": "Forced rate",
+      "forced": "Forced rate {{rate}}",
+      "rateLabel": "Forced rate (%)",
+      "reason": "Reason",
+      "reasonHelp": "For example: dispute, guarantee, insolvency proceedings.",
+      "saved": "Exception of {{customer}} saved"
+    },
+    "dunning": {
+      "title": "Reminders to send",
+      "subtitle": "{{n}} overdue customers, {{behind}} of them due for a stronger reminder · amounts in {{currency}}",
+      "source": "Level proposed from the oldest overdue receivable: friendly beyond 30 days, second reminder beyond 60 days, formal notice beyond 90 days",
+      "proposed": "Proposed level",
+      "last": "Last reminder",
+      "never": "Never reminded",
+      "behind": "Reminder behind the proposed level",
+      "none": "No customer overdue by more than 30 days.",
+      "levels": {
+        "FIRST": "Friendly reminder",
+        "SECOND": "Second reminder",
+        "NOTICE": "Formal notice"
+      },
+      "dialogTitle": "Record a reminder for {{customer}}",
+      "dialogBody": "Enter the last reminder sent. The record is journaled.",
+      "submit": "Save",
+      "level": "Level",
+      "date": "Date",
+      "comment": "Comment",
+      "commentHelp": "Optional, 500 characters at most. Not exported when names are masked.",
+      "saved": "Reminder of {{customer}} saved",
+      "clearTitle": "Clear the follow-up of {{customer}}",
+      "clearBody": "The last recorded reminder will be cleared. The operation is journaled.",
+      "clear": "Clear",
+      "cleared": "Follow-up of {{customer}} cleared"
+    },
+    "export": {
+      "customerCode": "Customer code",
+      "rate": "Rate"
     }
   }
 }

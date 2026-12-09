@@ -567,7 +567,36 @@ Bon à savoir :
 - Le **DSO** vaut l'encours × 365 / les factures des 365 derniers jours.
 - Une balance âgée n'est utilisée que si elle est datée du mois d'arrêté choisi ; si une entité a les deux, le
   grand livre est préféré.
-- Les provisions pour créances douteuses et le suivi des relances arrivent dans la version suivante (v1.8.1).
+
+La page a trois onglets : **Vue d'ensemble** (ci-dessus), **Provisions** et **Relances**. Le bouton **Exporter**
+produit un classeur (ou une présentation, ou un PDF) avec la balance âgée, les provisions et les relances ; les
+clients y figurent **par leur code seulement**, jamais par leur nom.
+
+#### Provisions pour créances douteuses
+
+![Provisions](guide/13-comptes-clients-provisions.jpg)
+
+1. **Grille de provisionnement** : un taux par tranche d'antériorité, appliqué à la base **hors taxes** des
+   créances (taux de TVA de l'entité, réglé dans la page Trésorerie). Par défaut : 0 % jusqu'à 90 jours, 25 % de
+   91 à 180 jours, 50 % de 181 à 360 jours, 100 % au-delà. Seuls l'Administrateur groupe et le Contrôleur groupe
+   la modifient ; les taux ne peuvent pas baisser avec l'ancienneté.
+2. **Provisions proposées et comptabilisées** : pour chaque entité, la provision proposée face au compte **3942**
+   de la balance. L'écart indique l'écriture à passer : **dotation 6196** s'il manque de la provision, **reprise
+   7196** s'il y en a trop. Consolida ne passe aucune écriture.
+3. **Clients à provisionner** : la provision de chaque client et son traitement. Le crayon (ou **Ajouter une
+   exception**) permet d'**exclure** un client (par exemple une créance garantie) ou de lui **forcer un taux**
+   (par exemple un litige) ; le motif est obligatoire. Choisir « Grille » supprime l'exception.
+
+#### Relances
+
+![Relances](guide/13-comptes-clients-relances.jpg)
+
+Tous les clients en retard de plus de 30 jours, avec le **niveau de relance proposé** selon leur plus ancienne
+créance échue : **relance amiable** au-delà de 30 jours, **2e relance** au-delà de 60 jours, **mise en demeure**
+au-delà de 90 jours. L'icône d'envoi enregistre la dernière relance (niveau, date, commentaire facultatif) ; la
+gomme l'efface. Un client est signalé **« Relance en retard »** tant que la dernière relance est plus douce que le
+niveau proposé. Chaque enregistrement est journalisé. Dans l'export, les commentaires sont retirés si les noms
+sont masqués.
 
 ### Remonter jusqu'à la source
 

@@ -28,6 +28,8 @@ pub enum ExportPage {
     Controls,
     Views,
     Lines,
+    /// Customer accounts: provisions and collection follow-up (v1.8.1).
+    Receivables,
 }
 
 /// File format (EX-E01 to EX-E03).

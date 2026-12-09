@@ -6,10 +6,11 @@
 
 use std::collections::BTreeMap;
 
-use super::service::{ProjectService, ServiceResult, POSITIONS_KIND};
+use super::service::{DunningAction, ProjectService, ServiceResult, POSITIONS_KIND};
 use crate::assets;
 use crate::demo::facts::{CURRENT_FY, LAST_ACTUAL_MONTH};
 use crate::demo::views::period;
+use crate::receivables::follow::{DunningLevel, ProvisionRule};
 use crate::receivables::{AgedLine, AgedSnapshot, Ledger, LedgerEntry, BUCKETS};
 
 /// Share of the open items per bucket, basis points.
@@ -196,6 +197,44 @@ pub(super) fn demo_receivables(service: &mut ProjectService) -> ServiceResult<()
             lines: aged_lines(total - total / 50),
         })?;
     }
+    // Provision exceptions and reminders already sent (v1.8.1).
+    let action = |level, date: &str, comment: &str| DunningAction {
+        level,
+        date: date.to_owned(),
+        comment: comment.to_owned(),
+    };
+    service.seed_follow(
+        "UA",
+        "C003",
+        Some((ProvisionRule::Exclude, "Bourse d'État : règlement garanti")),
+        None,
+    )?;
+    service.seed_follow(
+        "CC",
+        "C001",
+        Some((ProvisionRule::Rate(5_000), "Dossier en litige avec l'assureur")),
+        Some(action(
+            DunningLevel::Second,
+            "2027-03-10",
+            "Relance écrite à l'assureur",
+        )),
+    )?;
+    service.seed_follow(
+        "UA",
+        "C001",
+        None,
+        Some(action(
+            DunningLevel::Second,
+            "2027-03-15",
+            "Appel à la famille, promesse de règlement fin avril",
+        )),
+    )?;
+    service.seed_follow(
+        "UA",
+        "C002",
+        None,
+        Some(action(DunningLevel::First, "2027-02-20", "Courriel de relance")),
+    )?;
     Ok(())
 }
 

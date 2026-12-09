@@ -2,9 +2,11 @@
 
 use super::demo_project::{open_demo, DEMO_PASSWORD};
 use super::service::{
-    ProjectService, ReceivableSourceKind, ReceivablesDeleteRequest, ReceivablesRequest, StageRequest,
+    DunningAction, DunningSaveRequest, ProjectService, ProvisionGridRequest, ProvisionRuleRequest,
+    ReceivableSourceKind, ReceivablesDeleteRequest, ReceivablesRequest, StageRequest,
 };
 use crate::import::table::TableKind;
+use crate::receivables::follow::{DunningLevel, ProvisionRule, DEFAULT_GRID};
 
 const T: i64 = 1_798_761_600_000;
 
@@ -198,4 +200,203 @@ fn an_aged_balance_import_and_the_rights() {
             T,
         )
         .is_err());
+}
+
+/// Audit actions, read as the group administrator.
+fn actions(s: &mut ProjectService) -> Vec<String> {
+    s.lock(T);
+    s.login("admin", DEMO_PASSWORD, T).unwrap();
+    s.audit_page(0, 30, T)
+        .unwrap()
+        .entries
+        .into_iter()
+        .map(|e| e.action)
+        .collect()
+}
+
+#[test]
+fn the_demo_provisions_follow_the_grid_and_the_customer_rules() {
+    let mut s = open_demo(T).unwrap();
+    let v = s.receivables(req(None), T).unwrap();
+    let p = &v.provision;
+    assert_eq!(p.grid, DEFAULT_GRID.to_vec());
+    assert!(p.can_edit_grid);
+    // No 3942 account in the demo: the whole proposal is an allowance.
+    assert_eq!(p.booked, 0);
+    assert_eq!(p.adjustment, p.proposed);
+    assert!(p.proposed > 0);
+    assert_eq!(p.proposed, p.entities.iter().map(|e| e.proposed).sum::<i64>());
+    assert_eq!(p.base, p.entities.iter().map(|e| e.base).sum::<i64>());
+    for e in &p.entities {
+        assert_eq!(e.adjustment, e.proposed - e.booked);
+    }
+    let excluded = p
+        .customers
+        .iter()
+        .find(|c| c.entity == "UA" && c.customer == "C003")
+        .unwrap();
+    assert_eq!(excluded.rule, Some(ProvisionRule::Exclude));
+    assert_eq!(excluded.proposed, 0);
+    let forced = p
+        .customers
+        .iter()
+        .find(|c| c.entity == "CC" && c.customer == "C001")
+        .unwrap();
+    assert_eq!(forced.rule, Some(ProvisionRule::Rate(5_000)));
+    assert_eq!(forced.proposed, (forced.base + 1) / 2);
+    assert!(forced.base < forced.debit);
+    assert!(p.customers.windows(2).all(|w| w[0].proposed >= w[1].proposed));
+
+    let d = &v.dunning;
+    let ua1 = d
+        .iter()
+        .find(|r| r.entity == "UA" && r.customer == "C001")
+        .unwrap();
+    assert_eq!(ua1.last.as_ref().map(|a| a.level), Some(DunningLevel::Second));
+    assert!(d.iter().all(|r| r.proposed.is_some() || r.last.is_some()));
+    assert!(d.iter().all(|r| r.behind
+        == r.proposed
+            .is_some_and(|l| r.last.as_ref().is_none_or(|a| a.level < l))));
+}
+
+#[test]
+fn the_grid_is_reserved_to_the_group_roles_and_validated() {
+    let mut c = demo_as("ctrl.ua");
+    let v = c.receivables(req(None), T).unwrap();
+    assert!(!v.provision.can_edit_grid);
+    let e = c
+        .provision_grid_save(
+            ProvisionGridRequest {
+                grid: vec![0, 0, 0, 0, 0, 0, 10_000],
+            },
+            T,
+        )
+        .unwrap_err();
+    assert_eq!(e.code, "FORBIDDEN");
+
+    let mut s = demo_as("admin");
+    let before = s.receivables(req(None), T).unwrap().provision.proposed;
+    for bad in [
+        vec![0; 6],
+        vec![0, 0, 0, 0, 5_000, 2_500, 10_000],
+        vec![0, 0, 0, 0, 0, 0, 10_001],
+    ] {
+        let e = s
+            .provision_grid_save(ProvisionGridRequest { grid: bad }, T)
+            .unwrap_err();
+        assert_eq!(e.message_key, "receivables.errors.grid");
+    }
+    s.provision_grid_save(
+        ProvisionGridRequest {
+            grid: vec![0, 0, 0, 0, 10_000, 10_000, 10_000],
+        },
+        T,
+    )
+    .unwrap();
+    let after = s.receivables(req(None), T).unwrap().provision;
+    assert_eq!(after.grid[4], 10_000);
+    assert!(after.proposed > before);
+    assert!(actions(&mut s).contains(&"RECEIVABLE_GRID".to_owned()));
+}
+
+#[test]
+fn a_customer_rule_needs_a_reason_and_can_be_removed() {
+    let mut s = demo_as("ctrl.ua");
+    let rule = |rule, reason: &str| ProvisionRuleRequest {
+        entity: "UA".into(),
+        customer: "C001".into(),
+        rule,
+        reason: reason.into(),
+    };
+    let e = s
+        .provision_rule_save(rule(Some(ProvisionRule::Exclude), " "), T)
+        .unwrap_err();
+    assert_eq!(e.message_key, "receivables.errors.reason");
+    let e = s
+        .provision_rule_save(rule(Some(ProvisionRule::Rate(10_001)), "Litige"), T)
+        .unwrap_err();
+    assert_eq!(e.message_key, "receivables.errors.rate");
+    s.provision_rule_save(rule(Some(ProvisionRule::Rate(10_000)), "Client en faillite"), T)
+        .unwrap();
+    let v = s.receivables(req(None), T).unwrap();
+    let c = v
+        .provision
+        .customers
+        .iter()
+        .find(|c| c.entity == "UA" && c.customer == "C001")
+        .unwrap();
+    assert_eq!(c.proposed, c.base);
+    assert_eq!(c.reason.as_deref(), Some("Client en faillite"));
+    assert!(c.can_edit);
+    s.provision_rule_save(rule(None, ""), T).unwrap();
+    assert_eq!(
+        s.provision_rule_save(rule(None, ""), T).unwrap_err().code,
+        "NOT_FOUND"
+    );
+    // Out of scope.
+    let e = s
+        .provision_rule_save(
+            ProvisionRuleRequest {
+                entity: "CC".into(),
+                customer: "C001".into(),
+                rule: Some(ProvisionRule::Exclude),
+                reason: "x".into(),
+            },
+            T,
+        )
+        .unwrap_err();
+    assert_eq!(e.code, "FORBIDDEN");
+    assert!(actions(&mut s).contains(&"RECEIVABLE_RULE".to_owned()));
+}
+
+#[test]
+fn a_reminder_is_recorded_validated_and_cleared() {
+    let mut s = demo_as("ctrl.ua");
+    let save = |date: &str, comment: &str| DunningSaveRequest {
+        entity: "UA".into(),
+        customer: "C001".into(),
+        action: Some(DunningAction {
+            level: DunningLevel::Notice,
+            date: date.into(),
+            comment: comment.into(),
+        }),
+    };
+    let e = s.dunning_save(save("2027-02-30", ""), T).unwrap_err();
+    assert_eq!(e.message_key, "receivables.errors.dunningDate");
+    let e = s
+        .dunning_save(save("2027-04-01", &"x".repeat(501)), T)
+        .unwrap_err();
+    assert_eq!(e.message_key, "receivables.errors.comment");
+    s.dunning_save(save("2027-04-01", "Mise en demeure envoyée"), T)
+        .unwrap();
+    let v = s.receivables(req(None), T).unwrap();
+    let r = v
+        .dunning
+        .iter()
+        .find(|r| r.entity == "UA" && r.customer == "C001")
+        .unwrap();
+    assert_eq!(r.last.as_ref().map(|a| a.level), Some(DunningLevel::Notice));
+    assert!(!r.behind);
+    s.dunning_save(
+        DunningSaveRequest {
+            entity: "UA".into(),
+            customer: "C001".into(),
+            action: None,
+        },
+        T,
+    )
+    .unwrap();
+    let v = s.receivables(req(None), T).unwrap();
+    let r = v
+        .dunning
+        .iter()
+        .find(|r| r.entity == "UA" && r.customer == "C001");
+    assert!(r.is_none_or(|r| r.last.is_none()));
+    assert!(actions(&mut s).contains(&"RECEIVABLE_DUNNING".to_owned()));
+
+    let mut d = demo_as("direction");
+    assert_eq!(
+        d.dunning_save(save("2027-04-01", ""), T).unwrap_err().code,
+        "FORBIDDEN"
+    );
 }

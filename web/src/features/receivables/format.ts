@@ -1,3 +1,4 @@
+import type { DunningLevel } from '@/backend/generated/DunningLevel';
 import type { ReceivableSourceKind } from '@/backend/generated/ReceivableSourceKind';
 
 /** Translation keys of the aging buckets, in the order of the core. */
@@ -10,4 +11,14 @@ export function sourceKey(kind: ReceivableSourceKind | null): string {
     : kind === 'AGED'
       ? 'receivables.sources.aged'
       : 'receivables.sources.none';
+}
+
+/** Chip tone of a reminder level, from the mildest. */
+export function levelTone(level: DunningLevel): 'accent' | 'warning' | 'negative' {
+  return level === 'FIRST' ? 'accent' : level === 'SECOND' ? 'warning' : 'negative';
+}
+
+/** Translation key of a reminder level. */
+export function levelKey(level: DunningLevel): string {
+  return `receivables.dunning.levels.${level}`;
 }

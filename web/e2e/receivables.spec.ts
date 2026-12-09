@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { fixture, open, signInAs } from './helpers';
+import * as XLSX from 'xlsx';
 
 test.describe('Comptes clients (v1.8.0)', () => {
   test('aged balance, debtors, trend, reconciliation and deletion of a source', async ({ page }) => {
@@ -82,5 +84,109 @@ test.describe('Comptes clients (v1.8.0)', () => {
     await expect(page.getByTestId('rc-debtor-HO-K002')).toContainText('Client fictif B');
     await expect(page.getByTestId('rc-source-HO-LEDGER-ledger')).toBeVisible();
     await expect(page.getByTestId('rc-source-HO-AGED-2027-03-31')).toBeVisible();
+  });
+});
+
+test.describe('Provisions et relances (v1.8.1)', () => {
+  test('grid, exceptions, reminders and Excel export without names', async ({ page, isMobile }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/receivables');
+    await page.getByTestId('rc-tabs').getByRole('radio', { name: 'Provisions' }).click();
+    await expect(page.getByTestId('rc-grid')).toBeVisible();
+    await expect(page.getByTestId('rc-grid-4')).toHaveValue('25');
+    await expect(page.getByTestId('rc-prov-CC-C001')).toContainText('Taux forcé 50');
+    await expect(page.getByTestId('rc-prov-UA-C003')).toContainText('Exclu');
+    await expect(page.getByTestId('rc-prov-entity-UA')).toContainText('Dotation 6196');
+    const before = await page.getByTestId('rc-prov-entity-total').locator('td').nth(2).textContent();
+
+    // A stricter grid raises the proposal.
+    await page.getByTestId('rc-grid-4').fill('50');
+    await page.getByTestId('rc-grid-save').click();
+    await expect(page.getByText('Grille de provisionnement enregistrée')).toBeVisible();
+    await expect(page.getByTestId('rc-prov-entity-total').locator('td').nth(2)).not.toHaveText(before ?? '');
+    // A decreasing grid is refused by the core.
+    await page.getByTestId('rc-grid-5').fill('10');
+    await page.getByTestId('rc-grid-save').click();
+    await expect(
+      page.getByText('croissants avec l’ancienneté').or(page.getByText("croissants avec l'ancienneté")),
+    ).toBeVisible();
+    await page.getByTestId('rc-grid-reset').click();
+    await expect(page.getByTestId('rc-grid-4')).toHaveValue('25');
+
+    // A new exception needs a reason.
+    await page.getByTestId('rc-rule-add').click();
+    const dialog = page.getByTestId('rc-rule-dialog');
+    await dialog.getByTestId('rc-rule-entity').selectOption('UA');
+    await dialog.getByTestId('rc-rule-customer').fill('C001');
+    await dialog.getByTestId('rc-rule-kind').selectOption('RATE');
+    await dialog.getByTestId('rc-rule-rate').fill('100');
+    await expect(dialog.getByRole('button', { name: 'Enregistrer' })).toBeDisabled();
+    await dialog.getByTestId('rc-rule-reason').fill('Procédure collective');
+    await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.getByTestId('rc-prov-UA-C001')).toContainText('Procédure collective');
+    // Back to the grid removes it.
+    await page.getByTestId('rc-rule-edit-UA-C001').click();
+    await dialog.getByTestId('rc-rule-kind').selectOption('GRID');
+    await dialog.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.getByTestId('rc-prov-customers')).not.toContainText('Procédure collective');
+
+    // Reminders: record a formal notice, then clear it.
+    await page.getByTestId('rc-tabs').getByRole('radio', { name: 'Relances' }).click();
+    const row = page.getByTestId('rc-dunning-UA-C001');
+    await expect(row).toContainText('2e relance');
+    await page.getByTestId('rc-dunning-edit-UA-C001').click();
+    const reminder = page.getByTestId('rc-dunning-dialog');
+    await reminder.getByTestId('rc-dunning-level').selectOption('NOTICE');
+    await reminder.getByTestId('rc-dunning-date').fill('2027-04-02');
+    await reminder.getByTestId('rc-dunning-comment').fill('Lettre recommandée');
+    await reminder.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(row).toContainText('Lettre recommandée');
+    await expect(page.getByTestId('rc-dunning-behind-UA-C001')).toHaveCount(0);
+    await page.getByTestId('rc-dunning-clear-UA-C001').click();
+    await page.getByTestId('confirm-dialog').getByRole('button', { name: 'Effacer' }).click();
+    await expect(row).toContainText('Jamais relancé');
+
+    if (!isMobile) {
+      await page.getByTestId('export-menu').click();
+      const download = page.waitForEvent('download');
+      await page.getByTestId('export-xlsx').click();
+      const file = await download;
+      const wb = XLSX.read(readFileSync(await file.path()), { type: 'buffer' });
+      expect(wb.SheetNames).toContain('Relances à mener');
+      const cells = wb.SheetNames.flatMap((n) =>
+        Object.entries(wb.Sheets[n] ?? {})
+          .filter(([ref]) => !ref.startsWith('!'))
+          .map(([, c]) => String((c as XLSX.CellObject).v)),
+      );
+      expect(cells).toContain('C001');
+      expect(cells.some((c) => c.includes('fictif'))).toBe(false);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('an entity controller edits its own customers; the grid stays with the group', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'the lock button is in the desktop top bar');
+    await open(page, '/receivables');
+    await expect(page.getByTestId('rc-aging')).toBeVisible();
+    await signInAs(page, 'ctrl.ua');
+    await page.goto('/#/receivables');
+    await page.getByTestId('rc-tabs').getByRole('radio', { name: 'Provisions' }).click();
+    await expect(page.getByTestId('rc-grid-save')).toHaveCount(0);
+    await expect(
+      page.getByText('Seuls l’Administrateur groupe').or(page.getByText("Seuls l'Administrateur groupe")),
+    ).toBeVisible();
+    await expect(page.getByTestId('rc-rule-edit-UA-C003')).toBeVisible();
+    await expect(page.getByTestId('rc-rule-edit-CC-C001')).toHaveCount(0);
+    await expect(page.getByTestId('rc-prov-UA-C003')).toContainText('Nom masqué');
+
+    await signInAs(page, 'direction');
+    await page.goto('/#/receivables');
+    await page.getByTestId('rc-tabs').getByRole('radio', { name: 'Relances' }).click();
+    await expect(page.getByTestId('rc-dunning')).toBeVisible();
+    await expect(page.locator('[data-testid^="rc-dunning-edit-"]')).toHaveCount(0);
   });
 });
