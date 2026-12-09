@@ -1,6 +1,7 @@
 import type { Permission } from '@/backend/generated/Permission';
 import {
   Archive,
+  HandCoins,
   Blocks,
   Calculator,
   ScrollText,
@@ -60,6 +61,7 @@ export type RoutePath =
   | '/treasury'
   | '/treasury-plan'
   | '/assets'
+  | '/receivables'
   | '/structure'
   | '/settings'
   | '/styleguide'
@@ -91,6 +93,7 @@ export interface NavItem {
     | 'treasury'
     | 'treasuryPlan'
     | 'assets'
+    | 'receivables'
     | 'structure'
     | 'settings'
     | 'styleguide'
@@ -131,6 +134,7 @@ export const NAV: NavGroup[] = [
       { key: 'treasury', to: '/treasury', icon: Wallet, requires: 'VIEW_DASHBOARDS' },
       { key: 'treasuryPlan', to: '/treasury-plan', icon: CalendarRange, requires: 'VIEW_DASHBOARDS' },
       { key: 'assets', to: '/assets', icon: Factory, requires: 'VIEW_DASHBOARDS' },
+      { key: 'receivables', to: '/receivables', icon: HandCoins, requires: 'VIEW_DASHBOARDS' },
       { key: 'kpi', to: '/kpi', icon: Target },
       { key: 'lines', to: '/lines', icon: ListTree },
       { key: 'views', to: '/views', icon: Table2 },

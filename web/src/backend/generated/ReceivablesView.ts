@@ -8,6 +8,10 @@ import type { ReceivableSource } from "./ReceivableSource";
 
 export type ReceivablesView = { version: string, period: string | null, periods: Array<string>, currency: string, entity: string | null, closing: string | null, total: ReceivableAmounts, 
 /**
+ * Balance − customer data, summed over the entities (receivables and credits).
+ */
+gap: number, creditGap: number, 
+/**
  * Share of the `TOP` largest debtors, basis points.
  */
 topShareBps: number | null, 

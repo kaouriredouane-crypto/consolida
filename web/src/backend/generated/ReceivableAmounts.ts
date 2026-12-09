@@ -3,7 +3,15 @@
 /**
  * Aged amounts of a scope (entity, customer, total).
  */
-export type ReceivableAmounts = { buckets: Array<number>, credit: number, total: number, overdue: number, 
+export type ReceivableAmounts = { buckets: Array<number>, 
+/**
+ * Open debits (Σ buckets), compared with 3421 to 3425.
+ */
+debit: number, credit: number, total: number, overdue: number, 
+/**
+ * Overdue by more than 90 days.
+ */
+over90: number, 
 /**
  * Invoices of the last 365 days (ledger only).
  */

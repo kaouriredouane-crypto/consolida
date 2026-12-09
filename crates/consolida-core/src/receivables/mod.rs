@@ -25,6 +25,8 @@ use crate::assets;
 use crate::treasury::delay;
 
 /// Number of aging buckets.
+/// First bucket overdue by more than 90 days (91 to 180 days).
+pub const OVER_90: usize = 4;
 pub const BUCKETS: usize = 7;
 /// Codes of the buckets, in order (i18n `receivables.buckets.*`).
 pub const BUCKET_CODES: [&str; BUCKETS] = ["NOT_DUE", "D30", "D60", "D90", "D180", "D360", "OVER360"];
@@ -88,6 +90,10 @@ impl AgedLine {
     /// Amount past due (every bucket but « not due »).
     pub fn overdue(&self) -> i64 {
         self.buckets.iter().skip(1).sum()
+    }
+    /// Debits overdue by more than 90 days.
+    pub fn over_90(&self) -> i64 {
+        self.buckets.iter().skip(OVER_90).sum()
     }
     pub fn add(&mut self, other: &AgedLine) {
         for (a, b) in self.buckets.iter_mut().zip(other.buckets) {

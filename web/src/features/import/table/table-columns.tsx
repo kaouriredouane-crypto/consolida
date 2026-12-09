@@ -35,6 +35,32 @@ export const TABLE_FIELDS: Record<TableKind, TableField[]> = {
     'VAT',
     'SCHEDULE',
   ],
+  RECEIVABLES: [
+    'ENTITY',
+    'CUSTOMER',
+    'NAME',
+    'PIECE',
+    'DOC_DATE',
+    'DUE',
+    'AMOUNT',
+    'DEBIT',
+    'CREDIT',
+    'LETTER',
+  ],
+  AGED_RECEIVABLES: [
+    'ENTITY',
+    'CUSTOMER',
+    'NAME',
+    'AS_OF',
+    'NOT_DUE',
+    'DAYS30',
+    'DAYS60',
+    'DAYS90',
+    'DAYS180',
+    'DAYS360',
+    'OVER360',
+    'TOTAL',
+  ],
 };
 
 /** Header row and the field held by each column of a reference sheet. */

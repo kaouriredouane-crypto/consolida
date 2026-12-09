@@ -63,6 +63,10 @@ fn the_demo_ledgers_reconcile_with_the_balance_and_the_clinic_shows_a_gap() {
     let sum: i64 = v.entities.iter().map(|e| e.amounts.total).sum();
     assert_eq!(v.total.total, sum);
     assert_eq!(v.total.buckets.iter().sum::<i64>() + v.total.credit, v.total.total);
+    assert_eq!(v.total.over90, v.total.buckets[4..].iter().sum::<i64>());
+    assert_eq!(v.gap, v.entities.iter().map(|e| e.gap).sum::<i64>());
+    assert_eq!(v.gap, cc.gap);
+    assert_eq!(v.total.debit + v.total.credit, v.total.total);
     assert_eq!(v.customers.len(), 36);
     assert!(v.customers.windows(2).all(|w| w[0].amounts.total >= w[1].amounts.total));
     assert!(v.customers[0].name.is_some());

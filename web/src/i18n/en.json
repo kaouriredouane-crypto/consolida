@@ -56,7 +56,8 @@
     "cgncDashboard": "Consolidated dashboard",
     "treasury": "Treasury",
     "treasuryPlan": "Cash flow plan",
-    "assets": "Fixed assets"
+    "assets": "Fixed assets",
+    "receivables": "Customer accounts"
   },
   "topbar": {
     "theme": "Theme",
@@ -614,6 +615,16 @@
         "title": "Investments",
         "short": "Budget projects",
         "hint": "One row per project: budget version, entity, code, label, account, in-service date, amount excl. VAT, life, method, VAT and schedule. An existing project (same version, entity and code) is updated."
+      },
+      "RECEIVABLES": {
+        "title": "Customer ledger",
+        "short": "Invoices and payments",
+        "hint": "One row per document: entity, customer code, name, document number, date, due date, amount (positive for an invoice, negative for a credit note or a payment) and matching code. The imported ledger replaces the entity's ledger."
+      },
+      "AGED_RECEIVABLES": {
+        "title": "Aged receivables",
+        "short": "Balances by age band",
+        "hint": "One row per customer at a date: entity, customer code, name, as-of date, amounts not due and by age (0-30, 31-60, 61-90, 91-180, 181-360, over 360 days). A balance for the same entity and date is replaced."
       }
     },
     "driverFields": {
@@ -677,7 +688,24 @@
       "DISPOSAL_PRICE": "Disposal price",
       "VERSION": "Budget version",
       "VAT": "VAT rate",
-      "SCHEDULE": "Payment schedule"
+      "SCHEDULE": "Payment schedule",
+      "CUSTOMER": "Customer code",
+      "PIECE": "Document no.",
+      "DOC_DATE": "Document date",
+      "DUE": "Due date",
+      "AMOUNT": "Amount",
+      "DEBIT": "Debit",
+      "CREDIT": "Credit",
+      "LETTER": "Matching code",
+      "AS_OF": "As-of date",
+      "NOT_DUE": "Not due",
+      "DAYS30": "0-30 days",
+      "DAYS60": "31-60 days",
+      "DAYS90": "61-90 days",
+      "DAYS180": "91-180 days",
+      "DAYS360": "181-360 days",
+      "OVER360": "Over 360 days",
+      "TOTAL": "Total"
     },
     "table": {
       "headerRow": "Header row",
@@ -702,7 +730,7 @@
       "duplicate": "Already on row {{row}}",
       "buMoved": "BU already attached to another entity",
       "wrongField": "A column role does not fit this kind of import.",
-      "missingField": "Required columns missing (rates: currency, period, rate; entities: code, name; BUs: code, label, entity; fixed assets: entity, code, label, account, in-service date, cost).",
+      "missingField": "Required columns missing (rates: currency, period, rate; entities: code, name; BUs: code, label, entity; fixed assets: entity, code, label, account, in-service date, cost; customer ledger: entity, customer code, date, amount or debit and credit; aged receivables: entity, customer code, as-of date).",
       "readOnlyData": "Your role does not allow editing the entities' data."
     },
     "templates": {
@@ -720,7 +748,9 @@
         "ENTITIES": "Consolida_template_entities",
         "BUS": "Consolida_template_bus",
         "ASSETS": "Consolida_template_fixed_assets",
-        "INVESTMENTS": "Consolida_investments_template"
+        "INVESTMENTS": "Consolida_investments_template",
+        "RECEIVABLES": "Consolida_template_customer_ledger",
+        "AGED_RECEIVABLES": "Consolida_template_aged_receivables"
       },
       "help": {
         "AMOUNTS": "One row per entity, BU and account; one column per month of the fiscal year.\nAmounts in dirhams: “1 234,50”, “(12 000)” or “-12 000” for a negative amount.\nThe Entity and BU columns can be removed: they are then chosen at the “Context” step.\nThe version (budget, actuals, landing) and the first month of the year are chosen at the “Context” step.\nDo not add formulas: only values are read.",
@@ -729,7 +759,9 @@
         "ENTITIES": "One row per entity.\nCode: letters and digits, 20 characters at most.\nSector: Higher education, Health, Services, Industry, Trade, Real estate, Holding or Other.\nFiscal year start: month number (7 for July) or its name.\nOwnership: percentage, 100 % by default.",
         "BUS": "One row per business unit, attached to the code of an existing entity.\nBudget type: Costs, Revenue or Mixed.\nRole: Productive (with income) or Support (head office, shared services).",
         "ASSETS": "One row per asset, linked to the code of an existing entity.\nAccount: CGNC class 2 account (e.g. 2332 equipment and tools, 2340 vehicles, 2321 buildings).\nIn-service date: \"15/09/2025\" or \"2025-09-15\".\nCost in dirhams excluding VAT: \"250000.00\".\nUseful life in years (\"5\") or months (\"60 months\"). Leave empty for land or financial assets.\nMethod: Linear (to the day), Declining (coefficients 1.5 / 2 / 3 depending on the life, whole years) or None.\nDisposal: date and price, left empty while the asset is still held.",
-        "INVESTMENTS": "One row per investment project, attached to an unlocked budget version (initial, revised or scenario) and to the code of an existing entity.\nAccount: CGNC class 2 account (e.g. 2355 IT equipment, 2321 buildings).\nIn-service date: “03/05/2027” or “2027-05-03”. Depreciation starts on that date.\nAmount excluding VAT in dirhams: “600,000.00”.\nLife in years (“5”) or months (“60 months”); method: Linear, Declining or Not depreciable.\nVAT: rate in %, empty for the entity rate, “0” for a purchase without VAT. It is paid with the investment and recovered the following month.\nSchedule: “04/2027 : 30 ; 05/2027 : 40 ; 06/2027 : 30” (month: share in %, total 100%). Empty: paid in full in the in-service month."
+        "INVESTMENTS": "One row per investment project, attached to an unlocked budget version (initial, revised or scenario) and to the code of an existing entity.\nAccount: CGNC class 2 account (e.g. 2355 IT equipment, 2321 buildings).\nIn-service date: “03/05/2027” or “2027-05-03”. Depreciation starts on that date.\nAmount excluding VAT in dirhams: “600,000.00”.\nLife in years (“5”) or months (“60 months”); method: Linear, Declining or Not depreciable.\nVAT: rate in %, empty for the entity rate, “0” for a purchase without VAT. It is paid with the investment and recovered the following month.\nSchedule: “04/2027 : 30 ; 05/2027 : 40 ; 06/2027 : 30” (month: share in %, total 100%). Empty: paid in full in the in-service month.",
+        "RECEIVABLES": "One row per document (invoice, credit note, payment), attached to the code of an existing entity.\nCustomer code: required; the name is optional and only visible to the roles that see salaries (law 09-08).\nDocument date: \"15/01/2027\" or \"2027-01-15\". Due date: empty for a document due on its date.\nAmount in dirhams: positive for an invoice, negative for a credit note or a payment. You may also use two Debit and Credit columns.\nMatching code: optional; matched payments settle the invoices with the same code first, then the oldest ones.\nThe imported ledger replaces the entity's ledger.",
+        "AGED_RECEIVABLES": "One row per customer and as-of date, attached to the code of an existing entity.\nAs-of date: month end, \"31/03/2027\" or \"2027-03-31\".\nBands in dirhams: not due, 0-30, 31-60, 61-90, 91-180, 181-360 and over 360 days overdue. Empty cells count as zero.\nTotal: optional; when filled in, it must equal the sum of the bands.\nAn aged balance for the same entity and date is replaced."
       },
       "headers": {
         "entity": "Entity",
@@ -783,7 +815,24 @@
         "vat": "VAT",
         "schedule": "Schedule",
         "exampleProject": "IT equipment renewal",
-        "exampleExtension": "Classroom extension"
+        "exampleExtension": "Classroom extension",
+        "customerCode": "Customer code",
+        "customerName": "Customer name",
+        "piece": "Document no.",
+        "docDate": "Document date",
+        "dueDate": "Due date",
+        "amount": "Amount",
+        "letter": "Matching code",
+        "asOf": "As-of date",
+        "notDue": "Not due",
+        "d30": "0-30 days",
+        "d60": "31-60 days",
+        "d90": "61-90 days",
+        "d180": "91-180 days",
+        "d360": "181-360 days",
+        "over360": "Over 360 days",
+        "total": "Total",
+        "exampleCustomer": "Example Customer Ltd"
       }
     }
   },
@@ -1854,7 +1903,10 @@
       "noForecast": "No forecast (landing or budget) for fiscal year {{value}}: its months only hold entered flows and the settlement of balances.",
       "noActualDelay": "Actual delays unavailable for {{value}}: a 0-day delay is used. Enter its delays in “Payment delays used”.",
       "noAssets": "The asset register is empty for this scope: enter the assets or import them (Import › Fixed assets).",
-      "assetGaps": "The register does not agree with the balance: see the reconciliation gaps below."
+      "assetGaps": "The register does not agree with the balance: see the reconciliation gaps below.",
+      "noReceivables": "No customer account imported for this scope: import a ledger or an aged balance (Import › Customer ledger or Aged receivables).",
+      "receivableGaps": "Customer accounts do not agree with the trial balance (3421 to 3425, 4421): see the reconciliation below.",
+      "receivablesCurrency": "Entity {{value}} keeps its customer accounts in another currency: its amounts are added without conversion."
     },
     "table": {
       "title": "Trial balance by entity",
@@ -5005,6 +5057,121 @@
       "scheduleTotal": "The schedule must total 100%.",
       "duplicate": "A project already has this code in this version and entity.",
       "nothing": "Nothing to publish: no depreciation over the fiscal year."
+    }
+  },
+  "receivables": {
+    "title": "Customer accounts",
+    "subtitle": "Aged balance, largest debtors, days sales outstanding (DSO) and reconciliation with the trial balance.",
+    "figure": "Fig. {{n}}",
+    "band": "Trade receivables at {{closing}}",
+    "empty": {
+      "title": "No actual version",
+      "body": "Import a trial balance into an actual version to reconcile the customer accounts."
+    },
+    "noData": {
+      "title": "No customer account imported",
+      "body": "Import the customer ledger (invoices and payments) or an aged balance by customer, in Import. Both are possible, entity by entity."
+    },
+    "toolbar": {
+      "version": "Actual version",
+      "period": "Closing month",
+      "scope": "Scope",
+      "group": "Group (all entities)"
+    },
+    "kpis": {
+      "total": "Outstanding",
+      "totalHint": "{{n}} customers in debit",
+      "overdue": "Overdue",
+      "overdueHint": "Receivables past their due date",
+      "over90": "Overdue more than 90 days",
+      "over90Hint": "Bands 91-180, 181-360 and over 360 days",
+      "dso": "DSO",
+      "dsoHint": "Outstanding × 365 / invoices of the last 365 days",
+      "dsoNone": "Computed only from a ledger (invoices)",
+      "top": "Top 10 weight",
+      "topHint": "Share of outstanding held by the 10 largest debtors",
+      "gap": "Gap with the balance",
+      "gapHint": "Balance − customer accounts: see the reconciliation",
+      "noGap": "Customer accounts agree with the balance"
+    },
+    "buckets": {
+      "notDue": "Not due",
+      "d30": "0-30 d",
+      "d60": "31-60 d",
+      "d90": "61-90 d",
+      "d180": "91-180 d",
+      "d360": "181-360 d",
+      "over360": "> 360 d"
+    },
+    "aging": {
+      "title": "Aged balance",
+      "subtitle": "Days past due at {{closing}}, in {{currency}}",
+      "source": "Customer ledger (matching codes, then oldest due dates) or imported aged balance",
+      "entity": "Entity",
+      "credit": "Unapplied credits",
+      "total": "Total"
+    },
+    "debtors": {
+      "title": "Largest debtors",
+      "subtitle": "Top {{shown}} of {{total}} customers in debit, in {{currency}}",
+      "source": "Imported customer accounts, by customer code",
+      "customer": "Customer",
+      "total": "Outstanding",
+      "overdue": "Overdue",
+      "over90": "> 90 d",
+      "share": "Share",
+      "dso": "DSO",
+      "hidden": "Name hidden",
+      "masked": "Names hidden: only the Group administrator and Group controller roles see customer names (law 09-08).",
+      "none": "No customer in debit at this date."
+    },
+    "trend": {
+      "title": "Outstanding over time",
+      "subtitle": "Month ends from {{first}} to {{last}}, in {{currency}}",
+      "source": "Customer accounts at each month end",
+      "dsoTitle": "DSO over time",
+      "dsoSubtitle": "Month ends from {{first}} to {{last}}, in days",
+      "dsoSource": "Entities tracked through a ledger"
+    },
+    "reco": {
+      "title": "Reconciliation with the balance",
+      "subtitle": "Customer accounts and trial balance at closing, in {{currency}}",
+      "source": "Source",
+      "data": "Customers (debits)",
+      "balance": "Balance 3421-3425",
+      "gap": "Gap",
+      "creditData": "Customers (credits)",
+      "creditBalance": "Balance 4421"
+    },
+    "sources": {
+      "title": "Imported customer files",
+      "subtitle": "Ledgers and aged balances, with their import batch",
+      "source": "Import › Customer ledger or Aged receivables",
+      "empty": "No customer file imported.",
+      "kind": "Type",
+      "dates": "Dates",
+      "lines": "Rows",
+      "batch": "Batch",
+      "actions": "Actions",
+      "ledger": "Ledger",
+      "aged": "Aged balance",
+      "none": "No data",
+      "delete": "Delete the customer data of {{entity}} ({{dates}})"
+    },
+    "delete": {
+      "title": "Delete \"{{source}}\"?",
+      "body": "The customer data of this file is removed from the page. The import batch stays in the history and the deletion is journaled.",
+      "confirm": "Delete",
+      "done": "\"{{source}}\" deleted."
+    },
+    "errors": {
+      "customer": "Customer code missing or too long.",
+      "date": "Invalid document date.",
+      "due": "Invalid due date.",
+      "amount": "Invalid amount (in dirhams).",
+      "zero": "Zero amount: the row holds neither a debit nor a credit.",
+      "asOf": "Invalid as-of date.",
+      "total": "The total does not match the sum of the bands."
     }
   }
 }

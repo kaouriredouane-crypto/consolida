@@ -11,7 +11,16 @@ import type { Workbook } from '../workbook';
 export type ImportMode = 'ADD' | 'REPLACE';
 
 /** What is imported: figures (the 9-step wizard) or a reference table. */
-export type ImportKind = 'AMOUNTS' | 'DRIVERS' | 'RATES' | 'ENTITIES' | 'BUS' | 'ASSETS' | 'INVESTMENTS';
+export type ImportKind =
+  | 'AMOUNTS'
+  | 'DRIVERS'
+  | 'RATES'
+  | 'ENTITIES'
+  | 'BUS'
+  | 'ASSETS'
+  | 'INVESTMENTS'
+  | 'RECEIVABLES'
+  | 'AGED_RECEIVABLES';
 export const IMPORT_KINDS: readonly ImportKind[] = [
   'AMOUNTS',
   'DRIVERS',
@@ -20,9 +29,14 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   'BUS',
   'ASSETS',
   'INVESTMENTS',
+  'RECEIVABLES',
+  'AGED_RECEIVABLES',
 ];
-export const isTableKind = (k: ImportKind): k is 'RATES' | 'ENTITIES' | 'BUS' | 'ASSETS' | 'INVESTMENTS' =>
-  k === 'RATES' || k === 'ENTITIES' || k === 'BUS' || k === 'ASSETS' || k === 'INVESTMENTS';
+export const isTableKind = (k: ImportKind): k is Exclude<ImportKind, 'AMOUNTS' | 'DRIVERS'> =>
+  k !== 'AMOUNTS' && k !== 'DRIVERS';
+/** Data of the entities (EDIT_DATA right), not reference tables (MANAGE_STRUCTURE). */
+export const isEntityData = (k: ImportKind): boolean =>
+  k === 'ASSETS' || k === 'INVESTMENTS' || k === 'RECEIVABLES' || k === 'AGED_RECEIVABLES';
 
 export interface LoadedFile {
   name: string;

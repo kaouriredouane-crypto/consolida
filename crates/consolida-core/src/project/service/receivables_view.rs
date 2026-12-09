@@ -41,12 +41,18 @@ pub struct ReceivablesRequest {
 pub struct ReceivableAmounts {
     #[cfg_attr(feature = "ts", ts(type = "Array<number>"))]
     pub buckets: [i64; BUCKETS],
+    /// Open debits (Σ buckets), compared with 3421 to 3425.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub debit: i64,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub credit: i64,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub total: i64,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub overdue: i64,
+    /// Overdue by more than 90 days.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub over90: i64,
     /// Invoices of the last 365 days (ledger only).
     #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub invoiced: Option<i64>,
@@ -60,9 +66,11 @@ impl ReceivableAmounts {
         let debit: i64 = line.buckets.iter().sum();
         Self {
             buckets: line.buckets,
+            debit,
             credit: line.credit,
             total: line.total(),
             overdue: line.overdue(),
+            over90: line.over_90(),
             invoiced,
             dso: invoiced.and_then(|i| receivables::dso(debit, i)),
         }
@@ -71,9 +79,11 @@ impl ReceivableAmounts {
         for (a, b) in self.buckets.iter_mut().zip(o.buckets) {
             *a += b;
         }
+        self.debit += o.debit;
         self.credit += o.credit;
         self.total += o.total;
         self.overdue += o.overdue;
+        self.over90 += o.over90;
         self.invoiced = match (self.invoiced, o.invoiced) {
             (None, None) => None,
             (a, b) => Some(a.unwrap_or(0) + b.unwrap_or(0)),
@@ -170,6 +180,11 @@ pub struct ReceivablesView {
     pub entity: Option<String>,
     pub closing: Option<String>,
     pub total: ReceivableAmounts,
+    /// Balance − customer data, summed over the entities (receivables and credits).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub gap: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub credit_gap: i64,
     /// Share of the `TOP` largest debtors, basis points.
     #[cfg_attr(feature = "ts", ts(type = "number | null"))]
     pub top_share_bps: Option<i64>,
@@ -443,6 +458,8 @@ impl ProjectService {
         }));
         sources.sort_by(|a, b| (&a.entity, &a.date).cmp(&(&b.entity, &b.date)));
 
+        let gap = entities.iter().map(|e| e.gap).sum();
+        let credit_gap = entities.iter().map(|e| e.credit_gap).sum();
         Ok(ReceivablesView {
             version: req.version,
             period: g.period.clone(),
@@ -452,6 +469,8 @@ impl ProjectService {
             closing: closing.map(assets::date),
             top_share_bps: receivables::share_bps(top, debit_total),
             total,
+            gap,
+            credit_gap,
             customer_count,
             customers,
             entities,
