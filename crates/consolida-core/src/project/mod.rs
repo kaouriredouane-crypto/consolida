@@ -29,6 +29,8 @@ mod positions_tests;
 #[cfg(test)]
 mod statements_tests;
 #[cfg(test)]
+mod treasury_plan_tests;
+#[cfg(test)]
 mod treasury_tests;
 
 #[cfg(test)]

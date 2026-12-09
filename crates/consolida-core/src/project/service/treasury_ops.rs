@@ -158,14 +158,14 @@ struct VatSetting {
 }
 
 /// The group (or one entity) at one closing month.
-struct Snapshot {
-    inputs: Inputs,
-    kpis: Kpis,
+pub(super) struct Snapshot {
+    pub(super) inputs: Inputs,
+    pub(super) kpis: Kpis,
     revenue_ttc: i64,
     purchases_ttc: i64,
 }
 
-fn entity_lines(b: &crate::balance::Balance, col: usize) -> Vec<Item> {
+pub(super) fn entity_lines(b: &crate::balance::Balance, col: usize) -> Vec<Item> {
     b.lines
         .iter()
         .map(|((kind, code), l)| Item {
@@ -213,7 +213,7 @@ fn favorable(key: &str, delta: i64) -> Option<bool> {
 }
 
 impl ProjectService {
-    fn vat_rates(&self) -> ServiceResult<HashMap<String, i32>> {
+    pub(super) fn vat_rates(&self) -> ServiceResult<HashMap<String, i32>> {
         let mut out = HashMap::new();
         for json in self.repo.catalog(KIND).map_err(store)? {
             if let Ok((entity, s)) = serde_json::from_str::<(String, VatSetting)>(&json) {
@@ -224,7 +224,7 @@ impl ProjectService {
     }
 
     /// Group snapshot and entity snapshots of a gathered balance.
-    fn treasury_at(
+    pub(super) fn treasury_at(
         &self,
         g: &Gathered,
         rates: &HashMap<String, i32>,

@@ -14,8 +14,8 @@ use super::service::{
     NewProject, NewUser, PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest,
     PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus,
     SaveProfileRequest, SaveViewRequest, ShareFileRequest, ShareStartRequest, ShareTunnelRequest,
-    StageRequest, StatementsDrillRequest, StatementsRequest, TreasuryDrillRequest, TreasuryRequest,
-    TreasuryVatRequest, UserUpdate,
+    StageRequest, StatementsDrillRequest, StatementsRequest, TreasuryDelayRequest, TreasuryDrillRequest,
+    TreasuryFlowsRequest, TreasuryPlanRequest, TreasuryRequest, TreasuryVatRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -264,6 +264,9 @@ pub enum Request {
     Treasury(TreasuryRequest),
     TreasurySetVat(TreasuryVatRequest),
     TreasuryDrill(TreasuryDrillRequest),
+    TreasuryPlan(TreasuryPlanRequest),
+    TreasuryPlanSetDelays(TreasuryDelayRequest),
+    TreasuryPlanSaveFlows(TreasuryFlowsRequest),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -481,6 +484,13 @@ impl Workspace {
             Request::Treasury(r) => to_value(self.service()?.treasury(r, now_ms)?),
             Request::TreasurySetVat(r) => to_value(self.service()?.treasury_set_vat(r, now_ms)?),
             Request::TreasuryDrill(r) => to_value(self.service()?.treasury_drill(r, now_ms)?),
+            Request::TreasuryPlan(r) => to_value(self.service()?.treasury_plan(r, now_ms)?),
+            Request::TreasuryPlanSetDelays(r) => {
+                to_value(self.service()?.treasury_plan_set_delays(r, now_ms)?)
+            }
+            Request::TreasuryPlanSaveFlows(r) => {
+                to_value(self.service()?.treasury_plan_save_flows(r, now_ms)?)
+            }
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),
