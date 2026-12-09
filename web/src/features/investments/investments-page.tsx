@@ -139,12 +139,12 @@ export function InvestmentsPage() {
         <p className="text-caption text-text-3" data-testid="iv-status">
           {status}
         </p>
-        {other !== 0 || (data.stale && data.canEdit) ? (
+        {other !== 0 || (data.stale && data.canEdit && data.publishedAt) ? (
           <ul
             className="flex flex-col gap-1 rounded-md border border-border bg-surface px-4 py-3"
             data-testid="iv-warnings"
           >
-            {data.stale && data.canEdit ? (
+            {data.stale && data.canEdit && data.publishedAt ? (
               <li className="flex items-start gap-2 text-small text-warning-text" data-testid="iv-stale">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {t('investments.warnings.stale')}
