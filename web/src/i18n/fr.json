@@ -53,7 +53,8 @@
     "views": "Constructeur de vues",
     "statements": "États CGNC",
     "cgncDashboard": "Tableau de bord consolidé",
-    "treasury": "Trésorerie"
+    "treasury": "Trésorerie",
+    "treasuryPlan": "Plan de trésorerie"
   },
   "topbar": {
     "theme": "Thème",
@@ -1803,7 +1804,9 @@
       "rateMissing": "Taux de change manquant ({{value}}) : les montants concernés sont écartés.",
       "unbalanced": "La balance de l'entité {{value}} n'est pas équilibrée : vérifiez que le bilan et le résultat viennent de la même balance.",
       "noPositions": "La version {{value}} n'a pas de bilan : seul le résultat est présenté. Importez une balance (classes 1 à 7) pour le bilan.",
-      "noTreasurySheet": "La version {{value}} n'a pas de bilan importé : les créances, dettes, stocks et la trésorerie sont à zéro. Importez une balance complète (classes 1 à 7)."
+      "noTreasurySheet": "La version {{value}} n'a pas de bilan importé : les créances, dettes, stocks et la trésorerie sont à zéro. Importez une balance complète (classes 1 à 7).",
+      "noForecast": "Aucune prévision (atterrissage ou budget) pour l'exercice {{value}} : ses mois n'ont que les flux saisis et le dénouement des soldes.",
+      "noActualDelay": "Délais réels indisponibles pour {{value}} : délai de 0 jour retenu. Saisissez ses délais dans « Délais de paiement utilisés »."
     },
     "table": {
       "title": "Balance par entité",
@@ -4580,6 +4583,115 @@
         "WRONG_PIN": "Code PIN faux",
         "BLOCKED": "Bloqué"
       }
+    }
+  },
+  "treasuryPlan": {
+    "title": "Plan de trésorerie",
+    "subtitle": "Encaissements et décaissements prévus à partir de la trésorerie de clôture, de l'atterrissage (ou du budget) et des délais de paiement, sur 12 mois glissants, jusqu'à la fin de l'exercice ou sur 13 semaines.",
+    "summary": "Groupe : trésorerie de départ à la clôture {{period}}, flux de la version {{sources}}, flux intragroupe exclus. Ventes et achats décalés par les délais clients et fournisseurs, TVA nette payée le mois suivant.",
+    "summaryEntity": "Entité : trésorerie de départ à la clôture {{period}}, flux de la version {{sources}}. Ventes et achats décalés par les délais clients et fournisseurs, TVA nette payée le mois suivant.",
+    "band": "Trésorerie prévisionnelle",
+    "toolbar": {
+      "version": "Version réalisée (départ)",
+      "period": "Mois de clôture",
+      "source": "Prévision",
+      "auto": "Automatique",
+      "scope": "Périmètre",
+      "group": "Groupe (consolidé)",
+      "horizon": "Horizon"
+    },
+    "horizons": {
+      "MONTHS12": "12 mois glissants",
+      "FISCAL_YEAR": "Jusqu'à la fin de l'exercice",
+      "WEEKS13": "13 semaines"
+    },
+    "kpis": {
+      "opening": "Trésorerie de départ",
+      "openingHint": "Trésorerie nette à la clôture {{period}}",
+      "lowest": "Point bas",
+      "lowestHint": "Atteint en {{column}}",
+      "closing": "Trésorerie finale",
+      "closingHint": "Fin de {{column}}",
+      "negative": "Périodes en négatif",
+      "negativeHint": "Sur {{count}} périodes du plan"
+    },
+    "chart": {
+      "title": "Trajectoire de la trésorerie",
+      "subtitle": "Fin de chaque période, de {{first}} à {{last}} · en {{currency}}",
+      "source": "Source : balance de clôture, prévision et flux saisis · calcul Consolida"
+    },
+    "table": {
+      "title": "Plan de trésorerie",
+      "subtitle": "Encaissements (+) et décaissements (−) par période · en {{currency}}",
+      "source": "Prévision lue : {{sources}} · lignes saisies affichées dès qu'un montant y figure",
+      "heading": "Flux",
+      "total": "Total",
+      "receipts": "Encaissements",
+      "payments": "Décaissements",
+      "entered": "saisi"
+    },
+    "lines": {
+      "openingCash": "Trésorerie de départ",
+      "customers": "Encaissements clients",
+      "otherReceipts": "Autres encaissements d'exploitation",
+      "disposals": "Cessions d'immobilisations",
+      "loansIn": "Emprunts reçus",
+      "dividendsIn": "Dividendes reçus",
+      "equityIn": "Apports en capital",
+      "partnerAccounts": "Comptes courants d'associés",
+      "suppliers": "Règlements fournisseurs",
+      "staff": "Salaires et charges sociales",
+      "taxes": "Impôts et taxes",
+      "otherPayments": "Autres décaissements d'exploitation",
+      "financial": "Charges financières",
+      "vat": "TVA nette à payer",
+      "corporateTax": "Impôt sur les sociétés",
+      "investments": "Investissements",
+      "loansOut": "Remboursements d'emprunts",
+      "dividendsOut": "Dividendes versés",
+      "vatAdjustment": "Régularisation de TVA",
+      "netFlow": "Flux net de la période",
+      "closingCash": "Trésorerie de fin de période"
+    },
+    "delays": {
+      "title": "Délais de paiement utilisés",
+      "subtitle": "Par entité : délais réels de la clôture (DSO, DPO) ou délais saisis",
+      "source": "Délais en jours · mois comptés pour 30 jours · modifiables par les rôles autorisés à saisir",
+      "entity": "Entité",
+      "vat": "Taux de TVA",
+      "actualDso": "DSO réel",
+      "actualDpo": "DPO réel",
+      "mode": "Délais utilisés",
+      "dso": "Délai clients",
+      "dpo": "Délai fournisseurs",
+      "actual": "Réels",
+      "manual": "Saisis",
+      "unit": "j",
+      "save": "Enregistrer",
+      "saved": "Délais de {{entity}} enregistrés.",
+      "modeLabel": "Délais utilisés pour {{entity}}",
+      "dsoLabel": "Délai clients de {{entity}} en jours",
+      "dpoLabel": "Délai fournisseurs de {{entity}} en jours"
+    },
+    "flows": {
+      "title": "Flux saisis · {{entity}}",
+      "subtitle": "Montants mensuels en {{currency}}, positifs ; laissez vide ou 0 pour effacer",
+      "source": "Comptes courants et régularisation de TVA : + reçu, − payé · chaque enregistrement est journalisé",
+      "category": "Catégorie",
+      "signed": "+ reçu, − payé",
+      "cell": "{{category}}, {{period}}",
+      "save": "Enregistrer ({{count}})",
+      "reset": "Annuler",
+      "saved": "Flux de {{entity}} enregistrés.",
+      "hint": "Choisissez une entité dans « Périmètre » pour saisir ses investissements, emprunts, dividendes, impôt sur les sociétés et régularisations de TVA."
+    },
+    "empty": {
+      "title": "Aucune version réalisée",
+      "body": "Le plan part de la trésorerie d'une version réalisée. Importez une balance réalisée pour commencer."
+    },
+    "errors": {
+      "delay": "Un délai doit être compris entre 0 et 3 650 jours.",
+      "flow": "Montant invalide : nombre positif à deux décimales au plus (négatif autorisé pour les comptes courants et la régularisation de TVA)."
     }
   }
 }

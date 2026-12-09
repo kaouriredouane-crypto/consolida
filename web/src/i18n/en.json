@@ -53,7 +53,8 @@
     "views": "View builder",
     "statements": "CGNC statements",
     "cgncDashboard": "Consolidated dashboard",
-    "treasury": "Treasury"
+    "treasury": "Treasury",
+    "treasuryPlan": "Cash flow plan"
   },
   "topbar": {
     "theme": "Theme",
@@ -1803,7 +1804,9 @@
       "rateMissing": "Missing exchange rate ({{value}}): the amounts concerned are left out.",
       "unbalanced": "The trial balance of entity {{value}} does not balance: check that the balance sheet and the result come from the same trial balance.",
       "noPositions": "Version {{value}} has no balance sheet: only the result is shown. Import a trial balance (classes 1 to 7) for the balance sheet.",
-      "noTreasurySheet": "Version {{value}} has no balance sheet imported: receivables, payables, inventory and cash are zero. Import a full trial balance (classes 1 to 7)."
+      "noTreasurySheet": "Version {{value}} has no balance sheet imported: receivables, payables, inventory and cash are zero. Import a full trial balance (classes 1 to 7).",
+      "noForecast": "No forecast (landing or budget) for fiscal year {{value}}: its months only hold entered flows and the settlement of balances.",
+      "noActualDelay": "Actual delays unavailable for {{value}}: a 0-day delay is used. Enter its delays in “Payment delays used”."
     },
     "table": {
       "title": "Trial balance by entity",
@@ -4580,6 +4583,115 @@
         "WRONG_PIN": "Wrong PIN",
         "BLOCKED": "Blocked"
       }
+    }
+  },
+  "treasuryPlan": {
+    "title": "Cash flow plan",
+    "subtitle": "Expected receipts and payments from the closing cash, the landing (or the budget) and the payment delays, over 12 rolling months, to the end of the fiscal year or over 13 weeks.",
+    "summary": "Group: opening cash at the {{period}} closing, flows of version {{sources}}, intragroup flows left out. Sales and purchases shifted by the customer and supplier delays, net VAT paid the following month.",
+    "summaryEntity": "Entity: opening cash at the {{period}} closing, flows of version {{sources}}. Sales and purchases shifted by the customer and supplier delays, net VAT paid the following month.",
+    "band": "Forecast cash",
+    "toolbar": {
+      "version": "Actual version (start)",
+      "period": "Closing month",
+      "source": "Forecast",
+      "auto": "Automatic",
+      "scope": "Scope",
+      "group": "Group (consolidated)",
+      "horizon": "Horizon"
+    },
+    "horizons": {
+      "MONTHS12": "12 rolling months",
+      "FISCAL_YEAR": "To fiscal year end",
+      "WEEKS13": "13 weeks"
+    },
+    "kpis": {
+      "opening": "Opening cash",
+      "openingHint": "Net cash at the {{period}} closing",
+      "lowest": "Low point",
+      "lowestHint": "Reached in {{column}}",
+      "closing": "Closing cash",
+      "closingHint": "End of {{column}}",
+      "negative": "Periods below zero",
+      "negativeHint": "Out of {{count}} plan periods"
+    },
+    "chart": {
+      "title": "Cash trajectory",
+      "subtitle": "End of each period, {{first}} to {{last}} · in {{currency}}",
+      "source": "Source: closing balance, forecast and entered flows · Consolida calculation"
+    },
+    "table": {
+      "title": "Cash flow plan",
+      "subtitle": "Receipts (+) and payments (−) by period · in {{currency}}",
+      "source": "Forecast read: {{sources}} · entered lines shown once they hold an amount",
+      "heading": "Flow",
+      "total": "Total",
+      "receipts": "Receipts",
+      "payments": "Payments",
+      "entered": "entered"
+    },
+    "lines": {
+      "openingCash": "Opening cash",
+      "customers": "Customer receipts",
+      "otherReceipts": "Other operating receipts",
+      "disposals": "Asset disposals",
+      "loansIn": "Loans received",
+      "dividendsIn": "Dividends received",
+      "equityIn": "Capital contributions",
+      "partnerAccounts": "Shareholder current accounts",
+      "suppliers": "Supplier payments",
+      "staff": "Salaries and social charges",
+      "taxes": "Taxes and duties",
+      "otherPayments": "Other operating payments",
+      "financial": "Financial expenses",
+      "vat": "Net VAT payable",
+      "corporateTax": "Corporate income tax",
+      "investments": "Capital expenditure",
+      "loansOut": "Loan repayments",
+      "dividendsOut": "Dividends paid",
+      "vatAdjustment": "VAT adjustment",
+      "netFlow": "Net flow of the period",
+      "closingCash": "Closing cash of the period"
+    },
+    "delays": {
+      "title": "Payment delays used",
+      "subtitle": "By entity: actual delays at closing (DSO, DPO) or entered delays",
+      "source": "Delays in days · months counted as 30 days · editable by roles allowed to enter data",
+      "entity": "Entity",
+      "vat": "VAT rate",
+      "actualDso": "Actual DSO",
+      "actualDpo": "Actual DPO",
+      "mode": "Delays used",
+      "dso": "Customer delay",
+      "dpo": "Supplier delay",
+      "actual": "Actual",
+      "manual": "Entered",
+      "unit": "d",
+      "save": "Save",
+      "saved": "Delays of {{entity}} saved.",
+      "modeLabel": "Delays used for {{entity}}",
+      "dsoLabel": "Customer delay of {{entity}} in days",
+      "dpoLabel": "Supplier delay of {{entity}} in days"
+    },
+    "flows": {
+      "title": "Entered flows · {{entity}}",
+      "subtitle": "Monthly amounts in {{currency}}, positive; leave empty or 0 to clear",
+      "source": "Current accounts and VAT adjustment: + received, − paid · every save is journaled",
+      "category": "Category",
+      "signed": "+ received, − paid",
+      "cell": "{{category}}, {{period}}",
+      "save": "Save ({{count}})",
+      "reset": "Cancel",
+      "saved": "Flows of {{entity}} saved.",
+      "hint": "Pick an entity in “Scope” to enter its capital expenditure, loans, dividends, corporate tax and VAT adjustments."
+    },
+    "empty": {
+      "title": "No actual version",
+      "body": "The plan starts from the cash of an actual version. Import an actual trial balance to begin."
+    },
+    "errors": {
+      "delay": "A delay must be between 0 and 3,650 days.",
+      "flow": "Invalid amount: a positive number with at most two decimals (negative allowed for current accounts and VAT adjustment)."
     }
   }
 }
