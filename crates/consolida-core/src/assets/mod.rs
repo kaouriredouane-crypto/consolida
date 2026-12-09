@@ -139,7 +139,8 @@ pub fn rubric(account: &str) -> Option<String> {
 /// 23x → 283x; none for land (231), financial assets and the rest.
 pub fn depreciation_account(account: &str) -> Option<String> {
     let r = rubric(account)?;
-    let depreciable = matches!(&r[..2], "21" | "22" | "23") && r != "231";
+    // Land (231) and assets in progress (239) are not depreciated.
+    let depreciable = matches!(&r[..2], "21" | "22" | "23") && r != "231" && r != "239";
     depreciable.then(|| format!("28{}", &r[1..]))
 }
 

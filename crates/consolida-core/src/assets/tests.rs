@@ -45,6 +45,7 @@ fn accounts_of_a_rubric() {
     assert_eq!(depreciation_account("2211").as_deref(), Some("2821"));
     assert_eq!(depreciation_account("2311"), None);
     assert_eq!(depreciation_account("2481"), None);
+    assert_eq!(depreciation_account("2392"), None);
     assert_eq!(dotation_account("2321"), Some("6193"));
     assert_eq!(dotation_account("2111"), Some("6191"));
     assert_eq!(dotation_account("2481"), None);
