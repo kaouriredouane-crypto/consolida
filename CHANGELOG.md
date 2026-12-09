@@ -2,6 +2,20 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.6.1] — Plan de trésorerie
+
+### Ajouté
+- **Plan de trésorerie** (Pilotage › Plan de trésorerie) : encaissements et décaissements prévus pour le groupe
+  ou une entité.
+  - Départ : trésorerie nette de clôture de la version réalisée ; prévision lue dans l'atterrissage, sinon le
+    budget révisé, sinon le budget initial (modifiable).
+  - Horizons : 12 mois glissants, jusqu'à la fin de l'exercice, 13 semaines.
+  - Ventes et achats TTC décalés par les délais clients et fournisseurs de chaque entité (réels ou saisis) ;
+    créances et dettes de clôture dénouées sur le délai ; TVA nette payée le mois suivant.
+  - Flux saisis par entité et par mois : investissements, cessions, emprunts, dividendes, apports, comptes
+    courants, impôt sur les sociétés, régularisation de TVA ; journalisés.
+  - Point bas, trésorerie finale, périodes en négatif et trajectoire.
+
 ## [1.6.0] — Trésorerie
 
 ### Ajouté

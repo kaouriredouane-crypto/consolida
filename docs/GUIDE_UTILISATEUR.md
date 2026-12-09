@@ -415,6 +415,43 @@ Bon à savoir :
 - Sans stocks, la rotation des stocks s'affiche « n.d. » et le cycle se calcule sans elle.
 - Un contrôleur d'entité ne voit que son entité.
 
+### Plan de trésorerie
+
+**Pilotage › Plan de trésorerie** prévoit les encaissements et les décaissements à partir de la trésorerie de
+clôture, de la prévision (l'**atterrissage**, sinon le **budget**) et des délais de paiement.
+
+![Plan de trésorerie](guide/13-plan-de-tresorerie.jpg)
+
+1. **Réglages** : la version réalisée et le mois de clôture donnent la trésorerie de départ ; la **prévision**
+   est automatique (atterrissage s'il contient des montants, sinon budget révisé, sinon budget initial) ou choisie
+   dans la liste ; le **périmètre** est le groupe ou une entité ; l'**horizon** est de **12 mois glissants**,
+   **jusqu'à la fin de l'exercice** ou de **13 semaines**.
+2. **Trésorerie prévisionnelle** : trésorerie de départ, **point bas** (et la période où il est atteint),
+   trésorerie finale et nombre de périodes en négatif.
+3. **Trajectoire** de la trésorerie en fin de chaque période.
+4. **Plan de trésorerie** : encaissements clients et autres encaissements, règlements fournisseurs, salaires,
+   impôts et taxes, charges financières, **TVA nette** et flux saisis, puis le flux net et la trésorerie de fin de
+   période.
+5. **Délais de paiement utilisés** : pour chaque entité, ses délais **réels** de la clôture (DSO, DPO de la page
+   Trésorerie) ou des délais **saisis** en jours.
+6. **Flux saisis** (choisissez d'abord une entité dans « Périmètre ») : investissements, cessions, emprunts reçus
+   et remboursés, dividendes reçus et versés, apports en capital, comptes courants d'associés, impôt sur les
+   sociétés et régularisations de TVA, mois par mois.
+
+Bon à savoir :
+
+- Les ventes et les achats de la prévision sont pris **TTC** et encaissés ou payés après le délai de l'entité (un
+  mois compte pour 30 jours). Les créances et les dettes de la clôture se dénouent pendant ce délai.
+- La **TVA nette** (collectée − déductible) d'un mois est payée le mois suivant ; un crédit de TVA est reporté.
+- Les salaires, impôts et taxes et autres charges sont payés le mois même ; les dotations, reprises et éléments
+  non courants ne sont pas des flux de trésorerie.
+- Pour le groupe, les flux entre entités du groupe sont exclus.
+- En 13 semaines, les flux d'un mois sont répartis au prorata des jours de chaque semaine.
+- Les montants saisis sont positifs, sauf les comptes courants et la régularisation de TVA (+ reçu, − payé).
+  Laisser vide ou 0 efface le flux. Chaque enregistrement est inscrit au journal.
+- Un message signale un exercice sans prévision, ou une entité sans délai réel (délai de 0 jour retenu tant
+  qu'aucun délai n'est saisi).
+
 ### Remonter jusqu'à la source
 
 Sur le compte de résultat et la consolidation, **cliquez sur un montant** : Consolida affiche les lignes qui
