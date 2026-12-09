@@ -8,6 +8,7 @@ import {
   Landmark,
   Network,
   ReceiptText,
+  Workflow,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -26,6 +27,7 @@ const ICONS: Record<ImportKind, LucideIcon> = {
   INVESTMENTS: HardHat,
   RECEIVABLES: ReceiptText,
   AGED_RECEIVABLES: CalendarClock,
+  PARTICIPATIONS: Workflow,
 };
 
 /** What is imported, and its standard Excel template (EX-I13). */

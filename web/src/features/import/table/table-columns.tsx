@@ -61,6 +61,17 @@ export const TABLE_FIELDS: Record<TableKind, TableField[]> = {
     'OVER360',
     'TOTAL',
   ],
+  PARTICIPATIONS: [
+    'HOLDER',
+    'SUBSIDIARY',
+    'INTEREST',
+    'ACQUIRED',
+    'CONTROL',
+    'JOINT',
+    'COST',
+    'EQUITY',
+    'GOODWILL_YEARS',
+  ],
 };
 
 /** Header row and the field held by each column of a reference sheet. */

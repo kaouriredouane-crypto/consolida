@@ -20,7 +20,8 @@ export type ImportKind =
   | 'ASSETS'
   | 'INVESTMENTS'
   | 'RECEIVABLES'
-  | 'AGED_RECEIVABLES';
+  | 'AGED_RECEIVABLES'
+  | 'PARTICIPATIONS';
 export const IMPORT_KINDS: readonly ImportKind[] = [
   'AMOUNTS',
   'DRIVERS',
@@ -31,6 +32,7 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   'INVESTMENTS',
   'RECEIVABLES',
   'AGED_RECEIVABLES',
+  'PARTICIPATIONS',
 ];
 export const isTableKind = (k: ImportKind): k is Exclude<ImportKind, 'AMOUNTS' | 'DRIVERS'> =>
   k !== 'AMOUNTS' && k !== 'DRIVERS';

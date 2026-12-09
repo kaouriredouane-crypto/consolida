@@ -57,7 +57,8 @@
     "treasury": "Treasury",
     "treasuryPlan": "Cash flow plan",
     "assets": "Fixed assets",
-    "receivables": "Customer accounts"
+    "receivables": "Customer accounts",
+    "statutory": "Statutory consolidation"
   },
   "topbar": {
     "theme": "Theme",
@@ -625,6 +626,11 @@
         "title": "Aged receivables",
         "short": "Balances by age band",
         "hint": "One row per customer at a date: entity, customer code, name, as-of date, amounts not due and by age (0-30, 31-60, 61-90, 91-180, 181-360, over 360 days). A balance for the same entity and date is replaced."
+      },
+      "PARTICIPATIONS": {
+        "title": "Register of holdings",
+        "short": "Holding links",
+        "hint": "One row per link: holder, subsidiary, % interest, acquisition date and, if needed, % control, joint control, cost of shares, equity at acquisition and goodwill amortization period. An existing link (same holder and subsidiary) is updated."
       }
     },
     "driverFields": {
@@ -705,7 +711,15 @@
       "DAYS180": "91-180 days",
       "DAYS360": "181-360 days",
       "OVER360": "Over 360 days",
-      "TOTAL": "Total"
+      "TOTAL": "Total",
+      "HOLDER": "Holder",
+      "SUBSIDIARY": "Subsidiary",
+      "INTEREST": "% interest",
+      "CONTROL": "% control",
+      "JOINT": "Joint control",
+      "ACQUIRED": "Acquisition date",
+      "EQUITY": "Equity at acquisition",
+      "GOODWILL_YEARS": "Goodwill amortization (years)"
     },
     "table": {
       "headerRow": "Header row",
@@ -750,7 +764,8 @@
         "ASSETS": "Consolida_template_fixed_assets",
         "INVESTMENTS": "Consolida_investments_template",
         "RECEIVABLES": "Consolida_template_customer_ledger",
-        "AGED_RECEIVABLES": "Consolida_template_aged_receivables"
+        "AGED_RECEIVABLES": "Consolida_template_aged_receivables",
+        "PARTICIPATIONS": "Consolida_template_holdings"
       },
       "help": {
         "AMOUNTS": "One row per entity, BU and account; one column per month of the fiscal year.\nAmounts in dirhams: “1 234,50”, “(12 000)” or “-12 000” for a negative amount.\nThe Entity and BU columns can be removed: they are then chosen at the “Context” step.\nThe version (budget, actuals, landing) and the first month of the year are chosen at the “Context” step.\nDo not add formulas: only values are read.",
@@ -761,7 +776,8 @@
         "ASSETS": "One row per asset, linked to the code of an existing entity.\nAccount: CGNC class 2 account (e.g. 2332 equipment and tools, 2340 vehicles, 2321 buildings).\nIn-service date: \"15/09/2025\" or \"2025-09-15\".\nCost in dirhams excluding VAT: \"250000.00\".\nUseful life in years (\"5\") or months (\"60 months\"). Leave empty for land or financial assets.\nMethod: Linear (to the day), Declining (coefficients 1.5 / 2 / 3 depending on the life, whole years) or None.\nDisposal: date and price, left empty while the asset is still held.",
         "INVESTMENTS": "One row per investment project, attached to an unlocked budget version (initial, revised or scenario) and to the code of an existing entity.\nAccount: CGNC class 2 account (e.g. 2355 IT equipment, 2321 buildings).\nIn-service date: “03/05/2027” or “2027-05-03”. Depreciation starts on that date.\nAmount excluding VAT in dirhams: “600,000.00”.\nLife in years (“5”) or months (“60 months”); method: Linear, Declining or Not depreciable.\nVAT: rate in %, empty for the entity rate, “0” for a purchase without VAT. It is paid with the investment and recovered the following month.\nSchedule: “04/2027 : 30 ; 05/2027 : 40 ; 06/2027 : 30” (month: share in %, total 100%). Empty: paid in full in the in-service month.",
         "RECEIVABLES": "One row per document (invoice, credit note, payment), attached to the code of an existing entity.\nCustomer code: required; the name is optional and only visible to the roles that see salaries (law 09-08).\nDocument date: \"15/01/2027\" or \"2027-01-15\". Due date: empty for a document due on its date.\nAmount in dirhams: positive for an invoice, negative for a credit note or a payment. You may also use two Debit and Credit columns.\nMatching code: optional; matched payments settle the invoices with the same code first, then the oldest ones.\nThe imported ledger replaces the entity's ledger.",
-        "AGED_RECEIVABLES": "One row per customer and as-of date, attached to the code of an existing entity.\nAs-of date: month end, \"31/03/2027\" or \"2027-03-31\".\nBands in dirhams: not due, 0-30, 31-60, 61-90, 91-180, 181-360 and over 360 days overdue. Empty cells count as zero.\nTotal: optional; when filled in, it must equal the sum of the bands.\nAn aged balance for the same entity and date is replaced."
+        "AGED_RECEIVABLES": "One row per customer and as-of date, attached to the code of an existing entity.\nAs-of date: month end, \"31/03/2027\" or \"2027-03-31\".\nBands in dirhams: not due, 0-30, 31-60, 61-90, 91-180, 181-360 and over 360 days overdue. Empty cells count as zero.\nTotal: optional; when filled in, it must equal the sum of the bands.\nAn aged balance for the same entity and date is replaced.",
+        "PARTICIPATIONS": "One row per holding link between two existing entities (entity codes).\n% interest: share of the capital held directly, e.g. \"85 %\".\n% control: voting rights held; empty means equal to the % interest.\nJoint control: \"Yes\" when control is shared with a partner outside the group (proportional integration).\nAcquisition date: \"01/09/2021\" or \"2021-09-01\". A link acquired after the closing date is ignored.\nCost of shares and equity of the subsidiary at acquisition (100%) in dirhams: they give the goodwill.\nGoodwill amortization: whole years, from 0 (not amortized) to 40.\nThe method follows from control: over 50% full integration, 20 to 50% equity method, below 20% out of the perimeter."
       },
       "headers": {
         "entity": "Entity",
@@ -832,7 +848,18 @@
         "d360": "181-360 days",
         "over360": "Over 360 days",
         "total": "Total",
-        "exampleCustomer": "Example Customer Ltd"
+        "exampleCustomer": "Example Customer Ltd",
+        "holder": "Holder",
+        "subsidiary": "Subsidiary",
+        "interest": "% interest",
+        "acquired": "Acquisition date",
+        "control": "% control",
+        "joint": "Joint control",
+        "sharesCost": "Cost of shares",
+        "equityAtAcquisition": "Equity at acquisition",
+        "goodwillYears": "Goodwill amortization (years)",
+        "yes": "Yes",
+        "no": "No"
       }
     }
   },
@@ -1923,7 +1950,16 @@
       "UNCLASSIFIED": "Result lines to classify",
       "SHEET_GAP": "Reciprocity gap — balance sheet",
       "RESULT_GAP": "Reciprocity gap — result",
-      "TRANSLATION": "Translation difference"
+      "TRANSLATION": "Translation difference",
+      "GOODWILL": "Goodwill",
+      "NEGATIVE_GOODWILL": "Negative goodwill",
+      "GOODWILL_DEPRECIATION": "Accumulated goodwill amortization",
+      "EQUITY_METHOD": "Equity-accounted investments",
+      "CONSOLIDATED_RESERVES": "Consolidated reserves",
+      "MINORITY": "Minority interests",
+      "GOODWILL_AMORTIZATION": "Goodwill amortization",
+      "EQUITY_METHOD_RESULT": "Share of profit of equity-accounted entities",
+      "MINORITY_RESULT": "Minority share of profit"
     },
     "pairs": {
       "title": "Intragroup reciprocity",
@@ -2009,7 +2045,10 @@
       "noComparative": "No actual for the previous fiscal year: the prior-year column is empty. Pick a version in « Compare with ».",
       "noComparativeSheet": "Version {{value}} has no imported balance sheet: the prior-year balance sheet is empty.",
       "unmapped": "Accounts with no CGNC heading, shown on the « unclassified » lines: {{value}}",
-      "sheetUnbalanced": "Total assets differ from total liabilities: check the entities' trial balances in the consolidated balance."
+      "sheetUnbalanced": "Total assets differ from total liabilities: check the entities' trial balances in the consolidated balance.",
+      "noRegister": "The register of holdings is empty: every entity is integrated at 100%. Enter the holding links in the \"Register\" tab.",
+      "acquiredInYear": "{{value}} joined the perimeter during the fiscal year: its whole result for the year is integrated.",
+      "sharesGap": "The cost of shares in the register differs from the 251 accounts of {{value}}: see the shares reconciliation."
     },
     "drill": {
       "subtitle": "{{version}} · {{period}} · source lines before intragroup eliminations"
@@ -2120,7 +2159,18 @@
       "unclassifiedResult": "Unclassified result accounts",
       "preTaxResult": "XI. Result before tax",
       "incomeTax": "XII. Income taxes",
-      "netResult": "XIII. Net result (XI − XII)"
+      "netResult": "XIII. Net result (XI − XII)",
+      "goodwill": "Goodwill",
+      "negativeGoodwill": "Negative goodwill",
+      "equityMethod": "Equity-accounted investments",
+      "consolidatedReserves": "Consolidated reserves",
+      "minorityInterests": "Minority interests",
+      "goodwillAmortization": "Goodwill amortization",
+      "equityMethodResult": "Share of profit of equity-accounted entities",
+      "minorityResult": "Minority interests share",
+      "integratedResult": "Net profit of integrated entities",
+      "consolidatedResult": "Net profit of the consolidated group",
+      "groupResult": "Net profit — group share"
     }
   },
   "cgncDashboard": {
@@ -5261,6 +5311,169 @@
     "export": {
       "customerCode": "Customer code",
       "rate": "Rate"
+    }
+  },
+  "statutory": {
+    "title": "Statutory consolidation",
+    "subtitle": "Consolidated balance sheet and income statement under the CGNC: perimeter, interest and control percentages, elimination of shares, goodwill, consolidated reserves and minority interests.",
+    "empty": {
+      "title": "No version",
+      "body": "Create a version and import a trial balance to consolidate the accounts."
+    },
+    "noData": {
+      "title": "No trial balance for this version",
+      "body": "Import a trial balance (classes 1 to 7) of the entities to draw up the consolidated accounts."
+    },
+    "groupOnly": {
+      "title": "Group roles only",
+      "body": "Statutory consolidation covers the whole group: it is visible to the administrator, group controlling and the auditor."
+    },
+    "tabs": {
+      "label": "View",
+      "perimeter": "Perimeter",
+      "sheet": "Balance sheet",
+      "income": "Income statement",
+      "journal": "Entries",
+      "register": "Register"
+    },
+    "band": {
+      "totalAssets": "Consolidated total assets",
+      "groupResult": "Group share of profit",
+      "minorities": "Minority interests",
+      "goodwill": "Net goodwill",
+      "entities": "{{count}} consolidated entities",
+      "previous": "Prior year: {{value}}"
+    },
+    "perimeter": {
+      "title": "Consolidation perimeter",
+      "subtitle": "Percentages at the closing date {{period}}, derived from the register of holdings.",
+      "entity": "Entity",
+      "method": "Method",
+      "interest": "% interest",
+      "control": "% control",
+      "factor": "% integrated",
+      "holders": "Held by",
+      "note": "Note",
+      "caption": "Consolidation perimeter"
+    },
+    "methods": {
+      "PARENT": "Parent company",
+      "FULL": "Full integration",
+      "PROPORTIONAL": "Proportional integration",
+      "EQUITY": "Equity method",
+      "EXCLUDED": "Out of perimeter"
+    },
+    "notes": {
+      "ACQUIRED_LATER": "Acquired after the closing date",
+      "NO_INFLUENCE": "Control below 20%",
+      "ACQUIRED_IN_YEAR": "Joined during the year"
+    },
+    "shares": {
+      "title": "Shares reconciliation",
+      "subtitle": "Cost of shares in the register compared with the 251 accounts of each holder.",
+      "holder": "Holder",
+      "register": "Register",
+      "ledger": "251 accounts",
+      "gap": "Gap",
+      "ok": "Matching",
+      "caption": "Reconciliation of investments"
+    },
+    "journal": {
+      "title": "Consolidation entries",
+      "subtitle": "Each group of entries is balanced: total debits equal total credits.",
+      "subsidiary": "Subsidiary",
+      "holder": "Holder",
+      "step": "Step",
+      "line": "Account or heading",
+      "debit": "Debit",
+      "credit": "Credit",
+      "total": "Total",
+      "more": "{{shown}} of {{total}} entries shown.",
+      "empty": "No entries: the register has no link active at the closing date.",
+      "caption": "Consolidation journal",
+      "account": "Account {{code}}"
+    },
+    "steps": {
+      "SHARES": "Elimination of shares",
+      "MINORITY_RESULT": "Minority share of profit",
+      "AMORTIZATION": "Goodwill amortization",
+      "EQUITY_METHOD": "Equity method",
+      "DIVIDENDS": "Intragroup dividends"
+    },
+    "register": {
+      "title": "Register of holdings",
+      "subtitle": "Holding links between group entities. Can be imported from Import › Register of holdings.",
+      "add": "Add a link",
+      "edit": "Edit link {{link}}",
+      "delete": "Delete link {{link}}",
+      "empty": "No link: without a register, every entity is integrated at 100%.",
+      "holder": "Holder",
+      "subsidiary": "Subsidiary",
+      "interest": "% interest",
+      "control": "% control",
+      "joint": "Joint",
+      "acquired": "Acquisition",
+      "cost": "Cost of shares",
+      "equity": "Equity at acquisition",
+      "years": "Amortization",
+      "yearsValue": "{{count}} years",
+      "none": "Not amortized",
+      "yes": "Yes",
+      "no": "No",
+      "actions": "Actions",
+      "caption": "Register of holdings",
+      "readOnly": "Read only: only roles that manage the structure can change the register."
+    },
+    "dialog": {
+      "newTitle": "New holding link",
+      "editTitle": "Link {{link}}",
+      "body": "The consolidation method follows from control: over 50% full integration, joint control proportional integration, 20 to 50% equity method.",
+      "holder": "Holder",
+      "subsidiary": "Subsidiary",
+      "interest": "% direct interest",
+      "control": "% control (voting rights)",
+      "controlHelp": "Empty: equal to the % interest.",
+      "joint": "Joint control with a partner outside the group",
+      "acquired": "Acquisition date",
+      "cost": "Cost of shares (MAD)",
+      "equity": "Equity of the subsidiary at acquisition (100%, MAD)",
+      "years": "Goodwill amortization (years)",
+      "yearsHelp": "0: goodwill not amortized.",
+      "submit": "Save",
+      "invalidPercent": "Percentage between 0.01 and 100%.",
+      "invalidAmount": "Invalid amount.",
+      "invalidYears": "Whole number between 0 and 40."
+    },
+    "deleteDialog": {
+      "title": "Delete link {{link}}?",
+      "body": "The subsidiary will be integrated according to the remaining links. The deletion is logged.",
+      "confirm": "Delete"
+    },
+    "toasts": {
+      "saved": "Link {{link}} saved.",
+      "deleted": "Link {{link}} deleted."
+    },
+    "errors": {
+      "selfHolding": "An entity cannot hold itself.",
+      "unknownEntity": "Unknown entity.",
+      "duplicate": "This link already exists: edit it instead.",
+      "percentage": "Invalid percentage (0.01 to 100%).",
+      "overHeld": "The subsidiary would be held at more than 100%.",
+      "cycle": "Circular holding: an entity would hold itself through a chain of holdings.",
+      "date": "Invalid acquisition date.",
+      "cost": "Invalid cost of shares (zero or positive).",
+      "years": "Invalid amortization period (0 to 40 years).",
+      "joint": "Joint control: \"Yes\" or \"No\".",
+      "equity": "Invalid equity at acquisition.",
+      "groupOnly": "Statutory consolidation is limited to group roles."
+    },
+    "export": {
+      "perimeter": "Perimeter",
+      "income": "Consolidated income statement",
+      "journal": "Consolidation entries",
+      "register": "Register",
+      "assets": "Consolidated assets",
+      "liabilities": "Consolidated liabilities"
     }
   }
 }
