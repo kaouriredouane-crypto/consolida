@@ -28,6 +28,8 @@ mod dashboard_cgnc_tests;
 #[cfg(test)]
 mod import_tests;
 #[cfg(test)]
+mod investment_tests;
+#[cfg(test)]
 mod positions_tests;
 #[cfg(test)]
 mod statements_tests;

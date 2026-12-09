@@ -3,4 +3,4 @@
 /**
  * What the sheet describes.
  */
-export type TableKind = "RATES" | "ENTITIES" | "BUS" | "ASSETS";
+export type TableKind = "RATES" | "ENTITIES" | "BUS" | "ASSETS" | "INVESTMENTS";

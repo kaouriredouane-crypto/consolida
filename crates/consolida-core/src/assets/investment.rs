@@ -105,7 +105,10 @@ impl Investment {
         }
         let mut periods: Vec<&str> = Vec::new();
         for p in &self.schedule {
-            if !valid_period(&p.period) || periods.contains(&p.period.as_str()) || !(1..=FULL).contains(&p.bps) {
+            if !valid_period(&p.period)
+                || periods.contains(&p.period.as_str())
+                || !(1..=FULL).contains(&p.bps)
+            {
                 return Err("investments.errors.schedule");
             }
             periods.push(&p.period);

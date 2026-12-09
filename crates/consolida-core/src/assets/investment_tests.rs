@@ -76,7 +76,10 @@ fn validation_of_the_schedule_and_the_rate() {
 fn monthly_dotations_add_up_to_the_depreciation_of_the_period() {
     let inv = project();
     let a = inv.as_asset();
-    let months: Vec<String> = ["2027-10", "2027-11", "2027-12"].iter().map(|s| (*s).to_owned()).collect();
+    let months: Vec<String> = ["2027-10", "2027-11", "2027-12"]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
     let d = monthly_dotations(&a, 9, &months);
     assert_eq!(d[0], 0);
     assert!(d[1] > 0 && d[2] > d[1]);

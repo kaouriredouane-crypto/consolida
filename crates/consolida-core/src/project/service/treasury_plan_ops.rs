@@ -14,6 +14,7 @@ use super::settings_ops::err_internal;
 use super::statements_ops::{balance_req, consolidated};
 use super::treasury_ops::entity_lines;
 use super::{err, store, ProjectService, ServiceResult, Target};
+use crate::assets::investment::payments;
 use crate::project::settings::Version;
 use crate::project::workflow::fiscal_range;
 use crate::security::permissions::{allowed, Permission};
@@ -327,6 +328,8 @@ impl ProjectService {
         // Forecast flows, one version per fiscal year of the horizon.
         let mut flows: HashMap<String, Vec<MonthFlows>> = HashMap::new();
         let mut sources_used = Vec::new();
+        // Months of the horizon covered by each forecast version.
+        let mut covered: Vec<(String, Vec<String>)> = Vec::new();
         for (fy, picked) in [
             (version.fiscal_year, req.source.as_deref()),
             (version.fiscal_year + 1, None),
@@ -369,12 +372,14 @@ impl ProjectService {
                 }
             }
             sources_used.push(src.code.clone());
+            covered.push((src.code.clone(), in_year));
         }
         // VAT of the closing month, from the actual version.
         let closing_months = vec![closing.clone()];
         let closing_flows = monthly_flows(&g, &closing_months, group, &scope);
         let delays = self.delay_settings()?;
         let stored = self.stored_flows()?;
+        let planned = self.planned()?;
         let balance = consolidated(&g);
         let mut plans: Vec<Plan> = Vec::new();
         let mut entities = Vec::new();
@@ -431,7 +436,19 @@ impl ProjectService {
                     .remove(&e.code)
                     .unwrap_or_else(|| vec![MonthFlows::default(); months.len()]),
                 manual,
-                investments: Vec::new(),
+                investments: covered
+                    .iter()
+                    .flat_map(|(code, in_year)| {
+                        planned
+                            .iter()
+                            .filter(|p| p.version == *code && p.entity == e.code)
+                            .flat_map(move |p| payments(p, p.vat_bps.unwrap_or(vat)))
+                            .filter_map(|c| {
+                                let i = in_year.iter().position(|m| !m.is_empty() && *m == c.period)?;
+                                Some((i, c.net, c.vat))
+                            })
+                    })
+                    .collect(),
             };
             if req.entity.as_ref().is_none_or(|x| *x == e.code) {
                 plans.push(plan::entity_plan(&input));

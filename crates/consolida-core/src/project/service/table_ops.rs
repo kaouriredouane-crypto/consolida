@@ -34,7 +34,7 @@ impl ProjectService {
     /// Reference tables need the structure right; the register of fixed
     /// assets, the right to enter data on each row's entity.
     fn table_right(&mut self, kind: TableKind, now_ms: i64) -> ServiceResult<Option<HashSet<String>>> {
-        if kind != TableKind::Assets {
+        if !matches!(kind, TableKind::Assets | TableKind::Investments) {
             self.require(now_ms, Permission::ManageStructure, Target::Global)?;
             return Ok(None);
         }
@@ -71,12 +71,14 @@ impl ProjectService {
         let entities = self.repo.entities().map_err(store)?;
         let bus = self.repo.business_units().map_err(store)?;
         let register = self.register()?;
+        let planned = self.planned()?;
         let ctx = TableContext {
             settings: &settings,
             entities: &entities,
             bus: &bus,
             currency: &meta.currency,
             register: &register,
+            planned: &planned,
             editable: editable.as_ref(),
         };
         prepare_table(&staged.grid, config, &ctx).map_err(invalid)
@@ -109,6 +111,7 @@ impl ProjectService {
         }
         let mut entities = std::collections::BTreeSet::new();
         let mut periods = std::collections::BTreeSet::new();
+        let mut versions = std::collections::BTreeSet::new();
         for record in &p.records {
             match record {
                 TableRecord::Rate(r) => {
@@ -126,6 +129,11 @@ impl ProjectService {
                 TableRecord::Asset(a) => {
                     entities.insert(a.entity.clone());
                     self.put_asset(a)?;
+                }
+                TableRecord::Investment(i) => {
+                    entities.insert(i.entity.clone());
+                    versions.insert(i.version.clone());
+                    self.put_investment(i)?;
                 }
             }
         }
@@ -154,6 +162,7 @@ impl ProjectService {
             cancelled_at: None,
             cancelled_by: None,
             summary: BatchSummary {
+                versions: versions.into_iter().collect(),
                 entities: entities.into_iter().collect(),
                 periods: periods.into_iter().collect(),
                 ..BatchSummary::default()

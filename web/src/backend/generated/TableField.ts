@@ -3,4 +3,4 @@
 /**
  * What a column holds.
  */
-export type TableField = "IGNORE" | "CODE" | "NAME" | "SECTOR" | "CURRENCY" | "FY_START" | "OWNERSHIP" | "ENTITY" | "BUDGET_TYPE" | "ROLE" | "OWNER" | "FROM" | "TO" | "PERIOD" | "RATE_TYPE" | "RATE" | "ACCOUNT" | "IN_SERVICE" | "COST" | "LIFE" | "METHOD" | "DISPOSAL_DATE" | "DISPOSAL_PRICE";
+export type TableField = "IGNORE" | "CODE" | "NAME" | "SECTOR" | "CURRENCY" | "FY_START" | "OWNERSHIP" | "ENTITY" | "BUDGET_TYPE" | "ROLE" | "OWNER" | "FROM" | "TO" | "PERIOD" | "RATE_TYPE" | "RATE" | "ACCOUNT" | "IN_SERVICE" | "COST" | "LIFE" | "METHOD" | "DISPOSAL_DATE" | "DISPOSAL_PRICE" | "VERSION" | "VAT" | "SCHEDULE";

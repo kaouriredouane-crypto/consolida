@@ -4,11 +4,12 @@
 //! their depreciation 2832; the equipment matches account 2332, but its
 //! depreciation is missing from the balance (no account 2833): the gap
 //! the reconciliation shows. An old machine sold in January shows a
-//! disposal.
+//! disposal. Two planned investments feed the investment budget.
 
 use std::collections::BTreeMap;
 
 use super::service::{ProjectService, ServiceResult, POSITIONS_KIND};
+use crate::assets::investment::{Investment, Payment};
 use crate::assets::{self, Asset, Method};
 use crate::demo::facts::{CURRENT_FY, LAST_ACTUAL_MONTH};
 use crate::demo::views::period;
@@ -107,6 +108,53 @@ pub(super) fn demo_assets(service: &mut ProjectService) -> ServiceResult<()> {
         ];
         for a in &list {
             service.put_asset(a)?;
+        }
+        // Investment budget of B2027 (v1.7.1): an extension paid over three
+        // months and IT equipment paid when delivered (not published: the
+        // demo budget already holds its depreciation).
+        let projects = [
+            Investment {
+                version: "B2027".into(),
+                entity: entity.clone(),
+                code: format!("{entity}-INV-01"),
+                label: "Extension des salles de cours".into(),
+                account: "2321".into(),
+                in_service: "2027-06-01".into(),
+                cost: buildings / 10,
+                life_months: BUILDING_LIFE,
+                method: Method::Linear,
+                vat_bps: None,
+                schedule: vec![
+                    Payment {
+                        period: "2027-04".into(),
+                        bps: 3_000,
+                    },
+                    Payment {
+                        period: "2027-05".into(),
+                        bps: 4_000,
+                    },
+                    Payment {
+                        period: "2027-06".into(),
+                        bps: 3_000,
+                    },
+                ],
+            },
+            Investment {
+                version: "B2027".into(),
+                entity: entity.clone(),
+                code: format!("{entity}-INV-02"),
+                label: "Renouvellement du parc informatique".into(),
+                account: "2355".into(),
+                in_service: "2027-05-03".into(),
+                cost: equipment / 5,
+                life_months: 60,
+                method: Method::Declining,
+                vat_bps: None,
+                schedule: vec![],
+            },
+        ];
+        for i in &projects {
+            service.put_investment(i)?;
         }
     }
     Ok(())

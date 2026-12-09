@@ -49,6 +49,7 @@ fn ctx(f: &Fixture) -> TableContext<'_> {
         bus: &f.bus,
         currency: "MAD",
         register: &[],
+        planned: &[],
         editable: None,
     }
 }

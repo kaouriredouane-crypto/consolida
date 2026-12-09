@@ -932,6 +932,7 @@ mod dashboard_ops;
 mod export_ops;
 mod global_budget_ops;
 mod import_ops;
+mod investment_ops;
 mod kpi_file_ops;
 mod pedagogy_bridge_ops;
 mod pedagogy_edit_ops;
@@ -968,6 +969,10 @@ pub use global_budget_ops::{
 };
 pub use import_ops::{
     BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult, POSITIONS_KIND,
+};
+pub use investment_ops::{
+    InvestmentDotation, InvestmentKey, InvestmentRow, InvestmentSaveRequest, InvestmentsRequest,
+    InvestmentsView, INVESTMENT_SHEET,
 };
 pub use pedagogy_bridge_ops::{GatewayRequest, GatewaySaveRequest, GatewayTarget, GatewayView};
 pub use pedagogy_edit_ops::{
