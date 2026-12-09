@@ -54,7 +54,8 @@
     "statements": "CGNC statements",
     "cgncDashboard": "Consolidated dashboard",
     "treasury": "Treasury",
-    "treasuryPlan": "Cash flow plan"
+    "treasuryPlan": "Cash flow plan",
+    "assets": "Fixed assets"
   },
   "topbar": {
     "theme": "Theme",
@@ -1833,7 +1834,9 @@
       "noPositions": "Version {{value}} has no balance sheet: only the result is shown. Import a trial balance (classes 1 to 7) for the balance sheet.",
       "noTreasurySheet": "Version {{value}} has no balance sheet imported: receivables, payables, inventory and cash are zero. Import a full trial balance (classes 1 to 7).",
       "noForecast": "No forecast (landing or budget) for fiscal year {{value}}: its months only hold entered flows and the settlement of balances.",
-      "noActualDelay": "Actual delays unavailable for {{value}}: a 0-day delay is used. Enter its delays in “Payment delays used”."
+      "noActualDelay": "Actual delays unavailable for {{value}}: a 0-day delay is used. Enter its delays in “Payment delays used”.",
+      "noAssets": "The asset register is empty for this scope: enter the assets or import them (Import › Fixed assets).",
+      "assetGaps": "The register does not agree with the balance: see the reconciliation gaps below."
     },
     "table": {
       "title": "Trial balance by entity",
@@ -4719,6 +4722,166 @@
     "errors": {
       "delay": "A delay must be between 0 and 3,650 days.",
       "flow": "Invalid amount: a positive number with at most two decimals (negative allowed for current accounts and VAT adjustment)."
+    }
+  },
+  "assets": {
+    "title": "Fixed assets",
+    "subtitle": "Fixed-asset table, straight-line or declining depreciation plans and reconciliation of the asset register with the trial balance.",
+    "figure": "Fig. {{n}}",
+    "band": "Fixed assets at {{closing}}",
+    "empty": {
+      "title": "No actual version",
+      "body": "Import a trial balance into an actual version to reconcile the asset register."
+    },
+    "toolbar": {
+      "version": "Actual version (balance)",
+      "period": "Closing month",
+      "scope": "Scope",
+      "group": "Group (all entities)"
+    },
+    "kpis": {
+      "gross": "Gross value",
+      "grossHint": "Register at {{closing}}",
+      "dep": "Accumulated depreciation",
+      "depHint": "Register, at closing",
+      "net": "Net book value",
+      "netHint": "Gross − depreciation",
+      "acquisitions": "Acquisitions",
+      "dotations": "Depreciation expense",
+      "fiscalYear": "Fiscal year {{year}}",
+      "gap": "Depreciation gap with the balance",
+      "gapHint": "Gross value gap: {{gross}}",
+      "noGap": "Register and balance agree"
+    },
+    "table": {
+      "title": "Fixed-asset table",
+      "subtitle": "Fiscal year {{year}}, up to {{closing}} · in {{currency}}",
+      "source": "Source: asset register, depreciation plans computed by the Consolida engine.",
+      "rubric": "Heading",
+      "total": "Total",
+      "grossOpening": "Gross, opening",
+      "acquisitions": "Acquisitions",
+      "disposals": "Disposals",
+      "grossClosing": "Gross, closing",
+      "depOpening": "Depr., opening",
+      "dotations": "Expense",
+      "reversals": "Write-backs (disposals)",
+      "depClosing": "Depr., closing",
+      "net": "NBV"
+    },
+    "reco": {
+      "title": "Reconciliation with the balance",
+      "subtitle": "Closing balances: asset register and accounts 2 and 28 of the balance · in {{currency}}",
+      "source": "Balance: version {{version}}, closing {{period}}. Gap = balance − register.",
+      "grossRegister": "Gross, register",
+      "grossBalance": "Gross, balance",
+      "depRegister": "Depr., register",
+      "depBalance": "Depr., balance",
+      "gap": "Gap",
+      "dotationsTitle": "Depreciation expense of fiscal year {{year}}: register and balance",
+      "account": "Account",
+      "register": "Register",
+      "balance": "Balance"
+    },
+    "dotationAccounts": {
+      "6191": "Depreciation of preliminary expenses",
+      "6192": "Amortisation of intangible assets",
+      "6193": "Depreciation of tangible assets"
+    },
+    "register": {
+      "title": "Asset register",
+      "subtitle": "{{count}} assets · amounts in {{currency}}",
+      "source": "Entered here or imported (Import › Fixed assets). Every change is logged.",
+      "search": "Search an asset (code, label, account)",
+      "add": "Add an asset",
+      "asset": "Asset",
+      "account": "Account",
+      "inService": "In service",
+      "method": "Method",
+      "cost": "Cost",
+      "dotation": "Expense of the year",
+      "depClosing": "Accum. depr.",
+      "net": "NBV",
+      "actions": "Actions",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months",
+      "disposed": "Disposed of on {{date}}",
+      "gain": "Gain or loss on disposal: {{amount}}",
+      "plan": "Depreciation plan of {{asset}}",
+      "edit": "Edit {{asset}}",
+      "delete": "Delete {{asset}}",
+      "empty": "No asset in the register. Add one or import the Excel template.",
+      "noMatch": "No asset matches the search."
+    },
+    "methods": {
+      "LINEAR": "Straight-line",
+      "DECLINING": "Declining",
+      "NONE": "Not depreciated"
+    },
+    "editor": {
+      "addTitle": "Add an asset",
+      "editTitle": "Edit the asset",
+      "body": "Depreciation is recomputed by the engine: straight-line to the day, declining with the Moroccan coefficients.",
+      "entity": "Entity",
+      "code": "Asset code",
+      "label": "Label",
+      "account": "Fixed-asset account",
+      "accountHelp": "CGNC class 2 account, e.g. 2332 or 2340.",
+      "inService": "In-service date",
+      "cost": "Cost (excl. VAT)",
+      "method": "Depreciation method",
+      "life": "Useful life (years)",
+      "lifeHelp": "\"5\", or \"2.5\" for 30 months. Whole years for declining.",
+      "lifeInvalid": "Invalid life: a whole number of months is expected.",
+      "disposalDate": "Disposal date",
+      "disposalHelp": "Leave empty while the asset is held.",
+      "disposalPrice": "Disposal price (excl. VAT)",
+      "amountInvalid": "Invalid amount.",
+      "save": "Save",
+      "saved": "Asset \"{{asset}}\" saved."
+    },
+    "delete": {
+      "title": "Delete \"{{asset}}\"?",
+      "body": "The asset leaves the register and the fixed-asset table. The deletion is logged. For a sale or a scrapping, enter a disposal instead.",
+      "confirm": "Delete",
+      "done": "Asset \"{{asset}}\" deleted."
+    },
+    "plan": {
+      "title": "Depreciation plan",
+      "description": "Plan by fiscal year, computed by the Consolida engine.",
+      "method": "Method",
+      "cost": "Cost",
+      "inService": "In service",
+      "rate": "Annual rate",
+      "coefficient": "Declining coefficient",
+      "depreciationAccount": "Depreciation account",
+      "dotationAccount": "Expense account",
+      "year": "Fiscal year",
+      "opening": "Opening NBV",
+      "dotation": "Expense",
+      "cumulated": "Accumulated",
+      "closing": "Closing NBV",
+      "none": "This asset is not depreciated.",
+      "rule": {
+        "LINEAR": "Straight-line to the day: the expense of a period is proportional to the days since the asset was put in service, and stops on the disposal day.",
+        "DECLINING": "Declining: straight-line rate × coefficient (1.5 for 3-4 years, 2 for 5-6 years, 3 beyond), first year from the month of acquisition, then switch to straight-line when it becomes higher.",
+        "NONE": "Land and financial assets: no depreciation."
+      }
+    },
+    "errors": {
+      "code": "Asset code missing or too long.",
+      "label": "Label missing or too long.",
+      "account": "The account must be a class 2 fixed-asset account (not 28 or 29).",
+      "inService": "Invalid in-service date.",
+      "cost": "Invalid cost (positive, in dirhams).",
+      "life": "Invalid life (from 1 month to 100 years).",
+      "declining": "Declining requires a life of at least 3 years, in whole years.",
+      "notDepreciable": "This account (land or financial asset) is not depreciated.",
+      "disposalDate": "The disposal date must follow the in-service date.",
+      "disposalPrice": "Invalid disposal price.",
+      "duplicate": "An asset already has this code in this entity."
     }
   }
 }

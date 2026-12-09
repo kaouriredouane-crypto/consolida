@@ -54,7 +54,8 @@
     "statements": "États CGNC",
     "cgncDashboard": "Tableau de bord consolidé",
     "treasury": "Trésorerie",
-    "treasuryPlan": "Plan de trésorerie"
+    "treasuryPlan": "Plan de trésorerie",
+    "assets": "Immobilisations"
   },
   "topbar": {
     "theme": "Thème",
@@ -1833,7 +1834,9 @@
       "noPositions": "La version {{value}} n'a pas de bilan : seul le résultat est présenté. Importez une balance (classes 1 à 7) pour le bilan.",
       "noTreasurySheet": "La version {{value}} n'a pas de bilan importé : les créances, dettes, stocks et la trésorerie sont à zéro. Importez une balance complète (classes 1 à 7).",
       "noForecast": "Aucune prévision (atterrissage ou budget) pour l'exercice {{value}} : ses mois n'ont que les flux saisis et le dénouement des soldes.",
-      "noActualDelay": "Délais réels indisponibles pour {{value}} : délai de 0 jour retenu. Saisissez ses délais dans « Délais de paiement utilisés »."
+      "noActualDelay": "Délais réels indisponibles pour {{value}} : délai de 0 jour retenu. Saisissez ses délais dans « Délais de paiement utilisés ».",
+      "noAssets": "Le registre des immobilisations est vide pour ce périmètre : saisissez les biens ou importez-les (Import › Immobilisations).",
+      "assetGaps": "Le registre ne concorde pas avec la balance : voir les écarts du rapprochement ci-dessous."
     },
     "table": {
       "title": "Balance par entité",
@@ -4719,6 +4722,166 @@
     "errors": {
       "delay": "Un délai doit être compris entre 0 et 3 650 jours.",
       "flow": "Montant invalide : nombre positif à deux décimales au plus (négatif autorisé pour les comptes courants et la régularisation de TVA)."
+    }
+  },
+  "assets": {
+    "title": "Immobilisations",
+    "subtitle": "Tableau des immobilisations, plans d'amortissement linéaire ou dégressif et rapprochement du registre des biens avec la balance.",
+    "figure": "Fig. {{n}}",
+    "band": "Immobilisations au {{closing}}",
+    "empty": {
+      "title": "Aucune version réalisée",
+      "body": "Importez une balance dans une version réalisée pour rapprocher le registre des immobilisations."
+    },
+    "toolbar": {
+      "version": "Version réalisée (balance)",
+      "period": "Mois de clôture",
+      "scope": "Périmètre",
+      "group": "Groupe (toutes les entités)"
+    },
+    "kpis": {
+      "gross": "Valeur brute",
+      "grossHint": "Registre au {{closing}}",
+      "dep": "Amortissements cumulés",
+      "depHint": "Registre, à la clôture",
+      "net": "Valeur nette comptable",
+      "netHint": "Brut − amortissements",
+      "acquisitions": "Acquisitions",
+      "dotations": "Dotations",
+      "fiscalYear": "Exercice {{year}}",
+      "gap": "Écart d'amortissements avec la balance",
+      "gapHint": "Écart de valeur brute : {{gross}}",
+      "noGap": "Registre et balance concordent"
+    },
+    "table": {
+      "title": "Tableau des immobilisations",
+      "subtitle": "Exercice {{year}}, jusqu'au {{closing}} · en {{currency}}",
+      "source": "Source : registre des biens, plans d'amortissement calculés par le moteur Consolida.",
+      "rubric": "Rubrique",
+      "total": "Total",
+      "grossOpening": "Brut à l'ouverture",
+      "acquisitions": "Acquisitions",
+      "disposals": "Cessions",
+      "grossClosing": "Brut à la clôture",
+      "depOpening": "Amort. à l'ouverture",
+      "dotations": "Dotations",
+      "reversals": "Reprises (cessions)",
+      "depClosing": "Amort. à la clôture",
+      "net": "VNC"
+    },
+    "reco": {
+      "title": "Rapprochement avec la balance",
+      "subtitle": "Soldes à la clôture : registre des biens et comptes 2 et 28 de la balance · en {{currency}}",
+      "source": "Balance : version {{version}}, clôture {{period}}. Écart = balance − registre.",
+      "grossRegister": "Brut registre",
+      "grossBalance": "Brut balance",
+      "depRegister": "Amort. registre",
+      "depBalance": "Amort. balance",
+      "gap": "Écart",
+      "dotationsTitle": "Dotations de l'exercice {{year}} : registre et balance",
+      "account": "Compte",
+      "register": "Registre",
+      "balance": "Balance"
+    },
+    "dotationAccounts": {
+      "6191": "D.E.A. de l'immobilisation en non-valeurs",
+      "6192": "D.E.A. des immobilisations incorporelles",
+      "6193": "D.E.A. des immobilisations corporelles"
+    },
+    "register": {
+      "title": "Registre des biens",
+      "subtitle": "{{count}} biens · montants en {{currency}}",
+      "source": "Saisi ici ou importé (Import › Immobilisations). Chaque modification est journalisée.",
+      "search": "Rechercher un bien (code, libellé, compte)",
+      "add": "Ajouter un bien",
+      "asset": "Bien",
+      "account": "Compte",
+      "inService": "Mise en service",
+      "method": "Mode",
+      "cost": "Valeur d'origine",
+      "dotation": "Dotation de l'exercice",
+      "depClosing": "Amort. cumulés",
+      "net": "VNC",
+      "actions": "Actions",
+      "years_one": "{{count}} an",
+      "years_other": "{{count}} ans",
+      "months_one": "{{count}} mois",
+      "months_other": "{{count}} mois",
+      "disposed": "Cédé le {{date}}",
+      "gain": "Résultat de cession : {{amount}}",
+      "plan": "Plan d'amortissement de {{asset}}",
+      "edit": "Modifier {{asset}}",
+      "delete": "Supprimer {{asset}}",
+      "empty": "Aucun bien dans le registre. Ajoutez-en un ou importez le modèle Excel.",
+      "noMatch": "Aucun bien ne correspond à la recherche."
+    },
+    "methods": {
+      "LINEAR": "Linéaire",
+      "DECLINING": "Dégressif",
+      "NONE": "Non amortissable"
+    },
+    "editor": {
+      "addTitle": "Ajouter un bien",
+      "editTitle": "Modifier le bien",
+      "body": "Les amortissements sont recalculés par le moteur : linéaire au jour près, dégressif selon les coefficients marocains.",
+      "entity": "Entité",
+      "code": "Code du bien",
+      "label": "Libellé",
+      "account": "Compte d'immobilisation",
+      "accountHelp": "Compte CGNC de classe 2, par ex. 2332 ou 2340.",
+      "inService": "Date de mise en service",
+      "cost": "Valeur d'origine (HT)",
+      "method": "Mode d'amortissement",
+      "life": "Durée d'utilisation (années)",
+      "lifeHelp": "« 5 », ou « 2,5 » pour 30 mois. Années entières en dégressif.",
+      "lifeInvalid": "Durée invalide : un nombre entier de mois est attendu.",
+      "disposalDate": "Date de cession",
+      "disposalHelp": "À laisser vide tant que le bien est détenu.",
+      "disposalPrice": "Prix de cession (HT)",
+      "amountInvalid": "Montant invalide.",
+      "save": "Enregistrer",
+      "saved": "Bien « {{asset}} » enregistré."
+    },
+    "delete": {
+      "title": "Supprimer « {{asset}} » ?",
+      "body": "Le bien sort du registre et du tableau des immobilisations. La suppression est journalisée. Pour une vente ou une mise au rebut, saisissez plutôt une cession.",
+      "confirm": "Supprimer",
+      "done": "Bien « {{asset}} » supprimé."
+    },
+    "plan": {
+      "title": "Plan d'amortissement",
+      "description": "Plan par exercice, calculé par le moteur Consolida.",
+      "method": "Mode",
+      "cost": "Valeur d'origine",
+      "inService": "Mise en service",
+      "rate": "Taux annuel",
+      "coefficient": "Coefficient dégressif",
+      "depreciationAccount": "Compte d'amortissement",
+      "dotationAccount": "Compte de dotation",
+      "year": "Exercice",
+      "opening": "VNC début",
+      "dotation": "Dotation",
+      "cumulated": "Cumul",
+      "closing": "VNC fin",
+      "none": "Ce bien n'est pas amorti.",
+      "rule": {
+        "LINEAR": "Linéaire au jour près : la dotation d'une période est proportionnelle au nombre de jours depuis la mise en service, et s'arrête au jour de la cession.",
+        "DECLINING": "Dégressif : taux linéaire × coefficient (1,5 pour 3-4 ans, 2 pour 5-6 ans, 3 au-delà), première année à partir du mois d'acquisition, puis passage au linéaire quand il devient plus favorable.",
+        "NONE": "Terrains et immobilisations financières : pas d'amortissement."
+      }
+    },
+    "errors": {
+      "code": "Code du bien manquant ou trop long.",
+      "label": "Libellé manquant ou trop long.",
+      "account": "Le compte doit être un compte d'immobilisation de classe 2 (hors 28 et 29).",
+      "inService": "Date de mise en service invalide.",
+      "cost": "Valeur d'origine invalide (positive, en dirhams).",
+      "life": "Durée invalide (de 1 mois à 100 ans).",
+      "declining": "Le dégressif exige une durée d'au moins 3 ans, en années entières.",
+      "notDepreciable": "Ce compte (terrain ou immobilisation financière) n'est pas amortissable.",
+      "disposalDate": "La date de cession doit suivre la mise en service.",
+      "disposalPrice": "Prix de cession invalide.",
+      "duplicate": "Un bien porte déjà ce code dans cette entité."
     }
   }
 }
