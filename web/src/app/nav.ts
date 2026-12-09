@@ -30,6 +30,7 @@ import {
   Target,
   Wallet,
   CalendarRange,
+  Factory,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -56,6 +57,7 @@ export type RoutePath =
   | '/cgnc-dashboard'
   | '/treasury'
   | '/treasury-plan'
+  | '/assets'
   | '/structure'
   | '/settings'
   | '/styleguide'
@@ -85,6 +87,7 @@ export interface NavItem {
     | 'cgncDashboard'
     | 'treasury'
     | 'treasuryPlan'
+    | 'assets'
     | 'structure'
     | 'settings'
     | 'styleguide'
@@ -124,6 +127,7 @@ export const NAV: NavGroup[] = [
       { key: 'cgncDashboard', to: '/cgnc-dashboard', icon: Gauge, requires: 'VIEW_DASHBOARDS' },
       { key: 'treasury', to: '/treasury', icon: Wallet, requires: 'VIEW_DASHBOARDS' },
       { key: 'treasuryPlan', to: '/treasury-plan', icon: CalendarRange, requires: 'VIEW_DASHBOARDS' },
+      { key: 'assets', to: '/assets', icon: Factory, requires: 'VIEW_DASHBOARDS' },
       { key: 'kpi', to: '/kpi', icon: Target },
       { key: 'lines', to: '/lines', icon: ListTree },
       { key: 'views', to: '/views', icon: Table2 },

@@ -12,7 +12,9 @@ use crate::import::table::{
 use crate::project::data::{BatchSummary, ImportBatch};
 use crate::project::settings::SettingRecord;
 use crate::project::time::iso8601;
-use crate::security::permissions::{Permission, Target};
+use std::collections::HashSet;
+
+use crate::security::permissions::{allowed, Permission, Target};
 
 /// What a reference import wrote (recorded in the list of imports).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -29,8 +31,37 @@ fn invalid(key: &str) -> crate::error::AppError {
 }
 
 impl ProjectService {
+    /// Reference tables need the structure right; the register of fixed
+    /// assets, the right to enter data on each row's entity.
+    fn table_right(&mut self, kind: TableKind, now_ms: i64) -> ServiceResult<Option<HashSet<String>>> {
+        if kind != TableKind::Assets {
+            self.require(now_ms, Permission::ManageStructure, Target::Global)?;
+            return Ok(None);
+        }
+        let user = self.guard(now_ms, false)?;
+        let editable: HashSet<String> = self
+            .repo
+            .entities()
+            .map_err(store)?
+            .into_iter()
+            .filter(|e| {
+                allowed(
+                    user.role,
+                    &user.scope,
+                    Permission::EditData,
+                    Target::Entity(&e.code),
+                )
+            })
+            .map(|e| e.code)
+            .collect();
+        if editable.is_empty() {
+            return Err(err("FORBIDDEN", "errors.forbidden"));
+        }
+        Ok(Some(editable))
+    }
+
     fn table_prepared(&mut self, config: &TableConfig, now_ms: i64) -> ServiceResult<TablePrepared> {
-        self.require(now_ms, Permission::ManageStructure, Target::Global)?;
+        let editable = self.table_right(config.kind, now_ms)?;
         let staged = self
             .staged
             .as_ref()
@@ -39,18 +70,21 @@ impl ProjectService {
         let meta = self.meta_required()?;
         let entities = self.repo.entities().map_err(store)?;
         let bus = self.repo.business_units().map_err(store)?;
+        let register = self.register()?;
         let ctx = TableContext {
             settings: &settings,
             entities: &entities,
             bus: &bus,
             currency: &meta.currency,
+            register: &register,
+            editable: editable.as_ref(),
         };
         prepare_table(&staged.grid, config, &ctx).map_err(invalid)
     }
 
     /// Columns detected in the staged sheet for a kind of table.
     pub fn analyze_table(&mut self, kind: TableKind, now_ms: i64) -> ServiceResult<TableConfig> {
-        self.require(now_ms, Permission::ManageStructure, Target::Global)?;
+        self.table_right(kind, now_ms)?;
         let staged = self
             .staged
             .as_ref()
@@ -88,6 +122,10 @@ impl ProjectService {
                 TableRecord::Bu(b) => {
                     entities.insert(b.entity.clone());
                     self.repo.upsert_business_unit(b).map_err(store)?;
+                }
+                TableRecord::Asset(a) => {
+                    entities.insert(a.entity.clone());
+                    self.put_asset(a)?;
                 }
             }
         }

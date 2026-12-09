@@ -10,6 +10,7 @@
 
 pub mod analytic;
 pub mod api;
+pub mod assets;
 pub mod audit;
 pub mod backup;
 pub mod balance;

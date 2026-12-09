@@ -125,6 +125,18 @@ console.log('fixtures/import written');
   writeFileSync(out('taux_de_change_2026_2027.csv'), `﻿${text}\r\n`);
 }
 
+// 8. Register of fixed assets (UTF-8 CSV, « ; »): French headers, dates
+// dd/mm/yyyy, lives in years or months, a disposal.
+{
+  const text = [
+    "Entité;Code immobilisation;Libellé;Compte;Date de mise en service;Valeur d'origine;Durée (ans);Mode d'amortissement;Date de cession;Prix de cession",
+    "UA;INF-001;Serveurs de la bibliothèque;2355;15/09/2025;480 000,00;5;Linéaire;;",
+    "UA;VEH-001;Minibus de navette;2340;03/01/2026;620 000,00;5;Dégressif;;",
+    "CC;MOB-001;Mobilier des chambres;2351;01/07/2024;150 000,00;120 mois;Linéaire;28/02/2027;40 000,00",
+  ].join('\r\n');
+  writeFileSync(out('registre_immobilisations.csv'), `\ufeff${text}\r\n`);
+}
+
 // 7. Group structure: an entity sheet (one new, one update) and a BU sheet.
 {
   const wb = XLSX.utils.book_new();

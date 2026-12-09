@@ -10,6 +10,18 @@ export const TABLE_FIELDS: Record<TableKind, TableField[]> = {
   RATES: ['FROM', 'RATE', 'PERIOD', 'TO', 'RATE_TYPE'],
   ENTITIES: ['CODE', 'NAME', 'SECTOR', 'CURRENCY', 'FY_START', 'OWNERSHIP'],
   BUS: ['CODE', 'NAME', 'ENTITY', 'BUDGET_TYPE', 'ROLE', 'OWNER'],
+  ASSETS: [
+    'ENTITY',
+    'CODE',
+    'NAME',
+    'ACCOUNT',
+    'IN_SERVICE',
+    'COST',
+    'LIFE',
+    'METHOD',
+    'DISPOSAL_DATE',
+    'DISPOSAL_PRICE',
+  ],
 };
 
 /** Header row and the field held by each column of a reference sheet. */

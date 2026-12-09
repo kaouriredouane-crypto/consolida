@@ -22,7 +22,10 @@ import { useAnalyzeTable, useCheckTable, useCommitTable } from './use-table';
  */
 export function TableImport({ kind, onHistory }: { kind: TableKind; onHistory: () => void }) {
   const { t, tc } = useCodeT();
-  const canEdit = useCan('MANAGE_STRUCTURE');
+  const canManage = useCan('MANAGE_STRUCTURE');
+  const canEditData = useCan('EDIT_DATA');
+  // The register of fixed assets is data of the entities, not a reference table.
+  const canEdit = kind === 'ASSETS' ? canEditData : canManage;
   const structure = useStructure().data;
   const versions = useSettings().data?.settings.versions ?? [];
   const { file, sheet, stage, table, tableCheck, tableDone } = useWizard();
@@ -86,7 +89,7 @@ export function TableImport({ kind, onHistory }: { kind: TableKind; onHistory: (
               className="mb-4 rounded-sm bg-surface-2 px-4 py-2.5 text-small text-text-2"
               data-testid="table-readonly"
             >
-              {t('import.table.readOnly')}
+              {kind === 'ASSETS' ? t('import.table.readOnlyData') : t('import.table.readOnly')}
             </p>
           ) : null}
           {step === 0 ? (

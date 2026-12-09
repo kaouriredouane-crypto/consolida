@@ -216,8 +216,9 @@ leur mise en forme. Le fichier est lu sur votre ordinateur ; **les formules ne s
 macros sont ignorées**.
 
 Choisissez d'abord **ce que vous voulez importer** : **Montants** (budget, réalisé, atterrissage),
-**Inducteurs** (effectifs, heures, lits…), **Taux de change**, **Entités** ou **Business units**. Les taux, entités et
-BU se lisent en une seule étape, avec un aperçu. Les montants et les inducteurs suivent un assistant en 9 étapes :
+**Inducteurs** (effectifs, heures, lits…), **Taux de change**, **Entités**, **Business units** ou
+**Immobilisations** (registre des biens). Les taux, entités, BU et immobilisations se lisent en une seule étape,
+avec un aperçu. Les montants et les inducteurs suivent un assistant en 9 étapes :
 
 | Étape | Ce que vous faites |
 |---|---|
@@ -451,6 +452,44 @@ Bon à savoir :
   Laisser vide ou 0 efface le flux. Chaque enregistrement est inscrit au journal.
 - Un message signale un exercice sans prévision, ou une entité sans délai réel (délai de 0 jour retenu tant
   qu'aucun délai n'est saisi).
+
+### Immobilisations
+
+**Pilotage › Immobilisations** présente le tableau des immobilisations de l'exercice, calcule le plan
+d'amortissement de chaque bien et rapproche le **registre des biens** de la balance.
+
+![Immobilisations](guide/13-immobilisations.jpg)
+
+1. **Réglages** : la version réalisée et le mois de clôture (la balance rapprochée) ; le **périmètre** est le
+   groupe ou une entité.
+2. **Bandeau** : valeur brute, amortissements cumulés et valeur nette comptable à la clôture, acquisitions et
+   dotations de l'exercice, écart d'amortissements avec la balance.
+3. **Tableau des immobilisations** par rubrique (232 constructions, 233 matériel…) : brut à l'ouverture,
+   acquisitions, cessions, brut à la clôture, amortissements à l'ouverture, dotations, reprises sur cessions,
+   amortissements à la clôture et VNC.
+4. **Rapprochement avec la balance** : brut et amortissements du registre face aux comptes 2 et 28 de la balance,
+   et dotations de l'exercice face aux comptes 6191, 6192 et 6193. Écart = balance − registre ; un écart non nul
+   est signalé en haut de la page.
+5. **Registre des biens** : recherche, **Ajouter un bien**, modifier, supprimer, et l'icône calendrier qui ouvre le
+   **plan d'amortissement** du bien, exercice par exercice.
+
+Pour remplir le registre : saisissez les biens un par un, ou téléchargez le modèle Excel dans
+**Import › Immobilisations**, complétez-le et importez-le (un bien existant, même entité et même code, est mis à
+jour).
+
+Bon à savoir :
+
+- **Linéaire au jour près** : la dotation d'une période est proportionnelle au nombre de jours écoulés depuis la
+  mise en service ; elle s'arrête le jour de la cession.
+- **Dégressif** (coefficients marocains) : taux linéaire × 1,5 pour une durée de 3 ou 4 ans, × 2 pour 5 ou 6 ans,
+  × 3 au-delà ; durée en années entières. La première année court du mois d'acquisition à la fin de l'exercice ;
+  on passe au linéaire quand il devient plus favorable ; en cas de cession, le mois de cession compte.
+- Les **terrains** (231), les immobilisations **en cours** (239) et les immobilisations financières ne sont pas
+  amortis.
+- Une **cession** se saisit avec sa date et son prix : le bien sort du brut, ses amortissements sont repris et le
+  résultat de cession (prix − VNC) s'affiche dans le registre. Pour une mise au rebut, saisissez un prix de 0.
+- Un contrôleur d'entité ne voit et ne modifie que les biens de son entité ; la direction consulte sans modifier.
+  Chaque ajout, modification ou suppression est inscrit au journal.
 
 ### Remonter jusqu'à la source
 

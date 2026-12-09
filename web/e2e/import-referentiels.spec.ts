@@ -90,6 +90,21 @@ test.describe('Imports v0.3.1 : inducteurs, profils, référentiels, modèles', 
     await expect(page.getByTestId('table-done')).toBeVisible();
   });
 
+  test('imports a register of fixed assets, shown on the fixed-asset page', async ({ page, isMobile }) => {
+    test.setTimeout(60_000);
+    await open(page, '/import');
+    await pick(page, 'ASSETS');
+    await loadTable(page, 'registre_immobilisations.csv');
+    await expect(page.getByTestId('table-rows')).toContainText('INF-001');
+    await expect(page.getByTestId('table-blocking')).toHaveCount(0);
+    if (isMobile) await noOverflow(page);
+    await page.getByTestId('table-commit').click();
+    await expect(page.getByTestId('table-done')).toBeVisible();
+    await page.goto('/#/assets');
+    await expect(page.getByTestId('as-asset-UA-VEH-001')).toContainText('Dégressif');
+    await expect(page.getByTestId('as-asset-CC-MOB-001')).toContainText('Cédé le 28/02/2027');
+  });
+
   test('imports a new entity, then its business units from the second sheet', async ({ page }) => {
     test.setTimeout(90_000);
     await open(page, '/import');

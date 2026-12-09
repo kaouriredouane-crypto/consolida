@@ -11,10 +11,17 @@ import type { Workbook } from '../workbook';
 export type ImportMode = 'ADD' | 'REPLACE';
 
 /** What is imported: figures (the 9-step wizard) or a reference table. */
-export type ImportKind = 'AMOUNTS' | 'DRIVERS' | 'RATES' | 'ENTITIES' | 'BUS';
-export const IMPORT_KINDS: readonly ImportKind[] = ['AMOUNTS', 'DRIVERS', 'RATES', 'ENTITIES', 'BUS'];
-export const isTableKind = (k: ImportKind): k is 'RATES' | 'ENTITIES' | 'BUS' =>
-  k === 'RATES' || k === 'ENTITIES' || k === 'BUS';
+export type ImportKind = 'AMOUNTS' | 'DRIVERS' | 'RATES' | 'ENTITIES' | 'BUS' | 'ASSETS';
+export const IMPORT_KINDS: readonly ImportKind[] = [
+  'AMOUNTS',
+  'DRIVERS',
+  'RATES',
+  'ENTITIES',
+  'BUS',
+  'ASSETS',
+];
+export const isTableKind = (k: ImportKind): k is 'RATES' | 'ENTITIES' | 'BUS' | 'ASSETS' =>
+  k === 'RATES' || k === 'ENTITIES' || k === 'BUS' || k === 'ASSETS';
 
 export interface LoadedFile {
   name: string;

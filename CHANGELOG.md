@@ -2,6 +2,21 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.7.0] — Immobilisations
+
+### Ajouté
+- **Immobilisations** (Pilotage › Immobilisations), pour le groupe ou une entité :
+  - Tableau des immobilisations par rubrique : brut, acquisitions, cessions, amortissements, dotations, reprises
+    et VNC de l'exercice.
+  - Plans d'amortissement **linéaire au jour près** et **dégressif** (coefficients marocains 1,5 / 2 / 3), avec
+    passage au linéaire ; terrains et immobilisations financières non amortis.
+  - **Registre des biens** : saisie, modification, cession (résultat de cession), suppression ; journalisés.
+  - **Rapprochement avec la balance** : brut (comptes 2), amortissements (comptes 28) et dotations (6191 à
+    6193) ; écarts signalés.
+  - Plan d'amortissement d'un bien, exercice par exercice.
+- **Import › Immobilisations** : import du registre depuis Excel ou CSV, avec un modèle à télécharger.
+- Données de démonstration : un registre par entité, cohérent avec le bilan de R2027.
+
 ## [1.6.1] — Plan de trésorerie
 
 ### Ajouté
