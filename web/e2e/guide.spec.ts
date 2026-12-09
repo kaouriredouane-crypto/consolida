@@ -79,6 +79,7 @@ for (const screen of [
   { name: '13-plan-de-tresorerie', path: '/treasury-plan' },
   { name: '13-immobilisations', path: '/assets' },
   { name: '13-investissements', path: '/investments' },
+  { name: '13-comptes-clients', path: '/receivables' },
   { name: '14-analyse', path: '/analysis' },
   { name: '15-versions', path: '/versions' },
   { name: '16-cascade', path: '/bridge' },

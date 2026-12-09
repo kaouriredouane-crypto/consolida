@@ -62,13 +62,19 @@ fn the_demo_ledgers_reconcile_with_the_balance_and_the_clinic_shows_a_gap() {
     // Totals: Σ entities = group, Σ buckets + credit = total.
     let sum: i64 = v.entities.iter().map(|e| e.amounts.total).sum();
     assert_eq!(v.total.total, sum);
-    assert_eq!(v.total.buckets.iter().sum::<i64>() + v.total.credit, v.total.total);
+    assert_eq!(
+        v.total.buckets.iter().sum::<i64>() + v.total.credit,
+        v.total.total
+    );
     assert_eq!(v.total.over90, v.total.buckets[4..].iter().sum::<i64>());
     assert_eq!(v.gap, v.entities.iter().map(|e| e.gap).sum::<i64>());
     assert_eq!(v.gap, cc.gap);
     assert_eq!(v.total.debit + v.total.credit, v.total.total);
     assert_eq!(v.customers.len(), 36);
-    assert!(v.customers.windows(2).all(|w| w[0].amounts.total >= w[1].amounts.total));
+    assert!(v
+        .customers
+        .windows(2)
+        .all(|w| w[0].amounts.total >= w[1].amounts.total));
     assert!(v.customers[0].name.is_some());
     assert!(v.top_share_bps.is_some_and(|b| b > 0 && b < 10_000));
     assert_eq!(v.trend.len(), 12);
@@ -97,9 +103,36 @@ fn a_ledger_import_replaces_the_entity_ledger_and_can_be_deleted() {
     stage(
         &mut s,
         &[
-            &["Entité", "Code client", "Nom du client", "N° pièce", "Date pièce", "Échéance", "Montant", "Lettrage"],
-            &["UA", "E100", "Étudiant test", "FA-1", "01/02/2027", "28/02/2027", "10 000,00", ""],
-            &["UA", "E100", "Étudiant test", "RG-1", "15/03/2027", "", "-4 000,00", ""],
+            &[
+                "Entité",
+                "Code client",
+                "Nom du client",
+                "N° pièce",
+                "Date pièce",
+                "Échéance",
+                "Montant",
+                "Lettrage",
+            ],
+            &[
+                "UA",
+                "E100",
+                "Étudiant test",
+                "FA-1",
+                "01/02/2027",
+                "28/02/2027",
+                "10 000,00",
+                "",
+            ],
+            &[
+                "UA",
+                "E100",
+                "Étudiant test",
+                "RG-1",
+                "15/03/2027",
+                "",
+                "-4 000,00",
+                "",
+            ],
         ],
     );
     let cfg = s.analyze_table(TableKind::Receivables, T).unwrap();
@@ -135,7 +168,15 @@ fn an_aged_balance_import_and_the_rights() {
     stage(
         &mut c,
         &[
-            &["Entité", "Client", "Date d'arrêté", "Non échu", "1-30 jours", "> 360", "Total"],
+            &[
+                "Entité",
+                "Client",
+                "Date d'arrêté",
+                "Non échu",
+                "1-30 jours",
+                "> 360",
+                "Total",
+            ],
             &["UA", "E1", "31/03/2027", "100", "50", "10", "160"],
             &["UB", "E2", "31/03/2027", "100", "", "", "100"],
         ],

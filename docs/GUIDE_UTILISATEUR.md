@@ -217,8 +217,9 @@ macros sont ignorées**.
 
 Choisissez d'abord **ce que vous voulez importer** : **Montants** (budget, réalisé, atterrissage),
 **Inducteurs** (effectifs, heures, lits…), **Taux de change**, **Entités**, **Business units** ou
-**Immobilisations** (registre des biens) ou **Investissements** (projets du budget). Les taux, entités, BU,
-immobilisations et investissements se lisent en une seule étape,
+**Immobilisations** (registre des biens), **Investissements** (projets du budget), **Grand livre clients**
+(factures et règlements) ou **Balance âgée clients**. Les taux, entités, BU, immobilisations, investissements et
+comptes clients se lisent en une seule étape,
 avec un aperçu. Les montants et les inducteurs suivent un assistant en 9 étapes :
 
 | Étape | Ce que vous faites |
@@ -526,6 +527,47 @@ Bon à savoir :
   affichées en « autres montants » pour éviter un double compte.
 - Une version verrouillée, ou un rôle sans droit de saisie, ouvre la page en lecture seule. Chaque ajout,
   modification, suppression et publication est inscrit au journal.
+
+### Comptes clients
+
+**Pilotage › Comptes clients** suit les créances clients de chaque entité à la fin d'un mois du réalisé : balance
+âgée, principaux débiteurs, délai de paiement (DSO) et rapprochement avec la balance générale.
+
+![Comptes clients](guide/13-comptes-clients.jpg)
+
+1. **Réglages** : la **version réalisée**, le **mois d'arrêté** et le **périmètre** (groupe ou une entité).
+2. **Bandeau** : encours clients, montant échu, échu depuis plus de 90 jours, **DSO**, poids des 10 premiers
+   débiteurs et écart avec la balance.
+3. **Balance âgée** : retard par rapport à l'échéance, par tranche (non échu, 0-30, 31-60, 61-90, 91-180, 181-360,
+   plus de 360 jours), en graphe et en tableau par entité. Les règlements non affectés à une facture sont isolés
+   (« Crédits non affectés »).
+4. **Principaux débiteurs** : les 100 plus gros encours, avec la part de chacun et son DSO. Les **noms des
+   clients ne sont visibles que des rôles Administrateur groupe et Contrôleur groupe** (loi 09-08) ; les autres
+   rôles voient les codes et « Nom masqué ».
+5. **Évolution** de l'encours, de l'échu et du DSO sur les 12 dernières fins de mois.
+6. **Rapprochement avec la balance** : débits clients face aux comptes 3421 à 3425, crédits clients face au
+   compte 4421, et l'écart de chaque entité.
+7. **Fichiers clients importés** : chaque grand livre et chaque balance âgée, avec son lot d'import ; un rôle qui
+   peut saisir les données de l'entité peut les supprimer (la suppression est journalisée).
+
+Deux façons d'alimenter la page, au choix pour chaque entité, dans **Données › Import** :
+
+- **Grand livre clients** : une ligne par facture, avoir ou règlement (montant positif pour une facture, négatif
+  pour un avoir ou un règlement, ou deux colonnes Débit et Crédit), avec l'échéance et le lettrage s'il existe.
+  Consolida calcule la balance âgée à chaque fin de mois et le DSO. Un nouvel import remplace le grand livre de
+  l'entité.
+- **Balance âgée clients** : les soldes par client et par tranche à une date d'arrêté, tels que votre logiciel
+  comptable les sort. Une balance de même entité et même date est remplacée. Le DSO n'est pas calculé dans ce
+  cas (il faut les factures).
+
+Bon à savoir :
+
+- Les règlements soldent d'abord les factures de même lettrage, puis les factures à l'échéance la plus ancienne.
+  Une pièce sans échéance est échue à sa date.
+- Le **DSO** vaut l'encours × 365 / les factures des 365 derniers jours.
+- Une balance âgée n'est utilisée que si elle est datée du mois d'arrêté choisi ; si une entité a les deux, le
+  grand livre est préféré.
+- Les provisions pour créances douteuses et le suivi des relances arrivent dans la version suivante (v1.8.1).
 
 ### Remonter jusqu'à la source
 

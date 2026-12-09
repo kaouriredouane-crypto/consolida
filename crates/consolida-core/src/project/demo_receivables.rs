@@ -63,7 +63,13 @@ fn names(prefix: &str) -> BTreeMap<String, String> {
 fn ledger(entity: &str, total: i64, close: i64) -> Ledger {
     let mut entries = Vec::new();
     let mut row = 2u32;
-    let mut push = |entries: &mut Vec<LedgerEntry>, c: &str, piece: String, date: i64, due: Option<i64>, amount: i64, letter: Option<String>| {
+    let mut push = |entries: &mut Vec<LedgerEntry>,
+                    c: &str,
+                    piece: String,
+                    date: i64,
+                    due: Option<i64>,
+                    amount: i64,
+                    letter: Option<String>| {
         entries.push(LedgerEntry {
             customer: c.to_owned(),
             piece,
@@ -87,8 +93,24 @@ fn ledger(entity: &str, total: i64, close: i64) -> Ledger {
             n += 1;
             let c = customer(i);
             let letter = Some(format!("L{n:04}"));
-            push(&mut entries, &c, format!("FA-{n:05}"), date, Some(date + 30), amount, letter.clone());
-            push(&mut entries, &c, format!("RG-{n:05}"), date + 40, None, -amount, letter);
+            push(
+                &mut entries,
+                &c,
+                format!("FA-{n:05}"),
+                date,
+                Some(date + 30),
+                amount,
+                letter.clone(),
+            );
+            push(
+                &mut entries,
+                &c,
+                format!("RG-{n:05}"),
+                date + 40,
+                None,
+                -amount,
+                letter,
+            );
         }
     }
     // Open items at the closing.
@@ -96,15 +118,39 @@ fn ledger(entity: &str, total: i64, close: i64) -> Ledger {
         for (b, amount) in line.buckets.iter().enumerate().filter(|(_, a)| **a > 0) {
             n += 1;
             let due = close - PAST_DUE[b];
-            push(&mut entries, &line.customer, format!("FA-{n:05}"), due - 30, Some(due), *amount, None);
+            push(
+                &mut entries,
+                &line.customer,
+                format!("FA-{n:05}"),
+                due - 30,
+                Some(due),
+                *amount,
+                None,
+            );
         }
     }
     // A partial payment, not matched: set against the oldest invoices.
     if let Some(first) = entries.iter().find(|e| e.letter.is_none()).cloned() {
         n += 1;
         let part = first.amount / 4;
-        push(&mut entries, &first.customer, format!("FA-{n:05}"), close - 60, Some(close - 30), part, None);
-        push(&mut entries, &first.customer, format!("RG-{n:05}"), close - 10, None, -part, None);
+        push(
+            &mut entries,
+            &first.customer,
+            format!("FA-{n:05}"),
+            close - 60,
+            Some(close - 30),
+            part,
+            None,
+        );
+        push(
+            &mut entries,
+            &first.customer,
+            format!("RG-{n:05}"),
+            close - 10,
+            None,
+            -part,
+            None,
+        );
     }
     Ledger {
         entity: entity.to_owned(),
@@ -123,7 +169,9 @@ pub(super) fn demo_receivables(service: &mut ProjectService) -> ServiceResult<()
         .map_err(super::service::store_error)?
     {
         if f.data.source_code == "3421" {
-            *clients.entry((f.data.entity.clone(), f.data.period.clone())).or_default() += f.data.cents;
+            *clients
+                .entry((f.data.entity.clone(), f.data.period.clone()))
+                .or_default() += f.data.cents;
         }
     }
     let closing = period(CURRENT_FY, LAST_ACTUAL_MONTH);
