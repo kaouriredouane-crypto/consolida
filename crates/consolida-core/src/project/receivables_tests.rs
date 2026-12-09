@@ -1,0 +1,156 @@
+//! Customer accounts through the service (v1.8.0).
+
+use super::demo_project::{open_demo, DEMO_PASSWORD};
+use super::service::{
+    ProjectService, ReceivableSourceKind, ReceivablesDeleteRequest, ReceivablesRequest, StageRequest,
+};
+use crate::import::table::TableKind;
+
+const T: i64 = 1_798_761_600_000;
+
+fn req(entity: Option<&str>) -> ReceivablesRequest {
+    ReceivablesRequest {
+        version: "R2027".into(),
+        period: None,
+        entity: entity.map(Into::into),
+    }
+}
+
+fn demo_as(login: &str) -> ProjectService {
+    let mut s = open_demo(T).unwrap();
+    s.lock(T);
+    s.login(login, DEMO_PASSWORD, T).unwrap();
+    s
+}
+
+fn stage(s: &mut ProjectService, rows: &[&[&str]]) {
+    s.stage_import(
+        StageRequest {
+            file_name: "clients.xlsx".into(),
+            file_sha256: "cd".repeat(32),
+            sheet: "Clients".into(),
+            rows: rows
+                .iter()
+                .map(|r| r.iter().map(|c| (*c).to_owned()).collect())
+                .collect(),
+        },
+        T,
+    )
+    .unwrap();
+}
+
+#[test]
+fn the_demo_ledgers_reconcile_with_the_balance_and_the_clinic_shows_a_gap() {
+    let mut s = open_demo(T).unwrap();
+    let v = s.receivables(req(None), T).unwrap();
+    assert_eq!(v.period.as_deref(), Some("2027-03"));
+    assert_eq!(v.closing.as_deref(), Some("2027-03-31"));
+    let ua = v.entities.iter().find(|e| e.entity == "UA").unwrap();
+    assert_eq!(ua.source, Some(ReceivableSourceKind::Ledger));
+    assert!(ua.balance > 0);
+    assert_eq!(ua.gap, 0);
+    assert_eq!(ua.amounts.total, ua.balance);
+    assert!(ua.amounts.dso.is_some());
+    assert!(ua.names_visible);
+    let cc = v.entities.iter().find(|e| e.entity == "CC").unwrap();
+    assert_eq!(cc.source, Some(ReceivableSourceKind::Aged));
+    assert_eq!(cc.gap, cc.balance / 50);
+    assert_eq!(cc.amounts.dso, None);
+    let ho = v.entities.iter().find(|e| e.entity == "HO").unwrap();
+    assert_eq!(ho.source, None);
+    assert!(v.warnings.iter().any(|w| w.key == "receivableGaps"));
+    // Totals: Σ entities = group, Σ buckets + credit = total.
+    let sum: i64 = v.entities.iter().map(|e| e.amounts.total).sum();
+    assert_eq!(v.total.total, sum);
+    assert_eq!(v.total.buckets.iter().sum::<i64>() + v.total.credit, v.total.total);
+    assert_eq!(v.customers.len(), 36);
+    assert!(v.customers.windows(2).all(|w| w[0].amounts.total >= w[1].amounts.total));
+    assert!(v.customers[0].name.is_some());
+    assert!(v.top_share_bps.is_some_and(|b| b > 0 && b < 10_000));
+    assert_eq!(v.trend.len(), 12);
+    assert_eq!(v.trend.last().map(|p| p.total), Some(v.total.total));
+    // Two ledgers, and the clinic's aged balance at each month end of R2027.
+    assert_eq!(v.sources.len(), 2 + 7);
+}
+
+#[test]
+fn names_are_masked_for_the_roles_without_the_salary_right() {
+    let mut d = demo_as("direction");
+    let v = d.receivables(req(None), T).unwrap();
+    assert!(!v.customers.is_empty());
+    assert!(v.customers.iter().all(|c| c.name.is_none()));
+    assert!(v.entities.iter().all(|e| !e.names_visible && !e.can_edit));
+    let mut c = demo_as("ctrl.ua");
+    let v = c.receivables(req(None), T).unwrap();
+    assert!(v.entities.iter().all(|e| e.entity == "UA"));
+    assert!(v.customers.iter().all(|c| c.name.is_none()));
+    assert!(c.receivables(req(Some("UB")), T).is_err());
+}
+
+#[test]
+fn a_ledger_import_replaces_the_entity_ledger_and_can_be_deleted() {
+    let mut s = open_demo(T).unwrap();
+    stage(
+        &mut s,
+        &[
+            &["Entité", "Code client", "Nom du client", "N° pièce", "Date pièce", "Échéance", "Montant", "Lettrage"],
+            &["UA", "E100", "Étudiant test", "FA-1", "01/02/2027", "28/02/2027", "10 000,00", ""],
+            &["UA", "E100", "Étudiant test", "RG-1", "15/03/2027", "", "-4 000,00", ""],
+        ],
+    );
+    let cfg = s.analyze_table(TableKind::Receivables, T).unwrap();
+    let check = s.check_table(&cfg, T).unwrap();
+    assert_eq!((check.updated, check.errors), (2, 0), "{:?}", check.rows);
+    let done = s.commit_table(&cfg, T).unwrap();
+    assert_eq!(done.batch.kind, "RECEIVABLES");
+    let v = s.receivables(req(Some("UA")), T).unwrap();
+    let ua = &v.entities[0];
+    assert_eq!(ua.amounts.total, 600_000);
+    assert_eq!(ua.amounts.buckets[2], 600_000);
+    assert_eq!(ua.batch, Some(done.batch.id));
+    assert_eq!(v.customers[0].name.as_deref(), Some("Étudiant test"));
+    assert_eq!(ua.gap, ua.balance - 600_000);
+
+    s.receivables_delete(
+        ReceivablesDeleteRequest {
+            entity: "UA".into(),
+            kind: ReceivableSourceKind::Ledger,
+            date: None,
+        },
+        T,
+    )
+    .unwrap();
+    let v = s.receivables(req(Some("UA")), T).unwrap();
+    assert_eq!(v.entities[0].source, None);
+    assert!(v.warnings.iter().any(|w| w.key == "noReceivables"));
+}
+
+#[test]
+fn an_aged_balance_import_and_the_rights() {
+    let mut c = demo_as("ctrl.ua");
+    stage(
+        &mut c,
+        &[
+            &["Entité", "Client", "Date d'arrêté", "Non échu", "1-30 jours", "> 360", "Total"],
+            &["UA", "E1", "31/03/2027", "100", "50", "10", "160"],
+            &["UB", "E2", "31/03/2027", "100", "", "", "100"],
+        ],
+    );
+    let cfg = c.analyze_table(TableKind::AgedReceivables, T).unwrap();
+    let check = c.check_table(&cfg, T).unwrap();
+    assert_eq!(check.errors, 1);
+    assert_eq!(check.rows[0].error.as_deref(), Some("import.issues.outOfScope"));
+
+    let mut d = demo_as("direction");
+    assert!(d.analyze_table(TableKind::AgedReceivables, T).is_err());
+    assert!(d
+        .receivables_delete(
+            ReceivablesDeleteRequest {
+                entity: "CC".into(),
+                kind: ReceivableSourceKind::Aged,
+                date: Some("2027-03-31".into()),
+            },
+            T,
+        )
+        .is_err());
+}

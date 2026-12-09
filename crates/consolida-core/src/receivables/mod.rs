@@ -164,7 +164,8 @@ pub fn age(entries: &[LedgerEntry], at: i64) -> Vec<AgedLine> {
             left: e.amount,
         }
     };
-    let order = |v: &mut Vec<Open>| v.sort_by(|a, b| (a.due, a.date, &a.piece).cmp(&(b.due, b.date, &b.piece)));
+    let order =
+        |v: &mut Vec<Open>| v.sort_by(|a, b| (a.due, a.date, &a.piece).cmp(&(b.due, b.date, &b.piece)));
     let mut out = Vec::new();
     for (customer, groups) in by {
         let mut pool: Vec<Open> = Vec::new();
@@ -223,9 +224,7 @@ pub fn dso(outstanding: i64, invoiced: i64) -> Option<i64> {
 
 /// Share of `part` in `whole`, in basis points (`None` if `whole` ≤ 0).
 pub fn share_bps(part: i64, whole: i64) -> Option<i64> {
-    (whole > 0).then(|| {
-        i64::try_from(i128::from(part) * 10_000 / i128::from(whole)).unwrap_or(0)
-    })
+    (whole > 0).then(|| i64::try_from(i128::from(part) * 10_000 / i128::from(whole)).unwrap_or(0))
 }
 
 #[cfg(test)]

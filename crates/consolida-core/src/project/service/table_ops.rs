@@ -34,7 +34,10 @@ impl ProjectService {
     /// Reference tables need the structure right; the register of fixed
     /// assets, the right to enter data on each row's entity.
     fn table_right(&mut self, kind: TableKind, now_ms: i64) -> ServiceResult<Option<HashSet<String>>> {
-        if !matches!(kind, TableKind::Assets | TableKind::Investments) {
+        if !matches!(
+            kind,
+            TableKind::Assets | TableKind::Investments | TableKind::Receivables | TableKind::AgedReceivables
+        ) {
             self.require(now_ms, Permission::ManageStructure, Target::Global)?;
             return Ok(None);
         }
@@ -72,6 +75,7 @@ impl ProjectService {
         let bus = self.repo.business_units().map_err(store)?;
         let register = self.register()?;
         let planned = self.planned()?;
+        let receivables = self.receivable_keys()?;
         let ctx = TableContext {
             settings: &settings,
             entities: &entities,
@@ -79,6 +83,7 @@ impl ProjectService {
             currency: &meta.currency,
             register: &register,
             planned: &planned,
+            receivables: &receivables,
             editable: editable.as_ref(),
         };
         prepare_table(&staged.grid, config, &ctx).map_err(invalid)
@@ -135,6 +140,18 @@ impl ProjectService {
                     versions.insert(i.version.clone());
                     self.put_investment(i)?;
                 }
+                TableRecord::LedgerEntry { entity, entry, .. } => {
+                    entities.insert(entity.clone());
+                    if let Some(p) = entry.date.get(..7) {
+                        periods.insert(p.to_owned());
+                    }
+                }
+                TableRecord::AgedLine { entity, date, .. } => {
+                    entities.insert(entity.clone());
+                    if let Some(p) = date.get(..7) {
+                        periods.insert(p.to_owned());
+                    }
+                }
             }
         }
         let staged = self
@@ -169,6 +186,9 @@ impl ProjectService {
             },
         };
         batch.id = self.repo.insert_import(&batch, &[], &[]).map_err(store)?;
+        if matches!(config.kind, TableKind::Receivables | TableKind::AgedReceivables) {
+            self.write_receivables(&p.records, batch.id)?;
+        }
         self.staged = None;
         let detail = (&batch, p.check.created, p.check.updated);
         self.audit(

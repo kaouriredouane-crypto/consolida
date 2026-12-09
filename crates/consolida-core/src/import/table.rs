@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use super::number::parse_amount;
 use super::period::{parse_label, Label};
 use super::table_invest as invest;
+use super::table_receivables as recv;
 use super::text::fold;
 use super::MAX_LISTED_ISSUES;
 use crate::assets::investment::Investment;
@@ -16,6 +17,7 @@ use crate::assets::{self, Asset, Method};
 use crate::project::model::{BusinessUnit, Entity, BUDGET_TYPES, BU_ROLES, SECTORS};
 use crate::project::service::BUDGET_KINDS;
 use crate::project::settings::{rate_key, Context, CurrencyRate, ProjectSettings, SettingRecord, RATE_TYPES};
+use crate::receivables::{AgedLine, LedgerEntry};
 
 /// What the sheet describes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -27,6 +29,10 @@ pub enum TableKind {
     Bus,
     Assets,
     Investments,
+    /// Customer ledger: invoices, credit notes and payments (v1.8.0).
+    Receivables,
+    /// Aged balance of the customers, computed elsewhere (v1.8.0).
+    AgedReceivables,
 }
 
 impl TableKind {
@@ -38,6 +44,8 @@ impl TableKind {
             TableKind::Bus => "BUS",
             TableKind::Assets => "ASSETS",
             TableKind::Investments => "INVESTMENTS",
+            TableKind::Receivables => "RECEIVABLES",
+            TableKind::AgedReceivables => "AGED_RECEIVABLES",
         }
     }
     /// Fields of this kind; the required ones first.
@@ -72,6 +80,32 @@ impl TableKind {
                 F::Vat,
                 F::Schedule,
             ],
+            TableKind::Receivables => &[
+                F::Entity,
+                F::Customer,
+                F::Name,
+                F::Piece,
+                F::DocDate,
+                F::Due,
+                F::Amount,
+                F::Debit,
+                F::Credit,
+                F::Letter,
+            ],
+            TableKind::AgedReceivables => &[
+                F::Entity,
+                F::Customer,
+                F::Name,
+                F::AsOf,
+                F::NotDue,
+                F::Days30,
+                F::Days60,
+                F::Days90,
+                F::Days180,
+                F::Days360,
+                F::Over360,
+                F::Total,
+            ],
         }
     }
     fn required(self) -> &'static [TableField] {
@@ -90,6 +124,17 @@ impl TableKind {
                 F::InService,
                 F::Cost,
             ],
+            TableKind::Receivables => &[F::Entity, F::Customer, F::DocDate],
+            TableKind::AgedReceivables => &[F::Entity, F::Customer, F::AsOf],
+        }
+    }
+    /// At least one of these columns is needed.
+    fn one_of(self) -> &'static [TableField] {
+        use TableField as F;
+        match self {
+            TableKind::Receivables => &[F::Amount, F::Debit, F::Credit],
+            TableKind::AgedReceivables => &recv::BUCKET_FIELDS,
+            _ => &[],
         }
     }
 }
@@ -125,12 +170,153 @@ pub enum TableField {
     Version,
     Vat,
     Schedule,
+    Customer,
+    Piece,
+    DocDate,
+    Due,
+    Amount,
+    Debit,
+    Credit,
+    Letter,
+    AsOf,
+    NotDue,
+    Days30,
+    Days60,
+    Days90,
+    Days180,
+    Days360,
+    Over360,
+    Total,
 }
 
 /// Header texts recognised for each field (folded: no case, no accents).
 fn synonyms(kind: TableKind, field: TableField) -> &'static [&'static str] {
     use TableField as F;
     match (kind, field) {
+        (_, F::Customer) => &[
+            "client",
+            "code client",
+            "n° client",
+            "numero client",
+            "compte client",
+            "compte",
+            "tiers",
+            "code tiers",
+            "etudiant",
+            "code etudiant",
+            "matricule",
+            "customer",
+            "customer code",
+            "customer id",
+        ],
+        (TableKind::Receivables | TableKind::AgedReceivables, F::Name) => &[
+            "nom",
+            "nom du client",
+            "nom client",
+            "raison sociale",
+            "intitule client",
+            "intitule du compte",
+            "customer name",
+            "name",
+        ],
+        (_, F::Piece) => &[
+            "piece",
+            "n° piece",
+            "n° de piece",
+            "numero de piece",
+            "reference",
+            "ref",
+            "document",
+            "n° facture",
+            "numero de facture",
+            "facture",
+            "document number",
+            "invoice",
+            "invoice number",
+        ],
+        (_, F::DocDate) => &[
+            "date",
+            "date piece",
+            "date de piece",
+            "date facture",
+            "date d'ecriture",
+            "date comptable",
+            "document date",
+            "invoice date",
+        ],
+        (_, F::Due) => &["echeance", "date d'echeance", "date echeance", "due date", "due"],
+        (_, F::Amount) => &["montant", "montant ttc", "solde", "amount", "balance"],
+        (_, F::Debit) => &["debit", "montant debit"],
+        (_, F::Credit) => &["credit", "montant credit"],
+        (_, F::Letter) => &["lettrage", "code lettrage", "lettre", "matching", "match code"],
+        (_, F::AsOf) => &[
+            "date d'arrete",
+            "arrete",
+            "arrete au",
+            "date de la balance",
+            "date",
+            "as of",
+            "as-of date",
+        ],
+        (_, F::NotDue) => &["non echu", "non echus", "a echoir", "not due", "current"],
+        (_, F::Days30) => &[
+            "0-30",
+            "1-30",
+            "0 - 30",
+            "1 - 30",
+            "0-30 jours",
+            "1-30 jours",
+            "0 a 30 jours",
+            "1 a 30 jours",
+            "30 jours",
+            "1-30 days",
+        ],
+        (_, F::Days60) => &[
+            "31-60",
+            "31 - 60",
+            "31-60 jours",
+            "31 a 60 jours",
+            "60 jours",
+            "31-60 days",
+        ],
+        (_, F::Days90) => &[
+            "61-90",
+            "61 - 90",
+            "61-90 jours",
+            "61 a 90 jours",
+            "90 jours",
+            "61-90 days",
+        ],
+        (_, F::Days180) => &[
+            "91-180",
+            "91 - 180",
+            "91-180 jours",
+            "91 a 180 jours",
+            "180 jours",
+            "91-180 days",
+        ],
+        (_, F::Days360) => &[
+            "181-360",
+            "181 - 360",
+            "181-360 jours",
+            "181 a 360 jours",
+            "181-365",
+            "360 jours",
+            "181-360 days",
+        ],
+        (_, F::Over360) => &[
+            "> 360",
+            ">360",
+            "+360",
+            "360+",
+            "> 360 jours",
+            "plus de 360 jours",
+            "> 1 an",
+            "plus d'un an",
+            "over 360",
+            "over 360 days",
+        ],
+        (_, F::Total) => &["total", "total du", "encours", "solde total", "total due"],
         (TableKind::Assets | TableKind::Investments, F::Code) => &[
             "code",
             "code immobilisation",
@@ -315,6 +501,9 @@ pub struct TableContext<'a> {
     pub register: &'a [Asset],
     /// Planned investments (rows already there are updated).
     pub planned: &'a [Investment],
+    /// Customer data already imported: `L|entity` (ledger) and
+    /// `A|entity|date` (aged balance), replaced by a new import.
+    pub receivables: &'a HashSet<String>,
     /// Entities the user may write to; `None`: all.
     pub editable: Option<&'a HashSet<String>>,
 }
@@ -331,6 +520,17 @@ pub enum TableRecord {
     Bu(BusinessUnit),
     Asset(Asset),
     Investment(Investment),
+    LedgerEntry {
+        entity: String,
+        name: String,
+        entry: LedgerEntry,
+    },
+    AgedLine {
+        entity: String,
+        date: String,
+        name: String,
+        line: AgedLine,
+    },
 }
 
 /// Detects the header row (first of the first 20 rows with two known
@@ -472,7 +672,7 @@ fn period(text: &str) -> Result<String, &'static str> {
 }
 
 /// `2025-04-15`, `15/04/2025`, `15-04-2025` or an Excel serial day.
-fn asset_date(text: &str) -> Option<String> {
+pub(super) fn asset_date(text: &str) -> Option<String> {
     let t = text.trim();
     if let Some(d) = assets::day(t.get(..10).unwrap_or(t)) {
         return Some(assets::date(d));
@@ -621,6 +821,10 @@ pub fn prepare_table(
     if cfg.kind.required().iter().any(|f| !cols.contains_key(f)) {
         return Err("import.table.missingField");
     }
+    let one_of = cfg.kind.one_of();
+    if !one_of.is_empty() && !one_of.iter().any(|f| cols.contains_key(f)) {
+        return Err("import.table.missingField");
+    }
     let validation = Context {
         entities: ctx.entities,
         bus: ctx.bus,
@@ -760,6 +964,29 @@ pub fn prepare_table(
                     let a = read_asset(&entity, &get, &col)?;
                     let exists = register.contains(&(entity.clone(), a.code.clone()));
                     Ok((format!("{entity} {}", a.code), exists, TableRecord::Asset(a)))
+                }
+                TableKind::Receivables | TableKind::AgedReceivables => {
+                    let entity = get(F::Entity).to_ascii_uppercase();
+                    if !entities.contains_key(&entity) {
+                        return Err(("import.issues.unknownEntity", col(F::Entity)));
+                    }
+                    if ctx.editable.is_some_and(|e| !e.contains(&entity)) {
+                        return Err(("import.issues.outOfScope", col(F::Entity)));
+                    }
+                    let (key, record) = recv::read(cfg.kind, &entity, row, &get, &col)?;
+                    let exists = match &record {
+                        TableRecord::AgedLine { date, .. } => {
+                            ctx.receivables.contains(&format!("A|{entity}|{date}"))
+                        }
+                        _ => ctx.receivables.contains(&format!("L|{entity}")),
+                    };
+                    // A ledger repeats its keys (one invoice, several due dates).
+                    let key = if cfg.kind == TableKind::Receivables {
+                        format!("{key} #{row}")
+                    } else {
+                        key
+                    };
+                    Ok((key, exists, record))
                 }
                 TableKind::Investments => {
                     let entity = get(F::Entity).to_ascii_uppercase();

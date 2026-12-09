@@ -3,4 +3,4 @@
 /**
  * What a column holds.
  */
-export type TableField = "IGNORE" | "CODE" | "NAME" | "SECTOR" | "CURRENCY" | "FY_START" | "OWNERSHIP" | "ENTITY" | "BUDGET_TYPE" | "ROLE" | "OWNER" | "FROM" | "TO" | "PERIOD" | "RATE_TYPE" | "RATE" | "ACCOUNT" | "IN_SERVICE" | "COST" | "LIFE" | "METHOD" | "DISPOSAL_DATE" | "DISPOSAL_PRICE" | "VERSION" | "VAT" | "SCHEDULE";
+export type TableField = "IGNORE" | "CODE" | "NAME" | "SECTOR" | "CURRENCY" | "FY_START" | "OWNERSHIP" | "ENTITY" | "BUDGET_TYPE" | "ROLE" | "OWNER" | "FROM" | "TO" | "PERIOD" | "RATE_TYPE" | "RATE" | "ACCOUNT" | "IN_SERVICE" | "COST" | "LIFE" | "METHOD" | "DISPOSAL_DATE" | "DISPOSAL_PRICE" | "VERSION" | "VAT" | "SCHEDULE" | "CUSTOMER" | "PIECE" | "DOC_DATE" | "DUE" | "AMOUNT" | "DEBIT" | "CREDIT" | "LETTER" | "AS_OF" | "NOT_DUE" | "DAYS30" | "DAYS60" | "DAYS90" | "DAYS180" | "DAYS360" | "OVER360" | "TOTAL";
