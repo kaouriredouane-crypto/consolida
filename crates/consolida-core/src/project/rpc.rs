@@ -10,14 +10,14 @@ use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
     AnalyticRequest, AnalyticRulesSaveRequest, AssetPlanRequest, AssetSaveRequest, AssetsRequest,
-    BalanceDrillRequest, BalanceRequest, CommitRequest, ExportRequest, GatewayRequest, GatewaySaveRequest,
-    GlobalBudgetRequest, GlobalBudgetSaveRequest, InvestmentKey, InvestmentSaveRequest, InvestmentsRequest,
-    NewProject, NewUser, PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest,
-    PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus,
-    ReceivablesDeleteRequest, ReceivablesRequest, SaveProfileRequest, SaveViewRequest, ShareFileRequest,
-    ShareStartRequest, ShareTunnelRequest, StageRequest, StatementsDrillRequest, StatementsRequest,
-    TreasuryDelayRequest, TreasuryDrillRequest, TreasuryFlowsRequest, TreasuryPlanRequest, TreasuryRequest,
-    TreasuryVatRequest, UserUpdate,
+    BalanceDrillRequest, BalanceRequest, CommitRequest, DunningSaveRequest, ExportRequest, GatewayRequest,
+    GatewaySaveRequest, GlobalBudgetRequest, GlobalBudgetSaveRequest, InvestmentKey, InvestmentSaveRequest,
+    InvestmentsRequest, NewProject, NewUser, PedagogyCompareRequest, PedagogyCreateRequest,
+    PedagogyImportRequest, PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState,
+    ProjectStatus, ProvisionGridRequest, ProvisionRuleRequest, ReceivablesDeleteRequest, ReceivablesRequest,
+    SaveProfileRequest, SaveViewRequest, ShareFileRequest, ShareStartRequest, ShareTunnelRequest,
+    StageRequest, StatementsDrillRequest, StatementsRequest, TreasuryDelayRequest, TreasuryDrillRequest,
+    TreasuryFlowsRequest, TreasuryPlanRequest, TreasuryRequest, TreasuryVatRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -281,6 +281,10 @@ pub enum Request {
     /// Customer accounts (v1.8.0).
     Receivables(ReceivablesRequest),
     ReceivablesDelete(ReceivablesDeleteRequest),
+    /// Provisions and collection follow-up (v1.8.1).
+    ProvisionGridSave(ProvisionGridRequest),
+    ProvisionRuleSave(ProvisionRuleRequest),
+    DunningSave(DunningSaveRequest),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -515,6 +519,9 @@ impl Workspace {
             Request::AssetDelete(r) => to_value(self.service()?.asset_delete(r, now_ms)?),
             Request::Receivables(r) => to_value(self.service()?.receivables(r, now_ms)?),
             Request::ReceivablesDelete(r) => to_value(self.service()?.receivables_delete(r, now_ms)?),
+            Request::ProvisionGridSave(r) => to_value(self.service()?.provision_grid_save(r, now_ms)?),
+            Request::ProvisionRuleSave(r) => to_value(self.service()?.provision_rule_save(r, now_ms)?),
+            Request::DunningSave(r) => to_value(self.service()?.dunning_save(r, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),

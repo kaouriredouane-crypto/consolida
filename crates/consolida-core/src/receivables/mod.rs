@@ -24,9 +24,11 @@ use serde::{Deserialize, Serialize};
 use crate::assets;
 use crate::treasury::delay;
 
-/// Number of aging buckets.
+pub mod follow;
+
 /// First bucket overdue by more than 90 days (91 to 180 days).
 pub const OVER_90: usize = 4;
+/// Number of aging buckets.
 pub const BUCKETS: usize = 7;
 /// Codes of the buckets, in order (i18n `receivables.buckets.*`).
 pub const BUCKET_CODES: [&str; BUCKETS] = ["NOT_DUE", "D30", "D60", "D90", "D180", "D360", "OVER360"];

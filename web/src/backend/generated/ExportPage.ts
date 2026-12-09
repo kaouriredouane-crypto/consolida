@@ -3,4 +3,4 @@
 /**
  * Page exported (PRD §8 and §10).
  */
-export type ExportPage = "SUMMARY" | "PNL" | "BRIDGE" | "HEATMAP" | "TRENDS" | "AXES" | "KPIS" | "PEDAGOGY" | "CONTROLS" | "VIEWS" | "LINES";
+export type ExportPage = "SUMMARY" | "PNL" | "BRIDGE" | "HEATMAP" | "TRENDS" | "AXES" | "KPIS" | "PEDAGOGY" | "CONTROLS" | "VIEWS" | "LINES" | "RECEIVABLES";

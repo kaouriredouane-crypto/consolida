@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use serde::{Deserialize, Serialize};
 
 use super::balance_ops::BalanceWarning;
+use super::receivables_follow::{DunningRow, FollowEntity, ProvisionView};
 use super::receivables_ops::ReceivableSourceKind;
 use super::statements_ops::balance_req;
 use super::{err, ProjectService, ServiceResult, Target};
@@ -21,6 +22,8 @@ pub const MAX_CUSTOMERS: usize = 100;
 /// Top debtors whose share of the total is shown.
 pub const TOP: usize = 10;
 const CREDITS: &str = "4421";
+/// Provisions for doubtful receivables in the balance.
+const PROVISIONS: &str = "3942";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -194,6 +197,10 @@ pub struct ReceivablesView {
     pub entities: Vec<ReceivableEntity>,
     pub trend: Vec<ReceivablePoint>,
     pub sources: Vec<ReceivableSource>,
+    /// Proposed provisions against the balance (v1.8.1).
+    pub provision: ProvisionView,
+    /// Overdue customers and their last reminder (v1.8.1).
+    pub dunning: Vec<DunningRow>,
     pub warnings: Vec<BalanceWarning>,
 }
 
@@ -287,12 +294,15 @@ impl ProjectService {
         };
 
         let mut balance: BTreeMap<&str, (i64, i64)> = BTreeMap::new();
+        let mut booked: BTreeMap<&str, i64> = BTreeMap::new();
         for e in g.entries.iter().filter(|e| picked(&e.entity)) {
             let b = balance.entry(e.entity.as_str()).or_default();
             if RECEIVABLES.iter().any(|c| e.code.starts_with(c)) {
                 b.0 += e.cents;
             } else if e.code.starts_with(CREDITS) {
                 b.1 -= e.cents;
+            } else if e.code.starts_with(PROVISIONS) {
+                *booked.entry(e.entity.as_str()).or_default() -= e.cents;
             }
         }
 
@@ -379,6 +389,23 @@ impl ProjectService {
         for c in &mut customers {
             c.share_bps = receivables::share_bps(c.amounts.total.max(0), debit_total);
         }
+        let follow: Vec<FollowEntity<'_>> = entities
+            .iter()
+            .map(|e| FollowEntity {
+                code: &e.entity,
+                name: &e.name,
+                has_data: e.source.is_some(),
+                booked: booked.get(e.entity.as_str()).copied().unwrap_or(0),
+                can_edit: e.can_edit,
+            })
+            .collect();
+        let can_edit_grid = allowed(
+            user.role,
+            &user.scope,
+            Permission::ManageStructure,
+            Target::Global,
+        );
+        let (provision, dunning) = self.follow_up(&follow, &customers, can_edit_grid)?;
         customers.truncate(MAX_CUSTOMERS);
 
         if entities.iter().all(|e| e.source.is_none()) {
@@ -476,6 +503,8 @@ impl ProjectService {
             entities,
             trend,
             sources,
+            provision,
+            dunning,
             warnings,
         })
     }
