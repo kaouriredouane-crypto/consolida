@@ -48,6 +48,8 @@ fn ctx(f: &Fixture) -> TableContext<'_> {
         entities: &f.entities,
         bus: &f.bus,
         currency: "MAD",
+        register: &[],
+        editable: None,
     }
 }
 
@@ -164,4 +166,116 @@ fn a_sheet_without_the_required_columns_is_a_configuration_error() {
         prepare_table(&g, &cfg, &ctx(&f)).err(),
         Some("import.table.missingField")
     );
+}
+
+#[test]
+fn a_register_of_fixed_assets_with_french_headers() {
+    let f = fixture();
+    let g = grid(&[
+        &["Registre des immobilisations"],
+        &[
+            "Entité",
+            "Code",
+            "Désignation",
+            "Compte",
+            "Date de mise en service",
+            "Valeur d'origine",
+            "Durée (ans)",
+            "Mode",
+            "Date de cession",
+            "Prix de cession",
+        ],
+        &[
+            "ua",
+            "B-01",
+            "Bâtiment principal",
+            "2321000000",
+            "15/04/2020",
+            "12 000 000,00",
+            "25",
+            "Linéaire",
+            "",
+            "",
+        ],
+        &[
+            "UA",
+            "V-01",
+            "Véhicule",
+            "2340",
+            "2024-01-10",
+            "350000",
+            "5",
+            "dégressif",
+            "30/06/2026",
+            "120 000",
+        ],
+        &[
+            "UA", "T-01", "Terrain", "2311", "45000", "2000000", "", "", "", "",
+        ],
+        &[
+            "UA",
+            "X-01",
+            "Mauvais",
+            "2321",
+            "2024-01-10",
+            "1000",
+            "2",
+            "dégressif",
+            "",
+            "",
+        ],
+        &[
+            "ZZ",
+            "X-02",
+            "Inconnue",
+            "2321",
+            "2024-01-10",
+            "1000",
+            "5",
+            "",
+            "",
+            "",
+        ],
+    ]);
+    let p = run(TableKind::Assets, &g, &f);
+    assert_eq!(p.check.rows_read, 5);
+    assert_eq!(p.check.errors, 2);
+    assert!(p.check.blocking);
+    let errors: Vec<_> = p.check.rows.iter().filter_map(|r| r.error.clone()).collect();
+    assert_eq!(
+        errors,
+        vec!["assets.errors.declining", "import.issues.unknownEntity"]
+    );
+    let assets: Vec<_> = p
+        .records
+        .iter()
+        .filter_map(|r| match r {
+            TableRecord::Asset(a) => Some(a.clone()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(assets.len(), 3);
+    assert_eq!(assets[0].entity, "UA");
+    assert_eq!(assets[0].account, "2321");
+    assert_eq!(assets[0].in_service, "2020-04-15");
+    assert_eq!(assets[0].cost, 1_200_000_000);
+    assert_eq!(assets[0].life_months, 300);
+    assert_eq!(assets[1].method, crate::assets::Method::Declining);
+    assert_eq!(assets[1].disposal_date.as_deref(), Some("2026-06-30"));
+    assert_eq!(assets[1].disposal_price, Some(12_000_000));
+    // An Excel serial day, land not depreciated.
+    assert_eq!(assets[2].in_service, "2023-03-15");
+    assert_eq!(assets[2].method, crate::assets::Method::None);
+}
+
+#[test]
+fn useful_lives_in_years_or_months() {
+    assert_eq!(life_months("5"), Some(60));
+    assert_eq!(life_months("5 ans"), Some(60));
+    assert_eq!(life_months("2,5"), Some(30));
+    assert_eq!(life_months("60 mois"), Some(60));
+    assert_eq!(life_months("60 months"), Some(60));
+    assert_eq!(life_months("3 years"), Some(36));
+    assert_eq!(life_months("2,55"), None);
+    assert_eq!(life_months("abc"), None);
 }

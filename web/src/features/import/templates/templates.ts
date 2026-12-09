@@ -98,6 +98,35 @@ export function buildTemplate(kind: ImportKind, t: Tr, src: Sources): Template {
         [ent, entity?.entity.name ?? h('exampleEntity'), h('sectorExample'), src.currency, 7, '100 %'],
       ];
       break;
+    case 'ASSETS':
+      data = [
+        [
+          h('entity'),
+          h('assetCode'),
+          h('label'),
+          h('account'),
+          h('inService'),
+          h('cost'),
+          h('life'),
+          h('method'),
+          h('disposalDate'),
+          h('disposalPrice'),
+        ],
+        [ent, 'MAT-001', h('exampleAsset'), '2332', '15/09/2025', '250 000,00', 5, h('declining'), '', ''],
+        [
+          ent,
+          'BAT-001',
+          h('exampleBuilding'),
+          '2321',
+          '01/09/2020',
+          '12 000 000,00',
+          25,
+          h('linear'),
+          '',
+          '',
+        ],
+      ];
+      break;
     default:
       data = [
         [h('buCode'), h('name'), h('entity'), h('budgetType'), h('role'), h('owner')],

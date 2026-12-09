@@ -602,6 +602,11 @@
         "title": "Business units",
         "short": "Each entity's BUs",
         "hint": "One row per BU, attached to an existing entity. An existing BU is updated."
+      },
+      "ASSETS": {
+        "title": "Fixed assets",
+        "short": "Asset register",
+        "hint": "One row per asset: entity, code, label, account, in-service date, cost, useful life and method. An existing asset (same entity and code) is updated."
       }
     },
     "driverFields": {
@@ -655,7 +660,14 @@
       "TO": "Target currency",
       "PERIOD": "Period",
       "RATE_TYPE": "Rate type",
-      "RATE": "Rate"
+      "RATE": "Rate",
+      "ACCOUNT": "Fixed-asset account",
+      "IN_SERVICE": "In-service date",
+      "COST": "Cost",
+      "LIFE": "Useful life (years)",
+      "METHOD": "Depreciation method",
+      "DISPOSAL_DATE": "Disposal date",
+      "DISPOSAL_PRICE": "Disposal price"
     },
     "table": {
       "headerRow": "Header row",
@@ -680,7 +692,8 @@
       "duplicate": "Already on row {{row}}",
       "buMoved": "BU already attached to another entity",
       "wrongField": "A column role does not fit this kind of import.",
-      "missingField": "Required columns missing (rates: currency, period, rate; entities: code, name; BUs: code, label, entity)."
+      "missingField": "Required columns missing (rates: currency, period, rate; entities: code, name; BUs: code, label, entity; fixed assets: entity, code, label, account, in-service date, cost).",
+      "readOnlyData": "Your role does not allow editing the entities' data."
     },
     "templates": {
       "hint": "Start from a blank Excel template, in the format the import recognises.",
@@ -695,14 +708,16 @@
         "DRIVERS": "Consolida_template_drivers",
         "RATES": "Consolida_template_rates",
         "ENTITIES": "Consolida_template_entities",
-        "BUS": "Consolida_template_bus"
+        "BUS": "Consolida_template_bus",
+        "ASSETS": "Consolida_template_fixed_assets"
       },
       "help": {
         "AMOUNTS": "One row per entity, BU and account; one column per month of the fiscal year.\nAmounts in dirhams: “1 234,50”, “(12 000)” or “-12 000” for a negative amount.\nThe Entity and BU columns can be removed: they are then chosen at the “Context” step.\nThe version (budget, actuals, landing) and the first month of the year are chosen at the “Context” step.\nDo not add formulas: only values are read.",
         "DRIVERS": "One row per entity, BU and driver; one column per month.\nThe driver code is the one in Reference data › Drivers (or its exact label).\nA headcount entered for a quarter applies to each of its months; hours are split evenly.",
         "RATES": "One row per currency, month and rate type.\nPeriod with the year: “2026-07” or “07/2026”.\nType: Average, Closing or Budget (Average if empty).\nRate: decimal number, e.g. “10.8500” (1 currency unit = 10.85 dirhams).",
         "ENTITIES": "One row per entity.\nCode: letters and digits, 20 characters at most.\nSector: Higher education, Health, Services, Industry, Trade, Real estate, Holding or Other.\nFiscal year start: month number (7 for July) or its name.\nOwnership: percentage, 100 % by default.",
-        "BUS": "One row per business unit, attached to the code of an existing entity.\nBudget type: Costs, Revenue or Mixed.\nRole: Productive (with income) or Support (head office, shared services)."
+        "BUS": "One row per business unit, attached to the code of an existing entity.\nBudget type: Costs, Revenue or Mixed.\nRole: Productive (with income) or Support (head office, shared services).",
+        "ASSETS": "One row per asset, linked to the code of an existing entity.\nAccount: CGNC class 2 account (e.g. 2332 equipment and tools, 2340 vehicles, 2321 buildings).\nIn-service date: \"15/09/2025\" or \"2025-09-15\".\nCost in dirhams excluding VAT: \"250000.00\".\nUseful life in years (\"5\") or months (\"60 months\"). Leave empty for land or financial assets.\nMethod: Linear (to the day), Declining (coefficients 1.5 / 2 / 3 depending on the life, whole years) or None.\nDisposal: date and price, left empty while the asset is still held."
       },
       "headers": {
         "entity": "Entity",
@@ -737,7 +752,19 @@
         "productive": "Productive",
         "exampleSupport": "Administration",
         "costs": "Costs",
-        "support": "Support"
+        "support": "Support",
+        "assetCode": "Asset code",
+        "account": "Account",
+        "inService": "In service",
+        "cost": "Cost",
+        "life": "Useful life",
+        "method": "Method",
+        "disposalDate": "Disposal date",
+        "disposalPrice": "Disposal price",
+        "exampleAsset": "Production machine",
+        "exampleBuilding": "Office building",
+        "declining": "Declining",
+        "linear": "Linear"
       }
     }
   },

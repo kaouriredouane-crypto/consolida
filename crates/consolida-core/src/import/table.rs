@@ -10,6 +10,7 @@ use super::number::parse_amount;
 use super::period::{parse_label, Label};
 use super::text::fold;
 use super::MAX_LISTED_ISSUES;
+use crate::assets::{self, Asset, Method};
 use crate::project::model::{BusinessUnit, Entity, BUDGET_TYPES, BU_ROLES, SECTORS};
 use crate::project::settings::{rate_key, Context, CurrencyRate, ProjectSettings, SettingRecord, RATE_TYPES};
 
@@ -21,6 +22,7 @@ pub enum TableKind {
     Rates,
     Entities,
     Bus,
+    Assets,
 }
 
 impl TableKind {
@@ -30,6 +32,7 @@ impl TableKind {
             TableKind::Rates => "RATES",
             TableKind::Entities => "ENTITIES",
             TableKind::Bus => "BUS",
+            TableKind::Assets => "ASSETS",
         }
     }
     /// Fields of this kind; the required ones first.
@@ -39,6 +42,18 @@ impl TableKind {
             TableKind::Rates => &[F::From, F::Rate, F::Period, F::To, F::RateType],
             TableKind::Entities => &[F::Code, F::Name, F::Sector, F::Currency, F::FyStart, F::Ownership],
             TableKind::Bus => &[F::Code, F::Name, F::Entity, F::BudgetType, F::Role, F::Owner],
+            TableKind::Assets => &[
+                F::Entity,
+                F::Code,
+                F::Name,
+                F::Account,
+                F::InService,
+                F::Cost,
+                F::Life,
+                F::Method,
+                F::DisposalDate,
+                F::DisposalPrice,
+            ],
         }
     }
     fn required(self) -> &'static [TableField] {
@@ -47,6 +62,7 @@ impl TableKind {
             TableKind::Rates => &[F::From, F::Rate, F::Period],
             TableKind::Entities => &[F::Code, F::Name],
             TableKind::Bus => &[F::Code, F::Name, F::Entity],
+            TableKind::Assets => &[F::Entity, F::Code, F::Name, F::Account, F::InService, F::Cost],
         }
     }
 }
@@ -72,12 +88,73 @@ pub enum TableField {
     Period,
     RateType,
     Rate,
+    Account,
+    InService,
+    Cost,
+    Life,
+    Method,
+    DisposalDate,
+    DisposalPrice,
 }
 
 /// Header texts recognised for each field (folded: no case, no accents).
 fn synonyms(kind: TableKind, field: TableField) -> &'static [&'static str] {
     use TableField as F;
     match (kind, field) {
+        (TableKind::Assets, F::Code) => &[
+            "code",
+            "code immobilisation",
+            "code du bien",
+            "numero",
+            "n° immobilisation",
+            "numero d'immobilisation",
+            "asset code",
+            "asset",
+        ],
+        (TableKind::Assets, F::Name) => &[
+            "libelle",
+            "designation",
+            "intitule",
+            "description",
+            "nom",
+            "label",
+        ],
+        (_, F::Account) => &[
+            "compte",
+            "compte cgnc",
+            "compte d'immobilisation",
+            "account",
+            "n° compte",
+        ],
+        (_, F::InService) => &[
+            "date de mise en service",
+            "mise en service",
+            "date d'acquisition",
+            "date acquisition",
+            "date",
+            "in service",
+            "acquisition date",
+        ],
+        (_, F::Cost) => &[
+            "valeur d'origine",
+            "valeur brute",
+            "valeur d'acquisition",
+            "cout d'acquisition",
+            "montant",
+            "cost",
+            "gross value",
+        ],
+        (_, F::Life) => &[
+            "duree",
+            "duree (ans)",
+            "duree d'utilisation",
+            "duree en annees",
+            "life",
+            "useful life",
+        ],
+        (_, F::Method) => &["mode", "mode d'amortissement", "methode", "method"],
+        (_, F::DisposalDate) => &["date de cession", "cession", "date de sortie", "disposal date"],
+        (_, F::DisposalPrice) => &["prix de cession", "prix de vente", "disposal price"],
         (TableKind::Bus, F::Code) => &["code", "code bu", "code ub", "bu code", "bu", "ub"],
         (_, F::Code) => &["code", "code entite", "entite", "entity", "entity code"],
         (_, F::Name) => &["nom", "libelle", "intitule", "raison sociale", "name", "label"],
@@ -179,6 +256,10 @@ pub struct TableContext<'a> {
     pub bus: &'a [BusinessUnit],
     /// Holding currency: target of the rates, default entity currency.
     pub currency: &'a str,
+    /// Register of fixed assets (rows already there are updated).
+    pub register: &'a [Asset],
+    /// Entities the user may write to; `None`: all.
+    pub editable: Option<&'a HashSet<String>>,
 }
 
 pub struct TablePrepared {
@@ -191,6 +272,7 @@ pub enum TableRecord {
     Rate(CurrencyRate),
     Entity(Entity),
     Bu(BusinessUnit),
+    Asset(Asset),
 }
 
 /// Detects the header row (first of the first 20 rows with two known
@@ -331,6 +413,57 @@ fn period(text: &str) -> Result<String, &'static str> {
     }
 }
 
+/// `2025-04-15`, `15/04/2025`, `15-04-2025` or an Excel serial day.
+fn asset_date(text: &str) -> Option<String> {
+    let t = text.trim();
+    if let Some(d) = assets::day(t.get(..10).unwrap_or(t)) {
+        return Some(assets::date(d));
+    }
+    let parts: Vec<&str> = t.split(['/', '-', '.']).collect();
+    if let [d, m, y] = parts.as_slice() {
+        if y.len() == 4 {
+            let iso = format!("{y}-{:0>2}-{:0>2}", m, d);
+            return assets::day(&iso).map(assets::date);
+        }
+    }
+    let serial: i64 = t.parse().ok()?;
+    // Excel counts from 1899-12-30 (day 25 569 before 1970-01-01).
+    (10_000..=110_000)
+        .contains(&serial)
+        .then(|| assets::date(serial - 25_569))
+}
+
+/// « 5 », « 5 ans », « 2,5 », « 60 mois », « 60 months » → months.
+fn life_months(text: &str) -> Option<i32> {
+    let f = fold(text);
+    let (number, months) = if let Some(n) = f.strip_suffix("mois").or_else(|| f.strip_suffix("months")) {
+        (n.trim().to_owned(), true)
+    } else {
+        let n = f
+            .trim_end_matches("years")
+            .trim_end_matches("year")
+            .trim_end_matches("annees")
+            .trim_end_matches("ans")
+            .trim_end_matches("an");
+        (n.trim().to_owned(), false)
+    };
+    let hundredths = parse_amount(&number).ok().flatten()?;
+    let months_x100 = if months { hundredths } else { hundredths * 12 };
+    (months_x100 % 100 == 0)
+        .then(|| i32::try_from(months_x100 / 100).ok())
+        .flatten()
+        .filter(|m| *m > 0)
+}
+
+fn method(text: &str) -> Option<Method> {
+    match fold(text).as_str() {
+        "lineaire" | "linear" | "l" | "constant" => Some(Method::Linear),
+        "degressif" | "declining" | "d" | "degressive" => Some(Method::Declining),
+        "non amortissable" | "aucun" | "none" | "n" | "sans" | "non amortie" => Some(Method::None),
+        _ => None,
+    }
+}
+
 /// A cell refused: its i18n key and column.
 type Refusal = (&'static str, Option<u32>);
 
@@ -364,6 +497,11 @@ pub fn prepare_table(
     let entities: HashMap<String, &Entity> = ctx.entities.iter().map(|e| (e.code.clone(), e)).collect();
     let bus: HashMap<&str, &BusinessUnit> = ctx.bus.iter().map(|b| (b.code.as_str(), b)).collect();
     let rates: HashSet<String> = ctx.settings.rates.iter().map(rate_key).collect();
+    let register: HashSet<(String, String)> = ctx
+        .register
+        .iter()
+        .map(|a| (a.entity.clone(), a.code.clone()))
+        .collect();
 
     let mut check = TableCheck::default();
     let mut errors = Vec::new();
@@ -478,6 +616,76 @@ pub fn prepare_table(
                     }
                     b.validate().map_err(|k| (k, col(F::Code)))?;
                     Ok((code, before.is_some(), TableRecord::Bu(b)))
+                }
+                TableKind::Assets => {
+                    let entity = get(F::Entity).to_ascii_uppercase();
+                    if !entities.contains_key(&entity) {
+                        return Err(("import.issues.unknownEntity", col(F::Entity)));
+                    }
+                    if ctx.editable.is_some_and(|e| !e.contains(&entity)) {
+                        return Err(("import.issues.outOfScope", col(F::Entity)));
+                    }
+                    let account: String = get(F::Account).chars().filter(char::is_ascii_digit).collect();
+                    let account = account.trim_end_matches('0').to_owned();
+                    let account = if account.len() < 4 {
+                        format!("{account:0<4}")
+                    } else {
+                        account
+                    };
+                    let in_service = asset_date(get(F::InService))
+                        .ok_or(("assets.errors.inService", col(F::InService)))?;
+                    let cost = parse_amount(get(F::Cost))
+                        .ok()
+                        .flatten()
+                        .ok_or(("assets.errors.cost", col(F::Cost)))?;
+                    let depreciable = assets::depreciation_account(&account).is_some();
+                    let m = match get(F::Method) {
+                        "" if depreciable => Method::Linear,
+                        "" => Method::None,
+                        t => method(t).ok_or(("assets.errors.method", col(F::Method)))?,
+                    };
+                    let life = match get(F::Life) {
+                        "" if m == Method::None => 0,
+                        "" => return Err(("assets.errors.life", col(F::Life))),
+                        t => life_months(t).ok_or(("assets.errors.life", col(F::Life)))?,
+                    };
+                    let disposal_date = match get(F::DisposalDate) {
+                        "" => None,
+                        t => Some(asset_date(t).ok_or(("assets.errors.disposalDate", col(F::DisposalDate)))?),
+                    };
+                    let disposal_price = match get(F::DisposalPrice) {
+                        "" => None,
+                        t => Some(
+                            parse_amount(t)
+                                .ok()
+                                .flatten()
+                                .ok_or(("assets.errors.disposalPrice", col(F::DisposalPrice)))?,
+                        ),
+                    };
+                    let a = Asset {
+                        entity: entity.clone(),
+                        code: get(F::Code).to_owned(),
+                        label: get(F::Name).to_owned(),
+                        account,
+                        in_service,
+                        cost,
+                        life_months: life,
+                        method: m,
+                        disposal_price: disposal_price.or(disposal_date.as_ref().map(|_| 0)),
+                        disposal_date,
+                    };
+                    let field = |k: &'static str| match k {
+                        "assets.errors.account" | "assets.errors.notDepreciable" => col(F::Account),
+                        "assets.errors.life" | "assets.errors.declining" => col(F::Life),
+                        "assets.errors.cost" => col(F::Cost),
+                        "assets.errors.label" => col(F::Name),
+                        "assets.errors.disposalDate" => col(F::DisposalDate),
+                        "assets.errors.disposalPrice" => col(F::DisposalPrice),
+                        _ => col(F::Code),
+                    };
+                    a.validate().map_err(|k| (k, field(k)))?;
+                    let exists = register.contains(&(entity.clone(), a.code.clone()));
+                    Ok((format!("{entity} {}", a.code), exists, TableRecord::Asset(a)))
                 }
             }
         })();

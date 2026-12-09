@@ -922,6 +922,7 @@ impl ProjectService {
 }
 
 mod analytic_ops;
+mod assets_ops;
 mod balance_ops;
 mod comment_ops;
 mod consolidation_ops;
@@ -948,6 +949,10 @@ mod workflow_ops;
 pub use analytic_ops::{
     AnalyticAmounts, AnalyticOption, AnalyticRequest, AnalyticRow, AnalyticRulesSaveRequest, AnalyticView,
     ANALYTIC_SHEET,
+};
+pub use assets_ops::{
+    AssetEntity, AssetPlanRequest, AssetPlanView, AssetRow, AssetRubric, AssetSaveRequest, AssetsRequest,
+    AssetsView, DotationCheck,
 };
 pub use balance_ops::{
     BalanceDrillRequest, BalanceEntity, BalanceRequest, BalanceRow, BalanceSource, BalanceView,

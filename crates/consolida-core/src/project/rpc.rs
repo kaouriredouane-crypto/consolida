@@ -9,13 +9,14 @@ use super::demo_project;
 use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
-    AnalyticRequest, AnalyticRulesSaveRequest, BalanceDrillRequest, BalanceRequest, CommitRequest,
-    ExportRequest, GatewayRequest, GatewaySaveRequest, GlobalBudgetRequest, GlobalBudgetSaveRequest,
-    NewProject, NewUser, PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest,
-    PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus,
-    SaveProfileRequest, SaveViewRequest, ShareFileRequest, ShareStartRequest, ShareTunnelRequest,
-    StageRequest, StatementsDrillRequest, StatementsRequest, TreasuryDelayRequest, TreasuryDrillRequest,
-    TreasuryFlowsRequest, TreasuryPlanRequest, TreasuryRequest, TreasuryVatRequest, UserUpdate,
+    AnalyticRequest, AnalyticRulesSaveRequest, AssetPlanRequest, AssetSaveRequest, AssetsRequest,
+    BalanceDrillRequest, BalanceRequest, CommitRequest, ExportRequest, GatewayRequest, GatewaySaveRequest,
+    GlobalBudgetRequest, GlobalBudgetSaveRequest, NewProject, NewUser, PedagogyCompareRequest,
+    PedagogyCreateRequest, PedagogyImportRequest, PedagogySwitchRequest, PedagogyUpdateRequest,
+    ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest, ShareFileRequest,
+    ShareStartRequest, ShareTunnelRequest, StageRequest, StatementsDrillRequest, StatementsRequest,
+    TreasuryDelayRequest, TreasuryDrillRequest, TreasuryFlowsRequest, TreasuryPlanRequest, TreasuryRequest,
+    TreasuryVatRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -267,6 +268,10 @@ pub enum Request {
     TreasuryPlan(TreasuryPlanRequest),
     TreasuryPlanSetDelays(TreasuryDelayRequest),
     TreasuryPlanSaveFlows(TreasuryFlowsRequest),
+    Assets(AssetsRequest),
+    AssetPlan(AssetPlanRequest),
+    AssetSave(AssetSaveRequest),
+    AssetDelete(AssetPlanRequest),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -491,6 +496,10 @@ impl Workspace {
             Request::TreasuryPlanSaveFlows(r) => {
                 to_value(self.service()?.treasury_plan_save_flows(r, now_ms)?)
             }
+            Request::Assets(r) => to_value(self.service()?.assets(r, now_ms)?),
+            Request::AssetPlan(r) => to_value(self.service()?.asset_plan(r, now_ms)?),
+            Request::AssetSave(r) => to_value(self.service()?.asset_save(r, now_ms)?),
+            Request::AssetDelete(r) => to_value(self.service()?.asset_delete(r, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),
