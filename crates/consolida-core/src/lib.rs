@@ -25,6 +25,7 @@ pub mod project;
 pub mod security;
 pub mod share;
 pub mod statements;
+pub mod treasury;
 
 pub use error::AppError;
 pub use info::{app_info, AppInfo};

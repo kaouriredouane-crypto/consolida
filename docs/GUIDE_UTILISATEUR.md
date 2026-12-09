@@ -379,6 +379,40 @@ Bon à savoir :
   déduites. Les dividendes ne figurent pas dans une balance : l'autofinancement après distribution n'est pas
   présenté.
 - Un ratio dont le dénominateur est nul s'affiche « n.d. ».
+
+### Trésorerie
+
+**Pilotage › Trésorerie** calcule les délais de paiement, la rotation des stocks et la trésorerie à partir des
+balances déjà importées (aucun import supplémentaire). Choisissez la version et le mois d'arrêté.
+
+![Trésorerie](guide/13-tresorerie.jpg)
+
+1. **Indicateurs à la clôture**, avec leur variation par rapport au mois précédent (flèche verte si favorable) :
+   - **délai clients (DSO)** = créances clients (3421, 3423, 3424, 3425) ÷ chiffre d'affaires TTC × jours ;
+   - **délai fournisseurs (DPO)** = dettes fournisseurs (4411, 4413, 4415, 4417) ÷ achats et charges externes TTC
+     (611, 612, 613/614) × jours ;
+   - **rotation des stocks (DIO)** = stocks nets ÷ achats consommés (611 + 612) × jours ;
+   - **cycle de conversion** = DSO + DIO − DPO ;
+   - **BFR en jours de chiffre d'affaires** = besoin en fonds de roulement ÷ chiffre d'affaires hors taxes × jours ;
+   - **trésorerie nette** = trésorerie actif − trésorerie passif.
+2. **Évolution des délais** et **évolution de la trésorerie nette**, fin de chaque mois de l'exercice.
+3. **Indicateurs par entité**, sur la balance propre de chaque entité (avant éliminations), avec son **taux de
+   TVA**.
+4. **Soldes et flux utilisés** : les montants qui entrent dans les calculs. Cliquez sur un montant (ou sur les
+   créances et dettes d'une entité) pour voir ses lignes sources.
+
+Bon à savoir :
+
+- Les **jours** sont les jours réels du calendrier, depuis le début de l'exercice jusqu'à la fin du mois d'arrêté
+  (212 jours de septembre à mars). Pour une entité dont l'exercice commence en janvier, ils partent de janvier.
+- Les créances et les dettes sont TTC : le chiffre d'affaires et les achats sont donc majorés de la **TVA de
+  chaque entité** (20 % par défaut). Un administrateur peut changer le taux dans le tableau par entité, par
+  exemple 0 % pour une entité exonérée. Chaque changement est inscrit au journal.
+- Pour le groupe, chaque entité contribue avec ses flux après éliminations, à son propre taux de TVA.
+- Les avances (4421 clients créditeurs, 3411 fournisseurs débiteurs) ne sont pas comptées.
+- Les courbes ne montrent que les mois qui ont un bilan importé : un bilan ancien face à des flux récents
+  fausserait les délais.
+- Sans stocks, la rotation des stocks s'affiche « n.d. » et le cycle se calcule sans elle.
 - Un contrôleur d'entité ne voit que son entité.
 
 ### Remonter jusqu'à la source

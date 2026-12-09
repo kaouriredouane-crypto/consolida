@@ -2,6 +2,23 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.6.0] — Trésorerie
+
+### Ajouté
+- **Trésorerie** (Pilotage › Trésorerie) : indicateurs calculés sur les balances déjà importées, pour le groupe et
+  par entité.
+  - **Délai clients (DSO)**, **délai fournisseurs (DPO)**, **rotation des stocks (DIO)**, **cycle de conversion**,
+    **BFR en jours de chiffre d'affaires** et **trésorerie nette**, avec leur variation sur le mois précédent.
+  - Flux pris **TTC**, au **taux de TVA de chaque entité** (20 % par défaut), modifiable par un administrateur et
+    journalisé.
+  - Jours réels depuis le début de l'exercice de chaque entité, jusqu'à la fin du mois d'arrêté.
+  - Courbes mensuelles des délais et de la trésorerie nette (mois ayant un bilan importé).
+  - Clic sur un montant : ses lignes sources.
+
+### Modifié
+- Données de démonstration : un bilan à la fin de chaque mois de l'exercice en cours (le bilan de mars est
+  inchangé).
+
 ## [1.5.2] — Tableau de bord consolidé
 
 ### Ajouté

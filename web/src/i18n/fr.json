@@ -52,7 +52,8 @@
     "lines": "Reporting par poste",
     "views": "Constructeur de vues",
     "statements": "États CGNC",
-    "cgncDashboard": "Tableau de bord consolidé"
+    "cgncDashboard": "Tableau de bord consolidé",
+    "treasury": "Trésorerie"
   },
   "topbar": {
     "theme": "Thème",
@@ -1801,7 +1802,8 @@
     "warnings": {
       "rateMissing": "Taux de change manquant ({{value}}) : les montants concernés sont écartés.",
       "unbalanced": "La balance de l'entité {{value}} n'est pas équilibrée : vérifiez que le bilan et le résultat viennent de la même balance.",
-      "noPositions": "La version {{value}} n'a pas de bilan : seul le résultat est présenté. Importez une balance (classes 1 à 7) pour le bilan."
+      "noPositions": "La version {{value}} n'a pas de bilan : seul le résultat est présenté. Importez une balance (classes 1 à 7) pour le bilan.",
+      "noTreasurySheet": "La version {{value}} n'a pas de bilan importé : les créances, dettes, stocks et la trésorerie sont à zéro. Importez une balance complète (classes 1 à 7)."
     },
     "table": {
       "title": "Balance par entité",
@@ -2141,6 +2143,81 @@
       "n": "Exercice N",
       "previous": "Exercice N-1",
       "delta": "Variation"
+    }
+  },
+  "treasury": {
+    "title": "Trésorerie",
+    "subtitle": "Délais clients et fournisseurs, rotation des stocks, besoin en fonds de roulement en jours et trésorerie nette, calculés sur les balances importées, pour le groupe et par entité.",
+    "days": "{{value}} j",
+    "previous": "Mois précédent : {{value}}",
+    "band": "Indicateurs à la clôture",
+    "summary": "Cumul de l'exercice du {{start}} au {{period}} : {{days}} jours réels. Les flux sont pris toutes taxes comprises au taux de TVA de chaque entité.",
+    "source": "Source : balance consolidée après éliminations · calcul Consolida",
+    "figure": "Fig. {{n}}",
+    "indicators": {
+      "dso": "Délai clients (DSO)",
+      "dpo": "Délai fournisseurs (DPO)",
+      "dio": "Rotation des stocks (DIO)",
+      "cycle": "Cycle de conversion",
+      "wcrDays": "BFR en jours de CA",
+      "netCash": "Trésorerie nette"
+    },
+    "short": {
+      "dso": "DSO",
+      "dpo": "DPO",
+      "dio": "DIO",
+      "cycle": "Cycle",
+      "wcrDays": "BFR (j)"
+    },
+    "hints": {
+      "dso": "Créances clients ÷ CA TTC × jours",
+      "dpo": "Dettes fournisseurs ÷ achats TTC × jours",
+      "dio": "Stocks nets ÷ achats consommés × jours",
+      "cycle": "DSO + DIO − DPO",
+      "wcrDays": "BFR ÷ CA hors taxes × jours",
+      "netCash": "Trésorerie actif − trésorerie passif"
+    },
+    "amounts": {
+      "receivables": "Créances clients (3421 à 3425)",
+      "revenue": "Chiffre d'affaires hors taxes",
+      "revenueTtc": "Chiffre d'affaires TTC",
+      "payables": "Dettes fournisseurs (4411 à 4417)",
+      "purchases": "Achats et charges externes hors taxes",
+      "purchasesTtc": "Achats et charges externes TTC",
+      "stocks": "Stocks nets",
+      "consumed": "Achats consommés (611 + 612)",
+      "workingCapitalRequirement": "Besoin en fonds de roulement",
+      "netCash": "Trésorerie nette"
+    },
+    "delaysCard": {
+      "title": "Évolution des délais de paiement et de stockage",
+      "subtitle": "Fin de chaque mois, de {{first}} à {{last}} · en jours"
+    },
+    "cashCard": {
+      "title": "Évolution de la trésorerie nette",
+      "subtitle": "Fin de chaque mois, de {{first}} à {{last}} · en {{currency}}"
+    },
+    "amountsCard": {
+      "title": "Soldes et flux utilisés",
+      "subtitle": "Du {{start}} au {{period}} ({{days}} jours) · en {{currency}}",
+      "source": "Cliquez un montant pour voir ses lignes sources · avances (4421, 3411) exclues",
+      "heading": "Élément",
+      "value": "Montant"
+    },
+    "entitiesCard": {
+      "title": "Indicateurs par entité",
+      "subtitle": "Balance propre de chaque entité, avant éliminations · arrêtée à {{period}} · en {{currency}}",
+      "source": "Jours comptés depuis le début de l'exercice de chaque entité · TVA modifiable par les administrateurs",
+      "entity": "Entité",
+      "vat": "Taux de TVA",
+      "days": "Jours"
+    },
+    "vat": {
+      "label": "Taux de TVA de {{entity}}",
+      "saved": "Taux de TVA de {{entity}} enregistré."
+    },
+    "errors": {
+      "vat": "Le taux de TVA doit être compris entre 0 et 100 %."
     }
   },
   "structure": {

@@ -28,6 +28,7 @@ import {
   SlidersHorizontal,
   Table2,
   Target,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -52,6 +53,7 @@ export type RoutePath =
   | '/balance'
   | '/statements'
   | '/cgnc-dashboard'
+  | '/treasury'
   | '/structure'
   | '/settings'
   | '/styleguide'
@@ -79,6 +81,7 @@ export interface NavItem {
     | 'balance'
     | 'statements'
     | 'cgncDashboard'
+    | 'treasury'
     | 'structure'
     | 'settings'
     | 'styleguide'
@@ -116,6 +119,7 @@ export const NAV: NavGroup[] = [
       { key: 'balance', to: '/balance', icon: Scale, requires: 'VIEW_DASHBOARDS' },
       { key: 'statements', to: '/statements', icon: Landmark, requires: 'VIEW_DASHBOARDS' },
       { key: 'cgncDashboard', to: '/cgnc-dashboard', icon: Gauge, requires: 'VIEW_DASHBOARDS' },
+      { key: 'treasury', to: '/treasury', icon: Wallet, requires: 'VIEW_DASHBOARDS' },
       { key: 'kpi', to: '/kpi', icon: Target },
       { key: 'lines', to: '/lines', icon: ListTree },
       { key: 'views', to: '/views', icon: Table2 },

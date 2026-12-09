@@ -1,6 +1,7 @@
 //! Balance-sheet positions of the demo (fictitious, v1.5.0): for each
-//! actual version and entity, a closing balance sheet sized on the
-//! entity's revenue and balanced against its result (the bank account
+//! actual version and entity, a closing balance sheet (at the end of
+//! every month of the current year since v1.6.0) sized on the entity's
+//! revenue and balanced against its result (the bank account
 //! takes the difference), with intragroup accounts towards the holding.
 //! The clinic's account at the holding differs by 5 000 MAD: the
 //! deliberate reciprocity gap of the consolidated balance.
@@ -44,82 +45,15 @@ fn bu_of(entity: &str) -> &'static str {
 
 pub(super) fn demo_positions(service: &mut ProjectService, now_ms: i64) -> ServiceResult<()> {
     let at = super::time::iso8601(now_ms);
-    for (version, fy, last) in [
-        ("R2026", PRIOR_FY, 11u8),
-        ("R2027", CURRENT_FY, LAST_ACTUAL_MONTH),
+    for (version, fy, first, last) in [
+        ("R2026", PRIOR_FY, 11u8, 11u8),
+        ("R2027", CURRENT_FY, 0, LAST_ACTUAL_MONTH),
     ] {
-        let closing = period(fy, last);
-        // (entity) → (revenue, result debit − credit) up to the closing.
-        let mut sums: BTreeMap<String, (i64, i64)> = BTreeMap::new();
-        for f in service
-            .repository_mut()
-            .active_facts("AMOUNTS", version)
-            .map_err(store_error)?
-        {
-            if f.data.period > closing {
-                continue;
-            }
-            let product = f.data.account.as_deref().is_some_and(|a| a.starts_with('7'));
-            let s = sums.entry(f.data.entity.clone()).or_default();
-            if product {
-                s.0 += f.data.cents;
-                s.1 -= f.data.cents;
-            } else {
-                s.1 += f.data.cents;
-            }
-        }
         let mut facts: Vec<NewFact> = Vec::new();
-        let mut holding_ic: Vec<(String, i64)> = Vec::new();
-        let mut lines: BTreeMap<String, Vec<DemoLine>> = BTreeMap::new();
-        for (entity, (revenue, _)) in &sums {
-            let list = lines.entry(entity.clone()).or_default();
-            for (code, label, bps) in LINES {
-                list.push(((*code).into(), (*label).into(), revenue * bps / 10_000, None));
-            }
-            if entity != HOLDING {
-                let due = revenue * IC_BPS / 10_000;
-                list.push((
-                    "4481".into(),
-                    "Dettes envers le holding".into(),
-                    -due,
-                    Some(HOLDING.into()),
-                ));
-                let booked = if entity == "CC" { due + IC_GAP } else { due };
-                holding_ic.push((entity.clone(), booked));
-            }
+        for month in first..=last {
+            month_positions(service, version, &period(fy, month), month, last, &mut facts)?;
         }
-        if let Some(list) = lines.get_mut(HOLDING) {
-            for (entity, cents) in holding_ic {
-                list.push((
-                    "3481".into(),
-                    format!("Créances sur {entity}"),
-                    cents,
-                    Some(entity),
-                ));
-            }
-        }
-        for (entity, list) in lines {
-            let result = sums.get(&entity).map_or(0, |s| s.1);
-            // Σ positions + result = 0: the bank takes the difference.
-            let bank = -result - list.iter().map(|l| l.2).sum::<i64>();
-            for (code, label, cents, partner) in
-                list.into_iter()
-                    .chain([("5141".into(), "Banques".into(), bank, None)])
-            {
-                facts.push(NewFact {
-                    version: version.into(),
-                    entity: entity.clone(),
-                    bu: bu_of(&entity).into(),
-                    account: None,
-                    period: closing.clone(),
-                    cents,
-                    partner,
-                    source_code: code,
-                    source_label: label,
-                    row: facts.len() as u32 + 2,
-                });
-            }
-        }
+        let periods: Vec<String> = (first..=last).map(|m| period(fy, m)).collect();
         let batch = ImportBatch {
             id: 0,
             kind: POSITIONS_KIND.into(),
@@ -136,7 +70,7 @@ pub(super) fn demo_positions(service: &mut ProjectService, now_ms: i64) -> Servi
             cancelled_by: None,
             summary: BatchSummary {
                 versions: vec![version.into()],
-                periods: vec![closing.clone()],
+                periods,
                 total_cents: facts.iter().map(|f| f.cents).sum(),
                 ..BatchSummary::default()
             },
@@ -145,6 +79,91 @@ pub(super) fn demo_positions(service: &mut ProjectService, now_ms: i64) -> Servi
             .repository_mut()
             .insert_import(&batch, &facts, &[])
             .map_err(store_error)?;
+    }
+    Ok(())
+}
+
+/// Positions of every entity at the end of `month` (0-based in the year).
+fn month_positions(
+    service: &mut ProjectService,
+    version: &str,
+    closing: &str,
+    month: u8,
+    last: u8,
+    facts: &mut Vec<NewFact>,
+) -> ServiceResult<()> {
+    // (entity) → (revenue, result debit − credit) up to the closing.
+    let mut sums: BTreeMap<String, (i64, i64)> = BTreeMap::new();
+    for f in service
+        .repository_mut()
+        .active_facts("AMOUNTS", version)
+        .map_err(store_error)?
+    {
+        if f.data.period.as_str() > closing {
+            continue;
+        }
+        let product = f.data.account.as_deref().is_some_and(|a| a.starts_with('7'));
+        let s = sums.entry(f.data.entity.clone()).or_default();
+        if product {
+            s.0 += f.data.cents;
+            s.1 -= f.data.cents;
+        } else {
+            s.1 += f.data.cents;
+        }
+    }
+    let mut holding_ic: Vec<(String, i64)> = Vec::new();
+    let mut lines: BTreeMap<String, Vec<DemoLine>> = BTreeMap::new();
+    for (entity, (cumulated, _)) in &sums {
+        // Sized on the revenue of the whole period to the last closing, so
+        // that the balance sheet stays steady from one month to the next.
+        let revenue = cumulated * (i64::from(last) + 1) / (i64::from(month) + 1);
+        let list = lines.entry(entity.clone()).or_default();
+        for (code, label, bps) in LINES {
+            list.push(((*code).into(), (*label).into(), revenue * bps / 10_000, None));
+        }
+        if entity != HOLDING {
+            let due = revenue * IC_BPS / 10_000;
+            list.push((
+                "4481".into(),
+                "Dettes envers le holding".into(),
+                -due,
+                Some(HOLDING.into()),
+            ));
+            let booked = if entity == "CC" { due + IC_GAP } else { due };
+            holding_ic.push((entity.clone(), booked));
+        }
+    }
+    if let Some(list) = lines.get_mut(HOLDING) {
+        for (entity, cents) in holding_ic {
+            list.push((
+                "3481".into(),
+                format!("Créances sur {entity}"),
+                cents,
+                Some(entity),
+            ));
+        }
+    }
+    for (entity, list) in lines {
+        let result = sums.get(&entity).map_or(0, |s| s.1);
+        // Σ positions + result = 0: the bank takes the difference.
+        let bank = -result - list.iter().map(|l| l.2).sum::<i64>();
+        for (code, label, cents, partner) in
+            list.into_iter()
+                .chain([("5141".into(), "Banques".into(), bank, None)])
+        {
+            facts.push(NewFact {
+                version: version.into(),
+                entity: entity.clone(),
+                bu: bu_of(&entity).into(),
+                account: None,
+                period: closing.to_owned(),
+                cents,
+                partner,
+                source_code: code,
+                source_label: label,
+                row: facts.len() as u32 + 2,
+            });
+        }
     }
     Ok(())
 }
