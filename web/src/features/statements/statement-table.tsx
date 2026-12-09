@@ -23,7 +23,8 @@ export function StatementTable(props: {
   statement: CgncStatement;
   rows: StatementLine[];
   caption: string;
-  onDrill: (t: StatementTarget) => void;
+  /** Opens the source lines of an amount; without it, amounts are plain text. */
+  onDrill?: (t: StatementTarget) => void;
 }) {
   const { t, tc } = useCodeT();
   const unit = useFilters((s) => s.unit);
@@ -31,11 +32,11 @@ export function StatementTable(props: {
   const columns = assets ? 5 : 3;
   const amount = (cents: number | null) => (cents === null || cents === 0 ? '—' : formatAmount(cents, unit));
   const cell = (r: StatementLine, label: string, cents: number | null, previous: boolean) =>
-    r.level === 'LINE' && cents !== null && cents !== 0 && r.key !== 'translation' ? (
+    props.onDrill && r.level === 'LINE' && cents !== null && cents !== 0 && r.key !== 'translation' ? (
       <button
         type="button"
         className="rounded-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
-        onClick={() => props.onDrill({ statement: props.statement, key: r.key, previous, label })}
+        onClick={() => props.onDrill?.({ statement: props.statement, key: r.key, previous, label })}
       >
         {amount(cents)}
       </button>

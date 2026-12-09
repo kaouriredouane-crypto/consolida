@@ -224,6 +224,24 @@ export function buildTemplate(kind: ImportKind, t: Tr, src: Sources): Template {
         ],
       ];
       break;
+    case 'PARTICIPATIONS': {
+      const sub = src.structure?.entities[1]?.entity.code ?? 'UB';
+      data = [
+        [
+          h('holder'),
+          h('subsidiary'),
+          h('interest'),
+          h('acquired'),
+          h('control'),
+          h('joint'),
+          h('sharesCost'),
+          h('equityAtAcquisition'),
+          h('goodwillYears'),
+        ],
+        ['HO', sub, '85 %', '01/09/2021', '85 %', h('no'), '12 000 000,00', '10 000 000,00', 10],
+      ];
+      break;
+    }
     default:
       data = [
         [h('buCode'), h('name'), h('entity'), h('budgetType'), h('role'), h('owner')],

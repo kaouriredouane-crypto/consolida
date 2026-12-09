@@ -493,7 +493,7 @@ impl ProjectService {
                         && (balance::side_of(&e.code) == balance::BalanceSide::Sheet)
                             == (req.kind == BalanceRowKind::SheetGap)
                 }
-                BalanceRowKind::Translation => false,
+                _ => false,
             })
             .map(|(_, s)| s)
             .take(MAX_SOURCES)

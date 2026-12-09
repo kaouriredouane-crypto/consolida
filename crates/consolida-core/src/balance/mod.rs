@@ -43,6 +43,47 @@ pub enum BalanceRowKind {
     ResultGap,
     /// Translation difference of the entities in another currency.
     Translation,
+    /// Statutory consolidation (v1.9.0): positive goodwill of a holding
+    /// link (an asset, gross).
+    Goodwill,
+    /// Negative goodwill, net of its reversals (a liability).
+    NegativeGoodwill,
+    /// Accumulated amortization of a positive goodwill (a credit).
+    GoodwillDepreciation,
+    /// Shares of the entities accounted for by the equity method.
+    EquityMethod,
+    /// Group share of the reserves earned since the acquisitions.
+    ConsolidatedReserves,
+    /// Minority interests (reserves and result), a credit.
+    Minority,
+    /// Amortization of the goodwill of the period (a charge).
+    GoodwillAmortization,
+    /// Share of the results of the equity-method entities (a product).
+    EquityMethodResult,
+    /// Minority share of the consolidated result (a charge of the CPC).
+    MinorityResult,
+}
+
+impl BalanceRowKind {
+    /// Whether a line of this kind belongs to the balance sheet.
+    pub fn is_sheet(self, code: &str) -> bool {
+        match self {
+            Self::Account => side_of(code) == BalanceSide::Sheet,
+            Self::SheetGap
+            | Self::Translation
+            | Self::Goodwill
+            | Self::NegativeGoodwill
+            | Self::GoodwillDepreciation
+            | Self::EquityMethod
+            | Self::ConsolidatedReserves
+            | Self::Minority => true,
+            Self::Unclassified
+            | Self::ResultGap
+            | Self::GoodwillAmortization
+            | Self::EquityMethodResult
+            | Self::MinorityResult => false,
+        }
+    }
 }
 
 /// BalanceSide of the statements of an intragroup pair.

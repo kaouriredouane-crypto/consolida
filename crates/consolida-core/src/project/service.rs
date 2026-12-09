@@ -944,6 +944,7 @@ mod settings_ops;
 mod share_ops;
 mod share_tunnel_ops;
 mod statements_ops;
+mod statutory_ops;
 mod table_ops;
 mod treasury_ops;
 mod treasury_plan_ops;
@@ -1003,6 +1004,7 @@ pub use share_tunnel_ops::{ShareSettings, ShareTunnelRequest, MAX_TUNNEL_MS};
 pub use statements_ops::{
     CgncStatement, StatementLine, StatementsDrillRequest, StatementsRequest, StatementsView,
 };
+pub use statutory_ops::{ParticipationKey, ParticipationSaveRequest, StatutoryView};
 pub use table_ops::TableResult;
 pub use treasury_ops::{
     TreasuryAmount, TreasuryDrillRequest, TreasuryEntity, TreasuryIndicator, TreasuryPoint, TreasuryRequest,

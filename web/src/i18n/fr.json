@@ -57,7 +57,8 @@
     "treasury": "Trésorerie",
     "treasuryPlan": "Plan de trésorerie",
     "assets": "Immobilisations",
-    "receivables": "Comptes clients"
+    "receivables": "Comptes clients",
+    "statutory": "Consolidation statutaire"
   },
   "topbar": {
     "theme": "Thème",
@@ -625,6 +626,11 @@
         "title": "Balance âgée clients",
         "short": "Soldes par tranche d'âge",
         "hint": "Une ligne par client à une date : entité, code client, nom, date d'arrêté, montants non échus et par ancienneté (0-30, 31-60, 61-90, 91-180, 181-360, plus de 360 jours). Une balance de même entité et même date est remplacée."
+      },
+      "PARTICIPATIONS": {
+        "title": "Registre des participations",
+        "short": "Liens de détention",
+        "hint": "Une ligne par lien : société détentrice, filiale, % d'intérêt, date d'acquisition, et si besoin % de contrôle, contrôle conjoint, coût des titres, capitaux propres à l'acquisition et durée d'amortissement de l'écart. Un lien existant (même détentrice et même filiale) est mis à jour."
       }
     },
     "driverFields": {
@@ -705,7 +711,15 @@
       "DAYS180": "91-180 jours",
       "DAYS360": "181-360 jours",
       "OVER360": "Plus de 360 jours",
-      "TOTAL": "Total"
+      "TOTAL": "Total",
+      "HOLDER": "Société détentrice",
+      "SUBSIDIARY": "Filiale",
+      "INTEREST": "% d'intérêt",
+      "CONTROL": "% de contrôle",
+      "JOINT": "Contrôle conjoint",
+      "ACQUIRED": "Date d'acquisition",
+      "EQUITY": "Capitaux propres à l'acquisition",
+      "GOODWILL_YEARS": "Durée d'amortissement de l'écart (ans)"
     },
     "table": {
       "headerRow": "Ligne d'en-tête",
@@ -750,7 +764,8 @@
         "ASSETS": "Consolida_modele_immobilisations",
         "INVESTMENTS": "Consolida_modele_investissements",
         "RECEIVABLES": "Consolida_modele_grand_livre_clients",
-        "AGED_RECEIVABLES": "Consolida_modele_balance_agee"
+        "AGED_RECEIVABLES": "Consolida_modele_balance_agee",
+        "PARTICIPATIONS": "Consolida_modele_participations"
       },
       "help": {
         "AMOUNTS": "Une ligne par entité, BU et poste ; une colonne par mois de l'exercice.\nMontants en dirhams : « 1 234,50 », « (12 000) » ou « -12 000 » pour un montant négatif.\nLes colonnes Entité et BU peuvent être supprimées : on les choisit alors à l'étape « Contexte ».\nLa version (budget, réalisé, atterrissage) et le premier mois de l'exercice se choisissent à l'étape « Contexte ».\nN'ajoutez pas de formules : seules les valeurs sont lues.",
@@ -761,7 +776,8 @@
         "ASSETS": "Une ligne par bien, rattachée au code d'une entité existante.\nCompte : compte CGNC de classe 2 (ex. 2332 matériel et outillage, 2340 matériel de transport, 2321 bâtiments).\nDate de mise en service : « 15/09/2025 » ou « 2025-09-15 ».\nValeur d'origine en dirhams hors taxes : « 250 000,00 ».\nDurée en années (« 5 ») ou en mois (« 60 mois »). Laissez vide pour un terrain ou une immobilisation financière.\nMode : Linéaire (au jour près), Dégressif (coefficients 1,5 / 2 / 3 selon la durée, durée en années entières) ou Non amortissable.\nCession : date et prix de cession, à laisser vides si le bien est toujours détenu.",
         "INVESTMENTS": "Une ligne par projet d'investissement, rattachée à une version de budget (initial, révisé ou scénario) non verrouillée et au code d'une entité existante.\nCompte : compte CGNC de classe 2 (ex. 2355 matériel informatique, 2321 bâtiments).\nDate de mise en service : « 03/05/2027 » ou « 2027-05-03 ». L'amortissement part de cette date.\nMontant HT en dirhams : « 600 000,00 ».\nDurée en années (« 5 ») ou en mois (« 60 mois ») ; mode : Linéaire, Dégressif ou Non amortissable.\nTVA : taux en %, vide pour le taux de l'entité, « 0 » pour un achat sans TVA. Elle est payée avec l'investissement et récupérée le mois suivant.\nÉchéancier : « 04/2027 : 30 ; 05/2027 : 40 ; 06/2027 : 30 » (mois : part en %, total 100 %). Vide : payé en totalité le mois de mise en service.",
         "RECEIVABLES": "Une ligne par pièce (facture, avoir, règlement), rattachée au code d'une entité existante.\nCode client : obligatoire ; le nom est facultatif et n'est visible que des rôles qui voient les salaires (loi 09-08).\nDate de pièce : « 15/01/2027 » ou « 2027-01-15 ». Échéance : vide pour une échéance à la date de la pièce.\nMontant en dirhams : positif pour une facture, négatif pour un avoir ou un règlement. Vous pouvez aussi utiliser deux colonnes Débit et Crédit.\nLettrage : facultatif ; les règlements lettrés soldent d'abord les factures de même lettre, puis les plus anciennes.\nLe grand livre importé remplace celui de l'entité.",
-        "AGED_RECEIVABLES": "Une ligne par client et par date d'arrêté, rattachée au code d'une entité existante.\nDate d'arrêté : fin de mois, « 31/03/2027 » ou « 2027-03-31 ».\nTranches en dirhams : non échu, 0-30, 31-60, 61-90, 91-180, 181-360 et plus de 360 jours de retard. Les cases vides valent zéro.\nTotal : facultatif ; s'il est renseigné, il doit égaler la somme des tranches.\nUne balance âgée de même entité et même date est remplacée."
+        "AGED_RECEIVABLES": "Une ligne par client et par date d'arrêté, rattachée au code d'une entité existante.\nDate d'arrêté : fin de mois, « 31/03/2027 » ou « 2027-03-31 ».\nTranches en dirhams : non échu, 0-30, 31-60, 61-90, 91-180, 181-360 et plus de 360 jours de retard. Les cases vides valent zéro.\nTotal : facultatif ; s'il est renseigné, il doit égaler la somme des tranches.\nUne balance âgée de même entité et même date est remplacée.",
+        "PARTICIPATIONS": "Une ligne par lien de détention entre deux entités existantes (codes des entités).\n% d'intérêt : part du capital détenue directement, par ex. « 85 % ».\n% de contrôle : droits de vote détenus ; vide, il vaut le % d'intérêt.\nContrôle conjoint : « Oui » si le contrôle est partagé avec un partenaire hors groupe (intégration proportionnelle).\nDate d'acquisition : « 01/09/2021 » ou « 2021-09-01 ». Un lien acquis après la date d'arrêté est ignoré.\nCoût des titres et capitaux propres de la filiale à l'acquisition (à 100 %) en dirhams : ils donnent l'écart d'acquisition.\nDurée d'amortissement de l'écart : en années entières, de 0 (non amorti) à 40.\nLa méthode se déduit du contrôle : plus de 50 % intégration globale, de 20 à 50 % mise en équivalence, moins de 20 % hors périmètre."
       },
       "headers": {
         "entity": "Entité",
@@ -832,7 +848,18 @@
         "d360": "181-360 jours",
         "over360": "Plus de 360 jours",
         "total": "Total",
-        "exampleCustomer": "Client Exemple SARL"
+        "exampleCustomer": "Client Exemple SARL",
+        "holder": "Société détentrice",
+        "subsidiary": "Filiale",
+        "interest": "% d'intérêt",
+        "acquired": "Date d'acquisition",
+        "control": "% de contrôle",
+        "joint": "Contrôle conjoint",
+        "sharesCost": "Coût des titres",
+        "equityAtAcquisition": "Capitaux propres à l'acquisition",
+        "goodwillYears": "Durée d'amortissement de l'écart (ans)",
+        "yes": "Oui",
+        "no": "Non"
       }
     }
   },
@@ -1923,7 +1950,16 @@
       "UNCLASSIFIED": "Lignes du résultat à classer",
       "SHEET_GAP": "Écart de réciprocité — bilan",
       "RESULT_GAP": "Écart de réciprocité — résultat",
-      "TRANSLATION": "Écart de conversion"
+      "TRANSLATION": "Écart de conversion",
+      "GOODWILL": "Écart d'acquisition",
+      "NEGATIVE_GOODWILL": "Écart d'acquisition négatif",
+      "GOODWILL_DEPRECIATION": "Amortissements des écarts d'acquisition",
+      "EQUITY_METHOD": "Titres mis en équivalence",
+      "CONSOLIDATED_RESERVES": "Réserves consolidées",
+      "MINORITY": "Intérêts minoritaires",
+      "GOODWILL_AMORTIZATION": "Dotation aux amortissements des écarts d'acquisition",
+      "EQUITY_METHOD_RESULT": "Quote-part des résultats des sociétés mises en équivalence",
+      "MINORITY_RESULT": "Part des minoritaires dans le résultat"
     },
     "pairs": {
       "title": "Réciprocité intragroupe",
@@ -2009,7 +2045,10 @@
       "noComparative": "Aucun réalisé de l'exercice précédent : la colonne N-1 est vide. Choisissez une version dans « Comparer à ».",
       "noComparativeSheet": "La version {{value}} n'a pas de bilan importé : le bilan N-1 est vide.",
       "unmapped": "Comptes sans rubrique CGNC, montrés sur les lignes « non classés » : {{value}}",
-      "sheetUnbalanced": "Le total de l'actif diffère de celui du passif : vérifiez les balances des entités dans la balance consolidée."
+      "sheetUnbalanced": "Le total de l'actif diffère de celui du passif : vérifiez les balances des entités dans la balance consolidée.",
+      "noRegister": "Le registre des participations est vide : toutes les entités sont intégrées à 100 %. Saisissez les liens de détention dans l'onglet « Registre ».",
+      "acquiredInYear": "{{value}} est entrée dans le périmètre pendant l'exercice : tout son résultat de l'exercice est intégré.",
+      "sharesGap": "Le coût des titres du registre diffère du solde des comptes 251 de {{value}} : voir le rapprochement des titres."
     },
     "drill": {
       "subtitle": "{{version}} · {{period}} · lignes sources avant éliminations intragroupe"
@@ -2120,7 +2159,18 @@
       "unclassifiedResult": "Comptes de résultat non classés",
       "preTaxResult": "XI. Résultat avant impôts",
       "incomeTax": "XII. Impôts sur les résultats",
-      "netResult": "XIII. Résultat net (XI − XII)"
+      "netResult": "XIII. Résultat net (XI − XII)",
+      "goodwill": "Écarts d'acquisition",
+      "negativeGoodwill": "Écarts d'acquisition négatifs",
+      "equityMethod": "Titres mis en équivalence",
+      "consolidatedReserves": "Réserves consolidées",
+      "minorityInterests": "Intérêts minoritaires",
+      "goodwillAmortization": "Dotations aux amortissements des écarts d'acquisition",
+      "equityMethodResult": "Quote-part des résultats des sociétés mises en équivalence",
+      "minorityResult": "Part des intérêts minoritaires",
+      "integratedResult": "Résultat net des entreprises intégrées",
+      "consolidatedResult": "Résultat net de l'ensemble consolidé",
+      "groupResult": "Résultat net — part du groupe"
     }
   },
   "cgncDashboard": {
@@ -5261,6 +5311,170 @@
     "export": {
       "customerCode": "Code client",
       "rate": "Taux"
+    }
+  },
+  "statutory": {
+    "title": "Consolidation statutaire",
+    "subtitle": "Bilan et CPC consolidés selon le CGNC : périmètre, pourcentages d'intérêt et de contrôle, élimination des titres, écarts d'acquisition, réserves consolidées et intérêts minoritaires.",
+    "empty": {
+      "title": "Aucune version",
+      "body": "Créez une version et importez une balance pour consolider les comptes."
+    },
+    "noData": {
+      "title": "Aucune balance pour cette version",
+      "body": "Importez une balance (classes 1 à 7) des entités pour établir les comptes consolidés."
+    },
+    "groupOnly": {
+      "title": "Réservé aux rôles groupe",
+      "body": "La consolidation statutaire porte sur tout le groupe : elle est visible par l'administrateur, le contrôle de gestion groupe et l'auditeur."
+    },
+    "tabs": {
+      "label": "Vue",
+      "perimeter": "Périmètre",
+      "sheet": "Bilan",
+      "income": "CPC",
+      "journal": "Écritures",
+      "register": "Registre"
+    },
+    "band": {
+      "totalAssets": "Total du bilan consolidé",
+      "groupResult": "Résultat part du groupe",
+      "minorities": "Intérêts minoritaires",
+      "goodwill": "Écarts d'acquisition nets",
+      "entities": "{{count}} entités consolidées",
+      "previous": "N-1 : {{value}}"
+    },
+    "perimeter": {
+      "title": "Périmètre de consolidation",
+      "subtitle": "Pourcentages à la date d'arrêté {{period}}, déduits du registre des participations.",
+      "entity": "Entité",
+      "method": "Méthode",
+      "interest": "% d'intérêt",
+      "control": "% de contrôle",
+      "factor": "% d'intégration",
+      "holders": "Détenue par",
+      "note": "Remarque",
+      "caption": "Périmètre de consolidation"
+    },
+    "methods": {
+      "PARENT": "Société mère",
+      "FULL": "Intégration globale",
+      "PROPORTIONAL": "Intégration proportionnelle",
+      "EQUITY": "Mise en équivalence",
+      "EXCLUDED": "Hors périmètre"
+    },
+    "notes": {
+      "ACQUIRED_LATER": "Acquise après la date d'arrêté",
+      "NO_INFLUENCE": "Contrôle inférieur à 20 %",
+      "ACQUIRED_IN_YEAR": "Entrée pendant l'exercice",
+      "NOT_HELD": "Ni détenue ni détentrice dans le registre"
+    },
+    "shares": {
+      "title": "Rapprochement des titres",
+      "subtitle": "Coût des titres du registre comparé au solde des comptes 251 de chaque société détentrice.",
+      "holder": "Société détentrice",
+      "register": "Registre",
+      "ledger": "Comptes 251",
+      "gap": "Écart",
+      "ok": "Concordant",
+      "caption": "Rapprochement des titres de participation"
+    },
+    "journal": {
+      "title": "Écritures de consolidation",
+      "subtitle": "Chaque groupe d’écritures est équilibré : la somme des débits égale celle des crédits.",
+      "subsidiary": "Filiale",
+      "holder": "Détentrice",
+      "step": "Étape",
+      "line": "Compte ou rubrique",
+      "debit": "Débit",
+      "credit": "Crédit",
+      "total": "Total",
+      "more": "{{shown}} écritures affichées sur {{total}}.",
+      "empty": "Aucune écriture : le registre ne comporte aucun lien actif à la date d'arrêté.",
+      "caption": "Journal des écritures de consolidation",
+      "account": "Compte {{code}}"
+    },
+    "steps": {
+      "SHARES": "Élimination des titres",
+      "MINORITY_RESULT": "Résultat des minoritaires",
+      "AMORTIZATION": "Amortissement de l'écart",
+      "EQUITY_METHOD": "Mise en équivalence",
+      "DIVIDENDS": "Dividendes intragroupe"
+    },
+    "register": {
+      "title": "Registre des participations",
+      "subtitle": "Liens de détention entre les entités du groupe. Import possible depuis Import › Registre des participations.",
+      "add": "Ajouter un lien",
+      "edit": "Modifier le lien {{link}}",
+      "delete": "Supprimer le lien {{link}}",
+      "empty": "Aucun lien : sans registre, toutes les entités sont intégrées à 100 %.",
+      "holder": "Détentrice",
+      "subsidiary": "Filiale",
+      "interest": "% intérêt",
+      "control": "% contrôle",
+      "joint": "Conjoint",
+      "acquired": "Acquisition",
+      "cost": "Coût des titres",
+      "equity": "Capitaux propres à l'acquisition",
+      "years": "Amortissement",
+      "yearsValue": "{{count}} ans",
+      "none": "Non amorti",
+      "yes": "Oui",
+      "no": "Non",
+      "actions": "Actions",
+      "caption": "Registre des participations",
+      "readOnly": "Lecture seule : seuls les rôles qui gèrent la structure modifient le registre."
+    },
+    "dialog": {
+      "newTitle": "Nouveau lien de détention",
+      "editTitle": "Lien {{link}}",
+      "body": "La méthode de consolidation se déduit du contrôle : plus de 50 % intégration globale, contrôle conjoint intégration proportionnelle, de 20 à 50 % mise en équivalence.",
+      "holder": "Société détentrice",
+      "subsidiary": "Filiale",
+      "interest": "% d'intérêt direct",
+      "control": "% de contrôle (droits de vote)",
+      "controlHelp": "Vide : égal au % d'intérêt.",
+      "joint": "Contrôle conjoint avec un partenaire hors groupe",
+      "acquired": "Date d'acquisition",
+      "cost": "Coût des titres (MAD)",
+      "equity": "Capitaux propres de la filiale à l'acquisition (100 %, MAD)",
+      "years": "Durée d'amortissement de l'écart (ans)",
+      "yearsHelp": "0 : écart non amorti.",
+      "submit": "Enregistrer",
+      "invalidPercent": "Pourcentage entre 0,01 et 100 %.",
+      "invalidAmount": "Montant invalide.",
+      "invalidYears": "Nombre entier entre 0 et 40."
+    },
+    "deleteDialog": {
+      "title": "Supprimer le lien {{link}} ?",
+      "body": "La filiale sera intégrée selon les liens restants. La suppression est journalisée.",
+      "confirm": "Supprimer"
+    },
+    "toasts": {
+      "saved": "Lien {{link}} enregistré.",
+      "deleted": "Lien {{link}} supprimé."
+    },
+    "errors": {
+      "selfHolding": "Une entité ne peut pas se détenir elle-même.",
+      "unknownEntity": "Entité inconnue.",
+      "duplicate": "Ce lien existe déjà : modifiez-le plutôt.",
+      "percentage": "Pourcentage invalide (0,01 à 100 %).",
+      "overHeld": "La filiale serait détenue à plus de 100 %.",
+      "cycle": "Détention circulaire : une entité se détiendrait elle-même par une chaîne de participations.",
+      "date": "Date d'acquisition invalide.",
+      "cost": "Coût des titres invalide (positif ou nul).",
+      "years": "Durée d'amortissement invalide (0 à 40 ans).",
+      "joint": "Contrôle conjoint : « Oui » ou « Non ».",
+      "equity": "Capitaux propres à l'acquisition invalides.",
+      "groupOnly": "La consolidation statutaire est réservée aux rôles groupe."
+    },
+    "export": {
+      "perimeter": "Périmètre",
+      "income": "CPC consolidé",
+      "journal": "Écritures de consolidation",
+      "register": "Registre",
+      "assets": "Actif consolidé",
+      "liabilities": "Passif consolidé"
     }
   }
 }

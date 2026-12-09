@@ -83,6 +83,26 @@ pub const UNCLASSIFIED_LIABILITIES: &str = "unclassifiedLiabilities";
 pub const TRANSLATION: &str = "translation";
 pub const RESULT_GAP: &str = "resultGap";
 pub const UNCLASSIFIED_RESULT: &str = "unclassifiedResult";
+/// Dedicated lines of the statutory consolidation (v1.9.0).
+pub const GOODWILL: &str = "goodwill";
+pub const NEGATIVE_GOODWILL: &str = "negativeGoodwill";
+pub const EQUITY_METHOD: &str = "equityMethod";
+pub const CONSOLIDATED_RESERVES: &str = "consolidatedReserves";
+pub const MINORITY: &str = "minorityInterests";
+pub const GOODWILL_AMORTIZATION: &str = "goodwillAmortization";
+pub const EQUITY_METHOD_RESULT: &str = "equityMethodResult";
+pub const MINORITY_RESULT: &str = "minorityResult";
+
+/// Dedicated lines shown as debits (assets, charges); the others are
+/// shown negated (liabilities, products).
+const DEBIT_SHOWN: &[&str] = &[
+    UNCLASSIFIED_ASSETS,
+    SHEET_GAP_ASSETS,
+    GOODWILL,
+    EQUITY_METHOD,
+    GOODWILL_AMORTIZATION,
+    MINORITY_RESULT,
+];
 
 /// The line of an account and whether it is its depreciation.
 fn classify(code: &str) -> Option<(&'static Def, bool)> {
@@ -117,6 +137,15 @@ pub fn row_of(kind: BalanceRowKind, code: &str, cents: i64) -> &'static str {
         BalanceRowKind::ResultGap => RESULT_GAP,
         BalanceRowKind::Unclassified => UNCLASSIFIED_RESULT,
         BalanceRowKind::Translation => TRANSLATION,
+        BalanceRowKind::Goodwill => GOODWILL,
+        BalanceRowKind::NegativeGoodwill => NEGATIVE_GOODWILL,
+        BalanceRowKind::GoodwillDepreciation => GOODWILL,
+        BalanceRowKind::EquityMethod => EQUITY_METHOD,
+        BalanceRowKind::ConsolidatedReserves => CONSOLIDATED_RESERVES,
+        BalanceRowKind::Minority => MINORITY,
+        BalanceRowKind::GoodwillAmortization => GOODWILL_AMORTIZATION,
+        BalanceRowKind::EquityMethodResult => EQUITY_METHOD_RESULT,
+        BalanceRowKind::MinorityResult => MINORITY_RESULT,
     }
 }
 
@@ -129,16 +158,15 @@ fn amounts(items: &[Item]) -> (Amounts, i64, Vec<String>) {
     // Result of the period: products − charges = −Σ result-side balances.
     let mut result = 0;
     for it in items {
-        let sheet = it.kind == BalanceRowKind::SheetGap
-            || it.kind == BalanceRowKind::Translation
-            || (it.kind == BalanceRowKind::Account && side_of(&it.code) == BalanceSide::Sheet);
-        if !sheet {
+        if !it.kind.is_sheet(&it.code) {
             result -= it.cents;
         }
         let key = row_of(it.kind, &it.code, it.cents);
         let slot = out.entry(key).or_default();
         match (it.kind, classify(&it.code)) {
-            (BalanceRowKind::Account, Some((_, true))) => slot.1 -= it.cents,
+            (BalanceRowKind::Account, Some((_, true))) | (BalanceRowKind::GoodwillDepreciation, _) => {
+                slot.1 -= it.cents
+            }
             (BalanceRowKind::Account, Some((d, false))) => match d.sense {
                 Sense::Debit => slot.0 += it.cents,
                 Sense::Credit => slot.0 -= it.cents,
@@ -149,7 +177,7 @@ fn amounts(items: &[Item]) -> (Amounts, i64, Vec<String>) {
                 }
                 // Assets side lines are debits; every other one is shown
                 // negated (a liability, or a contribution to the result).
-                if key == UNCLASSIFIED_ASSETS || key == SHEET_GAP_ASSETS {
+                if DEBIT_SHOWN.contains(&key) {
                     slot.0 += it.cents;
                 } else {
                     slot.0 -= it.cents;
@@ -202,13 +230,17 @@ fn add(a: (i64, i64), b: (i64, i64)) -> (i64, i64) {
     (a.0 + b.0, a.1 + b.1)
 }
 
-fn assets(a: &Amounts) -> Vec<Row> {
+fn assets(a: &Amounts, statutory: bool) -> Vec<Row> {
     let mut b = Builder {
         amounts: a,
         rows: Vec::new(),
     };
     b.section("fixedAssets");
-    let fixed = b.lines(defs::FIXED_ASSETS);
+    let mut fixed = b.lines(defs::FIXED_ASSETS);
+    if statutory {
+        b.extra(GOODWILL, &mut fixed);
+        b.extra(EQUITY_METHOD, &mut fixed);
+    }
     b.push("totalFixedAssets", StatementLevel::Subtotal, false, fixed);
     b.section("currentAssets");
     let mut current = b.lines(defs::CURRENT_ASSETS);
@@ -227,19 +259,27 @@ fn assets(a: &Amounts) -> Vec<Row> {
     b.rows
 }
 
-fn liabilities(a: &Amounts, result: i64) -> Vec<Row> {
+fn liabilities(a: &Amounts, result: i64, statutory: bool) -> Vec<Row> {
     let mut b = Builder {
         amounts: a,
         rows: Vec::new(),
     };
     b.section("equity");
     let mut equity = b.lines(defs::EQUITY);
+    if statutory {
+        b.extra(CONSOLIDATED_RESERVES, &mut equity);
+    }
     let net = (b.get(NET_INCOME).0 + result, 0);
     equity = add(equity, net);
     b.push(NET_INCOME, StatementLevel::Line, false, net);
     b.extra(TRANSLATION, &mut equity);
     b.push("totalEquity", StatementLevel::Subtotal, false, equity);
-    let permanent = add(equity, b.lines(defs::PERMANENT));
+    let mut permanent = equity;
+    if statutory {
+        b.extra(MINORITY, &mut permanent);
+        b.extra(NEGATIVE_GOODWILL, &mut permanent);
+    }
+    let permanent = add(permanent, b.lines(defs::PERMANENT));
     b.push("totalPermanent", StatementLevel::Subtotal, false, permanent);
     b.section("currentLiabilities");
     let mut current = b.lines(defs::CURRENT_LIABILITIES);
@@ -259,7 +299,7 @@ fn liabilities(a: &Amounts, result: i64) -> Vec<Row> {
     b.rows
 }
 
-fn income(a: &Amounts) -> Vec<Row> {
+fn income(a: &Amounts, statutory: bool) -> Vec<Row> {
     let mut b = Builder {
         amounts: a,
         rows: Vec::new(),
@@ -326,17 +366,43 @@ fn income(a: &Amounts) -> Vec<Row> {
     let pre_tax = current + non_current + others.0;
     b.push("preTaxResult", StatementLevel::Total, false, (pre_tax, 0));
     let tax = b.lines(defs::TAXES);
-    b.push("netResult", StatementLevel::Total, false, (pre_tax - tax.0, 0));
+    let net = pre_tax - tax.0;
+    if !statutory {
+        b.push("netResult", StatementLevel::Total, false, (net, 0));
+        return b.rows;
+    }
+    b.push("integratedResult", StatementLevel::Total, false, (net, 0));
+    let share = b.get(EQUITY_METHOD_RESULT).0;
+    let amortization = b.get(GOODWILL_AMORTIZATION).0;
+    b.push(EQUITY_METHOD_RESULT, StatementLevel::Line, true, (share, 0));
+    b.push(
+        GOODWILL_AMORTIZATION,
+        StatementLevel::Line,
+        true,
+        (amortization, 0),
+    );
+    let whole = net + share - amortization;
+    b.push("consolidatedResult", StatementLevel::Total, false, (whole, 0));
+    let minority = b.get(MINORITY_RESULT).0;
+    b.push(MINORITY_RESULT, StatementLevel::Line, true, (minority, 0));
+    b.push("groupResult", StatementLevel::Total, false, (whole - minority, 0));
     b.rows
 }
 
 /// Builds the three statements from the consolidated balance.
 pub fn build(items: &[Item]) -> Statements {
+    build_with(items, false)
+}
+
+/// Builds the statements; `statutory` adds the dedicated lines of the
+/// statutory consolidation (goodwill, equity method, consolidated
+/// reserves, minority interests, group share of the result).
+pub fn build_with(items: &[Item], statutory: bool) -> Statements {
     let (a, result, unmapped) = amounts(items);
     Statements {
-        assets: assets(&a),
-        liabilities: liabilities(&a, result),
-        income: income(&a),
+        assets: assets(&a, statutory),
+        liabilities: liabilities(&a, result, statutory),
+        income: income(&a, statutory),
         unmapped,
     }
 }

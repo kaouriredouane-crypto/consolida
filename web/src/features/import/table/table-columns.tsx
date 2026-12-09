@@ -61,6 +61,17 @@ export const TABLE_FIELDS: Record<TableKind, TableField[]> = {
     'OVER360',
     'TOTAL',
   ],
+  PARTICIPATIONS: [
+    'HOLDER',
+    'SUBSIDIARY',
+    'INTEREST',
+    'ACQUIRED',
+    'CONTROL',
+    'JOINT',
+    'COST',
+    'EQUITY',
+    'GOODWILL_YEARS',
+  ],
 };
 
 /** Header row and the field held by each column of a reference sheet. */
@@ -154,7 +165,9 @@ export function TableColumns({
                     <option value="IGNORE">{t('import.fields.IGNORE')}</option>
                     {TABLE_FIELDS[config.kind].map((f) => (
                       <option key={f} value={f}>
-                        {tc(`import.tableFields.${f}`)}
+                        {config.kind === 'PARTICIPATIONS' && f === 'COST'
+                          ? t('import.templates.headers.sharesCost')
+                          : tc(`import.tableFields.${f}`)}
                       </option>
                     ))}
                   </Select>

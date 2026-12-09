@@ -68,12 +68,12 @@ function Line(props: {
 
 /** Consolidated balance by class, with subtotals and the dedicated lines. */
 export function BalanceTable({ view, onDrill }: { view: BalanceView; onDrill: (t: DrillTarget) => void }) {
-  const { t, i18n } = useCodeT();
+  const { t, tc, i18n } = useCodeT();
   const en = i18n.language === 'en';
   const entities = view.entities.map((e) => e.code);
   const amount = show(useFilters((s) => s.unit));
   const label = (r: BalanceRow) =>
-    r.kind === 'ACCOUNT' ? (en ? r.labelEn : r.labelFr) || r.code : t(`balance.rows.${r.kind}`);
+    r.kind === 'ACCOUNT' ? (en ? r.labelEn : r.labelFr) || r.code : tc(`balance.rows.${r.kind}`);
   const accounts = view.rows.filter((r) => r.kind === 'ACCOUNT');
   const special = view.rows.filter((r) => r.kind !== 'ACCOUNT');
   const classes = view.classes.filter((c) => c.kind === 'ACCOUNT');

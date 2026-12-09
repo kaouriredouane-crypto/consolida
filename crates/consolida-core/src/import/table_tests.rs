@@ -54,6 +54,7 @@ fn ctx(f: &Fixture) -> TableContext<'_> {
         register: &[],
         planned: &[],
         receivables: &NO_RECEIVABLES,
+        participations: &[],
         editable: None,
     }
 }
@@ -408,4 +409,48 @@ fn a_ledger_without_amount_column_is_refused() {
     let g = grid(&[&["Entité", "Client", "Date"], &["UA", "C1", "2027-01-01"]]);
     let cfg = analyze_table(TableKind::Receivables, &g);
     assert!(prepare_table(&g, &cfg, &ctx(&f)).is_err());
+}
+
+#[test]
+fn participation_template_headers_are_all_recognised() {
+    use TableField as F;
+    let expected = [
+        F::Holder,
+        F::Subsidiary,
+        F::Interest,
+        F::Acquired,
+        F::Control,
+        F::Joint,
+        F::Cost,
+        F::Equity,
+        F::GoodwillYears,
+    ];
+    for headers in [
+        [
+            "Société détentrice",
+            "Filiale",
+            "% d'intérêt",
+            "Date d'acquisition",
+            "% de contrôle",
+            "Contrôle conjoint",
+            "Coût des titres",
+            "Capitaux propres à l'acquisition",
+            "Durée d'amortissement de l'écart (ans)",
+        ],
+        [
+            "Holder",
+            "Subsidiary",
+            "% interest",
+            "Acquisition date",
+            "% control",
+            "Joint control",
+            "Cost of shares",
+            "Equity at acquisition",
+            "Goodwill amortization (years)",
+        ],
+    ] {
+        for (h, f) in headers.iter().zip(expected) {
+            assert_eq!(recognise(TableKind::Participations, h), f, "{h}");
+        }
+    }
 }
