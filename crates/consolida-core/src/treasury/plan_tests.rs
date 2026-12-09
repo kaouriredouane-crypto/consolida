@@ -63,6 +63,7 @@ fn the_plan_collects_pays_and_closes_the_cash() {
             (Manual::Investments, 1, 5_000),
             (Manual::PartnerAccounts, 2, -700),
         ],
+        investments: vec![],
     };
     let p = entity_plan(&input);
     // Opening receivables over 45 days: 2/3 then 1/3; sales TTC 60 000
@@ -157,4 +158,28 @@ proptest! {
         let parts = spread(amount, start, len, 12);
         prop_assert_eq!(parts.iter().sum::<i64>(), amount);
     }
+}
+
+#[test]
+fn budgeted_investments_are_paid_with_vat_recovered_the_next_month() {
+    let base = EntityInput {
+        opening_cash: 1_000_000,
+        vat_bps: 2_000,
+        months: vec![month(50_000, 20_000, 0); 3],
+        ..EntityInput::default()
+    };
+    let with = EntityInput {
+        investments: vec![(0, 100_000, 20_000)],
+        ..base.clone()
+    };
+    let (a, b) = (entity_plan(&base), entity_plan(&with));
+    let line = |p: &Plan, k: &str| p.line(k).map(|l| l.values.clone()).unwrap_or_default();
+    assert_eq!(line(&b, "budgetedInvestments"), vec![-120_000, 0, 0]);
+    // Net VAT of month 1 (6 000 due) is paid in month 2; the 20 000
+    // recovered leaves a credit of 14 000, absorbed by the next returns.
+    assert_eq!(line(&a, "vat")[1], -6_000);
+    assert_eq!(line(&b, "vat")[1], 0);
+    assert_eq!(line(&b, "vat")[2], 0);
+    let closing = |p: &Plan| line(p, "closingCash")[2];
+    assert_eq!(closing(&a) - closing(&b), 120_000 - 12_000);
 }

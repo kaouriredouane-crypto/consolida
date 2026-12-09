@@ -1,4 +1,4 @@
-import { Activity, Building2, Coins, Factory, Landmark, Network } from 'lucide-react';
+import { Activity, Building2, Coins, Factory, HardHat, Landmark, Network } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useCodeT } from '@/lib/i18n-helpers';
@@ -13,6 +13,7 @@ const ICONS: Record<ImportKind, LucideIcon> = {
   ENTITIES: Building2,
   BUS: Network,
   ASSETS: Factory,
+  INVESTMENTS: HardHat,
 };
 
 /** What is imported, and its standard Excel template (EX-I13). */
@@ -29,7 +30,7 @@ export function KindPicker() {
       <fieldset>
         <legend className="mb-2 text-small font-medium">{t('import.kinds.label')}</legend>
         <div
-          className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7"
           role="radiogroup"
           data-testid="import-kinds"
         >

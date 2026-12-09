@@ -16,6 +16,8 @@
 //! A disposal stops the depreciation: on its day (linear) or at the end of
 //! its month (declining).
 
+pub mod investment;
+
 use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::{Decimal, RoundingStrategy};
 use serde::{Deserialize, Serialize};

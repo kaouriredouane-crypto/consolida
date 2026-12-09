@@ -120,7 +120,7 @@ fn record_key(version: &str, entity: &str) -> String {
 }
 
 /// The twelve months of a fiscal year (`AAAA-MM`).
-fn fiscal_months(fiscal_year: i32, start_month: u32) -> Vec<String> {
+pub(super) fn fiscal_months(fiscal_year: i32, start_month: u32) -> Vec<String> {
     let (from, _) = fiscal_range(fiscal_year, start_month);
     let year: i32 = from.get(..4).and_then(|y| y.parse().ok()).unwrap_or(fiscal_year);
     let month: i32 = from.get(5..).and_then(|m| m.parse().ok()).unwrap_or(1);
@@ -179,7 +179,7 @@ impl ProjectService {
         Ok(code)
     }
 
-    fn budget_version(&self, code: &str) -> ServiceResult<(Version, Vec<Version>)> {
+    pub(super) fn budget_version(&self, code: &str) -> ServiceResult<(Version, Vec<Version>)> {
         let versions = self.load_settings()?.versions;
         let version = versions
             .iter()
@@ -192,7 +192,7 @@ impl ProjectService {
         Ok((version, versions))
     }
 
-    fn entity_start(&self, entity: &str) -> ServiceResult<u32> {
+    pub(super) fn entity_start(&self, entity: &str) -> ServiceResult<u32> {
         self.repo
             .entities()
             .map_err(store)?

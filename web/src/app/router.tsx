@@ -51,6 +51,7 @@ import { SummaryPage } from '@/features/summary/summary-page';
 import { TreasuryPage } from '@/features/treasury/treasury-page';
 import { TreasuryPlanPage } from '@/features/treasury-plan/plan-page';
 import { AssetsPage } from '@/features/assets/assets-page';
+import { InvestmentsPage } from '@/features/investments/investments-page';
 import { fromSearch, useFilters } from '@/stores/filters';
 
 const rootRoute = createRootRoute({
@@ -96,6 +97,7 @@ const routes = [
   createRoute({ getParentRoute, path: '/versions', component: VersionsWorkflowPage }),
   createRoute({ getParentRoute, path: '/import', component: ImportPage }),
   createRoute({ getParentRoute, path: '/global-budget', component: GlobalBudgetPage }),
+  createRoute({ getParentRoute, path: '/investments', component: InvestmentsPage }),
   createRoute({ getParentRoute, path: '/analytic', component: AnalyticPage }),
   createRoute({ getParentRoute, path: '/balance', component: BalancePage }),
   createRoute({ getParentRoute, path: '/statements', component: StatementsPage }),

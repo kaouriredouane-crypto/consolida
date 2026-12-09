@@ -11,12 +11,12 @@ use super::repository::Repository;
 use super::service::{
     AnalyticRequest, AnalyticRulesSaveRequest, AssetPlanRequest, AssetSaveRequest, AssetsRequest,
     BalanceDrillRequest, BalanceRequest, CommitRequest, ExportRequest, GatewayRequest, GatewaySaveRequest,
-    GlobalBudgetRequest, GlobalBudgetSaveRequest, NewProject, NewUser, PedagogyCompareRequest,
-    PedagogyCreateRequest, PedagogyImportRequest, PedagogySwitchRequest, PedagogyUpdateRequest,
-    ProjectService, ProjectState, ProjectStatus, SaveProfileRequest, SaveViewRequest, ShareFileRequest,
-    ShareStartRequest, ShareTunnelRequest, StageRequest, StatementsDrillRequest, StatementsRequest,
-    TreasuryDelayRequest, TreasuryDrillRequest, TreasuryFlowsRequest, TreasuryPlanRequest, TreasuryRequest,
-    TreasuryVatRequest, UserUpdate,
+    GlobalBudgetRequest, GlobalBudgetSaveRequest, InvestmentKey, InvestmentSaveRequest, InvestmentsRequest,
+    NewProject, NewUser, PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest,
+    PedagogySwitchRequest, PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus,
+    SaveProfileRequest, SaveViewRequest, ShareFileRequest, ShareStartRequest, ShareTunnelRequest,
+    StageRequest, StatementsDrillRequest, StatementsRequest, TreasuryDelayRequest, TreasuryDrillRequest,
+    TreasuryFlowsRequest, TreasuryPlanRequest, TreasuryRequest, TreasuryVatRequest, UserUpdate,
 };
 use super::settings::templates::ChartTemplate;
 use super::settings::{kpi_file, HoldingSettings, SettingKind, SettingRecord};
@@ -272,6 +272,11 @@ pub enum Request {
     AssetPlan(AssetPlanRequest),
     AssetSave(AssetSaveRequest),
     AssetDelete(AssetPlanRequest),
+    /// Investment budget (v1.7.1).
+    Investments(InvestmentsRequest),
+    InvestmentSave(InvestmentSaveRequest),
+    InvestmentDelete(InvestmentKey),
+    InvestmentPublish(InvestmentsRequest),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -499,6 +504,10 @@ impl Workspace {
             Request::Assets(r) => to_value(self.service()?.assets(r, now_ms)?),
             Request::AssetPlan(r) => to_value(self.service()?.asset_plan(r, now_ms)?),
             Request::AssetSave(r) => to_value(self.service()?.asset_save(r, now_ms)?),
+            Request::Investments(r) => to_value(self.service()?.investments(r, now_ms)?),
+            Request::InvestmentSave(r) => to_value(self.service()?.investment_save(r, now_ms)?),
+            Request::InvestmentDelete(r) => to_value(self.service()?.investment_delete(r, now_ms)?),
+            Request::InvestmentPublish(r) => to_value(self.service()?.investment_publish(r, now_ms)?),
             Request::AssetDelete(r) => to_value(self.service()?.asset_delete(r, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),

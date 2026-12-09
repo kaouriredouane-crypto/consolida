@@ -217,7 +217,8 @@ macros sont ignorées**.
 
 Choisissez d'abord **ce que vous voulez importer** : **Montants** (budget, réalisé, atterrissage),
 **Inducteurs** (effectifs, heures, lits…), **Taux de change**, **Entités**, **Business units** ou
-**Immobilisations** (registre des biens). Les taux, entités, BU et immobilisations se lisent en une seule étape,
+**Immobilisations** (registre des biens) ou **Investissements** (projets du budget). Les taux, entités, BU,
+immobilisations et investissements se lisent en une seule étape,
 avec un aperçu. Les montants et les inducteurs suivent un assistant en 9 étapes :
 
 | Étape | Ce que vous faites |
@@ -490,6 +491,41 @@ Bon à savoir :
   résultat de cession (prix − VNC) s'affiche dans le registre. Pour une mise au rebut, saisissez un prix de 0.
 - Un contrôleur d'entité ne voit et ne modifie que les biens de son entité ; la direction consulte sans modifier.
   Chaque ajout, modification ou suppression est inscrit au journal.
+
+### Budget d'investissements
+
+**Métiers › Investissements** prépare les investissements de l'année budgétaire et verse leurs dotations
+aux amortissements dans le budget.
+
+![Budget d'investissements](guide/13-investissements.jpg)
+
+1. **Réglages** : la **version budgétaire** et l'**entité**.
+2. **Bandeau** : coût HT des projets, TVA payée, décaissements TTC de l'exercice, dotations des projets,
+   dotations prévues (registre + projets) et dotations publiées (« À jour » ou « À republier »).
+3. **Projets d'investissement** : **Ajouter un projet**, modifier, supprimer. Pour chaque projet : code,
+   libellé, compte d'immobilisation, date de mise en service, montant **HT**, durée, mode (linéaire ou
+   dégressif), taux de TVA et **échéancier de paiement** (mois et pourcentage, 100 % au total ; par défaut 100 %
+   le mois de mise en service).
+4. **Dotations de l'exercice** par compte (6191, 6192, 6193…) : part du registre des biens, part des projets,
+   montant publié et autres montants du budget sur ce compte.
+5. **Publier dans le budget** verse les dotations, mois par mois, dans la version, sur la BU « Non réparti » de
+   l'entité. Une nouvelle publication remplace la précédente ; un message signale une publication dépassée.
+
+Pour remplir les projets : saisissez-les un par un, ou téléchargez le modèle Excel dans
+**Import › Investissements**, complétez-le et importez-le (un projet existant, même version, même entité et même
+code, est mis à jour). L'échéancier s'écrit « 01/2027 : 40 ; 03/2027 : 60 ».
+
+Bon à savoir :
+
+- Les dotations des projets suivent les mêmes règles que le registre (linéaire au jour près, dégressif
+  marocain), à partir de la date de mise en service.
+- Le **plan de trésorerie** reprend les projets de la version budgétaire : chaque paiement est décaissé HT + TVA
+  le mois prévu, et la TVA est récupérée le mois suivant (elle réduit la TVA nette à payer). Taux de 0 % : aucune
+  TVA.
+- Si le budget contient déjà des dotations venues d'ailleurs (saisie du budget global, import), elles sont
+  affichées en « autres montants » pour éviter un double compte.
+- Une version verrouillée, ou un rôle sans droit de saisie, ouvre la page en lecture seule. Chaque ajout,
+  modification, suppression et publication est inscrit au journal.
 
 ### Remonter jusqu'à la source
 

@@ -20,6 +20,7 @@
     "import": "Import",
     "pedagogy": "Teaching budget",
     "globalBudget": "Global budget",
+    "investments": "Investments",
     "analytic": "Analytical allocation",
     "structure": "Structure",
     "styleguide": "Design system",
@@ -608,6 +609,11 @@
         "title": "Fixed assets",
         "short": "Asset register",
         "hint": "One row per asset: entity, code, label, account, in-service date, cost, useful life and method. An existing asset (same entity and code) is updated."
+      },
+      "INVESTMENTS": {
+        "title": "Investments",
+        "short": "Budget projects",
+        "hint": "One row per project: budget version, entity, code, label, account, in-service date, amount excl. VAT, life, method, VAT and schedule. An existing project (same version, entity and code) is updated."
       }
     },
     "driverFields": {
@@ -668,7 +674,10 @@
       "LIFE": "Useful life (years)",
       "METHOD": "Depreciation method",
       "DISPOSAL_DATE": "Disposal date",
-      "DISPOSAL_PRICE": "Disposal price"
+      "DISPOSAL_PRICE": "Disposal price",
+      "VERSION": "Budget version",
+      "VAT": "VAT rate",
+      "SCHEDULE": "Payment schedule"
     },
     "table": {
       "headerRow": "Header row",
@@ -710,7 +719,8 @@
         "RATES": "Consolida_template_rates",
         "ENTITIES": "Consolida_template_entities",
         "BUS": "Consolida_template_bus",
-        "ASSETS": "Consolida_template_fixed_assets"
+        "ASSETS": "Consolida_template_fixed_assets",
+        "INVESTMENTS": "Consolida_investments_template"
       },
       "help": {
         "AMOUNTS": "One row per entity, BU and account; one column per month of the fiscal year.\nAmounts in dirhams: “1 234,50”, “(12 000)” or “-12 000” for a negative amount.\nThe Entity and BU columns can be removed: they are then chosen at the “Context” step.\nThe version (budget, actuals, landing) and the first month of the year are chosen at the “Context” step.\nDo not add formulas: only values are read.",
@@ -718,7 +728,8 @@
         "RATES": "One row per currency, month and rate type.\nPeriod with the year: “2026-07” or “07/2026”.\nType: Average, Closing or Budget (Average if empty).\nRate: decimal number, e.g. “10.8500” (1 currency unit = 10.85 dirhams).",
         "ENTITIES": "One row per entity.\nCode: letters and digits, 20 characters at most.\nSector: Higher education, Health, Services, Industry, Trade, Real estate, Holding or Other.\nFiscal year start: month number (7 for July) or its name.\nOwnership: percentage, 100 % by default.",
         "BUS": "One row per business unit, attached to the code of an existing entity.\nBudget type: Costs, Revenue or Mixed.\nRole: Productive (with income) or Support (head office, shared services).",
-        "ASSETS": "One row per asset, linked to the code of an existing entity.\nAccount: CGNC class 2 account (e.g. 2332 equipment and tools, 2340 vehicles, 2321 buildings).\nIn-service date: \"15/09/2025\" or \"2025-09-15\".\nCost in dirhams excluding VAT: \"250000.00\".\nUseful life in years (\"5\") or months (\"60 months\"). Leave empty for land or financial assets.\nMethod: Linear (to the day), Declining (coefficients 1.5 / 2 / 3 depending on the life, whole years) or None.\nDisposal: date and price, left empty while the asset is still held."
+        "ASSETS": "One row per asset, linked to the code of an existing entity.\nAccount: CGNC class 2 account (e.g. 2332 equipment and tools, 2340 vehicles, 2321 buildings).\nIn-service date: \"15/09/2025\" or \"2025-09-15\".\nCost in dirhams excluding VAT: \"250000.00\".\nUseful life in years (\"5\") or months (\"60 months\"). Leave empty for land or financial assets.\nMethod: Linear (to the day), Declining (coefficients 1.5 / 2 / 3 depending on the life, whole years) or None.\nDisposal: date and price, left empty while the asset is still held.",
+        "INVESTMENTS": "One row per investment project, attached to an unlocked budget version (initial, revised or scenario) and to the code of an existing entity.\nAccount: CGNC class 2 account (e.g. 2355 IT equipment, 2321 buildings).\nIn-service date: “03/05/2027” or “2027-05-03”. Depreciation starts on that date.\nAmount excluding VAT in dirhams: “600,000.00”.\nLife in years (“5”) or months (“60 months”); method: Linear, Declining or Not depreciable.\nVAT: rate in %, empty for the entity rate, “0” for a purchase without VAT. It is paid with the investment and recovered the following month.\nSchedule: “04/2027 : 30 ; 05/2027 : 40 ; 06/2027 : 30” (month: share in %, total 100%). Empty: paid in full in the in-service month."
       },
       "headers": {
         "entity": "Entity",
@@ -765,7 +776,14 @@
         "exampleAsset": "Production machine",
         "exampleBuilding": "Office building",
         "declining": "Declining",
-        "linear": "Linear"
+        "linear": "Linear",
+        "version": "Version",
+        "projectCode": "Project code",
+        "costHt": "Amount excl. VAT",
+        "vat": "VAT",
+        "schedule": "Schedule",
+        "exampleProject": "IT equipment renewal",
+        "exampleExtension": "Classroom extension"
       }
     }
   },
@@ -4677,6 +4695,7 @@
       "vat": "Net VAT payable",
       "corporateTax": "Corporate income tax",
       "investments": "Capital expenditure",
+      "budgetedInvestments": "Budgeted investments (incl. VAT)",
       "loansOut": "Loan repayments",
       "dividendsOut": "Dividends paid",
       "vatAdjustment": "VAT adjustment",
@@ -4882,6 +4901,110 @@
       "disposalDate": "The disposal date must follow the in-service date.",
       "disposalPrice": "Invalid disposal price.",
       "duplicate": "An asset already has this code in this entity."
+    }
+  },
+  "investments": {
+    "title": "Investment budget",
+    "subtitle": "Investment projects of the version: cost excluding VAT, VAT, payment schedule and the depreciation they add to the budget.",
+    "intro": "The planned depreciation (register assets + projects) is computed month by month by the engine. “Publish to budget” writes it to the version, where it shows locked in the global budget; the cash plan pays the projects including VAT on their schedule, the VAT being recovered the following month.",
+    "band": "Investments · {{version}} · {{entity}}",
+    "empty": {
+      "title": "No budget version",
+      "body": "Create a budget version (initial, revised or scenario) in Versions to enter investment projects."
+    },
+    "status": {
+      "locked": "Locked version: read only.",
+      "published": "Depreciation published on {{date}} by {{author}}.",
+      "notPublished": "Depreciation not yet published to the version."
+    },
+    "warnings": {
+      "stale": "The computed depreciation differs from the published one: publish again to update the budget.",
+      "other": "The version already holds depreciation imported elsewhere ({{amount}}): once published, it would be counted twice."
+    },
+    "kpis": {
+      "cost": "Project cost (excl. VAT)",
+      "costHint_one": "{{count}} project",
+      "costHint_other": "{{count}} projects",
+      "vat": "VAT paid",
+      "vatHint": "Recovered the following month",
+      "paid": "Payments incl. VAT",
+      "fiscalYear": "Fiscal year {{year}}",
+      "projects": "Project depreciation",
+      "planned": "Planned depreciation",
+      "plannedHint": "Of which register: {{register}}",
+      "published": "Published depreciation",
+      "stale": "To publish again",
+      "upToDate": "Up to date"
+    },
+    "projects": {
+      "title": "Investment projects",
+      "subtitle_one": "{{count}} project · amounts in {{currency}}",
+      "subtitle_other": "{{count}} projects · amounts in {{currency}}",
+      "source": "Entered here or imported (Import › Investments). Every change is logged.",
+      "add": "Add a project",
+      "project": "Project",
+      "cost": "Cost excl. VAT",
+      "vat": "VAT",
+      "entityRate": "entity rate",
+      "payments": "Payments incl. VAT",
+      "dotation": "Depreciation {{year}}",
+      "edit": "Edit {{project}}",
+      "delete": "Delete {{project}}",
+      "empty": "No project in this version. Add one or import the Excel template."
+    },
+    "dotations": {
+      "title": "Planned depreciation",
+      "subtitle": "Month by month, over the fiscal year of the version · in {{currency}}",
+      "source": "Asset register and projects, plans computed by the Consolida engine. Published on BU {{bu}}.",
+      "empty": "No depreciation over the fiscal year.",
+      "account": "Account",
+      "total": "Total",
+      "register": "Register assets",
+      "projects": "Projects",
+      "planned": "Planned total",
+      "published": "Published in the version"
+    },
+    "editor": {
+      "addTitle": "Add a project",
+      "editTitle": "Edit the project",
+      "body": "Version {{version}}, entity {{entity}}. Amount excluding VAT; depreciation computed by the engine from the in-service date.",
+      "code": "Project code",
+      "label": "Label",
+      "cost": "Acquisition cost (excl. VAT)",
+      "vat": "VAT rate (%)",
+      "vatHelp": "Empty: the entity rate ({{rate}}). “0” for a purchase without VAT.",
+      "vatInvalid": "Invalid rate (0 to 100%).",
+      "schedule": "Payment schedule",
+      "scheduleHelp": "Month and share of the cost paid. Without a schedule, the project is paid in full in its in-service month.",
+      "payMonth": "Month of payment {{n}}",
+      "payShare": "Share of payment {{n}} (%)",
+      "payRemove": "Remove payment {{n}}",
+      "payAdd": "Add a payment",
+      "payDefault": "100% in the in-service month",
+      "payTotal": "Total: {{total}}% (100% expected)",
+      "save": "Save",
+      "saved": "Project “{{project}}” saved."
+    },
+    "publish": {
+      "button": "Publish to budget",
+      "title": "Publish the depreciation of {{entity}} to {{version}}?",
+      "body": "The planned depreciation (register + projects) is written to the version, month by month, and replaces the previous publication. It shows locked in the global budget. The operation is logged.",
+      "twice": "Warning: the version already holds imported depreciation, which would be counted twice.",
+      "confirm": "Publish",
+      "done": "Depreciation published to the budget."
+    },
+    "delete": {
+      "title": "Delete “{{project}}”?",
+      "body": "The project leaves the investment budget and the cash plan. Publish again to remove its depreciation from the version. The deletion is logged.",
+      "done": "Project “{{project}}” deleted."
+    },
+    "errors": {
+      "version": "The version must be a budget (initial, revised or scenario).",
+      "vat": "Invalid VAT rate (0 to 100%).",
+      "schedule": "Invalid schedule: duplicate month or zero share (60 payments at most).",
+      "scheduleTotal": "The schedule must total 100%.",
+      "duplicate": "A project already has this code in this version and entity.",
+      "nothing": "Nothing to publish: no depreciation over the fiscal year."
     }
   }
 }

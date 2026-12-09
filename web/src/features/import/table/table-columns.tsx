@@ -22,6 +22,19 @@ export const TABLE_FIELDS: Record<TableKind, TableField[]> = {
     'DISPOSAL_DATE',
     'DISPOSAL_PRICE',
   ],
+  INVESTMENTS: [
+    'VERSION',
+    'ENTITY',
+    'CODE',
+    'NAME',
+    'ACCOUNT',
+    'IN_SERVICE',
+    'COST',
+    'LIFE',
+    'METHOD',
+    'VAT',
+    'SCHEDULE',
+  ],
 };
 
 /** Header row and the field held by each column of a reference sheet. */

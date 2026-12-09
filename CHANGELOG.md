@@ -2,6 +2,22 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.7.1] — Budget d'investissements
+
+### Ajouté
+- **Budget d'investissements** (Métiers › Investissements), par version budgétaire et par entité :
+  - Projets d'investissement : compte, mise en service, montant HT, durée, mode, taux de TVA (celui de l'entité
+    par défaut, modifiable, 0 % possible) et **échéancier de paiement** (100 % le mois de mise en service par
+    défaut).
+  - Dotations mensuelles de l'exercice : registre des biens + projets, par compte de dotation, comparées aux
+    montants déjà présents dans le budget.
+  - **Publication** des dotations dans le budget, sur la BU « Non réparti » ; une nouvelle publication remplace
+    la précédente ; journalisée.
+- **Plan de trésorerie** : nouvelle ligne « Investissements budgétés » (HT + TVA selon l'échéancier, TVA
+  récupérée le mois suivant).
+- **Import › Investissements** : import des projets depuis Excel ou CSV, avec un modèle à télécharger.
+- Données de démonstration : deux projets par entité en B2027.
+
 ## [1.7.0] — Immobilisations
 
 ### Ajouté

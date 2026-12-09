@@ -77,6 +77,7 @@ export const ALL_SCREENS = [
   '/import',
   '/pedagogy',
   '/global-budget',
+  '/investments',
   '/analytic',
   '/structure',
   '/shares',
