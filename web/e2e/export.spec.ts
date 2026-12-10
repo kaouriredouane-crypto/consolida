@@ -119,7 +119,9 @@ test.describe('Exports et données personnelles (loi 09-08)', () => {
   test('an entity controller exports every page without any individual salary', async ({ page }) => {
     test.setTimeout(240_000);
     // Monthly gross salaries of the demo staff register (MAD) and their codes.
-    const salaries = [68_000, 42_000, 24_000, 55_000, 38_000, 27_000, 16_500, 31_000, 19_000, 47_000, 29_500, 14_000];
+    const salaries = [
+      68_000, 42_000, 24_000, 55_000, 38_000, 27_000, 16_500, 31_000, 19_000, 47_000, 29_500, 14_000,
+    ];
     await open(page, '/');
     await signInAs(page, 'ctrl.ua');
     let exported = 0;
