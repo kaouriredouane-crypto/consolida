@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { IfrsStatementsView } from '@/backend/generated/IfrsStatementsView';
+import type { XCell } from '@/features/export/document';
 import { ifrsStatementsPage } from './ifrs-statements-export';
 import { stepCitation } from './format';
 
@@ -55,6 +56,8 @@ const view = {
 const tr = (k: string) => k;
 
 const page = ifrsStatementsPage(view, tr, 'MAD');
+/** Value of a cell, whatever its kind. */
+const val = (c: XCell | undefined) => (c && 'v' in c ? c.v : undefined);
 const sheet = (i: number) => page.sheets[i] ?? { rows: [], bold: [], subtitle: '' };
 
 describe('ifrsStatementsPage', () => {
@@ -68,7 +71,7 @@ describe('ifrsStatementsPage', () => {
   });
 
   it('hides empty optional lines and bolds sections and totals', () => {
-    const labels = sheet(0).rows.map((r) => r[0]?.v);
+    const labels = sheet(0).rows.map((r) => val(r[0]));
     expect(labels).not.toContain('ifrsStatements.rows.negativeGoodwill');
     expect(labels).toContain('ifrsStatements.rows.rightOfUse');
     expect(sheet(0).bold).toEqual([0, 2, 3]);
@@ -81,10 +84,10 @@ describe('ifrsStatementsPage', () => {
   it('frames each step between CGNC and IFRS with its citation', () => {
     const rows = sheet(2).rows;
     expect(rows).toHaveLength(3);
-    expect(rows[0]?.[0]?.v).toBe('ifrsStatements.bridge.cgnc');
-    expect(rows[1]?.[0]?.v).toBe('IFRS 16 — ifrsStatements.steps.IFRS16');
-    expect(rows[1]?.[1]?.v).toBe('IFRS 16 §26, §C8(b)(ii)');
-    expect(rows[2]?.[0]?.v).toBe('ifrsStatements.bridge.ifrs');
+    expect(val(rows[0]?.[0])).toBe('ifrsStatements.bridge.cgnc');
+    expect(val(rows[1]?.[0])).toBe('IFRS 16 — ifrsStatements.steps.IFRS16');
+    expect(val(rows[1]?.[1])).toBe('IFRS 16 §26, §C8(b)(ii)');
+    expect(val(rows[2]?.[0])).toBe('ifrsStatements.bridge.ifrs');
   });
 
   it('names the standard once per run of paragraphs', () => {

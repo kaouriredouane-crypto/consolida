@@ -1,4 +1,4 @@
-import type { BridgeStep } from '@/backend/generated/BridgeStep';
+import type { IfrsBridgeStep as BridgeStep } from '@/backend/generated/IfrsBridgeStep';
 
 /** Name of a step of the bridge: `IFRS 16`, `IAS 19`…, or `IFRS 3`. */
 export const stepStandard = (s: BridgeStep) =>

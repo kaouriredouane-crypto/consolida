@@ -9,7 +9,7 @@ use super::Summary;
 
 /// Step of the bridge.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export, rename = "IfrsBridgeStep"))]
 pub enum BridgeStep {
     #[serde(rename = "IFRS16")]
     Ifrs16,
@@ -56,7 +56,7 @@ impl BridgeStep {
 /// minority interests at the closing.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export, rename = "IfrsBridgeRow"))]
 pub struct BridgeRow {
     pub step: BridgeStep,
     pub paragraphs: Vec<String>,
@@ -97,7 +97,7 @@ impl BridgeRow {
 /// the owners, result attributable to the owners, minority interests).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export, rename = "IfrsBridge"))]
 pub struct Bridge {
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cgnc_equity: i64,

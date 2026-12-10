@@ -1,4 +1,4 @@
-import type { Bridge } from '@/backend/generated/Bridge';
+import type { IfrsBridge as Bridge } from '@/backend/generated/IfrsBridge';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { formatAmount } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';

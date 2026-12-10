@@ -103,11 +103,16 @@ export function IfrsStatementsPage() {
       previous: previous ?? '—',
       currency,
     });
-  const statement = (id: IfrsStatementId, key: string, rows: IfrsLine[], previous: string | null) => (
+  const statement = (
+    id: IfrsStatementId,
+    key: 'assets' | 'equityLiabilities' | 'income' | 'comprehensive',
+    rows: IfrsLine[],
+    previous: string | null,
+  ) => (
     <Card>
-      <CardHeader title={t(`ifrsStatements.${key}.title`)} subtitle={subtitle(previous)} />
+      <CardHeader title={t(`ifrsStatements.${key}.title` as const)} subtitle={subtitle(previous)} />
       <CardBody>
-        <IfrsStatementTable id={id} rows={rows} caption={t(`ifrsStatements.${key}.title`)} />
+        <IfrsStatementTable id={id} rows={rows} caption={t(`ifrsStatements.${key}.title` as const)} />
       </CardBody>
     </Card>
   );
