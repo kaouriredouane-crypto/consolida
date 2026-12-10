@@ -402,6 +402,8 @@ Contrôleur groupe valident ou rejettent ; un contrôleur d'entité voit les pro
      unités de crédit projetées, sur l'**effectif** saisi, avec le **barème** de l'entité.
    - **IAS 38 — Non-valeurs** (§69, §71) : les frais préliminaires et charges à répartir (211, 212) sont passés
      en charges.
+   - **IAS 36 — Dépréciation de l'écart d'acquisition** (§30, §33, §90, §104, §C4, §124) : proposée quand la
+     valeur d'utilité d'une filiale est inférieure à sa valeur comptable (voir l'onglet Dépréciation).
    - **IAS 12 — Impôts différés** (§15, §24, §47, §61A) : impôt différé sur les seuls retraitements ci-dessus.
    - **Valider** ou **Rejeter** (motif obligatoire) ; **Rouvrir** annule la décision. Chaque décision est
      journalisée. Si le registre, les hypothèses ou les comptes changent ensuite, un message l'indique et la
@@ -412,14 +414,25 @@ Contrôleur groupe valident ou rejettent ; un contrôleur d'entité voit les pro
 5. Onglet **Personnel** : matricule (code, jamais le nom), date de naissance, date d'entrée, salaire mensuel.
    Les dates et salaires ne sont visibles que de l'Administrateur groupe et du Contrôleur groupe ; les autres
    rôles voient seulement les effectifs. Import : Données › Import › **Recensement du personnel**.
-6. Onglet **Hypothèses** : taux d'impôt du groupe (20 % par défaut) et taux propres à une entité ; durée et taux
+6. Onglet **Dépréciation** (IAS 36) : une carte par filiale intégrée qui a un écart d'acquisition. Elle montre
+   l'actif net à 100 %, l'écart d'acquisition majoré à 100 %, la **valeur comptable**, les flux actualisés, la
+   valeur terminale, la **valeur d'utilité** et la marge. Saisissez les **5 flux annuels** du plan d'affaires, le
+   **taux d'actualisation** et la **croissance à l'infini** (inférieure au taux), puis **Enregistrer le plan**.
+   Sans saisie, les flux sont préremplis à partir du résultat de l'exercice annualisé (10 % et 2 %), ce qu'un
+   avertissement rappelle. Si la valeur d'utilité est inférieure à la valeur comptable, une proposition IAS 36
+   déprécie la part du groupe de l'écart d'acquisition ; une perte plus grande que l'écart d'acquisition est
+   signalée, sans être affectée aux autres actifs. **Revenir au prérempli** efface le plan saisi.
+
+   ![Tests de dépréciation IAS 36](guide/13-retraitements-ifrs-depreciation.jpg)
+
+7. Onglet **Hypothèses** : taux d'impôt du groupe (20 % par défaut) et taux propres à une entité ; durée et taux
    des baux estimés ; taux d'actualisation, croissance des salaires, rotation, âge de départ (60 ans), heures par
    mois de salaire et **barème de l'indemnité**, prérempli avec l'article 53 du Code du travail (96 h, 144 h,
    192 h, puis 240 h par année d'ancienneté). Le groupe fixe les valeurs par défaut ; une entité peut avoir les
    siennes.
 
-Le bouton **Exporter** produit les propositions, les écritures, les contrats et les effectifs (sans salaire ni
-date de naissance).
+Le bouton **Exporter** produit les propositions, les écritures, les contrats, les tests de dépréciation et les
+effectifs (sans salaire ni date de naissance).
 
 ### États IFRS
 

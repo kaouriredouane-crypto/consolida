@@ -119,6 +119,13 @@ test('capitaux propres et flux IFRS', async ({ page }) => {
   await shot(page, '13-etats-ifrs-flux');
 });
 
+test('dépréciation IAS 36', async ({ page }) => {
+  await open(page, '/ifrs');
+  await page.getByTestId('ifrs-tabs').getByRole('radio', { name: 'Dépréciation' }).click();
+  await expect(page.getByTestId('ifrs-imp-CC')).toBeVisible();
+  await shot(page, '13-retraitements-ifrs-depreciation');
+});
+
 test('remontée jusqu’à la source', async ({ page }) => {
   await open(page, '/pnl');
   await page.locator('tr[data-row="A:6172"] td').nth(1).click();

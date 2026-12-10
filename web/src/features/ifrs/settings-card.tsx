@@ -20,7 +20,7 @@ interface Draft {
   entityHypo: Record<string, HypoDraft>;
 }
 
-function build(d: Draft): Settings | null {
+function build(d: Draft, impairment: Settings['impairment']): Settings | null {
   const hypotheses = fromDraft(d.group);
   if (d.tax === null || d.months === null || d.rate === null || !hypotheses) return null;
   const entityHypotheses: Settings['entityHypotheses'] = {};
@@ -38,6 +38,7 @@ function build(d: Draft): Settings | null {
     estimateRateBps: d.rate,
     hypotheses,
     entityHypotheses,
+    impairment,
   };
 }
 
@@ -62,7 +63,7 @@ export function SettingsCard(props: {
     entityHypo: Object.fromEntries(Object.entries(s.entityHypotheses).map(([e, h]) => [e, toDraft(h)])),
   }));
   const ro = !props.canEdit;
-  const result = build(draft);
+  const result = build(draft, s.impairment);
   const own = scope !== GROUP ? draft.entityHypo[scope] : undefined;
   return (
     <Card>
