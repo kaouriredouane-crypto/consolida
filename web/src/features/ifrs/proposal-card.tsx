@@ -52,7 +52,7 @@ export function ProposalCard(props: {
       <CardBody>
         <div className="flex flex-col gap-4">
           <ProposalLines proposal={p} id={id} />
-          <div className="grid grid-cols-3 gap-4 border-t border-border pt-3">
+          <div className="grid grid-cols-1 gap-3 border-t border-border pt-3 sm:grid-cols-3 sm:gap-4">
             <Effect label={t('ifrs.effects.equity')} value={p.equityOpening} unit={unit} />
             <Effect label={t('ifrs.effects.result')} value={p.result} unit={unit} />
             <Effect label={t('ifrs.effects.oci')} value={p.oci} unit={unit} />

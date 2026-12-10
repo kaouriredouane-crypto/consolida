@@ -16,7 +16,7 @@ export function ProposalLines({ proposal, id }: { proposal: Proposal; id: string
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[3fr_2fr]">
       <div tabIndex={0} className="scroll-region overflow-x-auto rounded-md border border-border bg-surface">
-        <table className="w-full min-w-[30rem] text-small" data-testid={`ifrs-lines-${id}`}>
+        <table className="w-full text-small" data-testid={`ifrs-lines-${id}`}>
           <caption className="sr-only">{t('ifrs.lines.caption')}</caption>
           <thead className="text-caption text-text-3">
             <tr>

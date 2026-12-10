@@ -8,9 +8,12 @@ type Tr = (key: string, params?: Record<string, string>) => string;
 /** `IFRS 16`, `IAS 19`… */
 export const standardName = (s: Standard) => s.replace(/^(IFRS|IAS)/, '$1 ');
 
-/** Citation of the paragraphs: `IFRS 16 §22, §26`. */
-export const citation = (s: Standard, paragraphs: string[]) =>
-  `${standardName(s)} ${paragraphs.map((p) => `§${p}`).join(', ')}`;
+/** Citation of the paragraphs (`IFRS 16 §22`, … from the core): `IFRS 16 §22, §26`. */
+export function citation(s: Standard, paragraphs: string[]): string {
+  const prefix = `${standardName(s)} `;
+  const marks = paragraphs.map((p) => (p.startsWith(prefix) ? p.slice(prefix.length) : p));
+  return `${prefix}${marks.join(', ')}`;
+}
 
 export function statusTone(s: IfrsStatus): Tone {
   switch (s) {

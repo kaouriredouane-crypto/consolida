@@ -6,7 +6,10 @@ const proposal = (entity: string, standard: 'IFRS16' | 'IAS19' | 'IAS12', cents:
   entity,
   standard,
   basis: standard === 'IFRS16' ? 'REGISTER' : standard === 'IAS19' ? 'CENSUS' : 'RESTATEMENTS',
-  paragraphs: ['22', '26'],
+  paragraphs: [
+    `${standard.replace(/^(IFRS|IAS)/, '$1 ')} §22`,
+    `${standard.replace(/^(IFRS|IAS)/, '$1 ')} §26`,
+  ],
   lines: [
     { code: '2380', cents },
     { code: '1488', cents: -cents },

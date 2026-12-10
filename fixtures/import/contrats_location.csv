@@ -1,0 +1,3 @@
+﻿Entité;Contrat;Libellé;Date de début;Durée (mois);Loyer par échéance;Périodicité;Terme à échoir;Taux d'emprunt marginal
+UB;BAIL-RABAT;Locaux de Rabat;01/09/2024;72;120 000,00;mensuel;oui;6,5 %
+HO;BAIL-SIEGE;Siège social;01/01/2025;60;270 000,00;trimestriel;non;6 %
