@@ -28,6 +28,8 @@ mod balance_tests;
 #[cfg(test)]
 mod dashboard_cgnc_tests;
 #[cfg(test)]
+mod ifrs_flows_tests;
+#[cfg(test)]
 mod ifrs_statements_tests;
 #[cfg(test)]
 mod ifrs_tests;

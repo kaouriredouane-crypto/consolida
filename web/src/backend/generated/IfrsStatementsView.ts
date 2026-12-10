@@ -2,9 +2,28 @@
 import type { BalanceWarning } from "./BalanceWarning";
 import type { IfrsBridge } from "./IfrsBridge";
 import type { IfrsCounts } from "./IfrsCounts";
+import type { IfrsDividend } from "./IfrsDividend";
+import type { IfrsEquityRow } from "./IfrsEquityRow";
 import type { IfrsLine } from "./IfrsLine";
 
-export type IfrsStatementsView = { version: string, period: string | null, periods: Array<string>, currency: string, compare: string | null, compareSheetPeriod: string | null, compareIncomePeriod: string | null, simulate: boolean, assets: Array<IfrsLine>, equityLiabilities: Array<IfrsLine>, income: Array<IfrsLine>, comprehensive: Array<IfrsLine>, bridge: IfrsBridge, counts: IfrsCounts, 
+export type IfrsStatementsView = { version: string, period: string | null, periods: Array<string>, currency: string, compare: string | null, compareSheetPeriod: string | null, compareIncomePeriod: string | null, simulate: boolean, assets: Array<IfrsLine>, equityLiabilities: Array<IfrsLine>, income: Array<IfrsLine>, comprehensive: Array<IfrsLine>, bridge: IfrsBridge, 
+/**
+ * Statement of changes in equity, from the comparative closing (empty
+ * without a comparative).
+ */
+equity: Array<IfrsEquityRow>, 
+/**
+ * Statement of cash flows, same period.
+ */
+cashFlows: Array<IfrsLine>, 
+/**
+ * Dividends entered for the version.
+ */
+dividends: Array<IfrsDividend>, 
+/**
+ * The user may enter the dividends.
+ */
+canEdit: boolean, counts: IfrsCounts, 
 /**
  * Accounts no IFRS line takes.
  */

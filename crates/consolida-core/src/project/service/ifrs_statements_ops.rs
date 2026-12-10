@@ -1,15 +1,18 @@
 //! Consolidated IFRS statements (v1.9.2): the statutory consolidation with
 //! the restatements retained (validated, or every one not rejected in a
 //! simulation), presented under IAS 1, with the statement of
-//! comprehensive income and the bridge from CGNC, N / N-1.
+//! comprehensive income and the bridge from CGNC, N / N-1; with the
+//! statement of changes in equity and the statement of cash flows (v1.9.3),
+//! from the comparative closing to the closing.
 
 use serde::{Deserialize, Serialize};
 
 use super::balance_ops::{BalanceWarning, Gathered};
+use super::ifrs_dividends_ops::{split, IfrsDividend};
 use super::statements_ops::{balance_req, merge, StatementsRequest};
 use super::{err, ProjectService, ServiceResult};
 use crate::balance::BalanceRowKind;
-use crate::ifrs_statements::{self, defs, Bridge, Report, Restatement, Row};
+use crate::ifrs_statements::{self, defs, Bridge, EquityRow, Report, Restatement, Row};
 use crate::security::permissions::{access, Access, Permission};
 use crate::statements::StatementLevel;
 use crate::statutory::{self, Link};
@@ -72,10 +75,56 @@ pub struct IfrsStatementsView {
     pub income: Vec<IfrsLine>,
     pub comprehensive: Vec<IfrsLine>,
     pub bridge: Bridge,
+    /// Statement of changes in equity, from the comparative closing (empty
+    /// without a comparative).
+    pub equity: Vec<IfrsEquityRow>,
+    /// Statement of cash flows, same period.
+    pub cash_flows: Vec<IfrsLine>,
+    /// Dividends entered for the version.
+    pub dividends: Vec<IfrsDividend>,
+    /// The user may enter the dividends.
+    pub can_edit: bool,
     pub counts: IfrsCounts,
     /// Accounts no IFRS line takes.
     pub unmapped: Vec<String>,
     pub warnings: Vec<BalanceWarning>,
+}
+
+/// One row of the statement of changes in equity: the amounts of the
+/// columns `capital`, `reserves`, `translation`, `group`, `nonControlling`,
+/// `total`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct IfrsEquityRow {
+    /// i18n key under `ifrsStatements.equity.rows`.
+    pub key: String,
+    pub level: StatementLevel,
+    pub optional: bool,
+    #[cfg_attr(feature = "ts", ts(type = "Array<number>"))]
+    pub values: Vec<i64>,
+}
+
+fn equity_rows(rows: &[EquityRow]) -> Vec<IfrsEquityRow> {
+    rows.iter()
+        .map(|r| IfrsEquityRow {
+            key: r.key.to_owned(),
+            level: r.level,
+            optional: r.optional,
+            values: r.values.to_vec(),
+        })
+        .collect()
+}
+
+/// Month before a `YYYY-MM` month.
+fn month_before(m: &str) -> Option<String> {
+    let y: i32 = m.get(0..4)?.parse().ok()?;
+    let n: u32 = m.get(5..7)?.parse().ok()?;
+    Some(if n <= 1 {
+        format!("{}-12", y - 1)
+    } else {
+        format!("{y}-{:02}", n - 1)
+    })
 }
 
 fn warn(into: &mut Vec<BalanceWarning>, key: &str, value: String) {
@@ -240,6 +289,29 @@ impl ProjectService {
         if !st.unmapped.is_empty() {
             warn(&mut warnings, "unmapped", st.unmapped.join(", "));
         }
+        let dividends = self.ifrs_dividends(&req.version)?;
+        let paid = split(&dividends, &now.perimeter);
+        let (equity, cash_flows) = match &previous {
+            Some((s, _)) => {
+                if plan.sheet_period.is_some() && plan.sheet_period != month_before(&start) {
+                    warn(
+                        &mut warnings,
+                        "openingNotYearEnd",
+                        plan.sheet_period.clone().unwrap_or_default(),
+                    );
+                }
+                let oci = value(&st.comprehensive, "remeasurements");
+                (
+                    equity_rows(&ifrs_statements::changes_in_equity(&s.statements, st, paid)),
+                    rows(
+                        &ifrs_statements::cash_flows(&s.lines, &now.lines, oci, paid.map(|(g, m)| g + m)),
+                        None,
+                    ),
+                )
+            }
+            None => (Vec::new(), Vec::new()),
+        };
+        let can_edit = access(user.role, Permission::ValidateVersion) == Access::All;
         let prev_sheet = previous.as_ref().map(|(s, _)| &s.statements);
         let prev_income = previous.as_ref().map(|(_, i)| &i.statements);
         Ok(IfrsStatementsView {
@@ -259,6 +331,10 @@ impl ProjectService {
             income: rows(&st.income, prev_income.map(|s| s.income.as_slice())),
             comprehensive: rows(&st.comprehensive, prev_income.map(|s| s.comprehensive.as_slice())),
             bridge: now.bridge.clone(),
+            equity,
+            cash_flows,
+            dividends,
+            can_edit,
             counts: IfrsCounts {
                 validated: retained.validated,
                 pending: retained.pending,
