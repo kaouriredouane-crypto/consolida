@@ -2,6 +2,23 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.9.1] — Retraitements IFRS
+
+### Ajouté
+- **Retraitements IFRS** (Pilotage › Retraitements IFRS) : propositions calculées depuis les comptes CGNC, chacune
+  citant sa norme et ses paragraphes, avec ses écritures et ses chiffres justificatifs :
+  - **IFRS 16** : droit d'utilisation et dette locative contrat par contrat (registre des contrats, saisie et
+    import Excel avec modèle) ; estimation depuis le compte 6131 pour une entité sans contrat, signalée.
+  - **IAS 19** : indemnités de fin de carrière par la méthode des unités de crédit projetées, sur le recensement
+    du personnel (import réservé aux rôles groupe) ; hypothèses et barème de l'indemnité par entité, prérempli
+    avec l'article 53 du Code du travail.
+  - **IAS 38** : non-valeurs (211, 212) passées en charges.
+  - **IAS 12** : impôts différés sur les retraitements, taux du groupe ou de l'entité.
+- **Validation** par l'Administrateur groupe et le Contrôleur groupe (motif obligatoire au rejet), journalisée ;
+  une proposition dont les chiffres changent repasse en attente.
+- **Export** Excel, PowerPoint et PDF de la page, sans salaire ni date de naissance.
+- Données de démonstration : trois contrats de location, douze salariés fictifs, des non-valeurs chez UB.
+
 ## [1.9.0] — Consolidation statutaire CGNC
 
 ### Ajouté
