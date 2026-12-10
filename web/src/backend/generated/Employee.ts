@@ -11,4 +11,4 @@ birth: string, hire: string,
 /**
  * Gross monthly salary.
  */
-salaryCents: bigint, };
+salaryCents: number, };

@@ -33,6 +33,7 @@ pub struct Employee {
     pub birth: String,
     pub hire: String,
     /// Gross monthly salary.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub salary_cents: i64,
 }
 

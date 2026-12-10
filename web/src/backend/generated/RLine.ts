@@ -3,4 +3,4 @@
 /**
  * One line of a restatement (debit positive).
  */
-export type RLine = { code: string, cents: bigint, };
+export type RLine = { code: string, cents: number, };

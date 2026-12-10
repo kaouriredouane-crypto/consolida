@@ -106,6 +106,7 @@ pub enum Basis {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct RLine {
     pub code: String,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cents: i64,
 }
 
@@ -117,6 +118,7 @@ pub struct Detail {
     pub key: String,
     /// Contract or employee code the figure belongs to, if any.
     pub item: Option<String>,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cents: i64,
 }
 
@@ -131,10 +133,13 @@ pub struct Proposal {
     pub paragraphs: Vec<String>,
     pub lines: Vec<RLine>,
     /// Effect on the opening equity (positive: increase).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub equity_opening: i64,
     /// Effect on the result of the period (positive: increase).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub result: i64,
     /// Effect on the other comprehensive income (positive: increase).
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub oci: i64,
     pub details: Vec<Detail>,
     /// Digest of the lines: a decision is kept while it is unchanged.

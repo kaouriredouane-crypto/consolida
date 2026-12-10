@@ -242,6 +242,28 @@ export function buildTemplate(kind: ImportKind, t: Tr, src: Sources): Template {
       ];
       break;
     }
+    case 'LEASES':
+      data = [
+        [
+          h('entity'),
+          h('contract'),
+          h('label'),
+          h('startDate'),
+          h('termMonths'),
+          h('rent'),
+          h('frequency'),
+          h('inAdvance'),
+          h('borrowingRate'),
+        ],
+        [ent, 'BAIL-001', h('exampleLease'), '01/01/2025', 60, '25 000,00', h('monthly'), h('yes'), '6 %'],
+      ];
+      break;
+    case 'EMPLOYEES':
+      data = [
+        [h('employeeCode'), h('entity'), h('birthDate'), h('hireDate'), h('monthlySalary')],
+        ['S-0001', ent, '15/04/1985', '01/09/2015', '18 500,00'],
+      ];
+      break;
     default:
       data = [
         [h('buCode'), h('name'), h('entity'), h('budgetType'), h('role'), h('owner')],

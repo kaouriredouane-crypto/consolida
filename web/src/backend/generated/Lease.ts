@@ -16,7 +16,7 @@ months: number,
 /**
  * Rent of each payment period, excluding VAT.
  */
-paymentCents: bigint, frequency: Frequency, 
+paymentCents: number, frequency: Frequency, 
 /**
  * Rent paid at the start of each period (otherwise at its end).
  */

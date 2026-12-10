@@ -72,6 +72,8 @@ export const TABLE_FIELDS: Record<TableKind, TableField[]> = {
     'EQUITY',
     'GOODWILL_YEARS',
   ],
+  LEASES: ['ENTITY', 'CODE', 'NAME', 'START', 'MONTHS', 'AMOUNT', 'FREQUENCY', 'ADVANCE', 'RATE'],
+  EMPLOYEES: ['ENTITY', 'CODE', 'BIRTH', 'HIRE', 'SALARY'],
 };
 
 /** Header row and the field held by each column of a reference sheet. */

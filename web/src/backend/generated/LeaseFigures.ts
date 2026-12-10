@@ -7,4 +7,4 @@ export type LeaseFigures = { code: string,
 /**
  * Initial liability, which is also the cost of the right of use.
  */
-cost: bigint, liabilityOpening: bigint, liabilityClosing: bigint, rouOpening: bigint, rouClosing: bigint, interest: bigint, depreciation: bigint, payments: bigint, };
+cost: number, liabilityOpening: number, liabilityClosing: number, rouOpening: number, rouClosing: number, interest: number, depreciation: number, payments: number, };

@@ -21,7 +21,9 @@ export type ImportKind =
   | 'INVESTMENTS'
   | 'RECEIVABLES'
   | 'AGED_RECEIVABLES'
-  | 'PARTICIPATIONS';
+  | 'PARTICIPATIONS'
+  | 'LEASES'
+  | 'EMPLOYEES';
 export const IMPORT_KINDS: readonly ImportKind[] = [
   'AMOUNTS',
   'DRIVERS',
@@ -33,12 +35,14 @@ export const IMPORT_KINDS: readonly ImportKind[] = [
   'RECEIVABLES',
   'AGED_RECEIVABLES',
   'PARTICIPATIONS',
+  'LEASES',
+  'EMPLOYEES',
 ];
 export const isTableKind = (k: ImportKind): k is Exclude<ImportKind, 'AMOUNTS' | 'DRIVERS'> =>
   k !== 'AMOUNTS' && k !== 'DRIVERS';
 /** Data of the entities (EDIT_DATA right), not reference tables (MANAGE_STRUCTURE). */
 export const isEntityData = (k: ImportKind): boolean =>
-  k === 'ASSETS' || k === 'INVESTMENTS' || k === 'RECEIVABLES' || k === 'AGED_RECEIVABLES';
+  k === 'ASSETS' || k === 'INVESTMENTS' || k === 'RECEIVABLES' || k === 'AGED_RECEIVABLES' || k === 'LEASES';
 
 export interface LoadedFile {
   name: string;

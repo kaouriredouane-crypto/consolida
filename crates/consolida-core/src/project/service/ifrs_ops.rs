@@ -87,10 +87,14 @@ pub struct IfrsTotals {
     pub validated: u32,
     pub rejected: u32,
     /// Effects of the validated restatements.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub validated_equity: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub validated_result: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub validated_oci: i64,
     /// Effect on the result of the proposals still to review.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub pending_result: i64,
 }
 

@@ -11,15 +11,15 @@ export type Proposal = { entity: string, standard: Standard, basis: Basis, parag
 /**
  * Effect on the opening equity (positive: increase).
  */
-equityOpening: bigint, 
+equityOpening: number, 
 /**
  * Effect on the result of the period (positive: increase).
  */
-result: bigint, 
+result: number, 
 /**
  * Effect on the other comprehensive income (positive: increase).
  */
-oci: bigint, details: Array<Detail>, 
+oci: number, details: Array<Detail>, 
 /**
  * Digest of the lines: a decision is kept while it is unchanged.
  */

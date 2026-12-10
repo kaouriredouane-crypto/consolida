@@ -7,4 +7,4 @@ export type Detail = { key: string,
 /**
  * Contract or employee code the figure belongs to, if any.
  */
-item: string | null, cents: bigint, };
+item: string | null, cents: number, };

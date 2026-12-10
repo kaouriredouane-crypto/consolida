@@ -1,6 +1,8 @@
 import {
   Activity,
   Building2,
+  BookCheck,
+  ContactRound,
   CalendarClock,
   Coins,
   Factory,
@@ -28,6 +30,8 @@ const ICONS: Record<ImportKind, LucideIcon> = {
   RECEIVABLES: ReceiptText,
   AGED_RECEIVABLES: CalendarClock,
   PARTICIPATIONS: Workflow,
+  LEASES: BookCheck,
+  EMPLOYEES: ContactRound,
 };
 
 /** What is imported, and its standard Excel template (EX-I13). */

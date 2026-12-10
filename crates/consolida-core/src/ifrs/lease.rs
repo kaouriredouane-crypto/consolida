@@ -50,6 +50,7 @@ pub struct Lease {
     /// Term in months (a multiple of the payment period).
     pub months: u32,
     /// Rent of each payment period, excluding VAT.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub payment_cents: i64,
     pub frequency: Frequency,
     /// Rent paid at the start of each period (otherwise at its end).
@@ -65,13 +66,21 @@ pub struct Lease {
 pub struct LeaseFigures {
     pub code: String,
     /// Initial liability, which is also the cost of the right of use.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cost: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub liability_opening: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub liability_closing: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub rou_opening: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub rou_closing: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub interest: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub depreciation: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub payments: i64,
 }
 

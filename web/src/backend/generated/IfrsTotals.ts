@@ -4,8 +4,8 @@ export type IfrsTotals = { proposed: number, validated: number, rejected: number
 /**
  * Effects of the validated restatements.
  */
-validatedEquity: bigint, validatedResult: bigint, validatedOci: bigint, 
+validatedEquity: number, validatedResult: number, validatedOci: number, 
 /**
  * Effect on the result of the proposals still to review.
  */
-pendingResult: bigint, };
+pendingResult: number, };
