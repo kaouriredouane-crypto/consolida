@@ -31,6 +31,8 @@ pub enum ExportPage {
     /// Customer accounts: provisions and collection follow-up (v1.8.1).
     Receivables,
     Statutory,
+    /// IFRS restatements proposed and validated (v1.9.1).
+    Ifrs,
 }
 
 /// File format (EX-E01 to EX-E03).

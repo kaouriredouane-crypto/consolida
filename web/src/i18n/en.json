@@ -58,7 +58,8 @@
     "treasuryPlan": "Cash flow plan",
     "assets": "Fixed assets",
     "receivables": "Customer accounts",
-    "statutory": "Statutory consolidation"
+    "statutory": "Statutory consolidation",
+    "ifrs": "IFRS restatements"
   },
   "topbar": {
     "theme": "Theme",
@@ -631,6 +632,16 @@
         "title": "Register of holdings",
         "short": "Holding links",
         "hint": "One row per link: holder, subsidiary, % interest, acquisition date and, if needed, % control, joint control, cost of shares, equity at acquisition and goodwill amortization period. An existing link (same holder and subsidiary) is updated."
+      },
+      "LEASES": {
+        "title": "Lease contracts",
+        "short": "IFRS 16",
+        "hint": "One row per contract: entity, contract, start date, term in months, rent per payment, incremental borrowing rate, and if needed frequency and timing. An existing contract (same entity and code) is updated."
+      },
+      "EMPLOYEES": {
+        "title": "Staff census",
+        "short": "IAS 19",
+        "hint": "One row per employee: code (never a name), entity, date of birth, hire date, monthly gross salary. Restricted to the group administrator and group controller (Law 09-08)."
       }
     },
     "driverFields": {
@@ -719,7 +730,14 @@
       "JOINT": "Joint control",
       "ACQUIRED": "Acquisition date",
       "EQUITY": "Equity at acquisition",
-      "GOODWILL_YEARS": "Goodwill amortization (years)"
+      "GOODWILL_YEARS": "Goodwill amortization (years)",
+      "START": "Start date",
+      "MONTHS": "Term (months)",
+      "FREQUENCY": "Frequency",
+      "ADVANCE": "In advance",
+      "BIRTH": "Date of birth",
+      "HIRE": "Hire date",
+      "SALARY": "Monthly salary"
     },
     "table": {
       "headerRow": "Header row",
@@ -765,7 +783,9 @@
         "INVESTMENTS": "Consolida_investments_template",
         "RECEIVABLES": "Consolida_template_customer_ledger",
         "AGED_RECEIVABLES": "Consolida_template_aged_receivables",
-        "PARTICIPATIONS": "Consolida_template_holdings"
+        "PARTICIPATIONS": "Consolida_template_holdings",
+        "LEASES": "Consolida_template_leases",
+        "EMPLOYEES": "Consolida_template_staff_census"
       },
       "help": {
         "AMOUNTS": "One row per entity, BU and account; one column per month of the fiscal year.\nAmounts in dirhams: “1 234,50”, “(12 000)” or “-12 000” for a negative amount.\nThe Entity and BU columns can be removed: they are then chosen at the “Context” step.\nThe version (budget, actuals, landing) and the first month of the year are chosen at the “Context” step.\nDo not add formulas: only values are read.",
@@ -777,7 +797,9 @@
         "INVESTMENTS": "One row per investment project, attached to an unlocked budget version (initial, revised or scenario) and to the code of an existing entity.\nAccount: CGNC class 2 account (e.g. 2355 IT equipment, 2321 buildings).\nIn-service date: “03/05/2027” or “2027-05-03”. Depreciation starts on that date.\nAmount excluding VAT in dirhams: “600,000.00”.\nLife in years (“5”) or months (“60 months”); method: Linear, Declining or Not depreciable.\nVAT: rate in %, empty for the entity rate, “0” for a purchase without VAT. It is paid with the investment and recovered the following month.\nSchedule: “04/2027 : 30 ; 05/2027 : 40 ; 06/2027 : 30” (month: share in %, total 100%). Empty: paid in full in the in-service month.",
         "RECEIVABLES": "One row per document (invoice, credit note, payment), attached to the code of an existing entity.\nCustomer code: required; the name is optional and only visible to the roles that see salaries (law 09-08).\nDocument date: \"15/01/2027\" or \"2027-01-15\". Due date: empty for a document due on its date.\nAmount in dirhams: positive for an invoice, negative for a credit note or a payment. You may also use two Debit and Credit columns.\nMatching code: optional; matched payments settle the invoices with the same code first, then the oldest ones.\nThe imported ledger replaces the entity's ledger.",
         "AGED_RECEIVABLES": "One row per customer and as-of date, attached to the code of an existing entity.\nAs-of date: month end, \"31/03/2027\" or \"2027-03-31\".\nBands in dirhams: not due, 0-30, 31-60, 61-90, 91-180, 181-360 and over 360 days overdue. Empty cells count as zero.\nTotal: optional; when filled in, it must equal the sum of the bands.\nAn aged balance for the same entity and date is replaced.",
-        "PARTICIPATIONS": "One row per holding link between two existing entities (entity codes).\n% interest: share of the capital held directly, e.g. \"85 %\".\n% control: voting rights held; empty means equal to the % interest.\nJoint control: \"Yes\" when control is shared with a partner outside the group (proportional integration).\nAcquisition date: \"01/09/2021\" or \"2021-09-01\". A link acquired after the closing date is ignored.\nCost of shares and equity of the subsidiary at acquisition (100%) in dirhams: they give the goodwill.\nGoodwill amortization: whole years, from 0 (not amortized) to 40.\nThe method follows from control: over 50% full integration, 20 to 50% equity method, below 20% out of the perimeter."
+        "PARTICIPATIONS": "One row per holding link between two existing entities (entity codes).\n% interest: share of the capital held directly, e.g. \"85 %\".\n% control: voting rights held; empty means equal to the % interest.\nJoint control: \"Yes\" when control is shared with a partner outside the group (proportional integration).\nAcquisition date: \"01/09/2021\" or \"2021-09-01\". A link acquired after the closing date is ignored.\nCost of shares and equity of the subsidiary at acquisition (100%) in dirhams: they give the goodwill.\nGoodwill amortization: whole years, from 0 (not amortized) to 40.\nThe method follows from control: over 50% full integration, 20 to 50% equity method, below 20% out of the perimeter.",
+        "LEASES": "One row per lease contract, attached to the code of an existing entity.\nContract: unique code of the contract within the entity.\nStart date: “01/01/2025” or “2025-01-01”; the start month is the first month of the lease.\nTerm in months (“60”) or years (“5 years”): a multiple of the frequency.\nRent per payment excluding VAT: “25,000.00”.\nFrequency: monthly, quarterly or yearly (empty: monthly).\nIn advance: yes if the rent is paid at the start of the period (empty: yes), no if paid in arrears.\nAnnual incremental borrowing rate: “6 %” or “6.5”.",
+        "EMPLOYEES": "One row per employee, attached to the code of an existing entity.\nEmployee code: internal code, never the name (Law 09-08).\nDates of birth and hire: “15/04/1985” or “1985-04-15”.\nMonthly gross salary in dirhams: “18,500.00”.\nThis file holds personal data: keep it safe and delete it after the import."
       },
       "headers": {
         "entity": "Entity",
@@ -859,7 +881,20 @@
         "equityAtAcquisition": "Equity at acquisition",
         "goodwillYears": "Goodwill amortization (years)",
         "yes": "Yes",
-        "no": "No"
+        "no": "No",
+        "contract": "Contract",
+        "startDate": "Start date",
+        "termMonths": "Term (months)",
+        "rent": "Rent per payment",
+        "frequency": "Frequency",
+        "inAdvance": "In advance",
+        "borrowingRate": "Borrowing rate",
+        "exampleLease": "Casablanca offices",
+        "monthly": "monthly",
+        "employeeCode": "Employee code",
+        "birthDate": "Date of birth",
+        "hireDate": "Hire date",
+        "monthlySalary": "Monthly salary"
       }
     }
   },
@@ -5475,6 +5510,325 @@
       "register": "Register",
       "assets": "Consolidated assets",
       "liabilities": "Consolidated liabilities"
+    }
+  },
+  "ifrs": {
+    "title": "IFRS restatements",
+    "subtitle": "Restatements proposed from the CGNC accounts, citing the standard and paragraph, to be validated by the group",
+    "empty": {
+      "title": "No version",
+      "body": "Create a version and import data to get restatement proposals."
+    },
+    "noData": {
+      "title": "No data for this version",
+      "body": "Import amounts and balance-sheet positions for this version."
+    },
+    "forbidden": {
+      "title": "Restricted access",
+      "body": "Your role cannot view the IFRS restatements."
+    },
+    "locked": "Locked version: decisions and registers are read-only.",
+    "toolbar": {
+      "opening": "Opening balances",
+      "openingValue": "{{version}} at {{period}}",
+      "noOpening": "No prior-year actual: opening estimated"
+    },
+    "warnings": {
+      "noOpening": "No prior-year actual found for {{value}}: opening balances are estimated from the closing.",
+      "leaseEstimate": "{{value}} has no lease contract: IFRS 16 is estimated from account 6131 (confirm it by entering its contracts)."
+    },
+    "band": {
+      "title_one": "{{count}} proposal",
+      "title_other": "{{count}} proposals",
+      "pending": "Awaiting validation",
+      "pendingResult": "Effect on profit pending: {{value}}",
+      "validated": "Validated",
+      "rejected_one": "{{count}} rejected",
+      "rejected_other": "{{count}} rejected",
+      "equity": "Validated effect on opening equity",
+      "oci": "Other comprehensive income: {{value}}",
+      "result": "Validated effect on profit",
+      "resultHint": "Before deferred tax of pending proposals"
+    },
+    "tabs": {
+      "label": "View",
+      "proposals": "Proposals",
+      "leases": "Leases",
+      "staff": "Staff",
+      "settings": "Assumptions"
+    },
+    "filter": {
+      "label": "Standard",
+      "all": "All ({{count}})"
+    },
+    "proposals": {
+      "empty": {
+        "title": "No proposal",
+        "body": "No restatement is needed for this standard over this period."
+      }
+    },
+    "standards": {
+      "IFRS16": {
+        "title": "IFRS 16 — Leases",
+        "summary": "right-of-use asset and lease liability instead of rents"
+      },
+      "IAS19": {
+        "title": "IAS 19 — Employee benefits",
+        "summary": "retirement indemnity provision (projected unit credit)"
+      },
+      "IAS38": {
+        "title": "IAS 38 — Intangible assets",
+        "summary": "write-off of deferred charges (start-up costs, charges spread over several years)"
+      },
+      "IAS12": {
+        "title": "IAS 12 — Deferred taxes",
+        "summary": "deferred tax on the restatements kept"
+      }
+    },
+    "basis": {
+      "REGISTER": "Lease register",
+      "ESTIMATE": "Estimate (account 6131)",
+      "CENSUS": "Staff census",
+      "BALANCES": "Entity balances",
+      "RESTATEMENTS": "Restatements kept"
+    },
+    "status": {
+      "PROPOSED": "Proposed",
+      "VALIDATED": "Validated",
+      "REJECTED": "Rejected"
+    },
+    "effects": {
+      "equity": "Opening equity",
+      "result": "Profit for the year",
+      "oci": "Comprehensive income (OCI)"
+    },
+    "lines": {
+      "caption": "Entries of the restatement",
+      "account": "Account",
+      "debit": "Debit",
+      "credit": "Credit",
+      "total": "Total",
+      "accountCode": "Account {{code}}"
+    },
+    "details": {
+      "liabilityClosing": "Lease liability at closing",
+      "rouClosing": "Net right-of-use asset",
+      "interest": "Interest expense",
+      "depreciation": "Right-of-use depreciation",
+      "rents": "Rents reversed",
+      "dboClosing": "Obligation at closing",
+      "dboOpening": "Obligation at opening",
+      "serviceCost": "Current service cost",
+      "interestCost": "Interest cost",
+      "remeasurement": "Actuarial gains and losses",
+      "provisionCgnc": "Provision already booked",
+      "nonValueClosing": "Net deferred charges at closing",
+      "nonValueOpening": "Net deferred charges at opening",
+      "amortizationReversed": "Amortization reversed",
+      "chargesExpensed": "Costs expensed",
+      "temporaryDifference": "Temporary difference",
+      "deferredTax": "Deferred tax"
+    },
+    "accounts": {
+      "1158": "Other comprehensive income (OCI)",
+      "1161": "Retained earnings (opening restatements)",
+      "1488": "Lease liabilities",
+      "1555": "Retirement indemnity provisions",
+      "211": "Start-up costs",
+      "212": "Charges spread over several years",
+      "2111": "Incorporation costs",
+      "2112": "Pre-operating costs",
+      "2113": "Capital increase costs",
+      "2121": "Asset acquisition costs",
+      "2128": "Other deferred charges",
+      "281": "Amortization of deferred charges",
+      "2811": "Amortization of start-up costs",
+      "2812": "Amortization of deferred charges",
+      "2380": "Right-of-use assets (IFRS 16)",
+      "2838": "Depreciation of right-of-use assets",
+      "3458": "Deferred tax assets",
+      "4458": "Deferred tax liabilities",
+      "6131": "Rents and rental charges",
+      "6176": "Current service cost (IAS 19)",
+      "6191": "Amortization of deferred charges (expense)",
+      "6193": "Depreciation of tangible assets",
+      "6195": "Provisions for risks and charges (expense)",
+      "6311": "Interest on borrowings and debts",
+      "6388": "Interest cost of employee benefits",
+      "6701": "Income taxes",
+      "7197": "Transfers of operating charges"
+    },
+    "decision": {
+      "validate": "Validate",
+      "reject": "Reject",
+      "reset": "Reopen",
+      "none": "No decision",
+      "by": "Decision by {{user}} on {{date}}",
+      "reason": "reason: {{reason}}",
+      "changed": "The figures changed since the last decision: the proposal needs to be reviewed again."
+    },
+    "rejectDialog": {
+      "title": "Reject {{standard}} for {{entity}}",
+      "body": "The rejection is journaled. A rejected restatement bears no deferred tax.",
+      "reason": "Reason for rejection",
+      "help": "Required, {{max}} characters at most."
+    },
+    "toasts": {
+      "VALIDATE": "{{standard}} validated for {{entity}}",
+      "REJECT": "{{standard}} rejected for {{entity}}",
+      "RESET": "{{standard}} reopened for {{entity}}",
+      "leaseSaved": "Lease {{code}} saved",
+      "employeeSaved": "Employee {{code}} saved",
+      "deleted": "{{code}} deleted",
+      "settingsSaved": "Assumptions saved"
+    },
+    "leases": {
+      "title": "Lease contracts",
+      "subtitle": "One contract per row; the figures of the year are computed by the core.",
+      "readOnly": "Read-only: only the entity controller or the group can change the contracts.",
+      "add": "Add a lease",
+      "empty": "No contract: IFRS 16 is estimated from account 6131.",
+      "caption": "Register of lease contracts",
+      "entity": "Entity",
+      "contract": "Contract",
+      "start": "Start",
+      "months": "Term (months)",
+      "payment": "Rent per payment",
+      "frequency": "Frequency",
+      "rate": "Rate",
+      "liability": "Liability at closing",
+      "rou": "Net right-of-use",
+      "interest": "Interest of the year",
+      "actions": "Actions",
+      "advance": "in advance",
+      "arrears": "in arrears",
+      "edit": "Edit lease {{code}}",
+      "delete": "Delete lease {{code}}"
+    },
+    "frequency": {
+      "MONTHLY": "Monthly",
+      "QUARTERLY": "Quarterly",
+      "YEARLY": "Yearly"
+    },
+    "leaseDialog": {
+      "newTitle": "New lease contract",
+      "editTitle": "Edit lease {{code}}",
+      "body": "Rents excluding VAT. The rate is the entity's incremental borrowing rate (IFRS 16 §26).",
+      "submit": "Save",
+      "label": "Label",
+      "timing": "Payment",
+      "rate": "Incremental borrowing rate (%)",
+      "rateHelp": "Annual rate, e.g. “6” or “6.5”.",
+      "monthsHelp": "Multiple of the frequency (3 for a quarterly rent, 12 for a yearly rent).",
+      "invalidMonths": "Invalid term",
+      "invalidAmount": "Invalid amount",
+      "invalidRate": "Invalid rate"
+    },
+    "staff": {
+      "title": "Staff census",
+      "subtitle": "Basis of the retirement indemnity calculation (IAS 19).",
+      "restricted": "Personal data restricted to the group administrator and group controller (Law 09-08): only headcounts are shown.",
+      "privacy": "Codes only, never names. Dates and salaries visible to authorised roles only; never exported.",
+      "count_one": "{{count}} employee",
+      "count_other": "{{count}} employees",
+      "empty": "No employee in the census.",
+      "add": "Add an employee",
+      "caption": "Staff census",
+      "entity": "Entity",
+      "code": "Employee code",
+      "birth": "Birth",
+      "hire": "Hire",
+      "salary": "Monthly gross salary",
+      "actions": "Actions",
+      "edit": "Edit {{code}}",
+      "delete": "Delete {{code}}"
+    },
+    "employeeDialog": {
+      "newTitle": "New employee",
+      "editTitle": "Edit {{code}}",
+      "body": "Enter a code, never a name. The change is journaled without the dates or the salary.",
+      "submit": "Save",
+      "codeHelp": "Payroll number or internal code.",
+      "salary": "Monthly gross salary (MAD)",
+      "invalidDates": "Hire must follow birth"
+    },
+    "deleteDialog": {
+      "title": "Delete {{code}}?",
+      "lease": "The contract will be removed from the register; IFRS 16 will be recomputed.",
+      "employee": "The employee will be removed from the census; IAS 19 will be recomputed.",
+      "confirm": "Delete"
+    },
+    "settings": {
+      "title": "Assumptions",
+      "subtitle": "Deferred tax rates, rent estimate and actuarial assumptions. Every change is journaled.",
+      "readOnly": "Read-only: only the administrator and group controlling change the assumptions.",
+      "tax": "Group tax rate (%)",
+      "taxHelp": "Applied to the restatements kept (IAS 12 §47).",
+      "estimateMonths": "Estimated lease term (months)",
+      "estimateHelp": "For entities without contracts (estimate from 6131).",
+      "estimateRate": "Rate of estimated leases (%)",
+      "scope": "Assumptions of",
+      "scopeHelp": "The group, or an entity with its own assumptions or tax rate.",
+      "group": "Group (default)",
+      "entityTax": "Tax rate of {{entity}} (%)",
+      "entityTaxHelp": "Leave empty to apply the group rate.",
+      "own": "Actuarial assumptions specific to this entity",
+      "inherits": "This entity applies the group actuarial assumptions.",
+      "invalid": "Fix the invalid fields before saving.",
+      "save": "Save the assumptions"
+    },
+    "hypotheses": {
+      "discountBps": "Discount rate (%)",
+      "salaryGrowthBps": "Salary growth (%)",
+      "turnoverBps": "Annual turnover (%)",
+      "retirementAge": "Retirement age",
+      "monthlyHours": "Hours per month of salary",
+      "monthlyHoursHelp": "191 hours by default.",
+      "scale": "Indemnity scale (hours of salary per year of seniority)",
+      "scaleHelp": "Prefilled with article 53 of the Labour Code: 96 h up to 5 years, 144 h from 6 to 10, 192 h from 11 to 15, 240 h beyond.",
+      "upTo": "Up to (years)",
+      "beyond": "Beyond",
+      "hours": "Hours per year",
+      "addBand": "Add a band",
+      "removeBand": "Remove the band",
+      "invalidRate": "Invalid rate",
+      "invalidAge": "Age between 50 and 75",
+      "invalidHours": "Invalid number of hours",
+      "invalidYears": "Invalid number of years"
+    },
+    "errors": {
+      "date": "Invalid date",
+      "lease": "Invalid lease (term, rent or rate)",
+      "employee": "Invalid employee (code, dates or salary)",
+      "hypotheses": "Invalid assumptions",
+      "rate": "Invalid rate",
+      "duplicate": "This code already exists for this entity",
+      "unknownEntity": "Unknown entity",
+      "reason": "A reason is required to reject",
+      "reasonLength": "The reason exceeds 500 characters",
+      "stale": "The figures changed in the meantime: reload the page and review the updated proposal",
+      "code": "Missing code",
+      "months": "Invalid term",
+      "payment": "Invalid rent",
+      "frequency": "Unknown frequency (monthly, quarterly, yearly)",
+      "advance": "Unknown value (yes or no)",
+      "salary": "Invalid salary"
+    },
+    "export": {
+      "proposals": "Proposals",
+      "lines": "Entries",
+      "leases": "Leases",
+      "staff": "Headcount",
+      "entity": "Entity",
+      "standard": "Standard",
+      "citation": "Reference",
+      "basis": "Basis",
+      "status": "Status",
+      "decidedBy": "Decision by",
+      "reason": "Reason",
+      "code": "Account",
+      "headcount": "Headcount",
+      "staffSource": "Staff census: headcounts only (Law 09-08)"
     }
   }
 }

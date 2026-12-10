@@ -24,8 +24,10 @@ export function TableImport({ kind, onHistory }: { kind: TableKind; onHistory: (
   const { t, tc } = useCodeT();
   const canManage = useCan('MANAGE_STRUCTURE');
   const canEditData = useCan('EDIT_DATA');
+  const canSalaries = useCan('VIEW_SALARIES');
   // The register of fixed assets and the planned investments are data of the entities.
-  const canEdit = isEntityData(kind) ? canEditData : canManage;
+  // The census holds salaries (loi 09-08): salary roles only.
+  const canEdit = kind === 'EMPLOYEES' ? canSalaries : isEntityData(kind) ? canEditData : canManage;
   const structure = useStructure().data;
   const versions = useSettings().data?.settings.versions ?? [];
   const { file, sheet, stage, table, tableCheck, tableDone } = useWizard();

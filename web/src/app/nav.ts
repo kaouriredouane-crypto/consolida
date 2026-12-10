@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Combine,
   Workflow,
+  BookCheck,
   GitPullRequestArrow,
   TrendingUpDown,
   FileSpreadsheet,
@@ -59,6 +60,7 @@ export type RoutePath =
   | '/balance'
   | '/statements'
   | '/statutory'
+  | '/ifrs'
   | '/cgnc-dashboard'
   | '/treasury'
   | '/treasury-plan'
@@ -92,6 +94,7 @@ export interface NavItem {
     | 'balance'
     | 'statements'
     | 'statutory'
+    | 'ifrs'
     | 'cgncDashboard'
     | 'treasury'
     | 'treasuryPlan'
@@ -134,6 +137,7 @@ export const NAV: NavGroup[] = [
       { key: 'balance', to: '/balance', icon: Scale, requires: 'VIEW_DASHBOARDS' },
       { key: 'statements', to: '/statements', icon: Landmark, requires: 'VIEW_DASHBOARDS' },
       { key: 'statutory', to: '/statutory', icon: Workflow, requires: 'VIEW_DASHBOARDS' },
+      { key: 'ifrs', to: '/ifrs', icon: BookCheck, requires: 'VIEW_DASHBOARDS' },
       { key: 'cgncDashboard', to: '/cgnc-dashboard', icon: Gauge, requires: 'VIEW_DASHBOARDS' },
       { key: 'treasury', to: '/treasury', icon: Wallet, requires: 'VIEW_DASHBOARDS' },
       { key: 'treasuryPlan', to: '/treasury-plan', icon: CalendarRange, requires: 'VIEW_DASHBOARDS' },

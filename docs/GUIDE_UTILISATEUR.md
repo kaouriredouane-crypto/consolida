@@ -380,6 +380,47 @@ Méthode retenue :
 - Le bouton **Exporter** produit le périmètre, le bilan, le CPC, le journal et le registre (Excel, PowerPoint,
   PDF).
 
+### Retraitements IFRS
+
+**Pilotage › Retraitements IFRS** propose, à partir des comptes CGNC, les retraitements nécessaires pour passer
+aux normes IFRS. Chaque proposition **cite sa norme et ses paragraphes**, montre ses écritures (débit / crédit)
+et les chiffres qui la justifient. **Rien n'est retenu sans validation** : seuls l'Administrateur groupe et le
+Contrôleur groupe valident ou rejettent ; un contrôleur d'entité voit les propositions de son entité.
+
+![Retraitements IFRS](guide/13-retraitements-ifrs.jpg)
+
+1. Choisissez la **version** et le **mois d'arrêté**. Les soldes d'ouverture viennent automatiquement de la
+   version de l'exercice précédent.
+2. Le bandeau compte les propositions **en attente**, **validées** et **rejetées**, et donne l'effet validé sur
+   les capitaux propres d'ouverture et sur le résultat.
+3. Onglet **Propositions** (filtrable par norme) :
+   - **IFRS 16 — Contrats de location** (§22, §26, §31, §36) : droit d'utilisation et dette locative à la place
+     des loyers, calculés contrat par contrat depuis le **registre des contrats**. Pour une entité sans contrat,
+     la proposition est **estimée** à partir du compte 6131 (durée et taux modifiables dans Hypothèses) et
+     signalée comme telle.
+   - **IAS 19 — Indemnités de fin de carrière** (§57, §67, §83, §120) : engagement calculé selon la méthode des
+     unités de crédit projetées, sur l'**effectif** saisi, avec le **barème** de l'entité.
+   - **IAS 38 — Non-valeurs** (§69, §71) : les frais préliminaires et charges à répartir (211, 212) sont passés
+     en charges.
+   - **IAS 12 — Impôts différés** (§15, §24, §47, §61A) : impôt différé sur les seuls retraitements ci-dessus.
+   - **Valider** ou **Rejeter** (motif obligatoire) ; **Rouvrir** annule la décision. Chaque décision est
+     journalisée. Si le registre, les hypothèses ou les comptes changent ensuite, un message l'indique et la
+     proposition repasse en attente.
+4. Onglet **Contrats de location** : ajoutez, modifiez ou supprimez un contrat (entité, code, début, durée en
+   mois, loyer, périodicité, terme à échoir ou échu, taux d'actualisation). Import : Données › Import ›
+   **Contrats de location** (modèle fourni).
+5. Onglet **Personnel** : matricule (code, jamais le nom), date de naissance, date d'entrée, salaire mensuel.
+   Les dates et salaires ne sont visibles que de l'Administrateur groupe et du Contrôleur groupe ; les autres
+   rôles voient seulement les effectifs. Import : Données › Import › **Recensement du personnel**.
+6. Onglet **Hypothèses** : taux d'impôt du groupe (20 % par défaut) et taux propres à une entité ; durée et taux
+   des baux estimés ; taux d'actualisation, croissance des salaires, rotation, âge de départ (60 ans), heures par
+   mois de salaire et **barème de l'indemnité**, prérempli avec l'article 53 du Code du travail (96 h, 144 h,
+   192 h, puis 240 h par année d'ancienneté). Le groupe fixe les valeurs par défaut ; une entité peut avoir les
+   siennes.
+
+Le bouton **Exporter** produit les propositions, les écritures, les contrats et les effectifs (sans salaire ni
+date de naissance).
+
 ### Tableau de bord consolidé
 
 **Pilotage › Tableau de bord consolidé** réunit, sur une page, les indicateurs clés du groupe après éliminations

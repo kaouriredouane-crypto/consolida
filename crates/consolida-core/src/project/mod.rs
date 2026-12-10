@@ -2,6 +2,7 @@
 
 pub mod data;
 mod demo_assets;
+mod demo_ifrs;
 mod demo_positions;
 pub mod demo_project;
 mod demo_receivables;
@@ -26,6 +27,8 @@ mod assets_tests;
 mod balance_tests;
 #[cfg(test)]
 mod dashboard_cgnc_tests;
+#[cfg(test)]
+mod ifrs_tests;
 #[cfg(test)]
 mod import_tests;
 #[cfg(test)]

@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use super::number::parse_amount;
 use super::period::{parse_label, Label};
+use super::table_ifrs as ifrs_rows;
 use super::table_invest as invest;
 use super::table_links as links;
 use super::table_receivables as recv;
@@ -36,6 +37,10 @@ pub enum TableKind {
     AgedReceivables,
     /// Register of the holding links (v1.9.0).
     Participations,
+    /// Lease contracts, IFRS 16 (v1.9.1).
+    Leases,
+    /// Staff census, IAS 19 (v1.9.1).
+    Employees,
 }
 
 impl TableKind {
@@ -50,6 +55,8 @@ impl TableKind {
             TableKind::Receivables => "RECEIVABLES",
             TableKind::AgedReceivables => "AGED_RECEIVABLES",
             TableKind::Participations => "PARTICIPATIONS",
+            TableKind::Leases => "LEASES",
+            TableKind::Employees => "EMPLOYEES",
         }
     }
     /// Fields of this kind; the required ones first.
@@ -121,6 +128,18 @@ impl TableKind {
                 F::Equity,
                 F::GoodwillYears,
             ],
+            TableKind::Leases => &[
+                F::Entity,
+                F::Code,
+                F::Start,
+                F::Months,
+                F::Amount,
+                F::Rate,
+                F::Name,
+                F::Frequency,
+                F::Advance,
+            ],
+            TableKind::Employees => &[F::Entity, F::Code, F::Birth, F::Hire, F::Salary],
         }
     }
     fn required(self) -> &'static [TableField] {
@@ -142,6 +161,8 @@ impl TableKind {
             TableKind::Receivables => &[F::Entity, F::Customer, F::DocDate],
             TableKind::AgedReceivables => &[F::Entity, F::Customer, F::AsOf],
             TableKind::Participations => &[F::Holder, F::Subsidiary, F::Interest, F::Acquired],
+            TableKind::Leases => &[F::Entity, F::Code, F::Start, F::Months, F::Amount, F::Rate],
+            TableKind::Employees => &[F::Entity, F::Code, F::Birth, F::Hire, F::Salary],
         }
     }
     /// At least one of these columns is needed.
@@ -211,6 +232,13 @@ pub enum TableField {
     Acquired,
     Equity,
     GoodwillYears,
+    Start,
+    Months,
+    Frequency,
+    Advance,
+    Birth,
+    Hire,
+    Salary,
 }
 
 /// Header texts recognised for each field (folded: no case, no accents).
@@ -218,6 +246,9 @@ fn synonyms(kind: TableKind, field: TableField) -> &'static [&'static str] {
     use TableField as F;
     if kind == TableKind::Participations {
         return links::synonyms(field);
+    }
+    if matches!(kind, TableKind::Leases | TableKind::Employees) {
+        return ifrs_rows::synonyms(kind, field);
     }
     match (kind, field) {
         (_, F::Customer) => &[
@@ -463,7 +494,14 @@ fn synonyms(kind: TableKind, field: TableField) -> &'static [&'static str] {
             | F::Joint
             | F::Acquired
             | F::Equity
-            | F::GoodwillYears,
+            | F::GoodwillYears
+            | F::Start
+            | F::Months
+            | F::Frequency
+            | F::Advance
+            | F::Birth
+            | F::Hire
+            | F::Salary,
         ) => &[],
     }
 }
@@ -544,6 +582,9 @@ pub struct TableContext<'a> {
     pub receivables: &'a HashSet<String>,
     /// Register of the holding links (rows already there are updated).
     pub participations: &'a [crate::statutory::Link],
+    /// Keys of the IFRS registers already there: `L|entity|code` (leases)
+    /// and `E|entity|code` (employees).
+    pub ifrs_keys: &'a HashSet<String>,
     /// Entities the user may write to; `None`: all.
     pub editable: Option<&'a HashSet<String>>,
 }
@@ -572,6 +613,8 @@ pub enum TableRecord {
         line: AgedLine,
     },
     Link(crate::statutory::Link),
+    Lease(crate::ifrs::Lease),
+    Employee(crate::ifrs::Employee),
 }
 
 /// Detects the header row (first of the first 20 rows with two known
@@ -1038,6 +1081,24 @@ pub fn prepare_table(
                             .any(|p| p.holder == l.holder && p.subsidiary == l.subsidiary),
                         _ => false,
                     };
+                    Ok((key, exists, record))
+                }
+                TableKind::Leases | TableKind::Employees => {
+                    let entity = get(F::Entity).to_ascii_uppercase();
+                    if !entities.contains_key(&entity) {
+                        return Err(("import.issues.unknownEntity", col(F::Entity)));
+                    }
+                    if ctx.editable.is_some_and(|e| !e.contains(&entity)) {
+                        return Err(("import.issues.outOfScope", col(F::Entity)));
+                    }
+                    let (key, record) = ifrs_rows::read(cfg.kind, &entity, &get, &col)?;
+                    let tag = if cfg.kind == TableKind::Leases { "L" } else { "E" };
+                    let code = match &record {
+                        TableRecord::Lease(l) => l.code.as_str(),
+                        TableRecord::Employee(e) => e.code.as_str(),
+                        _ => "",
+                    };
+                    let exists = ctx.ifrs_keys.contains(&format!("{tag}|{entity}|{code}"));
                     Ok((key, exists, record))
                 }
                 TableKind::Investments => {

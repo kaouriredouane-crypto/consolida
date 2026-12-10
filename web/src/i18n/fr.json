@@ -58,7 +58,8 @@
     "treasuryPlan": "Plan de trésorerie",
     "assets": "Immobilisations",
     "receivables": "Comptes clients",
-    "statutory": "Consolidation statutaire"
+    "statutory": "Consolidation statutaire",
+    "ifrs": "Retraitements IFRS"
   },
   "topbar": {
     "theme": "Thème",
@@ -631,6 +632,16 @@
         "title": "Registre des participations",
         "short": "Liens de détention",
         "hint": "Une ligne par lien : société détentrice, filiale, % d'intérêt, date d'acquisition, et si besoin % de contrôle, contrôle conjoint, coût des titres, capitaux propres à l'acquisition et durée d'amortissement de l'écart. Un lien existant (même détentrice et même filiale) est mis à jour."
+      },
+      "LEASES": {
+        "title": "Contrats de location",
+        "short": "IFRS 16",
+        "hint": "Une ligne par contrat : entité, contrat, date de début, durée en mois, loyer par échéance, taux d'emprunt marginal, et si besoin périodicité et terme. Un contrat existant (même entité et même code) est mis à jour."
+      },
+      "EMPLOYEES": {
+        "title": "Recensement du personnel",
+        "short": "IAS 19",
+        "hint": "Une ligne par salarié : matricule (jamais de nom), entité, date de naissance, date d'embauche, salaire brut mensuel. Réservé à l'administrateur et au contrôleur groupe (loi 09-08)."
       }
     },
     "driverFields": {
@@ -719,7 +730,14 @@
       "JOINT": "Contrôle conjoint",
       "ACQUIRED": "Date d'acquisition",
       "EQUITY": "Capitaux propres à l'acquisition",
-      "GOODWILL_YEARS": "Durée d'amortissement de l'écart (ans)"
+      "GOODWILL_YEARS": "Durée d'amortissement de l'écart (ans)",
+      "START": "Date de début",
+      "MONTHS": "Durée (mois)",
+      "FREQUENCY": "Périodicité",
+      "ADVANCE": "Terme à échoir",
+      "BIRTH": "Date de naissance",
+      "HIRE": "Date d'embauche",
+      "SALARY": "Salaire brut mensuel"
     },
     "table": {
       "headerRow": "Ligne d'en-tête",
@@ -765,7 +783,9 @@
         "INVESTMENTS": "Consolida_modele_investissements",
         "RECEIVABLES": "Consolida_modele_grand_livre_clients",
         "AGED_RECEIVABLES": "Consolida_modele_balance_agee",
-        "PARTICIPATIONS": "Consolida_modele_participations"
+        "PARTICIPATIONS": "Consolida_modele_participations",
+        "LEASES": "Consolida_modele_contrats_location",
+        "EMPLOYEES": "Consolida_modele_recensement_personnel"
       },
       "help": {
         "AMOUNTS": "Une ligne par entité, BU et poste ; une colonne par mois de l'exercice.\nMontants en dirhams : « 1 234,50 », « (12 000) » ou « -12 000 » pour un montant négatif.\nLes colonnes Entité et BU peuvent être supprimées : on les choisit alors à l'étape « Contexte ».\nLa version (budget, réalisé, atterrissage) et le premier mois de l'exercice se choisissent à l'étape « Contexte ».\nN'ajoutez pas de formules : seules les valeurs sont lues.",
@@ -777,7 +797,9 @@
         "INVESTMENTS": "Une ligne par projet d'investissement, rattachée à une version de budget (initial, révisé ou scénario) non verrouillée et au code d'une entité existante.\nCompte : compte CGNC de classe 2 (ex. 2355 matériel informatique, 2321 bâtiments).\nDate de mise en service : « 03/05/2027 » ou « 2027-05-03 ». L'amortissement part de cette date.\nMontant HT en dirhams : « 600 000,00 ».\nDurée en années (« 5 ») ou en mois (« 60 mois ») ; mode : Linéaire, Dégressif ou Non amortissable.\nTVA : taux en %, vide pour le taux de l'entité, « 0 » pour un achat sans TVA. Elle est payée avec l'investissement et récupérée le mois suivant.\nÉchéancier : « 04/2027 : 30 ; 05/2027 : 40 ; 06/2027 : 30 » (mois : part en %, total 100 %). Vide : payé en totalité le mois de mise en service.",
         "RECEIVABLES": "Une ligne par pièce (facture, avoir, règlement), rattachée au code d'une entité existante.\nCode client : obligatoire ; le nom est facultatif et n'est visible que des rôles qui voient les salaires (loi 09-08).\nDate de pièce : « 15/01/2027 » ou « 2027-01-15 ». Échéance : vide pour une échéance à la date de la pièce.\nMontant en dirhams : positif pour une facture, négatif pour un avoir ou un règlement. Vous pouvez aussi utiliser deux colonnes Débit et Crédit.\nLettrage : facultatif ; les règlements lettrés soldent d'abord les factures de même lettre, puis les plus anciennes.\nLe grand livre importé remplace celui de l'entité.",
         "AGED_RECEIVABLES": "Une ligne par client et par date d'arrêté, rattachée au code d'une entité existante.\nDate d'arrêté : fin de mois, « 31/03/2027 » ou « 2027-03-31 ».\nTranches en dirhams : non échu, 0-30, 31-60, 61-90, 91-180, 181-360 et plus de 360 jours de retard. Les cases vides valent zéro.\nTotal : facultatif ; s'il est renseigné, il doit égaler la somme des tranches.\nUne balance âgée de même entité et même date est remplacée.",
-        "PARTICIPATIONS": "Une ligne par lien de détention entre deux entités existantes (codes des entités).\n% d'intérêt : part du capital détenue directement, par ex. « 85 % ».\n% de contrôle : droits de vote détenus ; vide, il vaut le % d'intérêt.\nContrôle conjoint : « Oui » si le contrôle est partagé avec un partenaire hors groupe (intégration proportionnelle).\nDate d'acquisition : « 01/09/2021 » ou « 2021-09-01 ». Un lien acquis après la date d'arrêté est ignoré.\nCoût des titres et capitaux propres de la filiale à l'acquisition (à 100 %) en dirhams : ils donnent l'écart d'acquisition.\nDurée d'amortissement de l'écart : en années entières, de 0 (non amorti) à 40.\nLa méthode se déduit du contrôle : plus de 50 % intégration globale, de 20 à 50 % mise en équivalence, moins de 20 % hors périmètre."
+        "PARTICIPATIONS": "Une ligne par lien de détention entre deux entités existantes (codes des entités).\n% d'intérêt : part du capital détenue directement, par ex. « 85 % ».\n% de contrôle : droits de vote détenus ; vide, il vaut le % d'intérêt.\nContrôle conjoint : « Oui » si le contrôle est partagé avec un partenaire hors groupe (intégration proportionnelle).\nDate d'acquisition : « 01/09/2021 » ou « 2021-09-01 ». Un lien acquis après la date d'arrêté est ignoré.\nCoût des titres et capitaux propres de la filiale à l'acquisition (à 100 %) en dirhams : ils donnent l'écart d'acquisition.\nDurée d'amortissement de l'écart : en années entières, de 0 (non amorti) à 40.\nLa méthode se déduit du contrôle : plus de 50 % intégration globale, de 20 à 50 % mise en équivalence, moins de 20 % hors périmètre.",
+        "LEASES": "Une ligne par contrat de location, rattachée au code d'une entité existante.\nContrat : code unique du contrat dans l'entité.\nDate de début : « 01/01/2025 » ou « 2025-01-01 » ; le mois de début est le premier mois du bail.\nDurée en mois (« 60 ») ou en années (« 5 ans ») : multiple de la périodicité.\nLoyer par échéance hors taxes : « 25 000,00 ».\nPériodicité : mensuel, trimestriel ou annuel (vide : mensuel).\nTerme à échoir : oui si le loyer est payé en début de période (vide : oui), non s'il est payé à terme échu.\nTaux d'emprunt marginal annuel : « 6 % » ou « 6,5 ».",
+        "EMPLOYEES": "Une ligne par salarié, rattachée au code d'une entité existante.\nMatricule : code interne, jamais le nom (loi 09-08).\nDates de naissance et d'embauche : « 15/04/1985 » ou « 1985-04-15 ».\nSalaire brut mensuel en dirhams : « 18 500,00 ».\nCe fichier contient des données personnelles : conservez-le en lieu sûr et supprimez-le après l'import."
       },
       "headers": {
         "entity": "Entité",
@@ -859,7 +881,20 @@
         "equityAtAcquisition": "Capitaux propres à l'acquisition",
         "goodwillYears": "Durée d'amortissement de l'écart (ans)",
         "yes": "Oui",
-        "no": "Non"
+        "no": "Non",
+        "contract": "Contrat",
+        "startDate": "Date de début",
+        "termMonths": "Durée (mois)",
+        "rent": "Loyer par échéance",
+        "frequency": "Périodicité",
+        "inAdvance": "Terme à échoir",
+        "borrowingRate": "Taux d'emprunt marginal",
+        "exampleLease": "Bureaux de Casablanca",
+        "monthly": "mensuel",
+        "employeeCode": "Matricule",
+        "birthDate": "Date de naissance",
+        "hireDate": "Date d'embauche",
+        "monthlySalary": "Salaire brut mensuel"
       }
     }
   },
@@ -5475,6 +5510,325 @@
       "register": "Registre",
       "assets": "Actif consolidé",
       "liabilities": "Passif consolidé"
+    }
+  },
+  "ifrs": {
+    "title": "Retraitements IFRS",
+    "subtitle": "Retraitements proposés à partir des comptes CGNC, avec la norme et le paragraphe cités, à valider par le groupe",
+    "empty": {
+      "title": "Aucune version",
+      "body": "Créez une version et importez des données pour obtenir des propositions de retraitement."
+    },
+    "noData": {
+      "title": "Aucune donnée pour cette version",
+      "body": "Importez des montants et des positions de bilan pour cette version."
+    },
+    "forbidden": {
+      "title": "Accès réservé",
+      "body": "Votre rôle ne permet pas de consulter les retraitements IFRS."
+    },
+    "locked": "Version verrouillée : les décisions et les registres sont en lecture seule.",
+    "toolbar": {
+      "opening": "Soldes d'ouverture",
+      "openingValue": "{{version}} au {{period}}",
+      "noOpening": "Aucun réalisé N-1 : ouverture estimée"
+    },
+    "warnings": {
+      "noOpening": "Aucun réalisé N-1 trouvé pour {{value}} : les soldes d'ouverture sont estimés à partir de la clôture.",
+      "leaseEstimate": "{{value}} n'a aucun contrat de location : IFRS 16 est estimé à partir du compte 6131 (à confirmer en saisissant ses contrats)."
+    },
+    "band": {
+      "title_one": "{{count}} proposition",
+      "title_other": "{{count}} propositions",
+      "pending": "En attente de validation",
+      "pendingResult": "Effet sur le résultat en attente : {{value}}",
+      "validated": "Validées",
+      "rejected_one": "{{count}} rejetée",
+      "rejected_other": "{{count}} rejetées",
+      "equity": "Effet validé sur les capitaux propres d'ouverture",
+      "oci": "Autres éléments du résultat global : {{value}}",
+      "result": "Effet validé sur le résultat",
+      "resultHint": "Avant impôt différé des propositions en attente"
+    },
+    "tabs": {
+      "label": "Vue",
+      "proposals": "Propositions",
+      "leases": "Contrats de location",
+      "staff": "Personnel",
+      "settings": "Hypothèses"
+    },
+    "filter": {
+      "label": "Norme",
+      "all": "Toutes ({{count}})"
+    },
+    "proposals": {
+      "empty": {
+        "title": "Aucune proposition",
+        "body": "Aucun retraitement n'est nécessaire pour cette norme sur cette période."
+      }
+    },
+    "standards": {
+      "IFRS16": {
+        "title": "IFRS 16 — Contrats de location",
+        "summary": "droit d'utilisation et dette locative au lieu des loyers"
+      },
+      "IAS19": {
+        "title": "IAS 19 — Avantages du personnel",
+        "summary": "provision des indemnités de départ à la retraite (unités de crédit projetées)"
+      },
+      "IAS38": {
+        "title": "IAS 38 — Immobilisations incorporelles",
+        "summary": "annulation des non-valeurs (frais préliminaires, charges à répartir)"
+      },
+      "IAS12": {
+        "title": "IAS 12 — Impôts différés",
+        "summary": "impôt différé sur les retraitements retenus"
+      }
+    },
+    "basis": {
+      "REGISTER": "Registre des contrats",
+      "ESTIMATE": "Estimation (compte 6131)",
+      "CENSUS": "Recensement du personnel",
+      "BALANCES": "Soldes de l'entité",
+      "RESTATEMENTS": "Retraitements retenus"
+    },
+    "status": {
+      "PROPOSED": "Proposée",
+      "VALIDATED": "Validée",
+      "REJECTED": "Rejetée"
+    },
+    "effects": {
+      "equity": "Capitaux propres d'ouverture",
+      "result": "Résultat de l'exercice",
+      "oci": "Résultat global (OCI)"
+    },
+    "lines": {
+      "caption": "Écritures du retraitement",
+      "account": "Compte",
+      "debit": "Débit",
+      "credit": "Crédit",
+      "total": "Total",
+      "accountCode": "Compte {{code}}"
+    },
+    "details": {
+      "liabilityClosing": "Dette locative à la clôture",
+      "rouClosing": "Droit d'utilisation net",
+      "interest": "Charge d'intérêts",
+      "depreciation": "Amortissement du droit d'utilisation",
+      "rents": "Loyers annulés",
+      "dboClosing": "Engagement à la clôture",
+      "dboOpening": "Engagement à l'ouverture",
+      "serviceCost": "Coût des services rendus",
+      "interestCost": "Coût financier",
+      "remeasurement": "Écarts actuariels",
+      "provisionCgnc": "Provision déjà comptabilisée",
+      "nonValueClosing": "Non-valeurs nettes à la clôture",
+      "nonValueOpening": "Non-valeurs nettes à l'ouverture",
+      "amortizationReversed": "Dotations annulées",
+      "chargesExpensed": "Frais portés en charges",
+      "temporaryDifference": "Différence temporelle",
+      "deferredTax": "Impôt différé"
+    },
+    "accounts": {
+      "1158": "Autres éléments du résultat global (OCI)",
+      "1161": "Report à nouveau (retraitements d'ouverture)",
+      "1488": "Dettes locatives",
+      "1555": "Provisions pour indemnités de départ à la retraite",
+      "211": "Frais préliminaires",
+      "212": "Charges à répartir sur plusieurs exercices",
+      "2111": "Frais de constitution",
+      "2112": "Frais préalables au démarrage",
+      "2113": "Frais d'augmentation du capital",
+      "2121": "Frais d'acquisition des immobilisations",
+      "2128": "Autres charges à répartir",
+      "281": "Amortissements des non-valeurs",
+      "2811": "Amortissements des frais préliminaires",
+      "2812": "Amortissements des charges à répartir",
+      "2380": "Droits d'utilisation (IFRS 16)",
+      "2838": "Amortissements des droits d'utilisation",
+      "3458": "Impôts différés actifs",
+      "4458": "Impôts différés passifs",
+      "6131": "Locations et charges locatives",
+      "6176": "Coût des services rendus (IAS 19)",
+      "6191": "Dotations d'exploitation aux amortissements de l'immobilisation en non-valeurs",
+      "6193": "Dotations aux amortissements des immobilisations corporelles",
+      "6195": "Dotations d'exploitation aux provisions pour risques et charges",
+      "6311": "Intérêts des emprunts et dettes",
+      "6388": "Coût financier des avantages du personnel",
+      "6701": "Impôts sur les résultats",
+      "7197": "Transferts de charges d'exploitation"
+    },
+    "decision": {
+      "validate": "Valider",
+      "reject": "Rejeter",
+      "reset": "Rouvrir",
+      "none": "Aucune décision",
+      "by": "Décision de {{user}} le {{date}}",
+      "reason": "motif : {{reason}}",
+      "changed": "Les chiffres ont changé depuis la dernière décision : la proposition est à nouveau à examiner."
+    },
+    "rejectDialog": {
+      "title": "Rejeter {{standard}} pour {{entity}}",
+      "body": "Le rejet est journalisé. Un retraitement rejeté ne porte pas d'impôt différé.",
+      "reason": "Motif du rejet",
+      "help": "Obligatoire, {{max}} caractères au plus."
+    },
+    "toasts": {
+      "VALIDATE": "{{standard}} validé pour {{entity}}",
+      "REJECT": "{{standard}} rejeté pour {{entity}}",
+      "RESET": "{{standard}} rouvert pour {{entity}}",
+      "leaseSaved": "Contrat {{code}} enregistré",
+      "employeeSaved": "Salarié {{code}} enregistré",
+      "deleted": "{{code}} supprimé",
+      "settingsSaved": "Hypothèses enregistrées"
+    },
+    "leases": {
+      "title": "Contrats de location",
+      "subtitle": "Un contrat par ligne ; les chiffres de l'exercice sont calculés par le cœur.",
+      "readOnly": "Lecture seule : seul le contrôleur de l'entité ou le groupe peut modifier les contrats.",
+      "add": "Ajouter un contrat",
+      "empty": "Aucun contrat : IFRS 16 est estimé à partir du compte 6131.",
+      "caption": "Registre des contrats de location",
+      "entity": "Entité",
+      "contract": "Contrat",
+      "start": "Début",
+      "months": "Durée (mois)",
+      "payment": "Loyer par échéance",
+      "frequency": "Périodicité",
+      "rate": "Taux",
+      "liability": "Dette à la clôture",
+      "rou": "Droit d'utilisation net",
+      "interest": "Intérêts de l'exercice",
+      "actions": "Actions",
+      "advance": "à échoir",
+      "arrears": "à terme échu",
+      "edit": "Modifier le contrat {{code}}",
+      "delete": "Supprimer le contrat {{code}}"
+    },
+    "frequency": {
+      "MONTHLY": "Mensuel",
+      "QUARTERLY": "Trimestriel",
+      "YEARLY": "Annuel"
+    },
+    "leaseDialog": {
+      "newTitle": "Nouveau contrat de location",
+      "editTitle": "Modifier le contrat {{code}}",
+      "body": "Loyers hors taxes. Le taux est le taux d'emprunt marginal de l'entité (IFRS 16 §26).",
+      "submit": "Enregistrer",
+      "label": "Libellé",
+      "timing": "Paiement",
+      "rate": "Taux d'emprunt marginal (%)",
+      "rateHelp": "Taux annuel, par exemple « 6 » ou « 6,5 ».",
+      "monthsHelp": "Multiple de la périodicité (3 pour un loyer trimestriel, 12 pour un loyer annuel).",
+      "invalidMonths": "Durée invalide",
+      "invalidAmount": "Montant invalide",
+      "invalidRate": "Taux invalide"
+    },
+    "staff": {
+      "title": "Recensement du personnel",
+      "subtitle": "Base du calcul des indemnités de départ à la retraite (IAS 19).",
+      "restricted": "Données personnelles réservées à l'administrateur groupe et au contrôleur groupe (loi 09-08) : seuls les effectifs sont affichés.",
+      "privacy": "Codes uniquement, jamais de nom. Dates et salaires visibles par les seuls rôles autorisés ; jamais exportés.",
+      "count_one": "{{count}} salarié",
+      "count_other": "{{count}} salariés",
+      "empty": "Aucun salarié recensé.",
+      "add": "Ajouter un salarié",
+      "caption": "Recensement du personnel",
+      "entity": "Entité",
+      "code": "Matricule",
+      "birth": "Naissance",
+      "hire": "Embauche",
+      "salary": "Salaire brut mensuel",
+      "actions": "Actions",
+      "edit": "Modifier {{code}}",
+      "delete": "Supprimer {{code}}"
+    },
+    "employeeDialog": {
+      "newTitle": "Nouveau salarié",
+      "editTitle": "Modifier {{code}}",
+      "body": "Saisissez un code (matricule), jamais un nom. La modification est journalisée sans les dates ni le salaire.",
+      "submit": "Enregistrer",
+      "codeHelp": "Matricule ou code interne.",
+      "salary": "Salaire brut mensuel (MAD)",
+      "invalidDates": "L'embauche doit suivre la naissance"
+    },
+    "deleteDialog": {
+      "title": "Supprimer {{code}} ?",
+      "lease": "Le contrat sera retiré du registre ; IFRS 16 sera recalculé.",
+      "employee": "Le salarié sera retiré du recensement ; IAS 19 sera recalculé.",
+      "confirm": "Supprimer"
+    },
+    "settings": {
+      "title": "Hypothèses",
+      "subtitle": "Taux d'impôt différé, estimation des loyers et hypothèses actuarielles. Toute modification est journalisée.",
+      "readOnly": "Lecture seule : seuls l'administrateur et le contrôle de gestion groupe modifient les hypothèses.",
+      "tax": "Taux d'impôt du groupe (%)",
+      "taxHelp": "Appliqué aux retraitements retenus (IAS 12 §47).",
+      "estimateMonths": "Durée estimée des baux (mois)",
+      "estimateHelp": "Pour les entités sans contrat (estimation depuis le 6131).",
+      "estimateRate": "Taux des baux estimés (%)",
+      "scope": "Hypothèses de",
+      "scopeHelp": "Le groupe, ou une entité qui a ses propres hypothèses ou son propre taux d'impôt.",
+      "group": "Groupe (par défaut)",
+      "entityTax": "Taux d'impôt de {{entity}} (%)",
+      "entityTaxHelp": "Laissez vide pour appliquer le taux du groupe.",
+      "own": "Hypothèses actuarielles propres à cette entité",
+      "inherits": "Cette entité applique les hypothèses actuarielles du groupe.",
+      "invalid": "Corrigez les champs invalides avant d'enregistrer.",
+      "save": "Enregistrer les hypothèses"
+    },
+    "hypotheses": {
+      "discountBps": "Taux d'actualisation (%)",
+      "salaryGrowthBps": "Croissance des salaires (%)",
+      "turnoverBps": "Rotation annuelle (%)",
+      "retirementAge": "Âge de départ",
+      "monthlyHours": "Heures par mois de salaire",
+      "monthlyHoursHelp": "191 heures par défaut.",
+      "scale": "Barème de l'indemnité (heures de salaire par année d'ancienneté)",
+      "scaleHelp": "Prérempli avec l'article 53 du Code du travail : 96 h jusqu'à 5 ans, 144 h de 6 à 10 ans, 192 h de 11 à 15 ans, 240 h au-delà.",
+      "upTo": "Jusqu'à (années)",
+      "beyond": "Au-delà",
+      "hours": "Heures par année",
+      "addBand": "Ajouter une tranche",
+      "removeBand": "Retirer la tranche",
+      "invalidRate": "Taux invalide",
+      "invalidAge": "Âge entre 50 et 75 ans",
+      "invalidHours": "Nombre d'heures invalide",
+      "invalidYears": "Nombre d'années invalide"
+    },
+    "errors": {
+      "date": "Date invalide",
+      "lease": "Contrat invalide (durée, loyer ou taux)",
+      "employee": "Salarié invalide (code, dates ou salaire)",
+      "hypotheses": "Hypothèses invalides",
+      "rate": "Taux invalide",
+      "duplicate": "Ce code existe déjà pour cette entité",
+      "unknownEntity": "Entité inconnue",
+      "reason": "Le motif du rejet est obligatoire",
+      "reasonLength": "Le motif dépasse 500 caractères",
+      "stale": "Les chiffres ont changé entre-temps : rechargez la page et examinez la proposition à jour",
+      "code": "Code manquant",
+      "months": "Durée invalide",
+      "payment": "Loyer invalide",
+      "frequency": "Périodicité inconnue (mensuel, trimestriel, annuel)",
+      "advance": "Valeur inconnue (oui ou non)",
+      "salary": "Salaire invalide"
+    },
+    "export": {
+      "proposals": "Propositions",
+      "lines": "Écritures",
+      "leases": "Contrats",
+      "staff": "Effectifs",
+      "entity": "Entité",
+      "standard": "Norme",
+      "citation": "Référence",
+      "basis": "Base",
+      "status": "Statut",
+      "decidedBy": "Décision de",
+      "reason": "Motif",
+      "code": "Compte",
+      "headcount": "Effectif",
+      "staffSource": "Recensement du personnel : effectifs seulement (loi 09-08)"
     }
   }
 }

@@ -55,6 +55,7 @@ fn ctx(f: &Fixture) -> TableContext<'_> {
         planned: &[],
         receivables: &NO_RECEIVABLES,
         participations: &[],
+        ifrs_keys: &NO_RECEIVABLES,
         editable: None,
     }
 }

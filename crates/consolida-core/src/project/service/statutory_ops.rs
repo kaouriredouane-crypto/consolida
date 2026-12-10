@@ -203,7 +203,7 @@ impl ProjectService {
     }
 
     /// First month of the fiscal year `year` of the scope.
-    fn fiscal_start_of(&self, g: &Gathered, year: i32) -> ServiceResult<String> {
+    pub(super) fn fiscal_start_of(&self, g: &Gathered, year: i32) -> ServiceResult<String> {
         let start = self
             .repo
             .entities()
