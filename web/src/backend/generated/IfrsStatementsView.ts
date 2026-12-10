@@ -3,6 +3,7 @@ import type { BalanceWarning } from "./BalanceWarning";
 import type { IfrsBridge } from "./IfrsBridge";
 import type { IfrsCounts } from "./IfrsCounts";
 import type { IfrsDividend } from "./IfrsDividend";
+import type { IfrsDividendEntity } from "./IfrsDividendEntity";
 import type { IfrsEquityRow } from "./IfrsEquityRow";
 import type { IfrsLine } from "./IfrsLine";
 
@@ -20,6 +21,10 @@ cashFlows: Array<IfrsLine>,
  * Dividends entered for the version.
  */
 dividends: Array<IfrsDividend>, 
+/**
+ * Entities whose dividends may be entered.
+ */
+dividendEntities: Array<IfrsDividendEntity>, 
 /**
  * The user may enter the dividends.
  */

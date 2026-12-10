@@ -8,9 +8,9 @@
 use serde::{Deserialize, Serialize};
 
 use super::balance_ops::{BalanceWarning, Gathered};
-use super::ifrs_dividends_ops::{split, IfrsDividend};
+use super::ifrs_dividends_ops::{dividend_entities, split, IfrsDividend, IfrsDividendEntity};
 use super::statements_ops::{balance_req, merge, StatementsRequest};
-use super::{err, ProjectService, ServiceResult};
+use super::{err, store, ProjectService, ServiceResult};
 use crate::balance::BalanceRowKind;
 use crate::ifrs_statements::{self, defs, Bridge, EquityRow, Report, Restatement, Row};
 use crate::security::permissions::{access, Access, Permission};
@@ -82,6 +82,8 @@ pub struct IfrsStatementsView {
     pub cash_flows: Vec<IfrsLine>,
     /// Dividends entered for the version.
     pub dividends: Vec<IfrsDividend>,
+    /// Entities whose dividends may be entered.
+    pub dividend_entities: Vec<IfrsDividendEntity>,
     /// The user may enter the dividends.
     pub can_edit: bool,
     pub counts: IfrsCounts,
@@ -291,6 +293,14 @@ impl ProjectService {
         }
         let dividends = self.ifrs_dividends(&req.version)?;
         let paid = split(&dividends, &now.perimeter);
+        let names: Vec<(String, String)> = self
+            .repo
+            .entities()
+            .map_err(store)?
+            .into_iter()
+            .map(|e| (e.code, e.name))
+            .collect();
+        let dividend_entities = dividend_entities(&now.perimeter, &names);
         let (equity, cash_flows) = match &previous {
             Some((s, _)) => {
                 if plan.sheet_period.is_some() && plan.sheet_period != month_before(&start) {
@@ -334,6 +344,7 @@ impl ProjectService {
             equity,
             cash_flows,
             dividends,
+            dividend_entities,
             can_edit,
             counts: IfrsCounts {
                 validated: retained.validated,

@@ -45,6 +45,44 @@ fn key(version: &str, entity: &str) -> String {
 /// Dividends paid outside the group: those of the head of the group, and
 /// the minority share of those of the subsidiaries integrated; the share of
 /// the group in the latter is intragroup. `None` without any entry.
+/// An entity whose dividends may be entered: the parent and the entities
+/// consolidated by full or proportional method.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub struct IfrsDividendEntity {
+    pub entity: String,
+    pub name: String,
+    /// The consolidating parent: its dividends leave the group.
+    pub parent: bool,
+    /// Share of a subsidiary's dividend paid to minorities, in basis points.
+    pub minority_bps: u32,
+}
+
+/// The entities of the perimeter whose dividends may be entered.
+pub(super) fn dividend_entities(
+    perimeter: &[PerimeterRow],
+    names: &[(String, String)],
+) -> Vec<IfrsDividendEntity> {
+    perimeter
+        .iter()
+        .filter(|p| matches!(p.method, Method::Parent | Method::Full | Method::Proportional))
+        .map(|p| IfrsDividendEntity {
+            entity: p.entity.clone(),
+            name: names
+                .iter()
+                .find(|(c, _)| *c == p.entity)
+                .map_or_else(|| p.entity.clone(), |(_, n)| n.clone()),
+            parent: p.method == Method::Parent,
+            minority_bps: if p.method == Method::Parent {
+                0
+            } else {
+                p.factor_bps.saturating_sub(p.interest_bps)
+            },
+        })
+        .collect()
+}
+
 pub(super) fn split(entered: &[IfrsDividend], perimeter: &[PerimeterRow]) -> Option<(i64, i64)> {
     if entered.is_empty() {
         return None;

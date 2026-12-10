@@ -32,6 +32,8 @@ const view = {
   equityLiabilities: [line('totalEquityLiabilities', 'TOTAL', 900, 0)],
   income: [line('netResult', 'TOTAL', -40, 10)],
   comprehensive: [line('totalComprehensive', 'TOTAL', -40, 10)],
+  equity: [],
+  cashFlows: [],
   bridge: {
     cgncEquity: 1_000,
     cgncResult: 100,
@@ -88,6 +90,48 @@ describe('ifrsStatementsPage', () => {
     expect(val(rows[1]?.[0])).toBe('IFRS 16 — ifrsStatements.steps.IFRS16');
     expect(val(rows[1]?.[1])).toBe('IFRS 16 §26, §C8(b)(ii)');
     expect(val(rows[2]?.[0])).toBe('ifrsStatements.bridge.ifrs');
+  });
+
+  it('adds the changes in equity and the cash flows when a comparative gives the opening', () => {
+    const full = ifrsStatementsPage(
+      {
+        ...view,
+        equity: [
+          { key: 'opening', level: 'TOTAL', optional: false, values: [10, 20, 0, 30, 5, 35] },
+          { key: 'oci', level: 'LINE', optional: true, values: [0, 0, 0, 0, 0, 0] },
+          { key: 'netResult', level: 'LINE', optional: false, values: [0, 7, 0, 7, 1, 8] },
+          { key: 'closing', level: 'TOTAL', optional: false, values: [10, 27, 0, 37, 6, 43] },
+        ],
+        cashFlows: [
+          line('operatingSection', 'SECTION', 0),
+          line('netResult', 'LINE', 8),
+          line('cfUnexplained', 'LINE', 0, null, true),
+          line('cfNetChange', 'TOTAL', 8),
+        ],
+      } as IfrsStatementsView,
+      tr,
+      'MAD',
+    );
+    expect(full.sheets.map((s) => s.name)).toEqual([
+      'ifrsStatements.export.position',
+      'ifrsStatements.export.income',
+      'ifrsStatements.export.equity',
+      'ifrsStatements.export.flows',
+      'ifrsStatements.export.bridge',
+    ]);
+    const equity = full.sheets[2];
+    expect(equity?.header).toHaveLength(7);
+    expect(equity?.rows.map((r) => val(r[0]))).toEqual([
+      'ifrsStatements.equity.rows.opening',
+      'ifrsStatements.equity.rows.netResult',
+      'ifrsStatements.equity.rows.closing',
+    ]);
+    expect(val(equity?.rows[2]?.[6])).toBe(43);
+    expect(equity?.bold).toEqual([0, 2]);
+    const flows = full.sheets[3];
+    expect(flows?.header).toHaveLength(2);
+    expect(flows?.rows.map((r) => val(r[0]))).not.toContain('ifrsStatements.rows.cfUnexplained');
+    expect(flows?.bold).toEqual([0, 2]);
   });
 
   it('names the standard once per run of paragraphs', () => {

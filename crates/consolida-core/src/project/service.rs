@@ -975,7 +975,7 @@ pub use global_budget_ops::{
     GlobalBudgetRequest, GlobalBudgetRow, GlobalBudgetSaveRequest, GlobalBudgetView, BUDGET_KINDS,
     GLOBAL_BUDGET_SHEET,
 };
-pub use ifrs_dividends_ops::{IfrsDividend, IfrsDividendRequest};
+pub use ifrs_dividends_ops::{IfrsDividend, IfrsDividendEntity, IfrsDividendRequest};
 pub use ifrs_ops::{
     IfrsAction, IfrsDecideRequest, IfrsItem, IfrsStatus, IfrsTotals, IfrsView, LeaseRow, StaffCount,
 };

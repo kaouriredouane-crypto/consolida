@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { IfrsDividendRequest } from '@/backend/generated/IfrsDividendRequest';
 import type { IfrsStatementsRequest } from '@/backend/generated/IfrsStatementsRequest';
 import type { IfrsStatementsView } from '@/backend/generated/IfrsStatementsView';
 import { rpc } from '@/project/use-project';
@@ -11,5 +12,14 @@ export function useIfrsStatements(req: IfrsStatementsRequest | null) {
     enabled: req !== null,
     placeholderData: keepPreviousData,
     retry: false,
+  });
+}
+
+/** Enters, changes or removes the dividend declared by an entity (group control only). */
+export function useIfrsDividendSave() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (args: IfrsDividendRequest) => rpc<null>({ cmd: 'ifrsDividendSave', args }),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ['ifrsStatements'] }),
   });
 }

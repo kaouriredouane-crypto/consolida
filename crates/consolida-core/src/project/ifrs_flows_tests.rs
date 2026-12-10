@@ -95,6 +95,10 @@ fn dividends_entered_take_their_line() {
     let before = view(&mut s, false);
     assert!(before.can_edit);
     assert!(before.equity.iter().any(|r| r.key == "dividendsAndOther"));
+    let ho = before.dividend_entities.iter().find(|e| e.entity == "HO").unwrap();
+    assert!(ho.parent && ho.minority_bps == 0);
+    let ub = before.dividend_entities.iter().find(|e| e.entity == "UB").unwrap();
+    assert_eq!((ub.parent, ub.minority_bps), (false, 1_500));
     dividend(&mut s, "HO", Some(1_000_000));
     // 15 % of UB is held outside the group.
     dividend(&mut s, "UB", Some(200_000));
