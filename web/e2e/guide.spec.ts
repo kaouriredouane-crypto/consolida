@@ -109,6 +109,16 @@ test('provisions et relances', async ({ page }) => {
   await shot(page, '13-comptes-clients-relances');
 });
 
+test('capitaux propres et flux IFRS', async ({ page }) => {
+  await open(page, '/ifrs-statements');
+  await page.getByTestId('is-tabs').getByRole('radio', { name: 'Capitaux propres' }).click();
+  await expect(page.getByTestId('is-table-EQUITY')).toBeVisible();
+  await shot(page, '13-etats-ifrs-capitaux-propres');
+  await page.getByTestId('is-tabs').getByRole('radio', { name: 'Flux de trésorerie' }).click();
+  await expect(page.getByTestId('is-table-FLOWS')).toBeVisible();
+  await shot(page, '13-etats-ifrs-flux');
+});
+
 test('remontée jusqu’à la source', async ({ page }) => {
   await open(page, '/pnl');
   await page.locator('tr[data-row="A:6172"] td').nth(1).click();

@@ -2,6 +2,23 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.9.3] — Variation des capitaux propres et flux de trésorerie IFRS
+
+### Ajouté
+- **Tableau de variation des capitaux propres** (États IFRS › Capitaux propres, IAS 1 §106) : de la clôture de la
+  version comparée à la clôture de la période, en six colonnes (capital et primes, réserves et résultat, écarts de
+  conversion, part du groupe, minoritaires, total) ; résultat net, autres éléments du résultat global, résultat
+  global, écarts de conversion, variation du capital, dividendes et autres mouvements.
+- **Dividendes votés par entité** (facultatif, saisie réservée au contrôle groupe, journalisée) : sans saisie, les
+  dividendes sont déduits de la variation des réserves ; avec saisie, ils ont leur ligne et le reste va en
+  « Autres mouvements », jamais absorbé en silence. Le dividende d'une filiale ne sort du groupe que pour la part
+  des minoritaires.
+- **Tableau des flux de trésorerie IAS 7** (États IFRS › Flux de trésorerie), **méthode indirecte** : activité
+  (résultat net, éléments sans effet de trésorerie, variation du BFR), investissement, financement (intérêts versés
+  classés en financement, remboursement des dettes locatives IFRS 16), incidence des devises ; rapproché au
+  centime de la variation de la trésorerie nette du bilan, avec une ligne « Écart non expliqué » sinon.
+- **Export** Excel : deux feuilles de plus (capitaux propres, flux).
+
 ## [1.9.2] — États IFRS et passage CGNC → IFRS
 
 ### Ajouté

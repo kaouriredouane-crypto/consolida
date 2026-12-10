@@ -424,7 +424,8 @@ date de naissance).
 ### États IFRS
 
 **Pilotage › États IFRS** présente les comptes consolidés selon les normes IFRS : **état de la situation
-financière** (bilan), **compte de résultat par nature** et **état du résultat global**, N et N-1, selon IAS 1.
+financière** (bilan), **compte de résultat par nature** et **état du résultat global**, N et N-1, selon IAS 1,
+ainsi que le **tableau de variation des capitaux propres** et le **tableau des flux de trésorerie** (IAS 7).
 Un tableau de **passage des capitaux propres CGNC aux IFRS** explique l'écart, norme par norme. Page réservée à
 l'Administrateur groupe et au Contrôleur groupe.
 
@@ -447,8 +448,33 @@ l'Administrateur groupe et au Contrôleur groupe.
    paragraphes, son effet sur l'ouverture, le résultat, le résultat global, les capitaux propres et la part des
    minoritaires. En IFRS, l'**écart d'acquisition n'est plus amorti** (IFRS 3 §B63, test de dépréciation IAS 36) :
    l'amortissement CGNC est repris depuis l'ouverture de l'exercice comparatif.
-7. **Exporter** produit un classeur Excel (situation financière, résultat global, passage), un PowerPoint ou un
-   PDF.
+7. Onglet **Capitaux propres** : tableau de variation de l'ouverture (clôture de la version comparée) à la
+   clôture, en six colonnes : capital et primes, réserves et résultat, écarts de conversion, part du groupe,
+   minoritaires, total. Les lignes : résultat net, autres éléments du résultat global, résultat global, écarts de
+   conversion, variation du capital, puis **dividendes et autres mouvements**.
+   - Sans saisie, les dividendes sont **déduits** de la variation des réserves, sur une seule ligne « Dividendes et
+     autres mouvements ».
+   - Pour les isoler, saisissez sous le tableau le **dividende voté par entité** (société mère et filiales
+     intégrées). Le dividende de la mère sort du groupe ; celui d'une filiale ne sort que pour la **part des
+     minoritaires** affichée. Le reste de la variation va en « Autres mouvements », jamais absorbé en silence.
+     La saisie est réservée au contrôle groupe ; l'auditeur la consulte.
+8. Onglet **Flux de trésorerie** : tableau des flux par la **méthode indirecte**, à partir du résultat net :
+   - **activité** : résultat net, dotations aux amortissements, quote-part des mises en équivalence, résultat de
+     cession, charges d'intérêts, puis variation des stocks, des créances, des dettes fournisseurs et des autres
+     postes d'exploitation ;
+   - **investissement** : acquisitions et cessions d'immobilisations, variation des actifs financiers ;
+   - **financement** : capital, dividendes, emprunts, remboursement des dettes locatives (IFRS 16), **intérêts
+     versés** (classés en financement) ;
+   - puis l'incidence des devises, la variation de la trésorerie nette, la trésorerie d'ouverture et de clôture.
+   Le tableau se rapproche au centime de la variation de trésorerie du bilan ; une ligne « Écart non expliqué »
+   apparaîtrait sinon. Les nouveaux contrats de location n'ont pas d'effet de trésorerie.
+   Ces deux états demandent un bilan d'ouverture : choisissez une version dans **Comparer à**.
+9. **Exporter** produit un classeur Excel (situation financière, résultat global, capitaux propres, flux,
+   passage), un PowerPoint ou un PDF.
+
+![Variation des capitaux propres IFRS](guide/13-etats-ifrs-capitaux-propres.jpg)
+
+![Tableau des flux de trésorerie IFRS](guide/13-etats-ifrs-flux.jpg)
 
 Les minoritaires supportent leur quote-part de chaque retraitement au **pourcentage d'intérêt** (IFRS 10 §B94).
 
