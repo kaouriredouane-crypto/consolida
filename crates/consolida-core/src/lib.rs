@@ -18,6 +18,7 @@ pub mod budget;
 pub mod consolidation;
 pub mod demo;
 pub mod error;
+pub mod ifrs;
 pub mod import;
 pub mod info;
 pub mod money;
