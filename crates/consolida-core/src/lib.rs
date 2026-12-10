@@ -19,6 +19,7 @@ pub mod consolidation;
 pub mod demo;
 pub mod error;
 pub mod ifrs;
+pub mod ifrs_statements;
 pub mod import;
 pub mod info;
 pub mod money;

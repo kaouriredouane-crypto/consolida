@@ -469,3 +469,74 @@ fn ifrs_month(s: &str) -> Option<(i32, u32)> {
     let m = s.get(5..7)?.parse().ok()?;
     (1..=12).contains(&m).then_some((y, m))
 }
+
+/// Restatements retained in the IFRS statements (v1.9.2), with the counts
+/// of the proposals by status.
+pub(super) struct Retained {
+    pub restatements: Vec<crate::ifrs_statements::Restatement>,
+    pub validated: u32,
+    pub pending: u32,
+    pub rejected: u32,
+    pub pending_result: i64,
+    /// Entities whose validated deferred tax also covers proposals still
+    /// pending (and so left out of the statements).
+    pub tax_on_pending: Vec<String>,
+}
+
+impl ProjectService {
+    /// Validated restatements of a version at a closing; with `simulate`,
+    /// the pending proposals too.
+    pub(super) fn ifrs_retained(
+        &mut self,
+        req: &StatementsRequest,
+        simulate: bool,
+        now_ms: i64,
+    ) -> ServiceResult<Retained> {
+        let c = self.ifrs_compute(req, now_ms)?;
+        let mut out = Retained {
+            restatements: Vec::new(),
+            validated: 0,
+            pending: 0,
+            rejected: 0,
+            pending_result: 0,
+            tax_on_pending: Vec::new(),
+        };
+        let mut pending_entities = BTreeSet::new();
+        let mut taxed = BTreeSet::new();
+        for p in &c.proposals {
+            let (status, _) = status_of(p, c.decisions.get(&(p.entity.clone(), p.standard)));
+            let keep = match status {
+                IfrsStatus::Validated => {
+                    out.validated += 1;
+                    if p.standard == Standard::Ias12 {
+                        taxed.insert(p.entity.clone());
+                    }
+                    true
+                }
+                IfrsStatus::Proposed => {
+                    out.pending += 1;
+                    out.pending_result += p.result;
+                    if p.standard != Standard::Ias12 {
+                        pending_entities.insert(p.entity.clone());
+                    }
+                    simulate
+                }
+                IfrsStatus::Rejected => {
+                    out.rejected += 1;
+                    false
+                }
+            };
+            if keep {
+                out.restatements.push(crate::ifrs_statements::Restatement {
+                    entity: p.entity.clone(),
+                    standard: p.standard,
+                    lines: p.lines.clone(),
+                });
+            }
+        }
+        if !simulate {
+            out.tax_on_pending = taxed.intersection(&pending_entities).cloned().collect();
+        }
+        Ok(out)
+    }
+}
