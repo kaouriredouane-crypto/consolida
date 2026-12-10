@@ -5536,7 +5536,9 @@
     },
     "warnings": {
       "noOpening": "No prior-year actual found for {{value}}: opening balances are estimated from the closing.",
-      "leaseEstimate": "{{value}} has no lease contract: IFRS 16 is estimated from account 6131 (confirm it by entering its contracts)."
+      "leaseEstimate": "{{value}} has no lease contract: IFRS 16 is estimated from account 6131 (confirm it by entering its contracts).",
+      "impairmentEstimate": "{{value}}: the IAS 36 test uses cash flows prefilled from the annualised result; enter its business plan in the Impairment tab.",
+      "impairmentExcess": "{{value}}: the impairment loss exceeds the goodwill; the excess is not allocated to other assets (IAS 36 §104), to be reviewed."
     },
     "band": {
       "title_one": "{{count}} proposal",
@@ -5556,7 +5558,8 @@
       "proposals": "Proposals",
       "leases": "Leases",
       "staff": "Staff",
-      "settings": "Assumptions"
+      "settings": "Assumptions",
+      "impairment": "Impairment"
     },
     "filter": {
       "label": "Standard",
@@ -5581,6 +5584,10 @@
         "title": "IAS 38 — Intangible assets",
         "summary": "write-off of deferred charges (start-up costs, charges spread over several years)"
       },
+      "IAS36": {
+        "title": "IAS 36 — Goodwill impairment",
+        "summary": "value in use (discounted cash flows) against the carrying amount of each subsidiary"
+      },
       "IAS12": {
         "title": "IAS 12 — Deferred taxes",
         "summary": "deferred tax on the restatements kept"
@@ -5591,7 +5598,8 @@
       "ESTIMATE": "Estimate (account 6131)",
       "CENSUS": "Staff census",
       "BALANCES": "Entity balances",
-      "RESTATEMENTS": "Restatements kept"
+      "RESTATEMENTS": "Restatements kept",
+      "FORECAST": "Business plan entered"
     },
     "status": {
       "PROPOSED": "Proposed",
@@ -5628,7 +5636,16 @@
       "amortizationReversed": "Amortization reversed",
       "chargesExpensed": "Costs expensed",
       "temporaryDifference": "Temporary difference",
-      "deferredTax": "Deferred tax"
+      "deferredTax": "Deferred tax",
+      "netAssets": "Net assets of the subsidiary (100%)",
+      "goodwillGross": "Goodwill grossed up to 100%",
+      "carryingAmount": "Carrying amount of the unit",
+      "discountedFlows": "Discounted 5-year cash flows",
+      "terminalValue": "Discounted terminal value",
+      "valueInUse": "Value in use",
+      "impairmentLoss": "Impairment loss (100%)",
+      "goodwillGroup": "Group goodwill",
+      "impairmentGroup": "Impairment, group share"
     },
     "accounts": {
       "1158": "Other comprehensive income (OCI)",
@@ -5657,7 +5674,9 @@
       "6311": "Interest on borrowings and debts",
       "6388": "Interest cost of employee benefits",
       "6701": "Income taxes",
-      "7197": "Transfers of operating charges"
+      "7197": "Transfers of operating charges",
+      "2900": "Goodwill impairment",
+      "6194": "Goodwill impairment charge"
     },
     "decision": {
       "validate": "Validate",
@@ -5681,7 +5700,9 @@
       "leaseSaved": "Lease {{code}} saved",
       "employeeSaved": "Employee {{code}} saved",
       "deleted": "{{code}} deleted",
-      "settingsSaved": "Assumptions saved"
+      "settingsSaved": "Assumptions saved",
+      "impairmentSaved": "IAS 36 hypotheses of {{entity}} saved",
+      "impairmentReset": "{{entity}} is back to the prefilled cash flows"
     },
     "leases": {
       "title": "Lease contracts",
@@ -5813,7 +5834,8 @@
       "payment": "Invalid rent",
       "frequency": "Unknown frequency (monthly, quarterly, yearly)",
       "advance": "Unknown value (yes or no)",
-      "salary": "Invalid salary"
+      "salary": "Invalid salary",
+      "impairment": "Invalid impairment hypotheses (5 cash flows, discount rate between 0.01% and 50%, growth below the rate)"
     },
     "export": {
       "proposals": "Proposals",
@@ -5829,7 +5851,40 @@
       "reason": "Reason",
       "code": "Account",
       "headcount": "Headcount",
-      "staffSource": "Staff census: headcounts only (Law 09-08)"
+      "staffSource": "Staff census: headcounts only (Law 09-08)",
+      "impairment": "IAS 36 impairment",
+      "interest": "Group interest"
+    },
+    "impairment": {
+      "title": "Impairment tests (IAS 36)",
+      "subtitle": "One subsidiary = one cash-generating unit. The value in use is compared with the net assets plus the goodwill grossed up to 100% (§C4); only the group share is impaired.",
+      "readOnly": "Read only: only the administrator and group controlling enter business plans.",
+      "empty": "No fully consolidated subsidiary has goodwill to test.",
+      "unit": "Unit",
+      "entered": "Business plan entered",
+      "prefilled": "Prefilled from the result",
+      "interest": "Group interest: {{value}}",
+      "goodwill": "Group goodwill",
+      "goodwillGross": "Goodwill at 100%",
+      "netAssets": "Net assets (100%)",
+      "carrying": "Carrying amount",
+      "discountedFlows": "Discounted cash flows",
+      "terminalValue": "Terminal value",
+      "valueInUse": "Value in use",
+      "impairment": "Proposed impairment",
+      "headroom": "Headroom",
+      "excess": "Unallocated loss",
+      "flow": "Cash flow year {{year}} ({{currency}})",
+      "discount": "Discount rate (%)",
+      "discountHelp": "Pre-tax rate reflecting the risks of the unit (IAS 36 §55).",
+      "growth": "Perpetual growth (%)",
+      "growthHelp": "Must stay below the discount rate.",
+      "invalidFlow": "Invalid amount",
+      "invalidRate": "Invalid rate",
+      "invalid": "5 valid cash flows and a growth below the rate are required.",
+      "save": "Save the plan",
+      "reset": "Back to prefilled",
+      "pass": "No impairment"
     }
   },
   "ifrsStatements": {
@@ -5912,6 +5967,7 @@
       "IAS38": "Intangible assets",
       "IAS12": "Deferred taxes",
       "IFRS3_GOODWILL": "Goodwill no longer amortised",
+      "IAS36": "Goodwill impairment (IAS 36)",
       "IFRS3_NEGATIVE": "Negative goodwill to reserves"
     },
     "rows": {
@@ -5971,7 +6027,7 @@
       "depreciationProvisions": "Depreciation, amortisation and provisions",
       "otherIncome": "Non-recurring income",
       "otherExpenses": "Non-recurring expenses",
-      "goodwillAmortization": "Goodwill amortisation",
+      "goodwillAmortization": "Goodwill impairment",
       "resultGap": "Income gap",
       "unclassifiedResult": "Unclassified income",
       "operatingResult": "Operating income",

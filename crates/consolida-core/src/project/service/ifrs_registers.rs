@@ -120,6 +120,14 @@ impl ProjectService {
         }
     }
 
+    /// Stores the settings, already checked (demo).
+    pub(crate) fn put_ifrs_settings(&mut self, s: &Settings) -> ServiceResult<()> {
+        let json = serde_json::to_string(s).map_err(|e| err_internal(&e))?;
+        self.repo
+            .put_catalog(SETTINGS, SETTINGS_KEY, 0, &json)
+            .map_err(store)
+    }
+
     /// Stores a contract (import or screen), already checked.
     pub(crate) fn put_lease(&mut self, l: &Lease) -> ServiceResult<()> {
         let json = serde_json::to_string(l).map_err(|e| err_internal(&e))?;
@@ -267,6 +275,7 @@ impl ProjectService {
             .collect();
         s.entity_tax_bps.retain(|e, _| codes.contains(e));
         s.entity_hypotheses.retain(|e, _| codes.contains(e));
+        s.impairment.retain(|e, _| codes.contains(e));
         ifrs::validate_settings(&s).map_err(|e| err("INVALID_INPUT", e.key()))?;
         let before = self.ifrs_settings()?;
         let json = serde_json::to_string(&s).map_err(|e| err_internal(&e))?;

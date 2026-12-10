@@ -3,4 +3,4 @@
 /**
  * Standard of a restatement.
  */
-export type Standard = "IFRS16" | "IAS19" | "IAS38" | "IAS12";
+export type Standard = "IFRS16" | "IAS19" | "IAS38" | "IAS12" | "IAS36";

@@ -99,4 +99,39 @@ test.describe('Retraitements IFRS (v1.9.1)', () => {
     await expect(page.getByTestId('ifrs-staff-counts')).toContainText('4 salariés');
     await expect(page.getByTestId('ifrs-staff')).toHaveCount(0);
   });
+
+  test('the goodwill is tested for impairment by subsidiary (IAS 36)', async ({ page, isMobile }) => {
+    await open(page, '/ifrs');
+    // The clinic's business plan falls short: a forecast proposal.
+    await expect(page.getByTestId('ifrs-card-CC-IAS36')).toContainText("Plan d'affaires saisi");
+    await expect(page.getByTestId('ifrs-card-CC-IAS36')).toContainText('IAS 36 §');
+    await page.getByTestId('ifrs-tabs').getByText('Dépréciation', { exact: true }).click();
+    await expect(page.getByTestId('ifrs-imp-CC-result')).toContainText('Dépréciation proposée');
+    await expect(page.getByTestId('ifrs-imp-UB-result')).toHaveText('Pas de dépréciation');
+    await expect(page.getByTestId('ifrs-imp-UB')).toContainText('Prérempli à partir du résultat');
+    // A weak plan for the university impairs its goodwill too.
+    for (let i = 1; i <= 5; i++) await page.getByTestId(`ifrs-imp-UB-flow-${i}`).fill('1 000');
+    await page.getByTestId('ifrs-imp-UB-growth').fill('10');
+    await page.getByTestId('ifrs-imp-UB-discount').fill('8');
+    await expect(page.getByTestId('ifrs-imp-UB-save')).toBeDisabled();
+    await page.getByTestId('ifrs-imp-UB-growth').fill('2');
+    await page.getByTestId('ifrs-imp-UB-save').click();
+    await expect(page.getByText('Hypothèses IAS 36 de UB enregistrées')).toBeVisible();
+    await expect(page.getByTestId('ifrs-imp-UB-result')).toContainText('Dépréciation proposée');
+    await expect(page.getByTestId('ifrs-imp-UB')).toContainText('Perte non affectée');
+    await page.getByTestId('ifrs-imp-UB-reset').click();
+    await expect(page.getByTestId('ifrs-imp-UB-result')).toHaveText('Pas de dépréciation');
+
+    if (isMobile) return; // the lock button is in the desktop top bar
+    await signInAs(page, 'auditeur');
+    await page.goto('/#/ifrs');
+    await page.getByTestId('ifrs-tabs').getByText('Dépréciation', { exact: true }).click();
+    await expect(page.getByTestId('ifrs-imp-CC')).toBeVisible();
+    await expect(page.getByTestId('ifrs-imp-CC-flow-1')).toBeDisabled();
+    await expect(page.getByTestId('ifrs-imp-CC-save')).toHaveCount(0);
+    await signInAs(page, 'ctrl.ua');
+    await page.goto('/#/ifrs');
+    await page.getByTestId('ifrs-tabs').getByText('Dépréciation', { exact: true }).click();
+    await expect(page.getByTestId('ifrs-imp-empty')).toBeVisible();
+  });
 });

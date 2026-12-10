@@ -13,13 +13,14 @@ import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { IfrsBand } from './ifrs-band';
 import { ifrsPage } from './ifrs-export';
+import { ImpairmentTab } from './impairment-tab';
 import { IfrsToolbar, type IfrsSelection } from './ifrs-toolbar';
 import { ProposalsTab } from './proposals-tab';
 import { RegistersTab } from './registers-tab';
 import { SettingsCard } from './settings-card';
 import { useIfrs, useIfrsSettingsSave } from './use-ifrs';
 
-type Tab = 'proposals' | 'leases' | 'staff' | 'settings';
+type Tab = 'proposals' | 'leases' | 'staff' | 'impairment' | 'settings';
 
 /** IFRS restatements (v1.9.1): proposals cited by standard, validated by the group. */
 export function IfrsPage() {
@@ -123,11 +124,13 @@ export function IfrsPage() {
           { value: 'proposals', label: t('ifrs.tabs.proposals') },
           { value: 'leases', label: t('ifrs.tabs.leases') },
           { value: 'staff', label: t('ifrs.tabs.staff') },
+          { value: 'impairment', label: t('ifrs.tabs.impairment') },
           { value: 'settings', label: t('ifrs.tabs.settings') },
         ]}
       />
       {tab === 'proposals' ? <ProposalsTab view={data} /> : null}
       {tab === 'leases' || tab === 'staff' ? <RegistersTab view={data} kind={tab} /> : null}
+      {tab === 'impairment' ? <ImpairmentTab view={data} currency={data.currency} /> : null}
       {tab === 'settings' ? (
         <SettingsCard
           key={JSON.stringify(data.settings)}

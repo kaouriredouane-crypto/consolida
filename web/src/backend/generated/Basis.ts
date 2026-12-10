@@ -3,4 +3,4 @@
 /**
  * What a proposal is computed from.
  */
-export type Basis = "REGISTER" | "ESTIMATE" | "CENSUS" | "BALANCES" | "RESTATEMENTS";
+export type Basis = "REGISTER" | "ESTIMATE" | "CENSUS" | "BALANCES" | "RESTATEMENTS" | "FORECAST";

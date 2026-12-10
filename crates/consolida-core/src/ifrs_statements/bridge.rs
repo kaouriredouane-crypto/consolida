@@ -19,6 +19,9 @@ pub enum BridgeStep {
     Ias38,
     #[serde(rename = "IAS12")]
     Ias12,
+    /// Impairment of the goodwill.
+    #[serde(rename = "IAS36")]
+    Ias36,
     /// Goodwill no longer amortized.
     #[serde(rename = "IFRS3_GOODWILL")]
     Goodwill,
@@ -34,6 +37,7 @@ impl BridgeStep {
             Standard::Ias19 => Self::Ias19,
             Standard::Ias38 => Self::Ias38,
             Standard::Ias12 => Self::Ias12,
+            Standard::Ias36 => Self::Ias36,
         }
     }
 
@@ -44,6 +48,7 @@ impl BridgeStep {
             Self::Ias19 => Standard::Ias19.paragraphs(),
             Self::Ias38 => Standard::Ias38.paragraphs(),
             Self::Ias12 => Standard::Ias12.paragraphs(),
+            Self::Ias36 => Standard::Ias36.paragraphs(),
             Self::Goodwill => &["IFRS 3 §B63", "IAS 36 §10", "IFRS 1 C4(g)"],
             Self::NegativeGoodwill => &["IFRS 3 §34", "IFRS 1 C4(g)"],
         };

@@ -932,6 +932,7 @@ mod dashboard_ops;
 mod export_ops;
 mod global_budget_ops;
 mod ifrs_dividends_ops;
+mod ifrs_impairment_ops;
 mod ifrs_ops;
 mod ifrs_registers;
 mod ifrs_statements_ops;

@@ -60,6 +60,24 @@ const view = {
   settings: {},
   entities: [],
   leaseEntities: [],
+  impairments: [
+    {
+      entity: 'CC',
+      entered: true,
+      dcf: { flows: [1, 2, 3, 4, 5], discountBps: 1_050, growthBps: 200 },
+      interestBps: 10_000,
+      goodwill: 300,
+      goodwillGross: 300,
+      netAssets: 1_000,
+      carrying: 1_300,
+      discountedFlows: 700,
+      terminalValue: 500,
+      valueInUse: 1_200,
+      loss: 100,
+      impairment: 100,
+      excess: 0,
+    },
+  ],
   canDecide: true,
   canEditStaff: true,
   canEditSettings: true,
@@ -82,11 +100,19 @@ describe('IFRS export', () => {
     expect(lines[0]?.[4]).toEqual({ k: 'money', v: 1_000 });
     expect(lines[1]?.[5]).toEqual({ k: 'money', v: 1_000 });
   });
+  it('lists the IAS 36 tests with their hypotheses', () => {
+    const row = page.sheets[3]?.rows[0] ?? [];
+    expect(row[0]).toEqual({ k: 'text', v: 'CC' });
+    expect(row[2]).toEqual({ k: 'text', v: 'ifrs.impairment.entered' });
+    expect(row[6]).toEqual({ k: 'money', v: 1_300 });
+    expect(row[7]).toEqual({ k: 'bps', v: 1_050 });
+    expect(row[12]).toEqual({ k: 'money', v: 100 });
+  });
   it('never exports a salary or a date of birth', () => {
     const all = JSON.stringify(page);
     expect(all).not.toContain('1234500');
     expect(all).not.toContain('1980-01-02');
-    expect(page.sheets[3]?.rows).toEqual([
+    expect(page.sheets[4]?.rows).toEqual([
       [
         { k: 'text', v: 'UA' },
         { k: 'text', v: '4' },

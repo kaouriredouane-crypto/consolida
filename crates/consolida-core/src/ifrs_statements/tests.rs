@@ -209,6 +209,29 @@ fn goodwill_is_no_longer_amortized() {
 }
 
 #[test]
+fn an_impairment_reduces_the_goodwill_and_the_group_result() {
+    let impairment = restatement("UB", Standard::Ias36, &[("6194", 2_000), ("2900", -2_000)]);
+    let before = run(&case(95_000, 10), &[], 1_000);
+    let r = run(&case(95_000, 10), &[impairment], 1_000);
+    balanced(&r.statements);
+    assert_eq!(get(&r.statements.assets, defs::GOODWILL), 3_000);
+    assert_eq!(get(&r.statements.income, defs::GOODWILL_AMORTIZATION), 2_000);
+    let row = r
+        .bridge
+        .rows
+        .iter()
+        .find(|x| x.step == BridgeStep::Ias36)
+        .expect("row");
+    assert_eq!((row.result, row.opening, row.minority), (-2_000, 0, 0));
+    assert_eq!(r.bridge.ifrs_result, before.bridge.ifrs_result - 2_000);
+    assert_eq!(r.bridge.ifrs_minority, before.bridge.ifrs_minority);
+    assert_eq!(
+        r.bridge.cgnc_equity + r.bridge.rows.iter().map(|x| x.closing).sum::<i64>(),
+        r.bridge.ifrs_equity
+    );
+}
+
+#[test]
 fn prior_amortization_is_capped() {
     let r = run(&case(95_000, 10), &[], 1_000_000);
     let row = r

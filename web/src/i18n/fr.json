@@ -5536,7 +5536,9 @@
     },
     "warnings": {
       "noOpening": "Aucun réalisé N-1 trouvé pour {{value}} : les soldes d'ouverture sont estimés à partir de la clôture.",
-      "leaseEstimate": "{{value}} n'a aucun contrat de location : IFRS 16 est estimé à partir du compte 6131 (à confirmer en saisissant ses contrats)."
+      "leaseEstimate": "{{value}} n'a aucun contrat de location : IFRS 16 est estimé à partir du compte 6131 (à confirmer en saisissant ses contrats).",
+      "impairmentEstimate": "{{value}} : le test IAS 36 utilise des flux préremplis à partir du résultat annualisé ; saisissez son plan d'affaires dans l'onglet Dépréciation.",
+      "impairmentExcess": "{{value}} : la perte de valeur dépasse l'écart d'acquisition ; l'excédent n'est pas affecté aux autres actifs (IAS 36 §104), à examiner."
     },
     "band": {
       "title_one": "{{count}} proposition",
@@ -5556,7 +5558,8 @@
       "proposals": "Propositions",
       "leases": "Contrats de location",
       "staff": "Personnel",
-      "settings": "Hypothèses"
+      "settings": "Hypothèses",
+      "impairment": "Dépréciation"
     },
     "filter": {
       "label": "Norme",
@@ -5581,6 +5584,10 @@
         "title": "IAS 38 — Immobilisations incorporelles",
         "summary": "annulation des non-valeurs (frais préliminaires, charges à répartir)"
       },
+      "IAS36": {
+        "title": "IAS 36 — Dépréciation de l'écart d'acquisition",
+        "summary": "valeur d'utilité (flux actualisés) comparée à la valeur comptable de chaque filiale"
+      },
       "IAS12": {
         "title": "IAS 12 — Impôts différés",
         "summary": "impôt différé sur les retraitements retenus"
@@ -5591,7 +5598,8 @@
       "ESTIMATE": "Estimation (compte 6131)",
       "CENSUS": "Recensement du personnel",
       "BALANCES": "Soldes de l'entité",
-      "RESTATEMENTS": "Retraitements retenus"
+      "RESTATEMENTS": "Retraitements retenus",
+      "FORECAST": "Plan d'affaires saisi"
     },
     "status": {
       "PROPOSED": "Proposée",
@@ -5628,7 +5636,16 @@
       "amortizationReversed": "Dotations annulées",
       "chargesExpensed": "Frais portés en charges",
       "temporaryDifference": "Différence temporelle",
-      "deferredTax": "Impôt différé"
+      "deferredTax": "Impôt différé",
+      "netAssets": "Actif net de la filiale (100 %)",
+      "goodwillGross": "Écart d'acquisition majoré à 100 %",
+      "carryingAmount": "Valeur comptable de l'unité",
+      "discountedFlows": "Flux actualisés sur 5 ans",
+      "terminalValue": "Valeur terminale actualisée",
+      "valueInUse": "Valeur d'utilité",
+      "impairmentLoss": "Perte de valeur (100 %)",
+      "goodwillGroup": "Écart d'acquisition du groupe",
+      "impairmentGroup": "Dépréciation, part du groupe"
     },
     "accounts": {
       "1158": "Autres éléments du résultat global (OCI)",
@@ -5657,7 +5674,9 @@
       "6311": "Intérêts des emprunts et dettes",
       "6388": "Coût financier des avantages du personnel",
       "6701": "Impôts sur les résultats",
-      "7197": "Transferts de charges d'exploitation"
+      "7197": "Transferts de charges d'exploitation",
+      "2900": "Dépréciation des écarts d'acquisition",
+      "6194": "Dotations aux dépréciations des écarts d'acquisition"
     },
     "decision": {
       "validate": "Valider",
@@ -5681,7 +5700,9 @@
       "leaseSaved": "Contrat {{code}} enregistré",
       "employeeSaved": "Salarié {{code}} enregistré",
       "deleted": "{{code}} supprimé",
-      "settingsSaved": "Hypothèses enregistrées"
+      "settingsSaved": "Hypothèses enregistrées",
+      "impairmentSaved": "Hypothèses IAS 36 de {{entity}} enregistrées",
+      "impairmentReset": "{{entity}} revient aux flux préremplis"
     },
     "leases": {
       "title": "Contrats de location",
@@ -5813,7 +5834,8 @@
       "payment": "Loyer invalide",
       "frequency": "Périodicité inconnue (mensuel, trimestriel, annuel)",
       "advance": "Valeur inconnue (oui ou non)",
-      "salary": "Salaire invalide"
+      "salary": "Salaire invalide",
+      "impairment": "Hypothèses de dépréciation invalides (5 flux, taux d'actualisation entre 0,01 % et 50 %, croissance inférieure au taux)"
     },
     "export": {
       "proposals": "Propositions",
@@ -5829,7 +5851,40 @@
       "reason": "Motif",
       "code": "Compte",
       "headcount": "Effectif",
-      "staffSource": "Recensement du personnel : effectifs seulement (loi 09-08)"
+      "staffSource": "Recensement du personnel : effectifs seulement (loi 09-08)",
+      "impairment": "Dépréciation IAS 36",
+      "interest": "Intérêt du groupe"
+    },
+    "impairment": {
+      "title": "Tests de dépréciation (IAS 36)",
+      "subtitle": "Une filiale = une unité génératrice de trésorerie. La valeur d'utilité est comparée à l'actif net augmenté de l'écart d'acquisition majoré à 100 % (§C4) ; seule la part du groupe est dépréciée.",
+      "readOnly": "Lecture seule : seuls l'administrateur et le contrôle de gestion groupe saisissent les plans d'affaires.",
+      "empty": "Aucune filiale intégrée n'a d'écart d'acquisition à tester.",
+      "unit": "Unité",
+      "entered": "Plan d'affaires saisi",
+      "prefilled": "Prérempli à partir du résultat",
+      "interest": "Intérêt du groupe : {{value}}",
+      "goodwill": "Écart d'acquisition du groupe",
+      "goodwillGross": "Écart d'acquisition à 100 %",
+      "netAssets": "Actif net (100 %)",
+      "carrying": "Valeur comptable",
+      "discountedFlows": "Flux actualisés",
+      "terminalValue": "Valeur terminale",
+      "valueInUse": "Valeur d'utilité",
+      "impairment": "Dépréciation proposée",
+      "headroom": "Marge",
+      "excess": "Perte non affectée",
+      "flow": "Flux année {{year}} ({{currency}})",
+      "discount": "Taux d'actualisation (%)",
+      "discountHelp": "Taux avant impôt reflétant le risque de l'unité (IAS 36 §55).",
+      "growth": "Croissance à l'infini (%)",
+      "growthHelp": "Doit rester inférieure au taux d'actualisation.",
+      "invalidFlow": "Montant invalide",
+      "invalidRate": "Taux invalide",
+      "invalid": "5 flux valides et une croissance inférieure au taux sont nécessaires.",
+      "save": "Enregistrer le plan",
+      "reset": "Revenir au prérempli",
+      "pass": "Pas de dépréciation"
     }
   },
   "ifrsStatements": {
@@ -5912,6 +5967,7 @@
       "IAS38": "Immobilisations incorporelles",
       "IAS12": "Impôts différés",
       "IFRS3_GOODWILL": "Arrêt de l'amortissement de l'écart d'acquisition",
+      "IAS36": "Dépréciation de l'écart d'acquisition (IAS 36)",
       "IFRS3_NEGATIVE": "Écart d'acquisition négatif en réserves"
     },
     "rows": {
@@ -5971,7 +6027,7 @@
       "depreciationProvisions": "Dotations aux amortissements et provisions",
       "otherIncome": "Produits non courants",
       "otherExpenses": "Charges non courantes",
-      "goodwillAmortization": "Amortissement de l'écart d'acquisition",
+      "goodwillAmortization": "Dépréciation de l'écart d'acquisition",
       "resultGap": "Écart de résultat",
       "unclassifiedResult": "Résultat non classé",
       "operatingResult": "Résultat opérationnel",

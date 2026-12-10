@@ -13,7 +13,7 @@ const label = (code: string, tr: Tr) => {
 
 /**
  * IFRS restatements in a workbook: proposals and their status, journal
- * lines, lease contracts and the headcount of the census. Neither dates of
+ * lines, lease contracts, IAS 36 tests and the headcount of the census. Neither dates of
  * birth nor salaries are exported (loi 09-08).
  */
 export function ifrsPage(v: IfrsView, tr: Tr, currency: string): XPage {
@@ -114,6 +114,43 @@ export function ifrsPage(v: IfrsView, tr: Tr, currency: string): XPage {
           money(f ? f.liabilityClosing : null),
           money(f ? f.rouClosing : null),
           money(f ? f.interest : null),
+        ]),
+        labelCols: 3,
+      },
+      {
+        name: tr('ifrs.export.impairment'),
+        title: tr('ifrs.impairment.title'),
+        subtitle: scope,
+        source: tr('ifrs.impairment.subtitle'),
+        header: [
+          tr('ifrs.impairment.unit'),
+          tr('ifrs.export.interest'),
+          tr('ifrs.export.basis'),
+          tr('ifrs.impairment.goodwill'),
+          tr('ifrs.impairment.netAssets'),
+          tr('ifrs.impairment.goodwillGross'),
+          tr('ifrs.impairment.carrying'),
+          tr('ifrs.impairment.discount'),
+          tr('ifrs.impairment.growth'),
+          tr('ifrs.impairment.discountedFlows'),
+          tr('ifrs.impairment.terminalValue'),
+          tr('ifrs.impairment.valueInUse'),
+          tr('ifrs.impairment.impairment'),
+        ],
+        rows: v.impairments.map((u) => [
+          text(u.entity),
+          bps(u.interestBps),
+          text(tr(u.entered ? 'ifrs.impairment.entered' : 'ifrs.impairment.prefilled')),
+          money(u.goodwill),
+          money(u.netAssets),
+          money(u.goodwillGross),
+          money(u.carrying),
+          bps(u.dcf.discountBps),
+          bps(u.dcf.growthBps),
+          money(u.discountedFlows),
+          money(u.terminalValue),
+          money(u.valueInUse),
+          money(u.impairment),
         ]),
         labelCols: 3,
       },

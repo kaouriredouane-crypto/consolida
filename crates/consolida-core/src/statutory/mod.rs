@@ -31,7 +31,8 @@ use thiserror::Error;
 
 use crate::balance::{self, Balance, BalanceRowKind, Entry};
 
-pub use perimeter::perimeter;
+pub use journal::{ifrs_goodwill, net_assets};
+pub use perimeter::{perimeter, Perimeter};
 
 /// One holding link of the register.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

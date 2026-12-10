@@ -3,4 +3,4 @@
 /**
  * Step of the bridge.
  */
-export type IfrsBridgeStep = "IFRS16" | "IAS19" | "IAS38" | "IAS12" | "IFRS3_GOODWILL" | "IFRS3_NEGATIVE";
+export type IfrsBridgeStep = "IFRS16" | "IAS19" | "IAS38" | "IAS12" | "IAS36" | "IFRS3_GOODWILL" | "IFRS3_NEGATIVE";

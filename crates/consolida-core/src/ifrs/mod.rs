@@ -19,6 +19,7 @@
 //! (asset) and 4458 (liability) against 6701.
 
 mod benefits;
+pub mod impairment;
 mod lease;
 mod nonvalue;
 mod tax;
@@ -54,10 +55,14 @@ pub enum Standard {
     Ias38,
     #[serde(rename = "IAS12")]
     Ias12,
+    /// Impairment of the goodwill: a consolidation restatement, applied by
+    /// the IFRS statements after the IFRS 3 step (never to the entities).
+    #[serde(rename = "IAS36")]
+    Ias36,
 }
 
 impl Standard {
-    pub const ALL: [Standard; 4] = [Self::Ifrs16, Self::Ias19, Self::Ias38, Self::Ias12];
+    pub const ALL: [Standard; 5] = [Self::Ifrs16, Self::Ias19, Self::Ias38, Self::Ias12, Self::Ias36];
 
     /// Paragraphs cited by the proposal.
     pub fn paragraphs(self) -> &'static [&'static str] {
@@ -66,6 +71,14 @@ impl Standard {
             Self::Ias19 => &["IAS 19 §57", "IAS 19 §67", "IAS 19 §83", "IAS 19 §120"],
             Self::Ias38 => &["IAS 38 §69", "IAS 38 §71"],
             Self::Ias12 => &["IAS 12 §15", "IAS 12 §24", "IAS 12 §47", "IAS 12 §61A"],
+            Self::Ias36 => &[
+                "IAS 36 §30",
+                "IAS 36 §33",
+                "IAS 36 §90",
+                "IAS 36 §104",
+                "IAS 36 §C4",
+                "IAS 36 §124",
+            ],
         }
     }
 
@@ -75,6 +88,7 @@ impl Standard {
             Self::Ias19 => "IAS19",
             Self::Ias38 => "IAS38",
             Self::Ias12 => "IAS12",
+            Self::Ias36 => "IAS36",
         }
     }
 
@@ -98,6 +112,8 @@ pub enum Basis {
     Balances,
     /// The other restatements of the entity.
     Restatements,
+    /// Cash flow forecasts entered by the group (IAS 36).
+    Forecast,
 }
 
 /// One line of a restatement (debit positive).
@@ -161,6 +177,9 @@ pub struct Settings {
     /// Hypotheses of IAS 19 for the group, and per entity when they differ.
     pub hypotheses: Hypotheses,
     pub entity_hypotheses: BTreeMap<String, Hypotheses>,
+    /// IAS 36 hypotheses entered per subsidiary (otherwise prefilled).
+    #[serde(default)]
+    pub impairment: BTreeMap<String, impairment::Dcf>,
 }
 
 impl Default for Settings {
@@ -172,6 +191,7 @@ impl Default for Settings {
             estimate_rate_bps: 600,
             hypotheses: Hypotheses::default(),
             entity_hypotheses: BTreeMap::new(),
+            impairment: BTreeMap::new(),
         }
     }
 }
@@ -204,6 +224,8 @@ pub enum IfrsError {
     Duplicate(String),
     #[error("unknown entity {0}")]
     UnknownEntity(String),
+    #[error("invalid impairment hypotheses")]
+    Impairment,
 }
 
 impl IfrsError {
@@ -216,6 +238,7 @@ impl IfrsError {
             Self::Rate => "ifrs.errors.rate",
             Self::Duplicate(_) => "ifrs.errors.duplicate",
             Self::UnknownEntity(_) => "ifrs.errors.unknownEntity",
+            Self::Impairment => "ifrs.errors.impairment",
         }
     }
 }
@@ -228,6 +251,7 @@ pub fn validate_settings(s: &Settings) -> Result<(), IfrsError> {
     if rates.into_iter().any(|r| r > 10_000) || s.estimate_months == 0 || s.estimate_months > 600 {
         return Err(IfrsError::Rate);
     }
+    s.impairment.values().try_for_each(impairment::validate)?;
     std::iter::once(&s.hypotheses)
         .chain(s.entity_hypotheses.values())
         .try_for_each(benefits::validate)

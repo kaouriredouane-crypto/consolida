@@ -27,7 +27,7 @@ export function statusTone(s: IfrsStatus): Tone {
 }
 
 /** Order of the standards on the page (the deferred tax last). */
-export const STANDARDS: Standard[] = ['IFRS16', 'IAS19', 'IAS38', 'IAS12'];
+export const STANDARDS: Standard[] = ['IFRS16', 'IAS19', 'IAS38', 'IAS36', 'IAS12'];
 
 /** Label of an account of a restatement: dedicated, CGNC, or its code alone. */
 export function accountLabel(code: string, tr: Tr, exists: Exists): string {

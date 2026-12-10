@@ -2,6 +2,25 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.9.4] — Test de dépréciation de l'écart d'acquisition (IAS 36)
+
+### Ajouté
+- **Test de dépréciation IAS 36** par filiale (Retraitements IFRS › Dépréciation) : une filiale intégrée = une unité
+  génératrice de trésorerie ; **DCF simplifié** sur 5 ans (flux saisis ou préremplis à partir du résultat
+  annualisé), taux d'actualisation et croissance à l'infini ; valeur d'utilité comparée à la valeur comptable
+  (actif net + écart d'acquisition majoré à 100 %, §C4).
+- **Proposition IAS 36** (§30, §33, §90, §104, §C4, §124), écriture 6194 / 2900 pour la part du groupe, validée ou
+  rejetée comme les autres retraitements ; base « Plan d'affaires saisi » ou « Estimation » si les flux sont
+  préremplis (signalé).
+- **États IFRS** : étape « Dépréciation de l'écart d'acquisition (IAS 36) » dans le passage CGNC → IFRS ; la
+  dépréciation réduit l'écart d'acquisition du bilan et le résultat part du groupe.
+- **Export** Excel : une feuille « Dépréciation IAS 36 ».
+
+### Modifié
+- Compte de résultat IFRS : la ligne « Amortissement de l'écart d'acquisition » devient « Dépréciation de l'écart
+  d'acquisition » (il n'est plus amorti en IFRS).
+- Démonstration : plan d'affaires de la clinique (CC), d'où une 14ᵉ proposition.
+
 ## [1.9.3] — Variation des capitaux propres et flux de trésorerie IFRS
 
 ### Ajouté

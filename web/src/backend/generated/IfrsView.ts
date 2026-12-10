@@ -4,6 +4,7 @@ import type { BalanceWarning } from "./BalanceWarning";
 import type { Employee } from "./Employee";
 import type { IfrsItem } from "./IfrsItem";
 import type { IfrsTotals } from "./IfrsTotals";
+import type { ImpairmentTest } from "./ImpairmentTest";
 import type { LeaseRow } from "./LeaseRow";
 import type { Settings } from "./Settings";
 import type { StaffCount } from "./StaffCount";
@@ -20,4 +21,8 @@ employees: Array<Employee>, staff: Array<StaffCount>, settings: Settings, entiti
 /**
  * Entities whose contracts the user may edit.
  */
-leaseEntities: Array<string>, canDecide: boolean, canEditStaff: boolean, canEditSettings: boolean, locked: boolean, warnings: Array<BalanceWarning>, };
+leaseEntities: Array<string>, 
+/**
+ * IAS 36 tests of the goodwill, one per subsidiary.
+ */
+impairments: Array<ImpairmentTest>, canDecide: boolean, canEditStaff: boolean, canEditSettings: boolean, locked: boolean, warnings: Array<BalanceWarning>, };
