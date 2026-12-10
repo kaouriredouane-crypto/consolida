@@ -5872,7 +5872,9 @@
       "label": "États présentés",
       "position": "Situation financière",
       "income": "Résultat global",
-      "bridge": "Passage CGNC → IFRS"
+      "bridge": "Passage CGNC → IFRS",
+      "equity": "Capitaux propres",
+      "flows": "Flux de trésorerie"
     },
     "table": {
       "heading": "Rubrique",
@@ -5987,7 +5989,38 @@
       "totalOci": "Total autres éléments du résultat global",
       "totalComprehensive": "Résultat global total",
       "comprehensiveGroup": "dont part du groupe",
-      "comprehensiveMinority": "dont intérêts minoritaires"
+      "comprehensiveMinority": "dont intérêts minoritaires",
+      "operatingSection": "Flux liés à l'activité",
+      "cfDepreciation": "Dotations aux amortissements et dépréciations",
+      "cfEquityMethod": "Quote-part des sociétés mises en équivalence",
+      "cfDisposalGains": "Résultat de cession d'immobilisations",
+      "cfFinanceCosts": "Charges d'intérêts (reclassées en financement)",
+      "cfOtherNonCash": "Autres éléments sans effet de trésorerie",
+      "cfBeforeWorkingCapital": "Capacité d'autofinancement avant variation du BFR",
+      "cfInventories": "Variation des stocks",
+      "cfReceivables": "Variation des créances clients",
+      "cfPayables": "Variation des dettes fournisseurs",
+      "cfOtherOperating": "Variation des autres actifs et passifs d'exploitation",
+      "cfOperating": "Flux nets de trésorerie liés à l'activité",
+      "investingSection": "Flux liés aux investissements",
+      "cfCapex": "Acquisitions d'immobilisations corporelles et incorporelles",
+      "cfDisposalProceeds": "Produits de cession d'immobilisations",
+      "cfFinancialInvestments": "Variation des actifs financiers et titres mis en équivalence",
+      "cfInvesting": "Flux nets de trésorerie liés aux investissements",
+      "financingSection": "Flux liés au financement",
+      "cfCapital": "Augmentations de capital",
+      "cfDividends": "Dividendes versés",
+      "cfOtherEquity": "Autres mouvements des capitaux propres",
+      "cfDividendsAndOther": "Dividendes et autres mouvements des capitaux propres",
+      "cfBorrowings": "Variation des emprunts",
+      "cfLeases": "Remboursement des dettes locatives (IFRS 16)",
+      "cfInterestPaid": "Intérêts versés",
+      "cfFinancing": "Flux nets de trésorerie liés au financement",
+      "cfExchange": "Incidence des variations des cours des devises",
+      "cfNetChange": "Variation de la trésorerie nette",
+      "cfOpeningCash": "Trésorerie nette à l'ouverture",
+      "cfClosingCash": "Trésorerie nette à la clôture",
+      "cfUnexplained": "Écart non expliqué"
     },
     "warnings": {
       "rateMissing": "Taux de change manquant ({{value}}) : les montants concernés sont écartés.",
@@ -6005,16 +6038,69 @@
       "taxOnPending": "L'impôt différé validé de {{value}} porte aussi sur des retraitements encore en attente : revalidez-le après décision.",
       "noRestatement": "Aucun retraitement IFRS retenu : seul l'arrêt de l'amortissement de l'écart d'acquisition s'applique.",
       "sheetUnbalanced": "Le total de l'actif IFRS diffère de celui du passif : vérifiez la balance consolidée.",
-      "unmapped": "Comptes sans rubrique IFRS, montrés sur les lignes « non classés » : {{value}}"
+      "unmapped": "Comptes sans rubrique IFRS, montrés sur les lignes « non classés » : {{value}}",
+      "openingNotYearEnd": "Le bilan d'ouverture est celui de {{value}}, et non la clôture précédant la période : les flux couvrent l'intervalle entre les deux."
     },
     "errors": {
-      "groupOnly": "Les états IFRS consolidés sont réservés au contrôle groupe."
+      "groupOnly": "Les états IFRS consolidés sont réservés au contrôle groupe.",
+      "unknownVersion": "Version inconnue.",
+      "dividendAmount": "Le dividende doit être un montant positif."
     },
     "export": {
       "position": "Situation financière",
       "income": "Résultat global",
       "bridge": "Passage CGNC-IFRS",
-      "citation": "Norme et paragraphes"
+      "citation": "Norme et paragraphes",
+      "equity": "Capitaux propres",
+      "flows": "Flux de trésorerie"
+    },
+    "equity": {
+      "title": "Tableau de variation des capitaux propres",
+      "subtitle": "De la clôture {{previous}} à {{period}} · {{currency}}",
+      "none": "Le tableau de variation demande un bilan d'ouverture : choisissez une version de comparaison qui a un bilan dans « Comparer à ».",
+      "note": "Les dividendes sont déduits de la variation des réserves, sauf si vous saisissez le montant voté par entité : le reste va alors en « Autres mouvements », jamais absorbé en silence (IAS 1 §106-107).",
+      "columns": {
+        "capital": "Capital et primes",
+        "reserves": "Réserves et résultat",
+        "translation": "Écarts de conversion",
+        "group": "Part du groupe",
+        "nonControlling": "Minoritaires",
+        "total": "Total"
+      },
+      "rows": {
+        "opening": "Capitaux propres à l'ouverture",
+        "netResult": "Résultat net de la période",
+        "oci": "Autres éléments du résultat global",
+        "totalComprehensive": "Résultat global de la période",
+        "translation": "Écarts de conversion",
+        "capitalChanges": "Variation du capital",
+        "dividends": "Dividendes",
+        "otherMovements": "Autres mouvements",
+        "dividendsAndOther": "Dividendes et autres mouvements",
+        "closing": "Capitaux propres à la clôture"
+      }
+    },
+    "flows": {
+      "title": "Tableau des flux de trésorerie",
+      "subtitle": "{{period}} · méthode indirecte (IAS 7 §18 b) · {{currency}}",
+      "none": "Le tableau des flux demande un bilan d'ouverture : choisissez une version de comparaison qui a un bilan dans « Comparer à ».",
+      "note": "Méthode indirecte à partir du résultat net. Les intérêts versés sont classés en financement (IAS 7 §33) ; les nouveaux contrats de location n'ont pas d'effet de trésorerie (IAS 7 §43).",
+      "amount": "Montant"
+    },
+    "dividends": {
+      "title": "Dividendes votés par entité",
+      "subtitle": "Facultatif : à défaut, les dividendes sont déduits de la variation des réserves.",
+      "entity": "Entité",
+      "amount": "Montant voté (MAD)",
+      "save": "Enregistrer",
+      "remove": "Retirer",
+      "saved": "Dividende enregistré.",
+      "removed": "Dividende retiré.",
+      "readOnly": "Seul le contrôle groupe peut saisir les dividendes.",
+      "invalid": "Saisissez un montant positif.",
+      "parent": "Société mère (100 % groupe)",
+      "minority": "Part des minoritaires",
+      "amountLabel": "Dividende voté par {{entity}}"
     }
   }
 }

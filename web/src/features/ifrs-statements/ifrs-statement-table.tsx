@@ -3,7 +3,7 @@ import { formatAmount } from '@/lib/format';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 
-export type IfrsStatementId = 'ASSETS' | 'EQUITY_LIABILITIES' | 'INCOME' | 'OCI';
+export type IfrsStatementId = 'ASSETS' | 'EQUITY_LIABILITIES' | 'INCOME' | 'OCI' | 'FLOWS';
 
 const CELL = 'px-2 py-2 text-end tabular whitespace-nowrap sm:px-3';
 
@@ -12,8 +12,17 @@ export function visibleRows(rows: IfrsLine[]) {
   return rows.filter((r) => !r.optional || r.cents !== 0 || (r.previous ?? 0) !== 0);
 }
 
-/** One IFRS statement (IAS 1): sections, lines, subtotals and totals, N and N-1. */
-export function IfrsStatementTable(props: { id: IfrsStatementId; rows: IfrsLine[]; caption: string }) {
+/**
+ * One IFRS statement (IAS 1): sections, lines, subtotals and totals, N and
+ * N-1 (N only for the cash flows, `single`).
+ */
+export function IfrsStatementTable(props: {
+  id: IfrsStatementId;
+  rows: IfrsLine[];
+  caption: string;
+  single?: boolean;
+}) {
+  const cols = props.single ? 2 : 3;
   const { t, tc } = useCodeT();
   const unit = useFilters((s) => s.unit);
   const amount = (cents: number | null) => (cents === null || cents === 0 ? '—' : formatAmount(cents, unit));
@@ -24,7 +33,7 @@ export function IfrsStatementTable(props: { id: IfrsStatementId; rows: IfrsLine[
         <colgroup>
           <col />
           <col className="w-24 sm:w-36" />
-          <col className="w-24 sm:w-36" />
+          {props.single ? null : <col className="w-24 sm:w-36" />}
         </colgroup>
         <thead className="text-caption text-text-3">
           <tr>
@@ -34,9 +43,11 @@ export function IfrsStatementTable(props: { id: IfrsStatementId; rows: IfrsLine[
             <th scope="col" className="px-3 py-2 text-end font-medium text-text">
               {t('ifrsStatements.table.n')}
             </th>
-            <th scope="col" className="px-3 py-2 text-end font-medium">
-              {t('ifrsStatements.table.previous')}
-            </th>
+            {props.single ? null : (
+              <th scope="col" className="px-3 py-2 text-end font-medium">
+                {t('ifrsStatements.table.previous')}
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -48,7 +59,7 @@ export function IfrsStatementTable(props: { id: IfrsStatementId; rows: IfrsLine[
                 <tr key={r.key} data-testid={testId} className="border-t border-border">
                   <th
                     scope="colgroup"
-                    colSpan={3}
+                    colSpan={cols}
                     className="px-3 pb-1 pt-4 text-start text-caption font-semibold uppercase tracking-wide text-text-2"
                   >
                     {label}
@@ -72,7 +83,7 @@ export function IfrsStatementTable(props: { id: IfrsStatementId; rows: IfrsLine[
                   {label}
                 </th>
                 <td className={`${CELL} font-semibold`}>{amount(r.cents)}</td>
-                <td className={`${CELL} text-text-2`}>{amount(r.previous)}</td>
+                {props.single ? null : <td className={`${CELL} text-text-2`}>{amount(r.previous)}</td>}
               </tr>
             );
           })}

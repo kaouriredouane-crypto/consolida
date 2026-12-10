@@ -5872,7 +5872,9 @@
       "label": "Statements shown",
       "position": "Financial position",
       "income": "Comprehensive income",
-      "bridge": "CGNC → IFRS bridge"
+      "bridge": "CGNC → IFRS bridge",
+      "equity": "Equity",
+      "flows": "Cash flows"
     },
     "table": {
       "heading": "Line item",
@@ -5987,7 +5989,38 @@
       "totalOci": "Total other comprehensive income",
       "totalComprehensive": "Total comprehensive income",
       "comprehensiveGroup": "of which group share",
-      "comprehensiveMinority": "of which non-controlling interests"
+      "comprehensiveMinority": "of which non-controlling interests",
+      "operatingSection": "Cash flows from operating activities",
+      "cfDepreciation": "Depreciation, amortisation and impairment",
+      "cfEquityMethod": "Share of profit of equity-accounted investees",
+      "cfDisposalGains": "Gain or loss on disposal of assets",
+      "cfFinanceCosts": "Interest expense (classified as financing)",
+      "cfOtherNonCash": "Other non-cash items",
+      "cfBeforeWorkingCapital": "Cash flow before changes in working capital",
+      "cfInventories": "Change in inventories",
+      "cfReceivables": "Change in trade receivables",
+      "cfPayables": "Change in trade payables",
+      "cfOtherOperating": "Change in other operating assets and liabilities",
+      "cfOperating": "Net cash from operating activities",
+      "investingSection": "Cash flows from investing activities",
+      "cfCapex": "Purchase of property, plant, equipment and intangibles",
+      "cfDisposalProceeds": "Proceeds from disposal of assets",
+      "cfFinancialInvestments": "Change in financial assets and equity-accounted investees",
+      "cfInvesting": "Net cash used in investing activities",
+      "financingSection": "Cash flows from financing activities",
+      "cfCapital": "Capital increases",
+      "cfDividends": "Dividends paid",
+      "cfOtherEquity": "Other movements in equity",
+      "cfDividendsAndOther": "Dividends and other movements in equity",
+      "cfBorrowings": "Change in borrowings",
+      "cfLeases": "Repayment of lease liabilities (IFRS 16)",
+      "cfInterestPaid": "Interest paid",
+      "cfFinancing": "Net cash from financing activities",
+      "cfExchange": "Effect of exchange rate changes",
+      "cfNetChange": "Net change in cash",
+      "cfOpeningCash": "Net cash at beginning of period",
+      "cfClosingCash": "Net cash at end of period",
+      "cfUnexplained": "Unexplained difference"
     },
     "warnings": {
       "rateMissing": "Missing exchange rate ({{value}}): the amounts concerned are left out.",
@@ -6005,16 +6038,69 @@
       "taxOnPending": "The validated deferred tax of {{value}} also covers restatements still pending: validate it again after the decision.",
       "noRestatement": "No IFRS restatement retained: only the end of goodwill amortisation applies.",
       "sheetUnbalanced": "Total IFRS assets differ from total liabilities: check the consolidated trial balance.",
-      "unmapped": "Accounts with no IFRS line, shown on the “unclassified” lines: {{value}}"
+      "unmapped": "Accounts with no IFRS line, shown on the “unclassified” lines: {{value}}",
+      "openingNotYearEnd": "The opening balance sheet is the one of {{value}}, not the closing just before the period: the flows cover the interval between the two."
     },
     "errors": {
-      "groupOnly": "Consolidated IFRS statements are reserved for group controllers."
+      "groupOnly": "Consolidated IFRS statements are reserved for group controllers.",
+      "unknownVersion": "Unknown version.",
+      "dividendAmount": "The dividend must be a positive amount."
     },
     "export": {
       "position": "Financial position",
       "income": "Comprehensive income",
       "bridge": "CGNC-IFRS bridge",
-      "citation": "Standard and paragraphs"
+      "citation": "Standard and paragraphs",
+      "equity": "Equity",
+      "flows": "Cash flows"
+    },
+    "equity": {
+      "title": "Statement of changes in equity",
+      "subtitle": "From {{previous}} closing to {{period}} · {{currency}}",
+      "none": "The statement of changes in equity needs an opening balance sheet: pick a comparative version with a balance sheet in “Compare with”.",
+      "note": "Dividends are deduced from the change in reserves, unless you enter the amount declared per entity: the rest then goes to “Other movements”, never absorbed silently (IAS 1 §106-107).",
+      "columns": {
+        "capital": "Capital and premium",
+        "reserves": "Reserves and profit",
+        "translation": "Translation reserve",
+        "group": "Owners of the parent",
+        "nonControlling": "Non-controlling interests",
+        "total": "Total"
+      },
+      "rows": {
+        "opening": "Equity at beginning of period",
+        "netResult": "Profit for the period",
+        "oci": "Other comprehensive income",
+        "totalComprehensive": "Total comprehensive income",
+        "translation": "Translation differences",
+        "capitalChanges": "Change in share capital",
+        "dividends": "Dividends",
+        "otherMovements": "Other movements",
+        "dividendsAndOther": "Dividends and other movements",
+        "closing": "Equity at end of period"
+      }
+    },
+    "flows": {
+      "title": "Statement of cash flows",
+      "subtitle": "{{period}} · indirect method (IAS 7 §18 b) · {{currency}}",
+      "none": "The statement of cash flows needs an opening balance sheet: pick a comparative version with a balance sheet in “Compare with”.",
+      "note": "Indirect method starting from profit. Interest paid is classified as financing (IAS 7 §33); new leases have no cash effect (IAS 7 §43).",
+      "amount": "Amount"
+    },
+    "dividends": {
+      "title": "Dividends declared per entity",
+      "subtitle": "Optional: otherwise dividends are deduced from the change in reserves.",
+      "entity": "Entity",
+      "amount": "Amount declared (MAD)",
+      "save": "Save",
+      "remove": "Remove",
+      "saved": "Dividend saved.",
+      "removed": "Dividend removed.",
+      "readOnly": "Only group control can enter dividends.",
+      "invalid": "Enter a positive amount.",
+      "parent": "Parent (100 % group)",
+      "minority": "Non-controlling share",
+      "amountLabel": "Dividend declared by {{entity}}"
     }
   }
 }

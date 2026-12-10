@@ -14,15 +14,19 @@ import { errorCode, errorMessage } from '@/lib/errors';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { BridgeCard } from './bridge-card';
+import { EquityTab, FlowsTab } from './extra-tabs';
 import { IfrsStatementTable, type IfrsStatementId } from './ifrs-statement-table';
 import { IfrsStatementsBand } from './ifrs-statements-band';
 import { ifrsStatementsPage } from './ifrs-statements-export';
 import { useIfrsStatements } from './use-ifrs-statements';
 
-type Tab = 'position' | 'income' | 'bridge';
+type Tab = 'position' | 'income' | 'equity' | 'flows' | 'bridge';
 type Mode = 'validated' | 'simulation';
 
-/** Consolidated IFRS statements (v1.9.2): financial position, comprehensive income and bridge from CGNC. */
+/**
+ * Consolidated IFRS statements: financial position, comprehensive income,
+ * changes in equity, cash flows (v1.9.3) and bridge from CGNC.
+ */
 export function IfrsStatementsPage() {
   const { t, tc } = useCodeT();
   const settings = useSettings();
@@ -161,6 +165,8 @@ export function IfrsStatementsPage() {
         options={[
           { value: 'position', label: t('ifrsStatements.tabs.position') },
           { value: 'income', label: t('ifrsStatements.tabs.income') },
+          { value: 'equity', label: t('ifrsStatements.tabs.equity') },
+          { value: 'flows', label: t('ifrsStatements.tabs.flows') },
           { value: 'bridge', label: t('ifrsStatements.tabs.bridge') },
         ]}
       />
@@ -181,6 +187,8 @@ export function IfrsStatementsPage() {
           {statement('OCI', 'comprehensive', data.comprehensive, data.compareIncomePeriod)}
         </div>
       ) : null}
+      {tab === 'equity' ? <EquityTab view={data} currency={currency} /> : null}
+      {tab === 'flows' ? <FlowsTab view={data} currency={currency} /> : null}
       {tab === 'bridge' ? (
         <BridgeCard
           bridge={data.bridge}

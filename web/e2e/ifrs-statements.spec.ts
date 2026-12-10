@@ -48,4 +48,52 @@ test.describe('États IFRS (v1.9.2)', () => {
     await page.goto('/#/ifrs-statements');
     await expect(page.getByTestId('is-forbidden')).toBeVisible();
   });
+
+  test('changes in equity and cash flows reconcile, dividends take their line (v1.9.3)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/ifrs-statements');
+    await page.getByTestId('is-tabs').getByText('Capitaux propres', { exact: true }).click();
+    await expect(page.getByTestId('is-table-EQUITY')).toBeVisible();
+    await expect(page.getByTestId('is-row-EQUITY-opening')).toBeVisible();
+    await expect(page.getByTestId('is-row-EQUITY-dividendsAndOther')).toBeVisible();
+    await expect(page.getByTestId('is-row-EQUITY-closing')).toBeVisible();
+    // The parent's dividend leaves the group: it takes its own line.
+    await page.getByTestId('is-dividend-input-HO').fill('10 000');
+    await page.getByTestId('is-dividend-save-HO').click();
+    await expect(page.getByTestId('is-row-EQUITY-dividends')).toContainText('10');
+    await expect(page.getByTestId('is-row-EQUITY-dividendsAndOther')).toHaveCount(0);
+    await expect(page.getByTestId('is-dividend-remove-HO')).toBeVisible();
+
+    await page.getByTestId('is-tabs').getByText('Flux de trésorerie', { exact: true }).click();
+    await expect(page.getByTestId('is-table-FLOWS')).toBeVisible();
+    for (const key of [
+      'cfOperating',
+      'cfInvesting',
+      'cfFinancing',
+      'cfDividends',
+      'cfNetChange',
+      'cfClosingCash',
+    ])
+      await expect(page.getByTestId(`is-row-FLOWS-${key}`)).toBeVisible();
+    // Every movement of cash is explained.
+    await expect(page.getByTestId('is-row-FLOWS-cfUnexplained')).toHaveCount(0);
+
+    await page.getByTestId('is-tabs').getByText('Capitaux propres', { exact: true }).click();
+    await page.getByTestId('is-dividend-remove-HO').click();
+    await expect(page.getByTestId('is-row-EQUITY-dividendsAndOther')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('an auditor reads the dividends without entering them', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the lock button is in the desktop top bar');
+    await open(page, '/ifrs-statements');
+    await expect(page.getByTestId('is-table-ASSETS')).toBeVisible();
+    await signInAs(page, 'auditeur');
+    await page.goto('/#/ifrs-statements');
+    await page.getByTestId('is-tabs').getByText('Capitaux propres', { exact: true }).click();
+    await expect(page.getByTestId('is-dividends-readonly')).toBeVisible();
+    await expect(page.getByTestId('is-dividend-HO')).toBeVisible();
+    await expect(page.getByTestId('is-dividend-input-HO')).toHaveCount(0);
+  });
 });
