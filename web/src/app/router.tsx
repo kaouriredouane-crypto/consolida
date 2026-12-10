@@ -16,6 +16,7 @@ import { AnalyticPage } from '@/features/analytic/analytic-page';
 import { BalancePage } from '@/features/balance/balance-page';
 import { StatementsPage } from '@/features/statements/statements-page';
 import { IfrsPage } from '@/features/ifrs/ifrs-page';
+import { IfrsStatementsPage } from '@/features/ifrs-statements/ifrs-statements-page';
 import { StatutoryPage } from '@/features/statutory/statutory-page';
 import { CgncDashboardPage } from '@/features/cgnc-dashboard/cgnc-dashboard-page';
 import { GlobalBudgetPage } from '@/features/global-budget/global-budget-page';
@@ -106,6 +107,7 @@ const routes = [
   createRoute({ getParentRoute, path: '/statements', component: StatementsPage }),
   createRoute({ getParentRoute, path: '/statutory', component: StatutoryPage }),
   createRoute({ getParentRoute, path: '/ifrs', component: IfrsPage }),
+  createRoute({ getParentRoute, path: '/ifrs-statements', component: IfrsStatementsPage }),
   createRoute({ getParentRoute, path: '/cgnc-dashboard', component: CgncDashboardPage }),
   createRoute({ getParentRoute, path: '/treasury', component: TreasuryPage }),
   createRoute({ getParentRoute, path: '/treasury-plan', component: TreasuryPlanPage }),

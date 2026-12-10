@@ -69,6 +69,7 @@ export const ALL_SCREENS = [
   '/balance',
   '/statements',
   '/ifrs',
+  '/ifrs-statements',
   '/cgnc-dashboard',
   '/treasury',
   '/treasury-plan',
