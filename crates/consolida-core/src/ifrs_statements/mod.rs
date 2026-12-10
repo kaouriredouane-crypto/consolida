@@ -22,7 +22,11 @@
 
 mod bridge;
 pub mod defs;
+mod equity;
+mod flows;
 
+#[cfg(test)]
+mod flows_tests;
 #[cfg(test)]
 mod tests;
 
@@ -36,7 +40,9 @@ use crate::statements::StatementLevel;
 use crate::statutory::{self, Link, Outcome, PerimeterRow, StatutoryError};
 
 pub use bridge::{Bridge, BridgeRow, BridgeStep};
-use defs::Line;
+pub use defs::Line;
+pub use equity::{changes_in_equity, EquityRow, COLUMNS as EQUITY_COLUMNS};
+pub use flows::{cash_flows, value_of};
 
 /// One row of an IFRS statement, as shown.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -85,6 +91,8 @@ pub struct Report {
     pub statements: Statements,
     pub bridge: Bridge,
     pub perimeter: Vec<PerimeterRow>,
+    /// Consolidated lines after every restatement (cash flows).
+    pub lines: Vec<Line>,
 }
 
 /// Figures of the group read by the bridge.
@@ -127,7 +135,7 @@ fn oci_of(restatements: &[&Restatement], perimeter: &[PerimeterRow]) -> (i64, i6
     (total, minority)
 }
 
-fn value(rows: &[Row], key: &str) -> i64 {
+pub(crate) fn value(rows: &[Row], key: &str) -> i64 {
     rows.iter().find(|r| r.key == key).map_or(0, |r| r.cents)
 }
 
@@ -277,5 +285,6 @@ pub fn report(input: &Input) -> Result<Report, StatutoryError> {
         statements,
         bridge: Bridge::new(&cgnc, rows, &ifrs),
         perimeter,
+        lines,
     })
 }
