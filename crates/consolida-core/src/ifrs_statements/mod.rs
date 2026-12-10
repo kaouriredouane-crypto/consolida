@@ -211,6 +211,22 @@ fn reverse_amortization(lines: &mut Vec<Line>, prior: i64) {
     lines.push((BalanceRowKind::ConsolidatedReserves, String::new(), -prior));
 }
 
+/// IAS 36: the impairments of the goodwill retained (group share), charged
+/// to the result. Whether any was applied.
+fn impair(lines: &mut Vec<Line>, restatements: &[Restatement]) -> bool {
+    let total: i64 = restatements
+        .iter()
+        .filter(|r| r.standard == Standard::Ias36)
+        .map(|r| crate::ifrs::impairment::amount(&r.lines))
+        .sum();
+    if total == 0 {
+        return false;
+    }
+    lines.push((BalanceRowKind::GoodwillDepreciation, String::new(), -total));
+    lines.push((BalanceRowKind::GoodwillAmortization, String::new(), total));
+    true
+}
+
 /// IFRS 3 §34: a negative goodwill goes to the reserves.
 fn reclassify_negative(lines: &mut Vec<Line>) {
     let n = sum_kind(lines, BalanceRowKind::NegativeGoodwill);
@@ -260,7 +276,7 @@ pub fn report(input: &Input) -> Result<Report, StatutoryError> {
         let these: Vec<&Restatement> = input
             .restatements
             .iter()
-            .filter(|r| r.standard == standard && !r.lines.is_empty())
+            .filter(|r| r.standard == standard && standard != Standard::Ias36 && !r.lines.is_empty())
             .collect();
         if these.is_empty() {
             continue;
@@ -277,6 +293,11 @@ pub fn report(input: &Input) -> Result<Report, StatutoryError> {
     let (_, now) = build(&lines, oci);
     rows.push(BridgeRow::between(BridgeStep::Goodwill, &previous, &now));
     previous = now;
+    if impair(&mut lines, input.restatements) {
+        let (_, now) = build(&lines, oci);
+        rows.push(BridgeRow::between(BridgeStep::Ias36, &previous, &now));
+        previous = now;
+    }
     reclassify_negative(&mut lines);
     let (statements, ifrs) = build(&lines, oci);
     rows.push(BridgeRow::between(BridgeStep::NegativeGoodwill, &previous, &ifrs));
