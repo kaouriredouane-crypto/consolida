@@ -1,11 +1,13 @@
 import { AlertTriangle } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSettings } from '@/features/settings/use-settings';
 import { errorMessage } from '@/lib/errors';
+import { ExportMenu } from '@/features/export/export-menu';
+import { useRegisterExport } from '@/features/export/export-store';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { AmountsCard, type TreasuryTarget } from './amounts-card';
@@ -15,6 +17,7 @@ import { TreasuryDrill } from './treasury-drill';
 import { TreasuryToolbar, type TreasurySelection } from './treasury-toolbar';
 import { TrendCard } from './trend-card';
 import { useTreasury } from './use-treasury';
+import { treasuryPage } from './treasury-export';
 
 /** Treasury indicators from the imported balances (v1.6.0). */
 export function TreasuryPage() {
@@ -33,12 +36,19 @@ export function TreasuryPage() {
   const [target, setTarget] = useState<TreasuryTarget | null>(null);
   const data = view.data;
   const unit = useFilters((s) => s.unit);
+  const exportEntry = useMemo(() => {
+    if (!data) return null;
+    const currency = `${unit === 'kMAD' ? 'k ' : unit === 'MMAD' ? 'M ' : ''}${data.currency}`;
+    return { page: 'TREASURY' as const, build: () => treasuryPage(data, tc, currency) };
+  }, [data, tc, unit]);
+  useRegisterExport(exportEntry);
 
   const header = (
     <PageHeader
       breadcrumb={[t('nav.groups.steering'), t('nav.treasury')]}
       title={t('treasury.title')}
       subtitle={t('treasury.subtitle')}
+      actions={<ExportMenu />}
     />
   );
   if (settings.isError || view.isError)

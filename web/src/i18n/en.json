@@ -2033,6 +2033,9 @@
     "noData": {
       "title": "No data for this version",
       "body": "Import a trial balance (classes 1 to 7) or amounts for this version."
+    },
+    "export": {
+      "source": "Source: entity trial balances, reciprocal eliminations · Consolida calculation"
     }
   },
   "statements": {
@@ -2207,6 +2210,9 @@
       "integratedResult": "Net profit of integrated entities",
       "consolidatedResult": "Net profit of the consolidated group",
       "groupResult": "Net profit — group share"
+    },
+    "export": {
+      "source": "Source: consolidated trial balance after eliminations, CGNC statements · Consolida calculation"
     }
   },
   "cgncDashboard": {
@@ -2407,6 +2413,9 @@
     },
     "errors": {
       "vat": "The VAT rate must be between 0 and 100%."
+    },
+    "export": {
+      "previous": "Previous month"
     }
   },
   "structure": {
@@ -5510,7 +5519,8 @@
       "journal": "Consolidation entries",
       "register": "Register",
       "assets": "Consolidated assets",
-      "liabilities": "Consolidated liabilities"
+      "liabilities": "Consolidated liabilities",
+      "source": "Source: entity trial balances, investment register, consolidation entries · Consolida calculation"
     }
   },
   "ifrs": {
@@ -5853,7 +5863,8 @@
       "headcount": "Headcount",
       "staffSource": "Staff census: headcounts only (Law 09-08)",
       "impairment": "IAS 36 impairment",
-      "interest": "Group interest"
+      "interest": "Group interest",
+      "source": "Source: consolidated CGNC accounts, IFRS registers and assumptions entered · proposals calculated by Consolida"
     },
     "impairment": {
       "title": "Impairment tests (IAS 36)",
@@ -6108,7 +6119,8 @@
       "bridge": "CGNC-IFRS bridge",
       "citation": "Standard and paragraphs",
       "equity": "Equity",
-      "flows": "Cash flows"
+      "flows": "Cash flows",
+      "source": "Source: consolidated CGNC statements and validated IFRS adjustments · Consolida calculation"
     },
     "equity": {
       "title": "Statement of changes in equity",

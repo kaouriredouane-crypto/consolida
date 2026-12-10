@@ -18,7 +18,7 @@ const label = (code: string, tr: Tr) => {
  */
 export function ifrsPage(v: IfrsView, tr: Tr, currency: string): XPage {
   const scope = `${v.version} · ${v.period ?? '—'} · ${currency}`;
-  const source = tr('ifrs.subtitle');
+  const source = tr('ifrs.export.source');
   const items = [...v.items].sort(
     (a, b) =>
       STANDARDS.indexOf(a.proposal.standard) - STANDARDS.indexOf(b.proposal.standard) ||
@@ -121,7 +121,7 @@ export function ifrsPage(v: IfrsView, tr: Tr, currency: string): XPage {
         name: tr('ifrs.export.impairment'),
         title: tr('ifrs.impairment.title'),
         subtitle: scope,
-        source: tr('ifrs.impairment.subtitle'),
+        source,
         header: [
           tr('ifrs.impairment.unit'),
           tr('ifrs.export.interest'),

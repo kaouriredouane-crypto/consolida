@@ -53,6 +53,8 @@ mod treasury_plan_tests;
 mod treasury_tests;
 
 #[cfg(test)]
+mod access_tests;
+#[cfg(test)]
 mod analytic_tests;
 #[cfg(test)]
 mod consolidation_tests;

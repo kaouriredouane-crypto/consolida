@@ -1,4 +1,4 @@
-# Audit de performance — v0.9.3 (06/12/2026)
+# Audit de performance — v0.9.3 (06/12/2026), complété pour la v2.0.0 (10/12/2026)
 
 > Phase 9 du PLAN. Objectif (PRD EX-NF02) : jusqu'à **1 million de faits** ; une page de tableau de bord en
 > **moins de 2 secondes** ; import de 100 000 lignes en moins de 30 secondes ; démarrage en moins de 3 secondes.
@@ -46,3 +46,20 @@ dans SQLite), pour un code plus complexe.
 - Les mesures varient selon l'ordinateur ; un portable ancien peut être 1,5 à 2 fois plus lent. La marge reste
   large pour les pages (0,25 s pour 2 s), plus faible pour l'ouverture d'un très gros projet.
 - Le mode démonstration du navigateur (WASM) n'est pas concerné : il ne lit pas de fichier chiffré.
+
+## 4. Complément v2.0.0 : modules financiers (v1.5 à v1.9)
+
+Les modules ajoutés depuis la v1.5 (balance consolidée, états CGNC, trésorerie, immobilisations, créances,
+consolidation statutaire, IFRS) travaillent sur des soldes de comptes et des registres, et non sur les
+millions de faits budgétaires. Le nouveau test `crates/consolida-core/tests/finance_modules_performance.rs`
+les mesure sur des volumes **bien supérieurs** à ceux d'un holding réel.
+
+| Mesure | Volume | Application livrée (`--release`) | Mode debug (CI) | Seuil du test |
+|---|---|---|---|---|
+| Balance consolidée avec éliminations réciproques | 20 entités × 2 500 comptes (50 000 soldes) | ≈ 0,01 s | ≈ 0,05 s | < 1 s |
+| Plans d'amortissement et cumul à la clôture | 20 000 immobilisations | ≈ 0,23 s | < 2 s | < 2 s |
+| Balance âgée et chiffre d'affaires par client | 200 000 écritures clients (5 000 clients) | ≈ 0,16 s | ≈ 0,67 s | < 2 s |
+
+Aucune correction n'a été nécessaire. Les états CGNC, le tableau de bord consolidé, la trésorerie,
+la consolidation statutaire et les états IFRS partent de la balance consolidée : leur temps s'ajoute à
+celui de la première ligne, en restant de l'ordre du centième de seconde.

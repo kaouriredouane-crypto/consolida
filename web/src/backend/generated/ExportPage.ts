@@ -3,4 +3,4 @@
 /**
  * Page exported (PRD §8 and §10).
  */
-export type ExportPage = "SUMMARY" | "PNL" | "BRIDGE" | "HEATMAP" | "TRENDS" | "AXES" | "KPIS" | "PEDAGOGY" | "CONTROLS" | "VIEWS" | "LINES" | "RECEIVABLES" | "STATUTORY" | "IFRS" | "IFRS_STATEMENTS";
+export type ExportPage = "SUMMARY" | "PNL" | "BRIDGE" | "HEATMAP" | "TRENDS" | "AXES" | "KPIS" | "PEDAGOGY" | "CONTROLS" | "VIEWS" | "LINES" | "RECEIVABLES" | "STATUTORY" | "IFRS" | "IFRS_STATEMENTS" | "BALANCE" | "STATEMENTS" | "CGNC_DASHBOARD" | "TREASURY" | "TREASURY_PLAN" | "ASSETS";

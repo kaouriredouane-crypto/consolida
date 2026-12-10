@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -8,6 +8,8 @@ import type { StatementTarget } from '@/features/statements/statement-table';
 import { StatementsDrill } from '@/features/statements/statements-drill';
 import { StatementsToolbar, type StatementsSelection } from '@/features/statements/statements-toolbar';
 import { errorMessage } from '@/lib/errors';
+import { ExportMenu } from '@/features/export/export-menu';
+import { useRegisterExport } from '@/features/export/export-store';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { CascadeCard } from './cascade-card';
@@ -17,10 +19,11 @@ import { EsgCard } from './esg-card';
 import { IndicatorBand } from './indicator-band';
 import { StructureCard } from './structure-card';
 import { useCgncDashboard } from './use-cgnc-dashboard';
+import { cgncDashboardPage } from './cgnc-dashboard-export';
 
 /** Consolidated dashboard N / N-1 (v1.5.2). */
 export function CgncDashboardPage() {
-  const { t } = useCodeT();
+  const { t, tc } = useCodeT();
   const settings = useSettings();
   const versions = settings.data?.settings.versions ?? [];
   const actuals = versions.filter((v) => v.kind === 'REALISE');
@@ -39,12 +42,19 @@ export function CgncDashboardPage() {
   const [target, setTarget] = useState<StatementTarget | null>(null);
   const data = view.data;
   const unit = useFilters((s) => s.unit);
+  const exportEntry = useMemo(() => {
+    if (!data) return null;
+    const currency = `${unit === 'kMAD' ? 'k ' : unit === 'MMAD' ? 'M ' : ''}${data.currency}`;
+    return { page: 'CGNC_DASHBOARD' as const, build: () => cgncDashboardPage(data, tc, currency) };
+  }, [data, tc, unit]);
+  useRegisterExport(exportEntry);
 
   const header = (
     <PageHeader
       breadcrumb={[t('nav.groups.steering'), t('nav.cgncDashboard')]}
       title={t('cgncDashboard.title')}
       subtitle={t('cgncDashboard.subtitle')}
+      actions={<ExportMenu />}
     />
   );
   if (settings.isError || view.isError)

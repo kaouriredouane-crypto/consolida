@@ -16,7 +16,7 @@ export function ifrsStatementsPage(v: IfrsStatementsView, tr: Tr, currency: stri
   const mode = tr(v.simulate ? 'ifrsStatements.mode.simulation' : 'ifrsStatements.mode.validated');
   const scope = (previous: string | null) =>
     `${v.version} · ${v.period ?? '—'} · N-1 ${previous ?? '—'} · ${currency} · ${mode}`;
-  const source = tr('ifrsStatements.subtitle');
+  const source = tr('ifrsStatements.export.source');
   const header = [
     tr('ifrsStatements.table.heading'),
     tr('ifrsStatements.table.n'),

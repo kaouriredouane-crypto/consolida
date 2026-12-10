@@ -126,6 +126,13 @@ test('dépréciation IAS 36', async ({ page }) => {
   await shot(page, '13-retraitements-ifrs-depreciation');
 });
 
+test('export des écrans de pilotage', async ({ page }) => {
+  await open(page, '/treasury');
+  await page.getByTestId('export-menu').click();
+  await expect(page.getByTestId('export-xlsx')).toBeVisible();
+  await shot(page, '65-export-tresorerie');
+});
+
 test('remontée jusqu’à la source', async ({ page }) => {
   await open(page, '/pnl');
   await page.locator('tr[data-row="A:6172"] td').nth(1).click();
