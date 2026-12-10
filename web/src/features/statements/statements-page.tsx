@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
@@ -6,6 +6,8 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSettings } from '@/features/settings/use-settings';
 import { errorMessage } from '@/lib/errors';
+import { ExportMenu } from '@/features/export/export-menu';
+import { useRegisterExport } from '@/features/export/export-store';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { StatementTable, type StatementTarget } from './statement-table';
@@ -13,6 +15,7 @@ import { StatementsDrill } from './statements-drill';
 import { StatementsSummary } from './statements-summary';
 import { StatementsToolbar, type StatementsSelection } from './statements-toolbar';
 import { useStatements } from './use-statements';
+import { statementsPage } from './statements-export';
 
 /** Consolidated CGNC statements N / N-1: balance sheet and CPC (v1.5.1). */
 export function StatementsPage() {
@@ -36,12 +39,19 @@ export function StatementsPage() {
   const [target, setTarget] = useState<StatementTarget | null>(null);
   const data = view.data;
   const unit = useFilters((s) => s.unit);
+  const exportEntry = useMemo(() => {
+    if (!data) return null;
+    const currency = `${unit === 'kMAD' ? 'k ' : unit === 'MMAD' ? 'M ' : ''}${data.currency}`;
+    return { page: 'STATEMENTS' as const, build: () => statementsPage(data, tc, currency) };
+  }, [data, tc, unit]);
+  useRegisterExport(exportEntry);
 
   const header = (
     <PageHeader
       breadcrumb={[t('nav.groups.steering'), t('nav.statements')]}
       title={t('statements.title')}
       subtitle={t('statements.subtitle')}
+      actions={<ExportMenu />}
     />
   );
   if (settings.isError || view.isError)

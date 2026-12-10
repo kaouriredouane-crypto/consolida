@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
@@ -6,6 +6,8 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSettings } from '@/features/settings/use-settings';
 import { errorMessage } from '@/lib/errors';
+import { ExportMenu } from '@/features/export/export-menu';
+import { useRegisterExport } from '@/features/export/export-store';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { BalanceSummary } from './balance-summary';
@@ -14,10 +16,11 @@ import { BalanceToolbar, type BalanceSelection } from './balance-toolbar';
 import { DrillPanel } from './drill-panel';
 import { PairsTable } from './pairs-table';
 import { useBalance } from './use-balance';
+import { balancePage } from './balance-export';
 
 /** Consolidated trial balance: entities, eliminations, group (v1.5.0). */
 export function BalancePage() {
-  const { t } = useCodeT();
+  const { t, tc, i18n } = useCodeT();
   const settings = useSettings();
   const versions = settings.data?.settings.versions ?? [];
   // Actuals carry the balance sheet: they come first.
@@ -32,12 +35,19 @@ export function BalancePage() {
   const [target, setTarget] = useState<DrillTarget | null>(null);
   const data = view.data;
   const unit = useFilters((s) => s.unit);
+  const exportEntry = useMemo(() => {
+    if (!data) return null;
+    const currency = `${unit === 'kMAD' ? 'k ' : unit === 'MMAD' ? 'M ' : ''}${data.currency}`;
+    return { page: 'BALANCE' as const, build: () => balancePage(data, tc, currency, i18n.language === 'en') };
+  }, [data, tc, unit, i18n.language]);
+  useRegisterExport(exportEntry);
 
   const header = (
     <PageHeader
       breadcrumb={[t('nav.groups.steering'), t('nav.balance')]}
       title={t('balance.title')}
       subtitle={t('balance.subtitle')}
+      actions={<ExportMenu />}
     />
   );
   if (settings.isError || view.isError)

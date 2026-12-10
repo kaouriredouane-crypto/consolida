@@ -1,28 +1,6 @@
-import type { StatementLine } from '@/backend/generated/StatementLine';
 import type { StatutoryView } from '@/backend/generated/StatutoryView';
-import { bps, money, text, type XCell, type XPage, type XSheet } from '@/features/export/document';
-
-type Tr = (key: string, params?: Record<string, string>) => string;
-
-/** Rows shown: a dedicated line only when N or N-1 has an amount. */
-const shown = (rows: StatementLine[]) =>
-  rows.filter((r) => !r.optional || r.net !== 0 || (r.previous ?? 0) !== 0);
-
-function statement(rows: StatementLine[], tr: Tr, gross: boolean) {
-  const list = shown(rows);
-  const cells: XCell[][] = list.map((r) =>
-    r.level === 'SECTION'
-      ? [text(tr(`statements.rows.${r.key}`))]
-      : [
-          text(tr(`statements.rows.${r.key}`)),
-          ...(gross ? [money(r.gross), money(r.depreciation)] : []),
-          money(r.net),
-          money(r.previous),
-        ],
-  );
-  const bold = list.flatMap((r, i) => (r.level === 'LINE' ? [] : [i]));
-  return { cells, bold };
-}
+import { bps, money, text, type XCell, type XPage } from '@/features/export/document';
+import { statementSheets, type Tr } from '@/features/statements/statements-export';
 
 /**
  * Statutory consolidation in a workbook: perimeter, balance sheet, CPC,
@@ -31,21 +9,7 @@ function statement(rows: StatementLine[], tr: Tr, gross: boolean) {
  */
 export function statutoryPage(v: StatutoryView, tr: Tr, currency: string): XPage {
   const scope = `${v.version} · ${v.period ?? '—'} · ${currency}`;
-  const source = tr('statutory.subtitle');
-  const assets = statement(v.assets, tr, true);
-  const liabilities = statement(v.liabilities, tr, false);
-  const income = statement(v.income, tr, false);
-  const sheet = (name: string, header: string[], s: { cells: XCell[][]; bold: number[] }): XSheet => ({
-    name,
-    title: name,
-    subtitle: scope,
-    source,
-    header,
-    rows: s.cells,
-    labelCols: 1,
-    bold: s.bold,
-  });
-  const heading = tr('statements.table.heading');
+  const source = tr('statutory.export.source');
   const journal: XCell[][] = v.journal.map((l) => [
     text(l.subsidiary),
     text(l.holder),
@@ -83,32 +47,22 @@ export function statutoryPage(v: StatutoryView, tr: Tr, currency: string): XPage
         ]),
         labelCols: 2,
       },
-      sheet(
-        tr('statutory.export.assets'),
-        [
-          heading,
-          tr('statements.table.gross'),
-          tr('statements.table.depreciation'),
-          tr('statements.table.netN'),
-          tr('statements.table.netPrevious'),
-        ],
-        assets,
-      ),
-      sheet(
-        tr('statutory.export.liabilities'),
-        [heading, tr('statements.table.n'), tr('statements.table.previous')],
-        liabilities,
-      ),
-      sheet(
-        tr('statutory.export.income'),
-        [heading, tr('statements.table.n'), tr('statements.table.previous')],
-        income,
+      ...statementSheets(
+        v,
+        tr,
+        {
+          assets: tr('statutory.export.assets'),
+          liabilities: tr('statutory.export.liabilities'),
+          income: tr('statutory.export.income'),
+        },
+        scope,
+        source,
       ),
       {
         name: tr('statutory.export.journal'),
         title: tr('statutory.journal.title'),
         subtitle: scope,
-        source: tr('statutory.journal.subtitle'),
+        source,
         header: [
           tr('statutory.journal.subsidiary'),
           tr('statutory.journal.holder'),

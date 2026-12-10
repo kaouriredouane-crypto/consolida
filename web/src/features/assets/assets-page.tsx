@@ -1,5 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Asset } from '@/backend/generated/Asset';
 import type { AssetsRequest } from '@/backend/generated/AssetsRequest';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -10,6 +10,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToasts } from '@/components/ui/toast';
 import { useSettings } from '@/features/settings/use-settings';
 import { errorMessage } from '@/lib/errors';
+import { ExportMenu } from '@/features/export/export-menu';
+import { useRegisterExport } from '@/features/export/export-store';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { AssetEditor } from './asset-editor';
@@ -20,10 +22,11 @@ import { ReconciliationCard } from './reconciliation-card';
 import { RegisterCard } from './register-card';
 import { RubricsTable } from './rubrics-table';
 import { useAssetDelete, useAssets } from './use-assets';
+import { assetsPage } from './assets-export';
 
 /** Fixed assets: table of movements, register and reconciliation with the balance (v1.7.0). */
 export function AssetsPage() {
-  const { t, tc } = useCodeT();
+  const { t, tc, i18n } = useCodeT();
   const push = useToasts((s) => s.push);
   const settings = useSettings();
   const versions = settings.data?.settings.versions ?? [];
@@ -38,6 +41,12 @@ export function AssetsPage() {
   const view = useAssets(request);
   const data = view.data;
   const unit = useFilters((s) => s.unit);
+  const exportEntry = useMemo(() => {
+    if (!data) return null;
+    const currency = `${unit === 'kMAD' ? 'k ' : unit === 'MMAD' ? 'M ' : ''}${data.currency}`;
+    return { page: 'ASSETS' as const, build: () => assetsPage(data, tc, currency, i18n.language === 'en') };
+  }, [data, tc, unit, i18n.language]);
+  useRegisterExport(exportEntry);
   const remove = useAssetDelete();
   const [editing, setEditing] = useState<Asset | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Asset | null>(null);
@@ -48,6 +57,7 @@ export function AssetsPage() {
       breadcrumb={[t('nav.groups.steering'), t('nav.assets')]}
       title={t('assets.title')}
       subtitle={t('assets.subtitle')}
+      actions={<ExportMenu />}
     />
   );
   if (settings.isError || view.isError)

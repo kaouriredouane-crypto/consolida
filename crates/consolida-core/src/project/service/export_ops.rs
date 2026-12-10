@@ -35,6 +35,18 @@ pub enum ExportPage {
     Ifrs,
     /// Consolidated IFRS statements and bridge from CGNC (v1.9.2).
     IfrsStatements,
+    /// Consolidated trial balance and reciprocal eliminations (v1.5.0).
+    Balance,
+    /// Consolidated CGNC statements (v1.5.1).
+    Statements,
+    /// Consolidated dashboard: SIG, structure, ESG, contribution (v1.5.2).
+    CgncDashboard,
+    /// Treasury indicators (v1.6.0).
+    Treasury,
+    /// Cash plan (v1.6.1).
+    TreasuryPlan,
+    /// Fixed assets and depreciation (v1.7.0).
+    Assets,
 }
 
 /// File format (EX-E01 to EX-E03).

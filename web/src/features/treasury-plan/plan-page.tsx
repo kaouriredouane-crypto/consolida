@@ -1,5 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { TreasuryPlanRequest } from '@/backend/generated/TreasuryPlanRequest';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
@@ -7,6 +7,8 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSettings } from '@/features/settings/use-settings';
 import { errorMessage } from '@/lib/errors';
+import { ExportMenu } from '@/features/export/export-menu';
+import { useRegisterExport } from '@/features/export/export-store';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { useFilters } from '@/stores/filters';
 import { DelaysCard } from './delays-card';
@@ -16,6 +18,7 @@ import { PlanChart } from './plan-chart';
 import { PlanTable } from './plan-table';
 import { PlanToolbar } from './plan-toolbar';
 import { useTreasuryPlan } from './use-treasury-plan';
+import { treasuryPlanPage } from './plan-export';
 
 /** Cash plan from the balance and the forecast (v1.6.1). */
 export function TreasuryPlanPage() {
@@ -34,12 +37,19 @@ export function TreasuryPlanPage() {
   const view = useTreasuryPlan(request);
   const data = view.data;
   const unit = useFilters((s) => s.unit);
+  const exportEntry = useMemo(() => {
+    if (!data) return null;
+    const currency = `${unit === 'kMAD' ? 'k ' : unit === 'MMAD' ? 'M ' : ''}${data.currency}`;
+    return { page: 'TREASURY_PLAN' as const, build: () => treasuryPlanPage(data, tc, currency) };
+  }, [data, tc, unit]);
+  useRegisterExport(exportEntry);
 
   const header = (
     <PageHeader
       breadcrumb={[t('nav.groups.steering'), t('nav.treasuryPlan')]}
       title={t('treasuryPlan.title')}
       subtitle={t('treasuryPlan.subtitle')}
+      actions={<ExportMenu />}
     />
   );
   if (settings.isError || view.isError)

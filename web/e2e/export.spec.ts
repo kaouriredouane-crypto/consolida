@@ -16,6 +16,15 @@ const PAGES: [string, string][] = [
   ['/controls', 'Contrôles et qualité'],
   ['/lines', ''],
   ['/views', ''],
+  ['/balance', 'Balance par entité'],
+  ['/statements', 'Bilan – actif'],
+  ['/cgnc-dashboard', 'Tableau de bord consolidé'],
+  ['/treasury', 'Indicateurs à la clôture'],
+  ['/treasury-plan', 'Plan de trésorerie'],
+  ['/assets', 'Tableau des immobilisations'],
+  ['/statutory', 'Périmètre'],
+  ['/ifrs', 'Propositions'],
+  ['/ifrs-statements', ''],
 ];
 
 /** Exports the page shown and reads the workbook. */
@@ -47,7 +56,7 @@ test.describe('Exports Excel (EX-E03, EX-E04)', () => {
   test.skip(({ isMobile }) => isMobile, 'downloads are checked on the desktop');
 
   test('each dashboard page exports a workbook: cover, one sheet per view, values only', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     for (const [path, sheet] of PAGES) {
       await open(page, path);
       await expect(page.getByTestId('export-menu')).toBeVisible({ timeout: 15_000 });
@@ -110,7 +119,7 @@ test.describe('Exports PowerPoint (EX-E02)', () => {
   test('each dashboard page exports slides: cover, message titles, native charts and tables', async ({
     page,
   }, info) => {
-    test.setTimeout(150_000);
+    test.setTimeout(300_000);
     for (const [path] of PAGES) {
       await open(page, path);
       await expect(page.getByTestId('export-menu')).toBeVisible({ timeout: 15_000 });
@@ -145,7 +154,7 @@ test.describe('Exports PDF (EX-E01)', () => {
   test('each dashboard page exports an A4 landscape report: cover, contents, pages, page numbers', async ({
     page,
   }, info) => {
-    test.setTimeout(150_000);
+    test.setTimeout(300_000);
     for (const [path] of PAGES) {
       await open(page, path);
       await expect(page.getByTestId('export-menu')).toBeVisible({ timeout: 15_000 });

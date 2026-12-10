@@ -2033,6 +2033,9 @@
     "noData": {
       "title": "Aucune donnée pour cette version",
       "body": "Importez une balance (classes 1 à 7) ou des montants pour cette version."
+    },
+    "export": {
+      "source": "Source : balances des entités, éliminations réciproques · calcul Consolida"
     }
   },
   "statements": {
@@ -2207,6 +2210,9 @@
       "integratedResult": "Résultat net des entreprises intégrées",
       "consolidatedResult": "Résultat net de l'ensemble consolidé",
       "groupResult": "Résultat net — part du groupe"
+    },
+    "export": {
+      "source": "Source : balance consolidée après éliminations, états CGNC · calcul Consolida"
     }
   },
   "cgncDashboard": {
@@ -2407,6 +2413,9 @@
     },
     "errors": {
       "vat": "Le taux de TVA doit être compris entre 0 et 100 %."
+    },
+    "export": {
+      "previous": "Mois précédent"
     }
   },
   "structure": {
@@ -5510,7 +5519,8 @@
       "journal": "Écritures de consolidation",
       "register": "Registre",
       "assets": "Actif consolidé",
-      "liabilities": "Passif consolidé"
+      "liabilities": "Passif consolidé",
+      "source": "Source : balances des entités, registre des participations, écritures de consolidation · calcul Consolida"
     }
   },
   "ifrs": {
@@ -5853,7 +5863,8 @@
       "headcount": "Effectif",
       "staffSource": "Recensement du personnel : effectifs seulement (loi 09-08)",
       "impairment": "Dépréciation IAS 36",
-      "interest": "Intérêt du groupe"
+      "interest": "Intérêt du groupe",
+      "source": "Source : comptes CGNC consolidés, registres et hypothèses IFRS saisis · propositions calculées par Consolida"
     },
     "impairment": {
       "title": "Tests de dépréciation (IAS 36)",
@@ -6108,7 +6119,8 @@
       "bridge": "Passage CGNC-IFRS",
       "citation": "Norme et paragraphes",
       "equity": "Capitaux propres",
-      "flows": "Flux de trésorerie"
+      "flows": "Flux de trésorerie",
+      "source": "Source : états CGNC consolidés et retraitements IFRS validés · calcul Consolida"
     },
     "equity": {
       "title": "Tableau de variation des capitaux propres",
