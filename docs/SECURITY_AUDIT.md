@@ -1,4 +1,4 @@
-# Audit de sécurité — v0.9.3 (06/12/2026)
+# Audit de sécurité — v0.9.3 (06/12/2026), complété pour la v2.0.0 (10/12/2026)
 
 > Phase 9 du PLAN. Revue du code et des dépendances de Consolida avant la version 1.0.
 > Référentiel : CLAUDE.md §7 et ARCHITECTURE.md §6. Chaque point dit ce qui a été vérifié, comment, et le résultat.
@@ -51,7 +51,26 @@ Les versions corrigées de `cross-spawn` (7.1.x, publiée le 29/11/2026) et de `
 1. **Après le 14/12/2026** : passer `cross-spawn` à 7.1.2 et `minimatch` à 11.0.10 (outils de développement seulement).
 2. **À la prochaine version de `pptxgenjs`** : vérifier qu'elle passe à `image-size` 2.x (aucun impact sur l'application livrée en attendant).
 
-## 6. Comment ce rapport a été produit
+## 6. Complément v2.0.0 : modules v1.1 à v1.9
+
+Revue des modules ajoutés depuis la v1.0 (budget global, répartition analytique, balance consolidée,
+états CGNC, tableau de bord consolidé, trésorerie et plan de trésorerie, immobilisations et
+investissements, créances, consolidation statutaire, retraitements et états IFRS).
+
+| Point vérifié | Résultat |
+|---|---|
+| Permissions Tauri, CSP, liste des commandes IPC | **Inchangées depuis la v0.9.3** : tous les nouveaux modules passent par la commande `rpc` existante, qui contrôle la session, le rôle et le périmètre |
+| Projet verrouillé (à la main ou après inactivité) | Les 10 écrans financiers refusent toute lecture (nouveau test `project/access_tests.rs`) |
+| Écritures (saisies, imports, décisions IFRS, participations, TVA, délais, flux) | Chaque fonction vérifie le droit « modifier les données » et le périmètre de l'entité |
+| Salaires individuels (loi 09-08) | Registre du personnel IAS 19 et classeurs pédagogiques visibles des seuls rôles Administrateur et Contrôleur groupe ; le journal ne garde ni date de naissance ni salaire. **Nouveau test e2e** : un contrôleur d'entité exporte chacun de ses écrans en Excel sans qu'aucun code de salarié ni aucun salaire n'y figure, et ne voit pas le bouton d'export du budget pédagogique |
+| Noms des clients (créances) | Remplacés par des codes dans les exports et les partages tant que l'option de masquage est cochée |
+| Code Rust et interface | Toujours ni `unwrap()`/`expect()` hors des tests, ni `eval`, ni `dangerouslySetInnerHTML` |
+| `cargo deny check advisories` (10/12/2026) | Aucune faille |
+| `pnpm audit` (10/12/2026) | Les mêmes 6 alertes qu'au §4, toutes dans des outils de développement ; les versions corrigées n'ont pas encore deux semaines (point de suivi n° 1 maintenu) |
+
+Aucun correctif de sécurité n'a été nécessaire.
+
+## 7. Comment ce rapport a été produit
 
 - `cargo deny check advisories`, `pnpm audit` et `pnpm audit --json` ;
 - recherche dans le code (`eval`, `new Function`, `dangerouslySetInnerHTML`, `unwrap()`, `expect()`) ;

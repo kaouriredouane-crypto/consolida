@@ -113,6 +113,48 @@ async function exportPptx(page: Page): Promise<{ name: string; zip: JSZip; bytes
 
 const parts = (zip: JSZip, re: RegExp) => Object.keys(zip.files).filter((n) => re.test(n));
 
+test.describe('Exports et données personnelles (loi 09-08)', () => {
+  test.skip(({ isMobile }) => isMobile, 'downloads are checked on the desktop');
+
+  test('an entity controller exports every page without any individual salary', async ({ page }) => {
+    test.setTimeout(240_000);
+    // Monthly gross salaries of the demo staff register (MAD) and their codes.
+    const salaries = [68_000, 42_000, 24_000, 55_000, 38_000, 27_000, 16_500, 31_000, 19_000, 47_000, 29_500, 14_000];
+    await open(page, '/');
+    await signInAs(page, 'ctrl.ua');
+    let exported = 0;
+    const skipped: string[] = [];
+    for (const [path] of PAGES) {
+      await page.goto(`/#${path}`);
+      await expect(page.locator('main h1')).toBeVisible();
+      const menu = page.getByTestId('export-menu');
+      const shown = await menu
+        .waitFor({ state: 'visible', timeout: 10_000 })
+        .then(() => true)
+        .catch(() => false);
+      if (!shown) {
+        skipped.push(path);
+        continue;
+      }
+      const { wb } = await exportXlsx(page);
+      exported += 1;
+      for (const name of wb.SheetNames) {
+        for (const [ref, cell] of Object.entries(wb.Sheets[name] ?? {})) {
+          if (ref.startsWith('!')) continue;
+          const v = (cell as XLSX.CellObject).v;
+          expect(String(v), `${path} ${name}!${ref}`).not.toMatch(/^S-[HUBC]\d{2}$/);
+          if (typeof v === 'number') expect(salaries, `${path} ${name}!${ref}`).not.toContain(v);
+        }
+      }
+    }
+    expect(exported, skipped.join(' ')).toBeGreaterThan(10);
+    // The teaching budget workbook holds individual salaries: no export button.
+    await page.goto('/#/pedagogy');
+    await expect(page.locator('main h1')).toBeVisible();
+    await expect(page.getByTestId('pedagogy-export')).toHaveCount(0);
+  });
+});
+
 test.describe('Exports PowerPoint (EX-E02)', () => {
   test.skip(({ isMobile }) => isMobile, 'downloads are checked on the desktop');
 
