@@ -1,6 +1,6 @@
 # Guide utilisateur de Consolida
 
-> Version 0.9.5 · décembre 2026. Les captures montrent les données de démonstration du **Groupe Atlas**,
+> Version 2.0.0 · décembre 2026. Les captures montrent les données de démonstration du **Groupe Atlas**,
 > un groupe fictif (universités et cliniques). Vos écrans auront la même organisation, avec vos chiffres.
 
 Consolida est une application de bureau, **gratuite et 100 % locale**, pour consolider et suivre les budgets d'un
@@ -931,6 +931,23 @@ L'option **« Remplacer les noms des personnes par des codes »** est cochée pa
 personnelles, loi 09-08).
 
 ![Menu Exporter](guide/20-exporter.jpg)
+
+Depuis la version 2.0, le bouton **Exporter** est aussi présent sur tous les écrans financiers du menu Pilotage :
+
+| Écran | Contenu de l'export |
+|---|---|
+| Balance consolidée | La balance par entité (agrégation, éliminations, consolidé) et le contrôle des paires réciproques |
+| États CGNC | Le bilan actif, le bilan passif et le CPC, en N et N-1 |
+| Tableau de bord consolidé | Les indicateurs, la cascade du résultat, la structure du bilan, le TFR, la CAF et la contribution des entités |
+| Trésorerie | Les indicateurs à la clôture, les montants, l'évolution des délais et le détail par entité |
+| Plan de trésorerie | Le plan mois par mois (ou semaine par semaine), avec la trésorerie de fin de période en graphe |
+| Immobilisations | Le tableau des immobilisations par rubrique et le registre des biens |
+| Comptes clients, Consolidation statutaire, Retraitements et États IFRS | Comme décrit dans leurs sections du chapitre 7 |
+
+Chaque onglet Excel rappelle sa **source** en troisième ligne. Les droits sont respectés : un contrôleur d'entité
+n'exporte que son périmètre, et **aucun salaire individuel** ne figure dans ses exports.
+
+![Exporter depuis l'écran Trésorerie](guide/65-export-tresorerie.jpg)
 
 ### Partager en lecture seule
 

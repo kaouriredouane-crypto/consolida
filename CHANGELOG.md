@@ -2,6 +2,18 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.0.0] — Version officielle 2.0
+
+### Ajouté
+- **Exporter** (Excel, PowerPoint, PDF) sur six écrans de pilotage de plus : balance consolidée, états CGNC,
+  tableau de bord consolidé, trésorerie, plan de trésorerie et immobilisations.
+- Tests : performance des modules financiers sur de gros volumes ; refus de tous les écrans financiers sur un
+  projet verrouillé ; aucun salaire individuel dans les exports d'un contrôleur d'entité.
+
+### Modifié
+- Ligne « Source » homogène en tête de chaque onglet exporté (consolidation statutaire et IFRS compris).
+- Rapports d'audit de performance et de sécurité complétés pour les modules v1.1 à v1.9 ; guide mis à jour.
+
 ## [1.9.4] — Test de dépréciation de l'écart d'acquisition (IAS 36)
 
 ### Ajouté
