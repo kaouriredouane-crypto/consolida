@@ -95,7 +95,7 @@ fn without_validation_only_the_goodwill_is_restated() {
     let v = view(&mut s, false);
     reconciles(&v);
     assert_eq!(v.counts.included, 0);
-    assert_eq!(v.counts.pending, 13);
+    assert_eq!(v.counts.pending, 14);
     assert!(warned(&v, "pendingLeftOut"));
     assert!(warned(&v, "noRestatement"));
     assert!(v.compare.is_some(), "{:?}", v.warnings);
@@ -113,7 +113,7 @@ fn the_simulation_includes_every_pending_proposal() {
     let mut s = demo_as("cg.groupe");
     let v = view(&mut s, true);
     reconciles(&v);
-    assert_eq!(v.counts.included, 13);
+    assert_eq!(v.counts.included, 14);
     assert!(warned(&v, "simulation"));
     let steps: Vec<BridgeStep> = v.bridge.rows.iter().map(|r| r.step).collect();
     for step in [
@@ -121,9 +121,11 @@ fn the_simulation_includes_every_pending_proposal() {
         BridgeStep::Ias19,
         BridgeStep::Ias38,
         BridgeStep::Ias12,
+        BridgeStep::Ias36,
     ] {
         assert!(steps.contains(&step), "{steps:?}");
     }
+    assert!(get(&v.income, "goodwillAmortization") > 0);
     assert!(get(&v.assets, "rightOfUse") > 0);
     assert!(get(&v.equity_liabilities, "leaseLiabilities") > 0);
     assert!(get(&v.equity_liabilities, "employeeBenefits") > 0);

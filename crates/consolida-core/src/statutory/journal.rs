@@ -126,6 +126,43 @@ fn goodwill(cx: &Context, g: &mut Group, l: &Link, interest_h: Decimal) {
     g.lines.extend(a.lines);
 }
 
+/// IFRS goodwill (group share) of each subsidiary integrated by full or
+/// proportional method: the goodwill of its links, less the amortization
+/// booked before `transition` (AAAA-MM), when IFRS 3 stopped it (IAS 36).
+pub fn ifrs_goodwill(p: &Perimeter, transition: &str) -> BTreeMap<String, i64> {
+    let mut out: BTreeMap<String, i64> = BTreeMap::new();
+    for l in &p.links {
+        let integrated = matches!(
+            p.row(&l.subsidiary).map(|r| r.method),
+            Some(Method::Full | Method::Proportional)
+        );
+        if !integrated {
+            continue;
+        }
+        let ih = p.interest_of(&l.holder);
+        let held = Decimal::new(l.interest_bps.into(), 4);
+        let gw = part(ih * (Decimal::from(l.cost_cents) - held * Decimal::from(l.equity_cents)));
+        if gw <= 0 {
+            continue;
+        }
+        let before = match (year_month(&l.acquired), year_month(transition)) {
+            (Some(acq), Some(at)) if l.goodwill_years > 0 => {
+                let cap = i64::from(l.goodwill_years) * 12;
+                part(Decimal::from(gw) * Decimal::from(months(acq, at).clamp(0, cap)) / Decimal::from(cap))
+            }
+            _ => 0,
+        };
+        *out.entry(l.subsidiary.clone()).or_default() += gw - before;
+    }
+    out
+}
+
+/// Net assets of an entity (equity and result, a credit counted positive).
+pub fn net_assets(entries: &[Entry], entity: &str) -> (i64, i64) {
+    let (equity, result) = own_funds(entries, entity);
+    (equity.values().sum::<i64>() + result, result)
+}
+
 /// Integrated subsidiary (full or proportional).
 fn integrated(cx: &Context, s: &str, factor: Decimal, out: &mut Vec<JournalLine>) {
     let p = cx.perimeter;

@@ -8,9 +8,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use super::balance_ops::{BalanceEntity, BalanceWarning};
+use super::ifrs_impairment_ops::{tests as impairment_tests, Scope};
 use super::settings_ops::err_internal;
 use super::statements_ops::{balance_req, StatementsRequest};
 use super::{err, store, ProjectService, ServiceResult};
+use crate::ifrs::impairment::Test as ImpairmentTest;
 use crate::ifrs::{self, Employee, Lease, LeaseFigures, Proposal, Settings, Standard};
 use crate::project::time::iso8601;
 use crate::security::permissions::{access, allowed, Access, Permission, Target};
@@ -136,6 +138,8 @@ pub struct IfrsView {
     pub entities: Vec<BalanceEntity>,
     /// Entities whose contracts the user may edit.
     pub lease_entities: Vec<String>,
+    /// IAS 36 tests of the goodwill, one per subsidiary.
+    pub impairments: Vec<ImpairmentTest>,
     pub can_decide: bool,
     pub can_edit_staff: bool,
     pub can_edit_settings: bool,
@@ -146,6 +150,7 @@ pub struct IfrsView {
 /// Proposals and what they were computed from.
 struct Computed {
     proposals: Vec<Proposal>,
+    impairments: Vec<ImpairmentTest>,
     decisions: BTreeMap<(String, Standard), Decision>,
     period: Option<String>,
     periods: Vec<String>,
@@ -209,7 +214,25 @@ impl ProjectService {
             .collect();
         let ifrs_settings = self.ifrs_settings()?;
         let decisions = self.decisions(&version.code)?;
-        let proposals = match plan.current.period.as_deref() {
+        let transition = match &plan.compare {
+            Some(c) => self.fiscal_start_of(&plan.current, c.fiscal_year)?,
+            None => fiscal_start.clone(),
+        };
+        let impairments = match plan.current.period.as_deref() {
+            None => Vec::new(),
+            Some(closing) => impairment_tests(
+                &Scope {
+                    entities: &entities,
+                    entries: &plan.current.entries,
+                    closing,
+                    fiscal_start: &fiscal_start,
+                    transition: &transition,
+                },
+                &self.participations()?,
+                &ifrs_settings,
+            )?,
+        };
+        let mut proposals = match plan.current.period.as_deref() {
             None => Vec::new(),
             Some(closing) => {
                 let run = |rejected: &BTreeSet<(String, Standard)>| {
@@ -243,8 +266,10 @@ impl ProjectService {
                 }
             }
         };
+        proposals.extend(Self::impairment_proposals(&impairments));
         Ok(Computed {
             proposals,
+            impairments,
             decisions,
             period: plan.current.period.clone(),
             periods: plan.current.periods.clone(),
@@ -349,8 +374,18 @@ impl ProjectService {
         }
         for p in c.proposals.iter().filter(|p| p.basis == ifrs::Basis::Estimate) {
             warnings.push(BalanceWarning {
-                key: "leaseEstimate".into(),
+                key: if p.standard == Standard::Ias36 {
+                    "impairmentEstimate".into()
+                } else {
+                    "leaseEstimate".into()
+                },
                 value: p.entity.clone(),
+            });
+        }
+        for t in c.impairments.iter().filter(|t| t.excess > 0) {
+            warnings.push(BalanceWarning {
+                key: "impairmentExcess".into(),
+                value: t.entity.clone(),
             });
         }
         Ok(IfrsView {
@@ -381,6 +416,7 @@ impl ProjectService {
                 Permission::ManageStructure,
                 Target::Global,
             ),
+            impairments: c.impairments,
             locked: c.locked,
             warnings,
         })

@@ -1,8 +1,10 @@
 //! IFRS registers of the demo (fictitious, v1.9.1): lease contracts of the
 //! university and of the clinic (the school and the holding have none: their
-//! rents give an estimate), and a small staff census with codes only.
+//! rents give an estimate), a small staff census with codes only, and the
+//! IAS 36 hypotheses of the clinic (v1.9.4).
 
 use super::service::{ProjectService, ServiceResult};
+use crate::ifrs::impairment::Dcf;
 use crate::ifrs::{Employee, Frequency, Lease};
 
 /// (entity, code, label, start, months, payment MAD, frequency, advance, rate bps).
@@ -93,5 +95,16 @@ pub(super) fn demo_ifrs(service: &mut ProjectService) -> ServiceResult<()> {
             salary_cents: mad * 100,
         })?;
     }
-    Ok(())
+    // IAS 36: the business plan of the clinic (1.78 M MAD a year) does not
+    // cover its carrying amount; the university keeps its prefilled test.
+    let mut settings = service.ifrs_settings()?;
+    settings.impairment.insert(
+        "CC".into(),
+        Dcf {
+            flows: vec![155_000_000, 165_000_000, 175_000_000, 185_000_000, 190_000_000],
+            discount_bps: 1_050,
+            growth_bps: 200,
+        },
+    );
+    service.put_ifrs_settings(&settings)
 }
