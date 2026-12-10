@@ -421,6 +421,37 @@ Contrôleur groupe valident ou rejettent ; un contrôleur d'entité voit les pro
 Le bouton **Exporter** produit les propositions, les écritures, les contrats et les effectifs (sans salaire ni
 date de naissance).
 
+### États IFRS
+
+**Pilotage › États IFRS** présente les comptes consolidés selon les normes IFRS : **état de la situation
+financière** (bilan), **compte de résultat par nature** et **état du résultat global**, N et N-1, selon IAS 1.
+Un tableau de **passage des capitaux propres CGNC aux IFRS** explique l'écart, norme par norme. Page réservée à
+l'Administrateur groupe et au Contrôleur groupe.
+
+![États IFRS](guide/13-etats-ifrs.jpg)
+
+1. Choisissez la **version**, le **mois d'arrêté** et la version à **comparer** (N-1).
+2. **Retraitements retenus** :
+   - **Validés** (par défaut) : seuls les retraitements validés dans « Retraitements IFRS » entrent dans les états.
+     Un avertissement compte les propositions encore en attente.
+   - **Simulation** : toutes les propositions en attente sont ajoutées, pour voir l'effet complet. Le bandeau et les
+     exports portent la mention « simulation » : ces états ne sont pas définitifs.
+3. Le bandeau donne les **capitaux propres** et le **résultat net IFRS** (avec leur montant CGNC en dessous), les
+   **autres éléments du résultat global** (écarts actuariels IAS 19) et le nombre de retraitements intégrés.
+4. Onglet **Situation financière** : actifs non courants et courants, capitaux propres (part du groupe et intérêts
+   minoritaires), passifs non courants et courants. Les droits d'utilisation et dettes locatives (IFRS 16), la
+   provision pour avantages du personnel (IAS 19) et les impôts différés (IAS 12) y ont leur propre ligne.
+5. Onglet **Résultat global** : compte de résultat par nature jusqu'au résultat net (part du groupe et
+   minoritaires), puis les autres éléments du résultat global et le résultat global total.
+6. Onglet **Passage CGNC → IFRS** : une ligne par norme (IFRS 16, IAS 19, IAS 38, IAS 12, IFRS 3), avec ses
+   paragraphes, son effet sur l'ouverture, le résultat, le résultat global, les capitaux propres et la part des
+   minoritaires. En IFRS, l'**écart d'acquisition n'est plus amorti** (IFRS 3 §B63, test de dépréciation IAS 36) :
+   l'amortissement CGNC est repris depuis l'ouverture de l'exercice comparatif.
+7. **Exporter** produit un classeur Excel (situation financière, résultat global, passage), un PowerPoint ou un
+   PDF.
+
+Les minoritaires supportent leur quote-part de chaque retraitement au **pourcentage d'intérêt** (IFRS 10 §B94).
+
 ### Tableau de bord consolidé
 
 **Pilotage › Tableau de bord consolidé** réunit, sur une page, les indicateurs clés du groupe après éliminations

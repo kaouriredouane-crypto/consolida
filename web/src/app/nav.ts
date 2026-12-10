@@ -61,6 +61,7 @@ export type RoutePath =
   | '/statements'
   | '/statutory'
   | '/ifrs'
+  | '/ifrs-statements'
   | '/cgnc-dashboard'
   | '/treasury'
   | '/treasury-plan'
@@ -95,6 +96,7 @@ export interface NavItem {
     | 'statements'
     | 'statutory'
     | 'ifrs'
+    | 'ifrsStatements'
     | 'cgncDashboard'
     | 'treasury'
     | 'treasuryPlan'
@@ -138,6 +140,7 @@ export const NAV: NavGroup[] = [
       { key: 'statements', to: '/statements', icon: Landmark, requires: 'VIEW_DASHBOARDS' },
       { key: 'statutory', to: '/statutory', icon: Workflow, requires: 'VIEW_DASHBOARDS' },
       { key: 'ifrs', to: '/ifrs', icon: BookCheck, requires: 'VIEW_DASHBOARDS' },
+      { key: 'ifrsStatements', to: '/ifrs-statements', icon: FileSpreadsheet, requires: 'VIEW_DASHBOARDS' },
       { key: 'cgncDashboard', to: '/cgnc-dashboard', icon: Gauge, requires: 'VIEW_DASHBOARDS' },
       { key: 'treasury', to: '/treasury', icon: Wallet, requires: 'VIEW_DASHBOARDS' },
       { key: 'treasuryPlan', to: '/treasury-plan', icon: CalendarRange, requires: 'VIEW_DASHBOARDS' },

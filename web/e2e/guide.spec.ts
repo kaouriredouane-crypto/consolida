@@ -76,6 +76,7 @@ for (const screen of [
   { name: '13-etats-cgnc', path: '/statements' },
   { name: '13-consolidation-statutaire', path: '/statutory' },
   { name: '13-retraitements-ifrs', path: '/ifrs' },
+  { name: '13-etats-ifrs', path: '/ifrs-statements' },
   { name: '13-tableau-de-bord-consolide', path: '/cgnc-dashboard' },
   { name: '13-tresorerie', path: '/treasury' },
   { name: '13-plan-de-tresorerie', path: '/treasury-plan' },

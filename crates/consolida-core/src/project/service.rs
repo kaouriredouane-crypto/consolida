@@ -933,6 +933,7 @@ mod export_ops;
 mod global_budget_ops;
 mod ifrs_ops;
 mod ifrs_registers;
+mod ifrs_statements_ops;
 mod import_ops;
 mod investment_ops;
 mod kpi_file_ops;
@@ -977,6 +978,7 @@ pub use ifrs_ops::{
     IfrsAction, IfrsDecideRequest, IfrsItem, IfrsStatus, IfrsTotals, IfrsView, LeaseRow, StaffCount,
 };
 pub use ifrs_registers::{EmployeeSaveRequest, LeaseSaveRequest, RegisterKey};
+pub use ifrs_statements_ops::{IfrsCounts, IfrsLine, IfrsStatementsRequest, IfrsStatementsView};
 pub use import_ops::{
     BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult, POSITIONS_KIND,
 };

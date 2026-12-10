@@ -33,6 +33,8 @@ pub enum ExportPage {
     Statutory,
     /// IFRS restatements proposed and validated (v1.9.1).
     Ifrs,
+    /// Consolidated IFRS statements and bridge from CGNC (v1.9.2).
+    IfrsStatements,
 }
 
 /// File format (EX-E01 to EX-E03).

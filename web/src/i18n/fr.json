@@ -59,7 +59,8 @@
     "assets": "Immobilisations",
     "receivables": "Comptes clients",
     "statutory": "Consolidation statutaire",
-    "ifrs": "Retraitements IFRS"
+    "ifrs": "Retraitements IFRS",
+    "ifrsStatements": "États IFRS"
   },
   "topbar": {
     "theme": "Thème",
@@ -5829,6 +5830,191 @@
       "code": "Compte",
       "headcount": "Effectif",
       "staffSource": "Recensement du personnel : effectifs seulement (loi 09-08)"
+    }
+  },
+  "ifrsStatements": {
+    "title": "États IFRS",
+    "subtitle": "Bilan, résultat global et passage du CGNC aux IFRS, présentés selon IAS 1 (charges par nature).",
+    "groupOnly": {
+      "title": "Réservé au contrôle groupe",
+      "body": "Les états IFRS consolidés ne sont visibles que par l'administrateur et le contrôleur groupe."
+    },
+    "empty": {
+      "title": "Aucune version à présenter",
+      "body": "Importez une balance ou un réalisé, puis revenez ici pour voir les états IFRS."
+    },
+    "noData": {
+      "title": "Aucune donnée pour cette période",
+      "body": "La version choisie n'a pas de montants pour cette période."
+    },
+    "statementSubtitle": "{{period}} comparé à {{previous}} · {{currency}}",
+    "assets": {
+      "title": "Actif"
+    },
+    "equityLiabilities": {
+      "title": "Capitaux propres et passif"
+    },
+    "income": {
+      "title": "Compte de résultat"
+    },
+    "comprehensive": {
+      "title": "État du résultat global"
+    },
+    "position": {
+      "title": "État de la situation financière"
+    },
+    "mode": {
+      "label": "Retraitements retenus",
+      "validated": "Validés",
+      "simulation": "Simulation"
+    },
+    "tabs": {
+      "label": "États présentés",
+      "position": "Situation financière",
+      "income": "Résultat global",
+      "bridge": "Passage CGNC → IFRS"
+    },
+    "table": {
+      "heading": "Rubrique",
+      "n": "N",
+      "previous": "N-1"
+    },
+    "band": {
+      "title": "Synthèse IFRS",
+      "titleSimulation": "Synthèse IFRS (simulation)",
+      "equity": "Capitaux propres IFRS",
+      "result": "Résultat net IFRS",
+      "oci": "Autres éléments du résultat global",
+      "ociHint": "Écarts actuariels IAS 19, nets d'impôt",
+      "included": "Retraitements intégrés",
+      "cgnc": "CGNC : {{value}}",
+      "counts": "{{validated}} validés · {{pending}} en attente · {{rejected}} rejetés"
+    },
+    "bridge": {
+      "title": "Passage des capitaux propres CGNC aux IFRS",
+      "subtitle": "Clôture {{period}} · {{currency}}",
+      "step": "Étape",
+      "cgnc": "Comptes consolidés CGNC",
+      "ifrs": "Comptes consolidés IFRS",
+      "none": "Aucun retraitement retenu : les états IFRS reprennent les comptes CGNC.",
+      "note": "Chaque ligne cite la norme et les paragraphes appliqués. Les minoritaires supportent leur quote-part au pourcentage d'intérêt (IFRS 10 §B94).",
+      "opening": "Ouverture",
+      "result": "Résultat",
+      "oci": "Résultat global (OCI)",
+      "closing": "Capitaux propres",
+      "minority": "dont minoritaires"
+    },
+    "steps": {
+      "IFRS16": "Contrats de location",
+      "IAS19": "Avantages du personnel",
+      "IAS38": "Immobilisations incorporelles",
+      "IAS12": "Impôts différés",
+      "IFRS3_GOODWILL": "Arrêt de l'amortissement de l'écart d'acquisition",
+      "IFRS3_NEGATIVE": "Écart d'acquisition négatif en réserves"
+    },
+    "rows": {
+      "nonCurrentAssets": "Actifs non courants",
+      "goodwill": "Écart d'acquisition (goodwill)",
+      "intangibleAssets": "Immobilisations incorporelles",
+      "propertyPlant": "Immobilisations corporelles",
+      "rightOfUse": "Droits d'utilisation",
+      "equityMethodInvestments": "Titres mis en équivalence",
+      "financialAssets": "Actifs financiers non courants",
+      "deferredTaxAssets": "Impôts différés actifs",
+      "otherNonCurrentAssets": "Autres actifs non courants",
+      "totalNonCurrentAssets": "Total actifs non courants",
+      "currentAssets": "Actifs courants",
+      "inventories": "Stocks",
+      "tradeReceivables": "Clients et comptes rattachés",
+      "otherCurrentAssets": "Autres actifs courants",
+      "cash": "Trésorerie et équivalents",
+      "totalCurrentAssets": "Total actifs courants",
+      "sheetGapAssets": "Écart de bilan (actif)",
+      "unclassifiedAssets": "Actifs non classés",
+      "totalAssets": "Total actif",
+      "equitySection": "Capitaux propres",
+      "shareCapital": "Capital",
+      "sharePremium": "Primes",
+      "reserves": "Réserves consolidées",
+      "translationReserve": "Écarts de conversion",
+      "netIncome": "Résultat net part du groupe",
+      "equityGroup": "Capitaux propres part du groupe",
+      "nonControllingInterests": "Intérêts minoritaires",
+      "totalEquity": "Total capitaux propres",
+      "nonCurrentLiabilities": "Passifs non courants",
+      "borrowings": "Emprunts et dettes financières",
+      "leaseLiabilities": "Dettes locatives",
+      "employeeBenefits": "Avantages du personnel",
+      "provisions": "Provisions non courantes",
+      "deferredTaxLiabilities": "Impôts différés passifs",
+      "otherNonCurrentLiabilities": "Autres passifs non courants",
+      "negativeGoodwill": "Écart d'acquisition négatif",
+      "totalNonCurrentLiabilities": "Total passifs non courants",
+      "currentLiabilities": "Passifs courants",
+      "tradePayables": "Fournisseurs et comptes rattachés",
+      "currentProvisions": "Provisions courantes",
+      "otherCurrentLiabilities": "Autres passifs courants",
+      "bankOverdrafts": "Concours bancaires courants",
+      "totalCurrentLiabilities": "Total passifs courants",
+      "sheetGapLiabilities": "Écart de bilan (passif)",
+      "unclassifiedLiabilities": "Passifs non classés",
+      "totalEquityLiabilities": "Total capitaux propres et passif",
+      "revenue": "Chiffre d'affaires",
+      "otherOperatingIncome": "Autres produits d'exploitation",
+      "purchasesConsumed": "Achats consommés",
+      "externalExpenses": "Charges externes",
+      "taxesDuties": "Impôts et taxes",
+      "staffCosts": "Charges de personnel",
+      "otherOperatingExpenses": "Autres charges d'exploitation",
+      "depreciationProvisions": "Dotations aux amortissements et provisions",
+      "otherIncome": "Produits non courants",
+      "otherExpenses": "Charges non courantes",
+      "goodwillAmortization": "Amortissement de l'écart d'acquisition",
+      "resultGap": "Écart de résultat",
+      "unclassifiedResult": "Résultat non classé",
+      "operatingResult": "Résultat opérationnel",
+      "financeIncome": "Produits financiers",
+      "financeCosts": "Charges financières",
+      "netFinance": "Résultat financier",
+      "equityMethodResult": "Quote-part des mises en équivalence",
+      "preTaxResult": "Résultat avant impôt",
+      "incomeTax": "Impôt sur le résultat",
+      "netResult": "Résultat net",
+      "nonControllingResult": "dont intérêts minoritaires",
+      "groupResult": "dont part du groupe",
+      "ociSection": "Autres éléments du résultat global",
+      "remeasurements": "Écarts actuariels (non recyclables)",
+      "totalOci": "Total autres éléments du résultat global",
+      "totalComprehensive": "Résultat global total",
+      "comprehensiveGroup": "dont part du groupe",
+      "comprehensiveMinority": "dont intérêts minoritaires"
+    },
+    "warnings": {
+      "rateMissing": "Taux de change manquant ({{value}}) : les montants concernés sont écartés.",
+      "unbalanced": "La balance de l'entité {{value}} n'est pas équilibrée.",
+      "noPositions": "La version {{value}} n'a pas de bilan : seul le résultat est présenté.",
+      "noComparative": "Aucune version de l'exercice précédent : la colonne N-1 est vide. Choisissez une version dans « Comparer à ».",
+      "noComparativeSheet": "La version {{value}} n'a pas de bilan importé : le bilan N-1 est vide.",
+      "noRegister": "Le registre des participations est vide : toutes les entités sont intégrées à 100 %.",
+      "acquiredInYear": "{{value}} est entrée dans le périmètre pendant l'exercice.",
+      "sharesGap": "Le coût des titres du registre diffère du solde des comptes 251 de {{value}}.",
+      "noOpening": "Aucun réalisé N-1 pour {{value}} : les soldes d'ouverture IFRS sont estimés.",
+      "leaseEstimate": "{{value}} n'a aucun contrat de location : IFRS 16 est estimé à partir du compte 6131.",
+      "simulation": "Simulation : les {{value}} propositions en attente sont intégrées. Ces états ne sont pas définitifs.",
+      "pendingLeftOut": "{{value}} propositions en attente ne sont pas intégrées. Validez-les dans « Retraitements IFRS » ou activez la simulation.",
+      "taxOnPending": "L'impôt différé validé de {{value}} porte aussi sur des retraitements encore en attente : revalidez-le après décision.",
+      "noRestatement": "Aucun retraitement IFRS retenu : seul l'arrêt de l'amortissement de l'écart d'acquisition s'applique.",
+      "sheetUnbalanced": "Le total de l'actif IFRS diffère de celui du passif : vérifiez la balance consolidée.",
+      "unmapped": "Comptes sans rubrique IFRS, montrés sur les lignes « non classés » : {{value}}"
+    },
+    "errors": {
+      "groupOnly": "Les états IFRS consolidés sont réservés au contrôle groupe."
+    },
+    "export": {
+      "position": "Situation financière",
+      "income": "Résultat global",
+      "bridge": "Passage CGNC-IFRS",
+      "citation": "Norme et paragraphes"
     }
   }
 }

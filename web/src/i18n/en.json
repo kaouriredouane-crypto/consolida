@@ -59,7 +59,8 @@
     "assets": "Fixed assets",
     "receivables": "Customer accounts",
     "statutory": "Statutory consolidation",
-    "ifrs": "IFRS restatements"
+    "ifrs": "IFRS restatements",
+    "ifrsStatements": "IFRS statements"
   },
   "topbar": {
     "theme": "Theme",
@@ -5829,6 +5830,191 @@
       "code": "Account",
       "headcount": "Headcount",
       "staffSource": "Staff census: headcounts only (Law 09-08)"
+    }
+  },
+  "ifrsStatements": {
+    "title": "IFRS statements",
+    "subtitle": "Financial position, comprehensive income and bridge from CGNC to IFRS, presented under IAS 1 (expenses by nature).",
+    "groupOnly": {
+      "title": "Group controllers only",
+      "body": "Consolidated IFRS statements are visible to the group administrator and group controller only."
+    },
+    "empty": {
+      "title": "No version to present",
+      "body": "Import a trial balance or actuals, then come back to see the IFRS statements."
+    },
+    "noData": {
+      "title": "No data for this period",
+      "body": "The selected version has no amounts for this period."
+    },
+    "statementSubtitle": "{{period}} compared with {{previous}} · {{currency}}",
+    "assets": {
+      "title": "Assets"
+    },
+    "equityLiabilities": {
+      "title": "Equity and liabilities"
+    },
+    "income": {
+      "title": "Income statement"
+    },
+    "comprehensive": {
+      "title": "Statement of comprehensive income"
+    },
+    "position": {
+      "title": "Statement of financial position"
+    },
+    "mode": {
+      "label": "Restatements retained",
+      "validated": "Validated",
+      "simulation": "Simulation"
+    },
+    "tabs": {
+      "label": "Statements shown",
+      "position": "Financial position",
+      "income": "Comprehensive income",
+      "bridge": "CGNC → IFRS bridge"
+    },
+    "table": {
+      "heading": "Line item",
+      "n": "Current",
+      "previous": "Prior"
+    },
+    "band": {
+      "title": "IFRS summary",
+      "titleSimulation": "IFRS summary (simulation)",
+      "equity": "IFRS equity",
+      "result": "IFRS net income",
+      "oci": "Other comprehensive income",
+      "ociHint": "IAS 19 remeasurements, net of tax",
+      "included": "Restatements included",
+      "cgnc": "CGNC: {{value}}",
+      "counts": "{{validated}} validated · {{pending}} pending · {{rejected}} rejected"
+    },
+    "bridge": {
+      "title": "Bridge from CGNC to IFRS equity",
+      "subtitle": "Closing {{period}} · {{currency}}",
+      "step": "Step",
+      "cgnc": "CGNC consolidated accounts",
+      "ifrs": "IFRS consolidated accounts",
+      "none": "No restatement retained: the IFRS statements follow the CGNC accounts.",
+      "note": "Each line cites the standard and paragraphs applied. Non-controlling interests bear their share at the ownership interest (IFRS 10 §B94).",
+      "opening": "Opening",
+      "result": "Income",
+      "oci": "OCI",
+      "closing": "Equity",
+      "minority": "of which NCI"
+    },
+    "steps": {
+      "IFRS16": "Leases",
+      "IAS19": "Employee benefits",
+      "IAS38": "Intangible assets",
+      "IAS12": "Deferred taxes",
+      "IFRS3_GOODWILL": "Goodwill no longer amortised",
+      "IFRS3_NEGATIVE": "Negative goodwill to reserves"
+    },
+    "rows": {
+      "nonCurrentAssets": "Non-current assets",
+      "goodwill": "Goodwill",
+      "intangibleAssets": "Intangible assets",
+      "propertyPlant": "Property, plant and equipment",
+      "rightOfUse": "Right-of-use assets",
+      "equityMethodInvestments": "Equity-accounted investments",
+      "financialAssets": "Non-current financial assets",
+      "deferredTaxAssets": "Deferred tax assets",
+      "otherNonCurrentAssets": "Other non-current assets",
+      "totalNonCurrentAssets": "Total non-current assets",
+      "currentAssets": "Current assets",
+      "inventories": "Inventories",
+      "tradeReceivables": "Trade receivables",
+      "otherCurrentAssets": "Other current assets",
+      "cash": "Cash and cash equivalents",
+      "totalCurrentAssets": "Total current assets",
+      "sheetGapAssets": "Balance gap (assets)",
+      "unclassifiedAssets": "Unclassified assets",
+      "totalAssets": "Total assets",
+      "equitySection": "Equity",
+      "shareCapital": "Share capital",
+      "sharePremium": "Share premium",
+      "reserves": "Consolidated reserves",
+      "translationReserve": "Translation reserve",
+      "netIncome": "Net income attributable to the group",
+      "equityGroup": "Equity attributable to the group",
+      "nonControllingInterests": "Non-controlling interests",
+      "totalEquity": "Total equity",
+      "nonCurrentLiabilities": "Non-current liabilities",
+      "borrowings": "Borrowings",
+      "leaseLiabilities": "Lease liabilities",
+      "employeeBenefits": "Employee benefits",
+      "provisions": "Non-current provisions",
+      "deferredTaxLiabilities": "Deferred tax liabilities",
+      "otherNonCurrentLiabilities": "Other non-current liabilities",
+      "negativeGoodwill": "Negative goodwill",
+      "totalNonCurrentLiabilities": "Total non-current liabilities",
+      "currentLiabilities": "Current liabilities",
+      "tradePayables": "Trade payables",
+      "currentProvisions": "Current provisions",
+      "otherCurrentLiabilities": "Other current liabilities",
+      "bankOverdrafts": "Bank overdrafts",
+      "totalCurrentLiabilities": "Total current liabilities",
+      "sheetGapLiabilities": "Balance gap (liabilities)",
+      "unclassifiedLiabilities": "Unclassified liabilities",
+      "totalEquityLiabilities": "Total equity and liabilities",
+      "revenue": "Revenue",
+      "otherOperatingIncome": "Other operating income",
+      "purchasesConsumed": "Purchases consumed",
+      "externalExpenses": "External expenses",
+      "taxesDuties": "Taxes and duties",
+      "staffCosts": "Staff costs",
+      "otherOperatingExpenses": "Other operating expenses",
+      "depreciationProvisions": "Depreciation, amortisation and provisions",
+      "otherIncome": "Non-recurring income",
+      "otherExpenses": "Non-recurring expenses",
+      "goodwillAmortization": "Goodwill amortisation",
+      "resultGap": "Income gap",
+      "unclassifiedResult": "Unclassified income",
+      "operatingResult": "Operating income",
+      "financeIncome": "Finance income",
+      "financeCosts": "Finance costs",
+      "netFinance": "Net finance result",
+      "equityMethodResult": "Share of equity-accounted results",
+      "preTaxResult": "Income before tax",
+      "incomeTax": "Income tax",
+      "netResult": "Net income",
+      "nonControllingResult": "of which non-controlling interests",
+      "groupResult": "of which group share",
+      "ociSection": "Other comprehensive income",
+      "remeasurements": "Remeasurements (not reclassified)",
+      "totalOci": "Total other comprehensive income",
+      "totalComprehensive": "Total comprehensive income",
+      "comprehensiveGroup": "of which group share",
+      "comprehensiveMinority": "of which non-controlling interests"
+    },
+    "warnings": {
+      "rateMissing": "Missing exchange rate ({{value}}): the amounts concerned are left out.",
+      "unbalanced": "The trial balance of entity {{value}} does not balance.",
+      "noPositions": "Version {{value}} has no balance sheet: only income is shown.",
+      "noComparative": "No prior-year version: the prior column is empty. Choose a version in “Compare with”.",
+      "noComparativeSheet": "Version {{value}} has no balance sheet: the prior balance sheet is empty.",
+      "noRegister": "The ownership register is empty: every entity is fully consolidated at 100%.",
+      "acquiredInYear": "{{value}} joined the perimeter during the year.",
+      "sharesGap": "The cost of investments in the register differs from accounts 251 of {{value}}.",
+      "noOpening": "No prior-year actuals for {{value}}: IFRS opening balances are estimated.",
+      "leaseEstimate": "{{value}} has no lease contract: IFRS 16 is estimated from account 6131.",
+      "simulation": "Simulation: the {{value}} pending proposals are included. These statements are not final.",
+      "pendingLeftOut": "{{value}} pending proposals are not included. Validate them in “IFRS restatements” or turn on the simulation.",
+      "taxOnPending": "The validated deferred tax of {{value}} also covers restatements still pending: validate it again after the decision.",
+      "noRestatement": "No IFRS restatement retained: only the end of goodwill amortisation applies.",
+      "sheetUnbalanced": "Total IFRS assets differ from total liabilities: check the consolidated trial balance.",
+      "unmapped": "Accounts with no IFRS line, shown on the “unclassified” lines: {{value}}"
+    },
+    "errors": {
+      "groupOnly": "Consolidated IFRS statements are reserved for group controllers."
+    },
+    "export": {
+      "position": "Financial position",
+      "income": "Comprehensive income",
+      "bridge": "CGNC-IFRS bridge",
+      "citation": "Standard and paragraphs"
     }
   }
 }

@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test';
+import { open, signInAs } from './helpers';
+
+test.describe('États IFRS (v1.9.2)', () => {
+  test('validated restatements by default, the bridge cites each standard', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page, '/ifrs-statements');
+    await expect(page.locator('main h1')).toHaveText('États IFRS');
+    for (const id of ['equity', 'result', 'oci', 'included'])
+      await expect(page.getByTestId(`is-kpi-${id}`)).toBeVisible();
+    // Nothing validated yet: only the end of goodwill amortization applies.
+    await expect(page.getByTestId('is-warnings')).toContainText(
+      'propositions en attente ne sont pas intégrées',
+    );
+    await expect(page.getByTestId('is-table-ASSETS')).toBeVisible();
+    await expect(page.getByTestId('is-row-ASSETS-totalAssets')).toBeVisible();
+    const rightOfUse = await page.getByTestId('is-row-ASSETS-rightOfUse').innerText();
+
+    await page.getByTestId('is-tabs').getByText('Passage CGNC → IFRS', { exact: true }).click();
+    await expect(page.getByTestId('is-bridge-cgnc')).toBeVisible();
+    await expect(page.getByTestId('is-bridge-IFRS3_GOODWILL')).toContainText('IFRS 3 §B63');
+    await expect(page.getByTestId('is-bridge-IFRS16')).toHaveCount(0);
+    await expect(page.getByTestId('is-bridge-ifrs')).toBeVisible();
+    // The simulation brings the leases (IFRS 16) onto the balance sheet.
+    await page.getByTestId('is-tabs').getByText('Situation financière', { exact: true }).click();
+    await page.getByTestId('is-mode').getByText('Simulation', { exact: true }).click();
+    await expect(page.getByTestId('is-row-ASSETS-rightOfUse')).not.toHaveText(rightOfUse);
+    expect(errors).toEqual([]);
+  });
+
+  test('the simulation includes the pending proposals', async ({ page }) => {
+    await open(page, '/ifrs-statements');
+    await page.getByTestId('is-mode').getByText('Simulation', { exact: true }).click();
+    await expect(page.getByTestId('is-warnings')).toContainText('Simulation');
+    await page.getByTestId('is-tabs').getByText('Résultat global', { exact: true }).click();
+    await expect(page.getByTestId('is-table-OCI')).toBeVisible();
+    await page.getByTestId('is-tabs').getByText('Passage CGNC → IFRS', { exact: true }).click();
+    await expect(page.getByTestId('is-bridge-IFRS16')).toContainText('IFRS 16');
+    await expect(page.getByTestId('is-bridge-IAS19')).toContainText('IAS 19');
+  });
+
+  test('an entity controller cannot see the IFRS statements', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the lock button is in the desktop top bar');
+    await open(page, '/ifrs-statements');
+    await expect(page.getByTestId('is-table-ASSETS')).toBeVisible();
+    await signInAs(page, 'ctrl.ua');
+    await page.goto('/#/ifrs-statements');
+    await expect(page.getByTestId('is-forbidden')).toBeVisible();
+  });
+});
