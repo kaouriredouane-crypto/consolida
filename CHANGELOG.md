@@ -2,6 +2,23 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [1.9.2] — États IFRS et passage CGNC → IFRS
+
+### Ajouté
+- **États IFRS** (Pilotage › États IFRS), réservés aux rôles groupe, présentés selon **IAS 1** (charges par
+  nature), N et N-1 :
+  - **état de la situation financière** : courant / non courant, lignes dédiées aux droits d'utilisation, dettes
+    locatives, avantages du personnel et impôts différés ; capitaux propres part du groupe et minoritaires ;
+  - **compte de résultat** et **état du résultat global** (écarts actuariels IAS 19), part du groupe et
+    minoritaires ;
+  - **passage des capitaux propres CGNC aux IFRS**, une ligne par norme avec ses paragraphes (IFRS 16, IAS 19,
+    IAS 38, IAS 12, IFRS 3), effet sur l'ouverture, le résultat, le résultat global et les minoritaires.
+- **Retraitements validés** par défaut, ou **simulation** avec les propositions en attente (clairement signalée).
+- **IFRS 3** : arrêt de l'amortissement de l'écart d'acquisition, repris depuis l'ouverture de l'exercice
+  comparatif ; écart d'acquisition négatif porté en réserves.
+- Minoritaires : quote-part de chaque retraitement au pourcentage d'intérêt (IFRS 10 §B94).
+- **Export** Excel, PowerPoint et PDF de la page.
+
 ## [1.9.1] — Retraitements IFRS
 
 ### Ajouté
