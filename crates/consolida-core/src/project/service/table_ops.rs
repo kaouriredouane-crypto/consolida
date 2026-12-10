@@ -34,9 +34,17 @@ impl ProjectService {
     /// Reference tables need the structure right; the register of fixed
     /// assets, the right to enter data on each row's entity.
     fn table_right(&mut self, kind: TableKind, now_ms: i64) -> ServiceResult<Option<HashSet<String>>> {
+        if kind == TableKind::Employees {
+            self.require(now_ms, Permission::ViewSalaries, Target::Global)?;
+            return Ok(None);
+        }
         if !matches!(
             kind,
-            TableKind::Assets | TableKind::Investments | TableKind::Receivables | TableKind::AgedReceivables
+            TableKind::Leases
+                | TableKind::Assets
+                | TableKind::Investments
+                | TableKind::Receivables
+                | TableKind::AgedReceivables
         ) {
             self.require(now_ms, Permission::ManageStructure, Target::Global)?;
             return Ok(None);
@@ -77,6 +85,7 @@ impl ProjectService {
         let planned = self.planned()?;
         let receivables = self.receivable_keys()?;
         let participations = self.participations()?;
+        let ifrs_keys = self.ifrs_keys()?;
         let ctx = TableContext {
             settings: &settings,
             entities: &entities,
@@ -86,6 +95,7 @@ impl ProjectService {
             planned: &planned,
             receivables: &receivables,
             participations: &participations,
+            ifrs_keys: &ifrs_keys,
             editable: editable.as_ref(),
         };
         prepare_table(&staged.grid, config, &ctx).map_err(invalid)
@@ -151,6 +161,14 @@ impl ProjectService {
                 TableRecord::Link(l) => {
                     entities.insert(l.subsidiary.clone());
                     self.put_participation(l)?;
+                }
+                TableRecord::Lease(l) => {
+                    entities.insert(l.entity.clone());
+                    self.put_lease(l)?;
+                }
+                TableRecord::Employee(e) => {
+                    entities.insert(e.entity.clone());
+                    self.put_employee(e)?;
                 }
                 TableRecord::AgedLine { entity, date, .. } => {
                     entities.insert(entity.clone());

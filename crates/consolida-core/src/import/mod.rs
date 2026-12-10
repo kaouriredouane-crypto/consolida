@@ -10,6 +10,7 @@ pub mod period;
 mod prepare;
 pub mod profile;
 pub mod table;
+mod table_ifrs;
 mod table_invest;
 mod table_links;
 mod table_receivables;

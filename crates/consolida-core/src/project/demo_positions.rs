@@ -29,6 +29,13 @@ const LINES: &[(&str, &str, i64)] = &[
     ("4411", "Fournisseurs", -800),
     ("4452", "État — impôts et taxes", -300),
 ];
+/// Start-up costs still on the balance sheet of the school (v1.9.1),
+/// written off by the IFRS restatements (IAS 38).
+const NON_VALUES_ENTITY: &str = "UB";
+const NON_VALUES: &[(&str, &str, i64)] = &[
+    ("2111", "Frais de constitution", 150),
+    ("2811", "Amortissements des frais préliminaires", -60),
+];
 /// Intragroup account of a subsidiary towards the holding (bps).
 const IC_BPS: i64 = 200;
 /// Gap left on the clinic's account at the holding (cents).
@@ -174,6 +181,11 @@ fn month_positions(
         let list = lines.entry(entity.clone()).or_default();
         for (code, label, bps) in LINES {
             list.push(((*code).into(), (*label).into(), revenue * bps / 10_000, None));
+        }
+        if entity == NON_VALUES_ENTITY {
+            for (code, label, bps) in NON_VALUES {
+                list.push(((*code).into(), (*label).into(), revenue * bps / 10_000, None));
+            }
         }
         if entity != HOLDING {
             let due = revenue * IC_BPS / 10_000;

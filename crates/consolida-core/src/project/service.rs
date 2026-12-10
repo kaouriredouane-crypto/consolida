@@ -931,6 +931,8 @@ mod dashboard_cgnc_ops;
 mod dashboard_ops;
 mod export_ops;
 mod global_budget_ops;
+mod ifrs_ops;
+mod ifrs_registers;
 mod import_ops;
 mod investment_ops;
 mod kpi_file_ops;
@@ -971,6 +973,10 @@ pub use global_budget_ops::{
     GlobalBudgetRequest, GlobalBudgetRow, GlobalBudgetSaveRequest, GlobalBudgetView, BUDGET_KINDS,
     GLOBAL_BUDGET_SHEET,
 };
+pub use ifrs_ops::{
+    IfrsAction, IfrsDecideRequest, IfrsItem, IfrsStatus, IfrsTotals, IfrsView, LeaseRow, StaffCount,
+};
+pub use ifrs_registers::{EmployeeSaveRequest, LeaseSaveRequest, RegisterKey};
 pub use import_ops::{
     BatchDetail, CommitRequest, ProfileMatch, SaveProfileRequest, StageRequest, StageResult, POSITIONS_KIND,
 };
