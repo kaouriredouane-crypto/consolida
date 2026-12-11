@@ -6129,6 +6129,7 @@
       "bridge": "Passage CGNC-IFRS",
       "citation": "Norme et paragraphes",
       "equity": "Capitaux propres",
+      "equityPrevious": "Capitaux propres N-1",
       "flows": "Flux de trésorerie",
       "source": "Source : états CGNC consolidés et retraitements IFRS validés · calcul Consolida"
     },
@@ -6137,6 +6138,9 @@
       "subtitle": "De la clôture {{previous}} à {{period}} · {{currency}}",
       "none": "Le tableau de variation demande un bilan d'ouverture : choisissez une version de comparaison qui a un bilan dans « Comparer à ».",
       "note": "Les dividendes sont déduits de la variation des réserves, sauf si vous saisissez le montant voté par entité : le reste va alors en « Autres mouvements », jamais absorbé en silence (IAS 1 §106-107).",
+      "noPrevious": "Le tableau de l'exercice N-1 demande aussi le bilan de clôture de l'exercice qui le précède (IAS 1 §38) : importez-le dans un réalisé de cet exercice pour l'obtenir.",
+      "previousTitle": "Tableau de variation des capitaux propres · exercice N-1",
+      "previousSubtitle": "Exercice clos le {{period}} (IAS 1 §38)",
       "columns": {
         "capital": "Capital et primes",
         "reserves": "Réserves et résultat",
@@ -6163,6 +6167,7 @@
       "subtitle": "{{period}} · méthode indirecte (IAS 7 §18 b) · {{currency}}",
       "none": "Le tableau des flux demande un bilan d'ouverture : choisissez une version de comparaison qui a un bilan dans « Comparer à ».",
       "note": "Méthode indirecte à partir du résultat net. Les intérêts versés sont classés en financement (IAS 7 §33) ; les nouveaux contrats de location n'ont pas d'effet de trésorerie (IAS 7 §43).",
+      "noPrevious": "La colonne N-1 demande le bilan de clôture de l'exercice qui précède N-1 (IAS 1 §38) : importez-le dans un réalisé de cet exercice pour l'obtenir.",
       "amount": "Montant"
     },
     "dividends": {

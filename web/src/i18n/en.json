@@ -6129,6 +6129,7 @@
       "bridge": "CGNC-IFRS bridge",
       "citation": "Standard and paragraphs",
       "equity": "Equity",
+      "equityPrevious": "Equity N-1",
       "flows": "Cash flows",
       "source": "Source: consolidated CGNC statements and validated IFRS adjustments · Consolida calculation"
     },
@@ -6137,6 +6138,9 @@
       "subtitle": "From {{previous}} closing to {{period}} · {{currency}}",
       "none": "The statement of changes in equity needs an opening balance sheet: pick a comparative version with a balance sheet in “Compare with”.",
       "note": "Dividends are deduced from the change in reserves, unless you enter the amount declared per entity: the rest then goes to “Other movements”, never absorbed silently (IAS 1 §106-107).",
+      "noPrevious": "The comparative-year statement also needs the closing balance sheet of the year before it (IAS 1 §38): import it into an actuals version of that year to get it.",
+      "previousTitle": "Statement of changes in equity · comparative year",
+      "previousSubtitle": "Year ended {{period}} (IAS 1 §38)",
       "columns": {
         "capital": "Capital and premium",
         "reserves": "Reserves and profit",
@@ -6163,6 +6167,7 @@
       "subtitle": "{{period}} · indirect method (IAS 7 §18 b) · {{currency}}",
       "none": "The statement of cash flows needs an opening balance sheet: pick a comparative version with a balance sheet in “Compare with”.",
       "note": "Indirect method starting from profit. Interest paid is classified as financing (IAS 7 §33); new leases have no cash effect (IAS 7 §43).",
+      "noPrevious": "The comparative column needs the closing balance sheet of the year before the comparative year (IAS 1 §38): import it into an actuals version of that year to get it.",
       "amount": "Amount"
     },
     "dividends": {

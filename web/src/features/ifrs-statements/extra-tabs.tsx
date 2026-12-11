@@ -33,14 +33,42 @@ export function EquityTab({ view, currency }: Props) {
           </CardBody>
         </Card>
       )}
+      {view.equity.length > 0 ? <PreviousEquity view={view} /> : null}
       <DividendsCard view={view} />
     </div>
   );
 }
 
-/** Statement of cash flows, indirect method (IAS 7 §18 b). */
+/** The statement of changes in equity of the comparative year (IAS 1 §38), or why it is missing. */
+function PreviousEquity({ view }: { view: IfrsStatementsView }) {
+  const { t } = useCodeT();
+  if (view.equityPrevious.length === 0)
+    return (
+      <p className="text-caption text-text-3" data-testid="is-equity-previous-none">
+        {t('ifrsStatements.equity.noPrevious')}
+      </p>
+    );
+  return (
+    <Card>
+      <CardHeader
+        title={t('ifrsStatements.equity.previousTitle')}
+        subtitle={t('ifrsStatements.equity.previousSubtitle', { period: view.compareSheetPeriod ?? '—' })}
+      />
+      <CardBody>
+        <EquityTable
+          id="EQUITY_PREVIOUS"
+          rows={view.equityPrevious}
+          caption={t('ifrsStatements.equity.previousTitle')}
+        />
+      </CardBody>
+    </Card>
+  );
+}
+
+/** Statement of cash flows, indirect method (IAS 7 §18 b), with the comparative year when known. */
 export function FlowsTab({ view, currency }: Props) {
   const { t } = useCodeT();
+  const hasPrevious = view.cashFlows.some((r) => r.previous !== null);
   if (view.cashFlows.length === 0)
     return (
       <div data-testid="is-flows-empty">
@@ -58,9 +86,14 @@ export function FlowsTab({ view, currency }: Props) {
           id="FLOWS"
           rows={view.cashFlows}
           caption={t('ifrsStatements.flows.title')}
-          single
+          single={!hasPrevious}
         />
         <p className="text-caption text-text-3">{t('ifrsStatements.flows.note')}</p>
+        {hasPrevious ? null : (
+          <p className="text-caption text-text-3" data-testid="is-flows-previous-none">
+            {t('ifrsStatements.flows.noPrevious')}
+          </p>
+        )}
       </CardBody>
     </Card>
   );
