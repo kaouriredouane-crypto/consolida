@@ -52,6 +52,12 @@ struct Decision {
     reason: String,
     user: String,
     at: String,
+    /// IAS 36 (v2.1.0): impairment validated (group share) and the closing
+    /// month it was validated at, carried to the later closings.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    impairment: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    closing: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -187,6 +193,44 @@ impl ProjectService {
             .collect())
     }
 
+    /// IAS 36 §124: per subsidiary, the largest impairment validated on an
+    /// actual version at a closing before `closing` (this version's own
+    /// earlier closing included), and the largest one validated before
+    /// `fiscal_start` (previous fiscal years).
+    fn carried_impairments(
+        &self,
+        closing: &str,
+        fiscal_start: &str,
+        actuals: &BTreeSet<String>,
+    ) -> ServiceResult<BTreeMap<String, (i64, i64)>> {
+        let mut carried: BTreeMap<String, (i64, i64)> = BTreeMap::new();
+        for d in self
+            .repo
+            .catalog(DECISIONS)
+            .map_err(store)?
+            .iter()
+            .filter_map(|j| serde_json::from_str::<Decision>(j).ok())
+            .filter(|d| {
+                d.standard == Standard::Ias36
+                    && d.status == IfrsStatus::Validated
+                    && actuals.contains(&d.version)
+            })
+        {
+            let (Some(cents), Some(at)) = (d.impairment, d.closing.as_deref()) else {
+                continue;
+            };
+            if at >= closing {
+                continue;
+            }
+            let c = carried.entry(d.entity.clone()).or_default();
+            c.0 = c.0.max(cents);
+            if at < fiscal_start {
+                c.1 = c.1.max(cents);
+            }
+        }
+        Ok(carried)
+    }
+
     fn ifrs_compute(&mut self, req: &StatementsRequest, now_ms: i64) -> ServiceResult<Computed> {
         let settings = self.load_settings()?;
         let version = settings
@@ -213,7 +257,17 @@ impl ProjectService {
             .filter(|e| entities.contains(&e.entity))
             .collect();
         let ifrs_settings = self.ifrs_settings()?;
-        let decisions = self.decisions(&version.code)?;
+        let mut decisions = self.decisions(&version.code)?;
+        let actuals: BTreeSet<String> = settings
+            .versions
+            .iter()
+            .filter(|v| v.kind == "REALISE")
+            .map(|v| v.code.clone())
+            .collect();
+        let carried = match plan.current.period.as_deref() {
+            Some(closing) => self.carried_impairments(closing, &fiscal_start, &actuals)?,
+            None => BTreeMap::new(),
+        };
         let transition = match &plan.compare {
             Some(c) => self.fiscal_start_of(&plan.current, c.fiscal_year)?,
             None => fiscal_start.clone(),
@@ -227,6 +281,7 @@ impl ProjectService {
                     closing,
                     fiscal_start: &fiscal_start,
                     transition: &transition,
+                    carried: &carried,
                 },
                 &self.participations()?,
                 &ifrs_settings,
@@ -266,7 +321,32 @@ impl ProjectService {
                 }
             }
         };
-        proposals.extend(Self::impairment_proposals(&impairments));
+        let carried_proposals = Self::impairment_proposals(&impairments);
+        // Nothing new beyond the carried impairment: applied without a new
+        // decision, as it can never be reversed (IAS 36 §124).
+        for (t, p) in impairments
+            .iter()
+            .filter(|t| t.impairment > 0)
+            .zip(&carried_proposals)
+            .filter(|(t, _)| t.only_carried())
+        {
+            decisions.insert(
+                (p.entity.clone(), Standard::Ias36),
+                Decision {
+                    version: version.code.clone(),
+                    entity: t.entity.clone(),
+                    standard: Standard::Ias36,
+                    status: IfrsStatus::Validated,
+                    fingerprint: p.fingerprint.clone(),
+                    reason: "IAS 36 §124".into(),
+                    user: String::new(),
+                    at: String::new(),
+                    impairment: None,
+                    closing: None,
+                },
+            );
+        }
+        proposals.extend(carried_proposals);
         Ok(Computed {
             proposals,
             impairments,
@@ -476,6 +556,11 @@ impl ProjectService {
                 reason,
                 user: user.login.clone(),
                 at: iso8601(now_ms),
+                impairment: (req.standard == Standard::Ias36).then(|| {
+                    crate::ifrs::impairment::amount(&proposal.lines)
+                        + crate::ifrs::impairment::opening(&proposal.lines)
+                }),
+                closing: c.period.clone(),
             }),
         };
         match &after {

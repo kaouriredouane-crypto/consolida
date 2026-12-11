@@ -6,7 +6,8 @@ import { BUCKET_KEYS, levelKey } from './format';
 type Tr = (key: string, params?: Record<string, string>) => string;
 
 /**
- * Customer accounts in a workbook: aged balance, provisions and reminders.
+ * Customer accounts in a workbook: aged balance, debtors (v2.1.0),
+ * provisions and reminders.
  * Customers are identified by their codes only (law 09-08): no name is
  * exported, and the reminder comments are left out when names are masked.
  */
@@ -47,6 +48,29 @@ export function receivablesPage(v: ReceivablesView, tr: Tr, ctx: ExportContext, 
         rows: aging,
         labelCols: 1,
         bold: [aging.length - 1],
+      },
+      {
+        name: tr('receivables.debtors.title'),
+        title: tr('receivables.debtors.title'),
+        subtitle: scope,
+        source: tr('receivables.debtors.source'),
+        header: [
+          tr('receivables.aging.entity'),
+          tr('receivables.export.customerCode'),
+          ...BUCKET_KEYS.map((k) => tr(`receivables.buckets.${k}`)),
+          tr('receivables.aging.credit'),
+          tr('receivables.debtors.total'),
+          tr('receivables.debtors.share'),
+        ],
+        rows: v.customers.map((c) => [
+          text(c.entity),
+          text(c.customer),
+          ...c.amounts.buckets.map((b) => money(b)),
+          money(c.amounts.credit),
+          money(c.amounts.total),
+          c.shareBps === null ? { k: 'empty' } : bps(c.shareBps),
+        ]),
+        labelCols: 2,
       },
       {
         name: tr('receivables.provision.entitiesTitle'),

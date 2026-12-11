@@ -2,6 +2,20 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.1.0] — Revue des décisions (1/2)
+
+### Modifié
+- **Comptes clients en devise** : chaque montant d'une entité tenue dans une autre devise est converti au cours de
+  clôture (auparavant additionné sans conversion). Sans cours de clôture, l'entité est écartée avec un message.
+- **IAS 36** : une dépréciation de l'écart d'acquisition validée est reportée sur les arrêtés suivants et n'est
+  jamais reprise (§124). La part des exercices précédents passe en report à nouveau.
+
+### Ajouté
+- Export Excel des comptes clients : feuille « Principaux débiteurs » (détail par client, codes seuls).
+
+### Documentation
+- Les 75 autres règles prises par défaut sont confirmées par le propriétaire (11/12/2026).
+
 ## [2.0.2] — Finition vérifiée écran par écran
 
 ### Ajouté

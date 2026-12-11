@@ -431,6 +431,10 @@ Contrôleur groupe valident ou rejettent ; un contrôleur d'entité voit les pro
    avertissement rappelle. Si la valeur d'utilité est inférieure à la valeur comptable, une proposition IAS 36
    déprécie la part du groupe de l'écart d'acquisition ; une perte plus grande que l'écart d'acquisition est
    signalée, sans être affectée aux autres actifs. **Revenir au prérempli** efface le plan saisi.
+   Une dépréciation **validée n'est jamais reprise** (IAS 36 §124) : aux arrêtés suivants d'une version
+   « Réalisé », elle est reportée automatiquement, même si le plan devient favorable (ligne « Dépréciation déjà
+   validée, reportée »). Seule une perte plus forte la remplace. La part validée sur un exercice précédent passe
+   en report à nouveau, et non en charge de l'exercice.
 
    ![Tests de dépréciation IAS 36](guide/13-retraitements-ifrs-depreciation.jpg)
 
@@ -725,9 +729,12 @@ Bon à savoir :
 - Le **DSO** vaut l'encours × 365 / les factures des 365 derniers jours.
 - Une balance âgée n'est utilisée que si elle est datée du mois d'arrêté choisi ; si une entité a les deux, le
   grand livre est préféré.
+- Une entité qui tient ses comptes clients dans **une autre devise** est convertie au **cours de clôture** du mois
+  (Paramètres › Taux de change), montant par montant. Sans ce cours, elle est écartée et un message l'indique.
 
 La page a trois onglets : **Vue d'ensemble** (ci-dessus), **Provisions** et **Relances**. Le bouton **Exporter**
-produit un classeur (ou une présentation, ou un PDF) avec la balance âgée, les provisions et les relances ; les
+produit un classeur (ou une présentation, ou un PDF) avec la balance âgée, les principaux débiteurs, les
+provisions et les relances ; les
 clients y figurent **par leur code seulement**, jamais par leur nom.
 
 #### Provisions pour créances douteuses

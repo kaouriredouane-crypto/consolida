@@ -1969,7 +1969,8 @@
       "assetGaps": "Le registre ne concorde pas avec la balance : voir les écarts du rapprochement ci-dessous.",
       "noReceivables": "Aucun compte client importé pour ce périmètre : importez un grand livre ou une balance âgée (Import › Grand livre clients ou Balance âgée).",
       "receivableGaps": "Les comptes clients ne concordent pas avec la balance (3421 à 3425, 4421) : voir le rapprochement ci-dessous.",
-      "receivablesCurrency": "L'entité {{value}} tient ses comptes clients dans une autre devise : ses montants sont additionnés sans conversion."
+      "receivablesCurrency": "L'entité {{value}} tient ses comptes clients dans une autre devise : ses montants sont convertis au cours de clôture.",
+      "receivablesRateMissing": "Pas de cours de clôture pour la devise de l'entité {{value}} : ses comptes clients sont écartés. Ajoutez le taux dans Paramètres › Taux de change."
     },
     "table": {
       "title": "Balance par entité",
@@ -5655,7 +5656,9 @@
       "valueInUse": "Valeur d'utilité",
       "impairmentLoss": "Perte de valeur (100 %)",
       "goodwillGroup": "Écart d'acquisition du groupe",
-      "impairmentGroup": "Dépréciation, part du groupe"
+      "impairmentGroup": "Dépréciation, part du groupe",
+      "impairmentCarried": "Dont dépréciation déjà validée, reportée (IAS 36 §124)",
+      "impairmentCarriedBefore": "Dont validée sur les exercices précédents (report à nouveau)"
     },
     "accounts": {
       "1158": "Autres éléments du résultat global (OCI)",
@@ -5885,6 +5888,7 @@
       "impairment": "Dépréciation proposée",
       "headroom": "Marge",
       "excess": "Perte non affectée",
+      "carried": "Dépréciation déjà validée, reportée (IAS 36 §124)",
       "flow": "Flux année {{year}} ({{currency}})",
       "discount": "Taux d'actualisation (%)",
       "discountHelp": "Taux avant impôt reflétant le risque de l'unité (IAS 36 §55).",
