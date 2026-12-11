@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       references:
-        description: "Régénérer les captures de référence visuelles sur cette branche (après accord du propriétaire)"
+        description: 'Régénérer les captures de référence visuelles sur cette branche (après accord du propriétaire)'
         type: boolean
         default: false
 
