@@ -1969,7 +1969,8 @@
       "assetGaps": "The register does not agree with the balance: see the reconciliation gaps below.",
       "noReceivables": "No customer account imported for this scope: import a ledger or an aged balance (Import › Customer ledger or Aged receivables).",
       "receivableGaps": "Customer accounts do not agree with the trial balance (3421 to 3425, 4421): see the reconciliation below.",
-      "receivablesCurrency": "Entity {{value}} keeps its customer accounts in another currency: its amounts are added without conversion."
+      "receivablesCurrency": "Entity {{value}} keeps its customer accounts in another currency: its amounts are converted at the closing rate.",
+      "receivablesRateMissing": "No closing rate for the currency of entity {{value}}: its customer accounts are left out. Add the rate in Settings › Exchange rates."
     },
     "table": {
       "title": "Trial balance by entity",
@@ -5655,7 +5656,9 @@
       "valueInUse": "Value in use",
       "impairmentLoss": "Impairment loss (100%)",
       "goodwillGroup": "Group goodwill",
-      "impairmentGroup": "Impairment, group share"
+      "impairmentGroup": "Impairment, group share",
+      "impairmentCarried": "Of which impairment already validated, carried forward (IAS 36 §124)",
+      "impairmentCarriedBefore": "Of which validated in previous years (retained earnings)"
     },
     "accounts": {
       "1158": "Other comprehensive income (OCI)",
@@ -5885,6 +5888,7 @@
       "impairment": "Proposed impairment",
       "headroom": "Headroom",
       "excess": "Unallocated loss",
+      "carried": "Impairment already validated, carried forward (IAS 36 §124)",
       "flow": "Cash flow year {{year}} ({{currency}})",
       "discount": "Discount rate (%)",
       "discountHelp": "Pre-tax rate reflecting the risks of the unit (IAS 36 §55).",

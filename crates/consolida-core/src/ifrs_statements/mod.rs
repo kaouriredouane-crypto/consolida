@@ -214,16 +214,29 @@ fn reverse_amortization(lines: &mut Vec<Line>, prior: i64) {
 /// IAS 36: the impairments of the goodwill retained (group share), charged
 /// to the result. Whether any was applied.
 fn impair(lines: &mut Vec<Line>, restatements: &[Restatement]) -> bool {
-    let total: i64 = restatements
-        .iter()
-        .filter(|r| r.standard == Standard::Ias36)
-        .map(|r| crate::ifrs::impairment::amount(&r.lines))
-        .sum();
-    if total == 0 {
+    let of = |f: fn(&[crate::ifrs::RLine]) -> i64| -> i64 {
+        restatements
+            .iter()
+            .filter(|r| r.standard == Standard::Ias36)
+            .map(|r| f(&r.lines))
+            .sum()
+    };
+    let (year, before) = (
+        of(crate::ifrs::impairment::amount),
+        of(crate::ifrs::impairment::opening),
+    );
+    if year == 0 && before == 0 {
         return false;
     }
-    lines.push((BalanceRowKind::GoodwillDepreciation, String::new(), -total));
-    lines.push((BalanceRowKind::GoodwillAmortization, String::new(), total));
+    // The part validated in the previous fiscal years (carried forward,
+    // IAS 36 §124) reduces the opening reserves, not the result.
+    lines.push((
+        BalanceRowKind::GoodwillDepreciation,
+        String::new(),
+        -(year + before),
+    ));
+    lines.push((BalanceRowKind::GoodwillAmortization, String::new(), year));
+    lines.push((BalanceRowKind::ConsolidatedReserves, String::new(), before));
     true
 }
 

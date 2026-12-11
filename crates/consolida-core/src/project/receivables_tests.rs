@@ -400,3 +400,68 @@ fn a_reminder_is_recorded_validated_and_cleared() {
         "FORBIDDEN"
     );
 }
+
+/// Group kept in euros: the customer figures of the dirham entities are
+/// converted at the closing rate (v2.1.0), and stay reconciled.
+fn in_euros(s: &mut ProjectService, rate: Option<&str>) {
+    use super::settings::{CurrencyRate, HoldingSettings, SettingRecord};
+    let h = s.settings(T).unwrap().holding;
+    s.save_holding(
+        HoldingSettings {
+            currency: "EUR".into(),
+            ..h
+        },
+        T,
+    )
+    .unwrap();
+    if let Some(rate) = rate {
+        s.save_setting(
+            SettingRecord::Rate(CurrencyRate {
+                from: "MAD".into(),
+                to: "EUR".into(),
+                period: "2026-01".into(),
+                rate_type: "CLOSE".into(),
+                rate: rate.into(),
+            }),
+            T,
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn another_currency_is_converted_at_the_closing_rate() {
+    let mut s = open_demo(T).unwrap();
+    let mad = s.receivables(req(None), T).unwrap();
+    in_euros(&mut s, Some("0.1"));
+    let v = s.receivables(req(None), T).unwrap();
+    assert_eq!(v.currency, "EUR");
+    let ua =
+        |v: &super::service::ReceivablesView| v.entities.iter().find(|e| e.entity == "UA").cloned().unwrap();
+    let (before, after) = (ua(&mad), ua(&v));
+    // Each amount is converted on its own: at most a cent apart per line.
+    let lines = i64::from(before.customers) * 6;
+    assert!((after.amounts.total * 10 - before.amounts.total).abs() <= lines * 10);
+    assert_eq!(
+        after.amounts.total,
+        after.amounts.buckets.iter().sum::<i64>() + after.amounts.credit
+    );
+    // Still reconciled with the converted balance, to a few cents.
+    assert!(after.gap.abs() <= lines);
+    assert!(v
+        .warnings
+        .iter()
+        .any(|w| w.key == "receivablesCurrency" && w.value == "UA"));
+    let sum: i64 = v.entities.iter().map(|e| e.amounts.total).sum();
+    assert_eq!(v.total.total, sum);
+}
+
+#[test]
+fn without_a_closing_rate_the_customer_figures_are_left_out() {
+    let mut s = open_demo(T).unwrap();
+    in_euros(&mut s, None);
+    let v = s.receivables(req(None), T).unwrap();
+    assert!(v.entities.iter().all(|e| e.source.is_none()));
+    assert!(v.warnings.iter().any(|w| w.key == "receivablesRateMissing"));
+    assert_eq!(v.total.total, 0);
+}

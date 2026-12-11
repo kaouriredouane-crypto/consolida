@@ -59,6 +59,7 @@ export function ImpairmentUnit(props: {
     ['headroom', headroom],
   ];
   if (u.excess > 0) figures.push(['excess', u.excess]);
+  if (u.carried > 0) figures.push(['carried', u.carried]);
   return (
     <Card data-testid={`ifrs-imp-${u.entity}`}>
       <CardHeader

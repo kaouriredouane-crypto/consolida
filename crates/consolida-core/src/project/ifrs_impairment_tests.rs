@@ -190,3 +190,63 @@ fn only_the_structure_managers_enter_the_hypotheses() {
     assert_eq!(v.impairments.len(), 2);
     assert!(enter(&mut s, "UB", 100_000).is_err());
 }
+
+fn at(period: &str) -> StatementsRequest {
+    StatementsRequest {
+        version: "R2027".into(),
+        period: Some(period.into()),
+        compare: None,
+    }
+}
+
+#[test]
+fn an_impairment_validated_earlier_is_carried_forward() {
+    let mut s = demo_as("admin");
+    // February: small flows, the whole goodwill of UB is impaired and validated.
+    enter(&mut s, "UB", 100_000).unwrap();
+    let feb = s.ifrs(at("2027-02"), T).unwrap();
+    let item = feb
+        .items
+        .iter()
+        .find(|i| i.proposal.entity == "UB" && i.proposal.standard == Standard::Ias36)
+        .unwrap();
+    let validated = crate::ifrs::impairment::amount(&item.proposal.lines);
+    assert!(validated > 0);
+    s.ifrs_decide(
+        IfrsDecideRequest {
+            version: "R2027".into(),
+            period: Some("2027-02".into()),
+            entity: "UB".into(),
+            standard: Standard::Ias36,
+            fingerprint: item.proposal.fingerprint.clone(),
+            action: IfrsAction::Validate,
+            reason: String::new(),
+        },
+        T,
+    )
+    .unwrap();
+    // March: the plan is now generous, yet the impairment stays (§124),
+    // applied without a new decision.
+    enter(&mut s, "UB", 100_000_000_000).unwrap();
+    let mar = s.ifrs(at("2027-03"), T).unwrap();
+    let ub = mar.impairments.iter().find(|t| t.entity == "UB").unwrap();
+    assert_eq!(ub.loss, 0);
+    assert_eq!(
+        (ub.carried, ub.impairment, ub.carried_before),
+        (validated, validated, 0)
+    );
+    let item = mar
+        .items
+        .iter()
+        .find(|i| i.proposal.entity == "UB" && i.proposal.standard == Standard::Ias36)
+        .unwrap();
+    assert_eq!(item.status, super::service::IfrsStatus::Validated);
+    let v = statements(&mut s);
+    let row = v
+        .bridge
+        .rows
+        .iter()
+        .find(|r| r.step == crate::ifrs_statements::BridgeStep::Ias36)
+        .unwrap();
+    assert_eq!(row.result, -validated);
+}

@@ -13,9 +13,12 @@ use super::receivables_ops::ReceivableSourceKind;
 use super::statements_ops::balance_req;
 use super::{err, ProjectService, ServiceResult, Target};
 use crate::assets;
+use crate::consolidation::dataset::parse_period;
+use crate::consolidation::fx::{convert, Lookup, Rates};
 use crate::receivables::{self, AgedLine, Ledger, BUCKETS};
 use crate::security::permissions::{allowed, Permission};
 use crate::treasury::RECEIVABLES;
+use rust_decimal::Decimal;
 
 /// Customers listed, the largest outstanding first.
 pub const MAX_CUSTOMERS: usize = 100;
@@ -230,6 +233,28 @@ struct Aged {
     lines: Vec<(AgedLine, Option<i64>)>,
 }
 
+/// An aged line in the group currency, each amount converted on its own
+/// at the closing rate (v2.1.0; before, it was added without conversion).
+fn converted(line: &AgedLine, rate: Decimal) -> AgedLine {
+    AgedLine {
+        customer: line.customer.clone(),
+        buckets: line.buckets.map(|b| convert(b, rate)),
+        credit: convert(line.credit, rate),
+    }
+}
+
+impl Aged {
+    fn at_rate(mut self, rate: Decimal) -> Self {
+        if rate != Decimal::ONE {
+            for (line, invoiced) in &mut self.lines {
+                *line = converted(line, rate);
+                *invoiced = invoiced.map(|i| convert(i, rate));
+            }
+        }
+        self
+    }
+}
+
 fn from_ledger(l: &Ledger, at: i64) -> Aged {
     let sales = receivables::sales(&l.entries, at);
     Aged {
@@ -270,14 +295,31 @@ impl ProjectService {
             .collect();
         let right = |p: Permission, e: &str| allowed(user.role, &user.scope, p, Target::Entity(e));
         let mut warnings = g.warnings.clone();
-
-        // Figures of one entity at a day: its ledger, else its aged balance
-        // of that month (the latest one up to the day).
-        let aged_at = |entity: &str, at: i64| -> Option<Aged> {
-            if let Some(l) = ledgers.get(entity) {
-                return Some(from_ledger(l, at));
+        let settings = self.load_settings()?;
+        let rates = Rates::new(&settings.rates);
+        let currencies: HashMap<&str, &str> = g
+            .entities
+            .iter()
+            .map(|e| (e.code.as_str(), e.currency.as_str()))
+            .collect();
+        // Closing rate of an entity's currency for a month; `None`: missing.
+        let close = |entity: &str, month: &str| -> Option<Decimal> {
+            let from = currencies.get(entity).copied().unwrap_or(g.currency.as_str());
+            match rates.lookup(from, &g.currency, "CLOSE", parse_period(month)?) {
+                Lookup::Found { rate, .. } => Some(rate),
+                Lookup::Missing => None,
             }
+        };
+
+        // Figures of one entity at a day, in the group currency: its
+        // ledger, else its aged balance of that month (the latest one up to
+        // the day); `None` without a closing rate for that month.
+        let aged_at = |entity: &str, at: i64| -> Option<Aged> {
             let month = assets::date(at).get(..7).map(str::to_owned)?;
+            let rate = close(entity, &month)?;
+            if let Some(l) = ledgers.get(entity) {
+                return Some(from_ledger(l, at).at_rate(rate));
+            }
             snapshots
                 .iter()
                 .rfind(|a| {
@@ -291,6 +333,7 @@ impl ProjectService {
                     batch: a.batch,
                     lines: a.lines.iter().map(|l| (l.clone(), None)).collect(),
                 })
+                .map(|a| a.at_rate(rate))
         };
 
         let mut balance: BTreeMap<&str, (i64, i64)> = BTreeMap::new();
@@ -345,9 +388,16 @@ impl ProjectService {
             }
             let (bal, bal_credit) = balance.get(e.code.as_str()).copied().unwrap_or((0, 0));
             let debit: i64 = amounts.buckets.iter().sum();
-            if e.currency != g.currency && aged.is_some() {
+            let has_data = ledgers.contains_key(&e.code) || snapshots.iter().any(|s| s.entity == e.code);
+            if e.currency != g.currency && has_data {
+                let month = g.period.as_deref().unwrap_or_default();
+                let key = if close(&e.code, month).is_some() {
+                    "receivablesCurrency"
+                } else {
+                    "receivablesRateMissing"
+                };
                 warnings.push(BalanceWarning {
-                    key: "receivablesCurrency".into(),
+                    key: key.into(),
                     value: e.code.clone(),
                 });
             }

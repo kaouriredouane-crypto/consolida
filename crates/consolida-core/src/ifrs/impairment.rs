@@ -14,8 +14,12 @@
 //!   goodwill is not allocated to the other assets of the unit: it is shown
 //!   as a figure and signalled.
 //!
-//! Business choices taken by default (to be confirmed by the owner,
-//! recorded in docs/PLAN.md): without hypotheses entered, the five flows
+//! - An impairment of the goodwill is never reversed (§124): the largest
+//!   impairment validated at an earlier closing is carried forward as a
+//!   floor (v2.1.0). The part validated before the fiscal year goes to the
+//!   opening retained earnings, the rest to the result of the year.
+//!
+//! Business choices confirmed by the owner (docs/PLAN.md, 11/12/2026): without hypotheses entered, the five flows
 //! are the CGNC net result of the subsidiary annualized, at a 10 % discount
 //! rate and a 2 % growth rate; the net assets are the CGNC equity and
 //! result of the subsidiary at the closing, before the IFRS restatements.
@@ -68,6 +72,10 @@ pub struct Unit {
     /// CGNC net result of the year to date and its number of months.
     pub result: i64,
     pub months: u32,
+    /// Impairment validated at an earlier closing (group share), and the
+    /// part of it validated before the fiscal year.
+    pub carried: i64,
+    pub carried_before: i64,
 }
 
 /// Figures of a test.
@@ -105,6 +113,19 @@ pub struct Test {
     /// Part of the loss above the goodwill, not allocated (100 %).
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub excess: i64,
+    /// Impairment validated at an earlier closing, carried forward (§124),
+    /// and the part of it from the previous fiscal years.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub carried: i64,
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub carried_before: i64,
+}
+
+impl Test {
+    /// Nothing new beyond the impairment carried forward.
+    pub fn only_carried(&self) -> bool {
+        self.carried > 0 && self.impairment == self.carried
+    }
 }
 
 /// Validation of hypotheses: five flows, a rate up to 50 %, a growth below
@@ -169,11 +190,13 @@ pub fn test(unit: &Unit, entered: Option<&Dcf>) -> Test {
     let value_in_use = discounted_flows + terminal_value;
     let loss = (carrying - value_in_use).max(0);
     let on_goodwill = loss.min(gross);
-    let impairment = if on_goodwill == gross {
+    let tested = if on_goodwill == gross {
         unit.goodwill
     } else {
         part(Decimal::from(on_goodwill) * interest).min(unit.goodwill)
     };
+    let carried = unit.carried.max(0);
+    let impairment = tested.max(carried);
     Test {
         entity: unit.entity.clone(),
         entered: entered.is_some(),
@@ -189,6 +212,8 @@ pub fn test(unit: &Unit, entered: Option<&Dcf>) -> Test {
         loss,
         impairment,
         excess: loss - on_goodwill,
+        carried,
+        carried_before: unit.carried_before.clamp(0, carried),
     }
 }
 
@@ -213,6 +238,11 @@ pub fn propose(t: &Test) -> Option<Proposal> {
         detail("goodwillGroup", t.goodwill),
         detail("impairmentGroup", t.impairment),
     ];
+    let mut details = details;
+    if t.carried > 0 {
+        details.push(detail("impairmentCarried", t.carried));
+        details.push(detail("impairmentCarriedBefore", t.carried_before));
+    }
     let basis = if t.entered {
         Basis::Forecast
     } else {
@@ -223,18 +253,28 @@ pub fn propose(t: &Test) -> Option<Proposal> {
         Standard::Ias36,
         basis,
         vec![
-            (IMPAIRMENT_CHARGE, t.impairment),
+            (IMPAIRMENT_CHARGE, t.impairment - t.carried_before),
+            (super::OPENING, t.carried_before),
             (GOODWILL_IMPAIRMENT, -t.impairment),
         ],
         details,
     )
 }
 
-/// Impairment carried by the lines of a proposal (the charge).
+/// Impairment of the year carried by the lines of a proposal (the charge).
 pub fn amount(lines: &[super::RLine]) -> i64 {
     lines
         .iter()
         .filter(|l| l.code == IMPAIRMENT_CHARGE)
+        .map(|l| l.cents)
+        .sum()
+}
+
+/// Impairment of the previous fiscal years (opening retained earnings).
+pub fn opening(lines: &[super::RLine]) -> i64 {
+    lines
+        .iter()
+        .filter(|l| l.code == super::OPENING)
         .map(|l| l.cents)
         .sum()
 }
@@ -251,6 +291,8 @@ mod tests {
             net_assets,
             result,
             months: 12,
+            carried: 0,
+            carried_before: 0,
         }
     }
 
@@ -328,6 +370,33 @@ mod tests {
         .is_err());
     }
 
+    #[test]
+    fn a_validated_impairment_is_never_reversed() {
+        // No loss this time, but 3 000 validated earlier, 1 000 of it in a
+        // previous fiscal year: carried as is, split charge / opening.
+        let u = Unit {
+            carried: 3_000,
+            carried_before: 1_000,
+            ..unit(17_000, 8_500, 70_000, 0)
+        };
+        let t = test(&u, Some(&dcf(10_000, 1_000, 0)));
+        assert_eq!((t.loss, t.impairment), (0, 3_000));
+        assert!(t.only_carried());
+        let p = propose(&t).unwrap();
+        assert_eq!(amount(&p.lines), 2_000);
+        assert_eq!(opening(&p.lines), 1_000);
+        assert_eq!(p.result, -2_000);
+        assert_eq!(p.lines.iter().map(|l| l.cents).sum::<i64>(), 0);
+        // A larger loss replaces the floor.
+        let u = Unit {
+            carried: 3_000,
+            ..unit(17_000, 8_500, 90_000, 0)
+        };
+        let t = test(&u, Some(&dcf(10_000, 1_000, 0)));
+        assert_eq!(t.impairment, 8_500);
+        assert!(!t.only_carried());
+    }
+
     proptest::proptest! {
         #[test]
         fn the_impairment_never_exceeds_the_goodwill(
@@ -339,6 +408,10 @@ mod tests {
         ) {
             let t = test(&unit(goodwill, interest, net, 0), Some(&dcf(flow, r, 0)));
             proptest::prop_assert!(t.impairment >= 0 && t.impairment <= goodwill);
+            // Never below what was carried forward.
+            let c = goodwill / 2;
+            let u = Unit { carried: c, ..unit(goodwill, interest, net, 0) };
+            proptest::prop_assert!(test(&u, Some(&dcf(flow, r, 0))).impairment >= c);
             proptest::prop_assert_eq!(t.loss, (t.carrying - t.value_in_use).max(0));
             proptest::prop_assert!(t.excess >= 0);
         }

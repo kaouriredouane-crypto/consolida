@@ -1,6 +1,10 @@
 //! IAS 36 impairment tests of the goodwill (v1.9.4): one unit per
 //! subsidiary integrated with a goodwill, tested at the closing with the
 //! hypotheses entered in the IFRS settings, or prefilled from its result.
+//! An impairment validated at an earlier closing is carried forward
+//! (v2.1.0, IAS 36 §124).
+
+use std::collections::BTreeMap;
 
 use crate::balance::Entry;
 use crate::ifrs::impairment::{self, Test, Unit};
@@ -17,6 +21,9 @@ pub(super) struct Scope<'a> {
     pub fiscal_start: &'a str,
     /// First month without goodwill amortization (IFRS 3 transition).
     pub transition: &'a str,
+    /// Impairment validated at an earlier closing per subsidiary, and the
+    /// part of it validated before the fiscal year.
+    pub carried: &'a BTreeMap<String, (i64, i64)>,
 }
 
 /// Months from the start of the fiscal year to the closing, included.
@@ -50,7 +57,10 @@ pub(super) fn tests(scope: &Scope, links: &[Link], settings: &Settings) -> Servi
         .filter(|(_, g)| *g > 0)
         .map(|(entity, goodwill)| {
             let (net_assets, result) = statutory::net_assets(scope.entries, &entity);
+            let (carried, carried_before) = scope.carried.get(&entity).copied().unwrap_or((0, 0));
             let unit = Unit {
+                carried,
+                carried_before,
                 interest_bps: p.row(&entity).map_or(0, |r| r.interest_bps),
                 entity,
                 goodwill,
