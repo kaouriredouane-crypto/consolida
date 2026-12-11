@@ -13,7 +13,8 @@
 //! recorded in docs/PLAN.md): goodwill is the group share
 //! `interest(holder) × (cost − held % × equity at acquisition)`; the
 //! minority interests are `(1 − interest)` of the equity of the
-//! subsidiary; of the year of an acquisition, only the result earned
+//! subsidiary, and they bear the same share of its translation
+//! difference (owner's review of 11/12/2026); of the year of an acquisition, only the result earned
 //! from the month of the acquisition is integrated (the earlier months
 //! join the acquired net assets, owner's review of 11/12/2026); no
 //! fair-value adjustment; the eliminated shares are posted
@@ -121,6 +122,8 @@ pub enum JournalStep {
     PreAcquisition,
     /// Minority share of the result.
     MinorityResult,
+    /// Minority share of the translation difference.
+    Translation,
     /// Amortization of the goodwill.
     Amortization,
     /// Valuation of an entity accounted for by the equity method.
@@ -318,6 +321,7 @@ pub fn consolidate(input: &Input) -> Result<Outcome, StatutoryError> {
         integrated: &integrated.entries,
         dividends: &integrated.dividends,
         pre_acquisition: input.pre_acquisition,
+        translation: &translation,
         closing: input.closing,
         fiscal_start: input.fiscal_start,
     });

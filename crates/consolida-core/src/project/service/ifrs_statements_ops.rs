@@ -315,11 +315,15 @@ impl ProjectService {
                         plan.sheet_period.clone().unwrap_or_default(),
                     );
                 }
-                let oci = value(&st.comprehensive, "remeasurements");
                 (
                     equity_rows(&ifrs_statements::changes_in_equity(&s.statements, st, paid)),
                     rows(
-                        &ifrs_statements::cash_flows(&s.lines, &now.lines, oci, paid.map(|(g, m)| g + m)),
+                        &ifrs_statements::cash_flows(
+                            &s.lines,
+                            &now.lines,
+                            (s.statements.oci, st.oci),
+                            paid.map(|(g, m)| g + m),
+                        ),
                         None,
                     ),
                 )

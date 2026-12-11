@@ -114,8 +114,12 @@ fn closing(extra: &[(&str, i64)]) -> Vec<Entry> {
 }
 
 fn flows_of(open: &Report, close: &Report, dividends: Option<i64>) -> Vec<Row> {
-    let oci = value(&close.statements.comprehensive, "remeasurements");
-    cash_flows(&open.lines, &close.lines, oci, dividends)
+    cash_flows(
+        &open.lines,
+        &close.lines,
+        (open.statements.oci, close.statements.oci),
+        dividends,
+    )
 }
 
 fn cash_of(r: &Report) -> i64 {
@@ -256,4 +260,47 @@ proptest! {
         let e = changes_in_equity(&o.statements, &c.statements, dividends.map(|d| (d, 0)));
         columns_add_up(&o.statements, &c.statements, &e);
     }
+}
+
+fn translated(entries: &[Entry], cents: i64, closing: &str) -> Report {
+    let mut entries = entries.to_vec();
+    entries.push(entry("UB", "5141", -cents));
+    let translation = BTreeMap::from([("UB".to_owned(), cents)]);
+    let entities = vec!["HO".to_owned(), "UB".to_owned()];
+    report(&Input {
+        entities: &entities,
+        entries: &entries,
+        translation: &translation,
+        pre_acquisition: &[],
+        links: &links(),
+        closing,
+        fiscal_start: &format!("{}-01", &closing[..4]),
+        restatements: &[],
+        prior_amortization: 0,
+    })
+    .expect("valid register")
+}
+
+#[test]
+fn translation_differences_are_other_comprehensive_income() {
+    let o = translated(&opening(), 600, "2025-12");
+    let c = translated(&closing(&[]), 2_000, "2026-12");
+    let ci = &c.statements.comprehensive;
+    // A loss of 2 000 on the translation of UB, 15 % for the minorities.
+    assert_eq!(value(ci, "translationDifferences"), -2_000);
+    assert_eq!(value(ci, "totalOci"), -2_000);
+    assert_eq!(c.statements.oci.translation, (-2_000, -300));
+    assert_eq!(
+        value(ci, "comprehensiveMinority"),
+        value(&c.statements.income, defs::MINORITY_RESULT) - 300
+    );
+    let e = changes_in_equity(&o.statements, &c.statements, None);
+    columns_add_up(&o.statements, &c.statements, &e);
+    let row = |k: &str| e.iter().find(|r| r.key == k).expect("row").values;
+    assert_eq!(row("oci")[2], -1_700);
+    assert_eq!(row("oci")[4], -300);
+    assert_eq!(row("dividendsAndOther")[4], 0);
+    let f = flows_of(&o, &c, None);
+    assert_eq!(value_of(&f, "cfUnexplained"), 0);
+    assert_eq!(value_of(&f, "cfDividendsAndOther"), 0);
 }

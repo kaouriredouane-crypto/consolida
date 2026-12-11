@@ -25,6 +25,8 @@ pub struct Context<'a> {
     pub dividends: &'a [(String, String, String, i64)],
     /// Result lines of the months before an acquisition of the year.
     pub pre_acquisition: &'a [Entry],
+    /// Integrated translation difference by entity.
+    pub translation: &'a BTreeMap<String, i64>,
     pub closing: &'a str,
     pub fiscal_start: &'a str,
 }
@@ -234,6 +236,13 @@ fn integrated(cx: &Context, s: &str, factor: Decimal, out: &mut Vec<JournalLine>
     r.add(BalanceRowKind::MinorityResult, "", minority);
     r.add(BalanceRowKind::Minority, "", -minority);
     out.extend(r.lines);
+    // The minorities bear their share of the translation difference.
+    let t = cx.translation.get(s).copied().unwrap_or_default();
+    let share = part(m * Decimal::from(t));
+    let mut x = Group::new(s, None, JournalStep::Translation);
+    x.add(BalanceRowKind::Translation, "", -share);
+    x.add(BalanceRowKind::Minority, "", share);
+    out.extend(x.lines);
 }
 
 /// Entity accounted for by the equity method.

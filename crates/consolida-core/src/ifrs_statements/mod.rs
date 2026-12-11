@@ -19,6 +19,9 @@
 //! - The other comprehensive income is the remeasurement of the defined
 //!   benefit obligation (account 1158 of the restatements, net of its
 //!   deferred tax); its minority share follows the percentage of interest.
+//!   It also holds the translation differences of the period (IAS 21 §39,
+//!   items that may be reclassified, IAS 1 §82A), group and minority
+//!   shares (owner's review of 11/12/2026).
 
 mod bridge;
 pub mod defs;
@@ -62,6 +65,27 @@ pub struct Statements {
     pub income: Vec<Row>,
     pub comprehensive: Vec<Row>,
     pub unmapped: Vec<String>,
+    /// Other comprehensive income behind `comprehensive`.
+    pub oci: Oci,
+}
+
+/// Other comprehensive income of the period, as credits counted positive:
+/// (total integrated, minority share) of each component.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Oci {
+    /// Remeasurements of the defined benefit obligation (IAS 19).
+    pub remeasurements: (i64, i64),
+    /// Translation differences (IAS 21 §39).
+    pub translation: (i64, i64),
+}
+
+impl Oci {
+    pub fn total(&self) -> i64 {
+        self.remeasurements.0 + self.translation.0
+    }
+    pub fn minority(&self) -> i64 {
+        self.remeasurements.1 + self.translation.1
+    }
 }
 
 /// A restatement retained in the statements.
@@ -114,6 +138,25 @@ fn lines_of(o: &Outcome) -> Vec<Line> {
         .collect()
 }
 
+/// Translation differences of a consolidation: (total integrated,
+/// minority share), credits counted positive.
+fn translation_of(o: &Outcome) -> (i64, i64) {
+    let group: i64 = o
+        .balance
+        .lines
+        .iter()
+        .filter(|((k, _), _)| *k == BalanceRowKind::Translation)
+        .map(|(_, l)| l.consolidated())
+        .sum();
+    let minority: i64 = o
+        .journal
+        .iter()
+        .filter(|l| l.step == statutory::JournalStep::Translation && l.kind == BalanceRowKind::Minority)
+        .map(|l| l.cents)
+        .sum();
+    (-(group + minority), -minority)
+}
+
 /// Other comprehensive income of the restatements: (total integrated,
 /// minority share).
 fn oci_of(restatements: &[&Restatement], perimeter: &[PerimeterRow]) -> (i64, i64) {
@@ -142,8 +185,8 @@ pub(crate) fn value(rows: &[Row], key: &str) -> i64 {
 }
 
 /// Builds the statements from the consolidated lines and the other
-/// comprehensive income (total, minority share).
-pub(crate) fn build(lines: &[Line], oci: (i64, i64)) -> (Statements, Summary) {
+/// comprehensive income.
+pub(crate) fn build(lines: &[Line], oci: Oci) -> (Statements, Summary) {
     let a = defs::amounts(lines);
     let assets = defs::assets(&a);
     let equity_liabilities = defs::equity_liabilities(&a);
@@ -156,27 +199,34 @@ pub(crate) fn build(lines: &[Line], oci: (i64, i64)) -> (Statements, Summary) {
         optional: false,
         cents,
     };
+    let (total, minority) = (oci.total(), oci.minority());
     let comprehensive = vec![
         row(defs::NET_RESULT, StatementLevel::Line, net),
         row("ociSection", StatementLevel::Section, 0),
-        row("remeasurements", StatementLevel::Line, oci.0),
-        row("totalOci", StatementLevel::Subtotal, oci.0),
-        row("totalComprehensive", StatementLevel::Total, net + oci.0),
+        row("remeasurements", StatementLevel::Line, oci.remeasurements.0),
+        Row {
+            key: "translationDifferences",
+            level: StatementLevel::Line,
+            optional: true,
+            cents: oci.translation.0,
+        },
+        row("totalOci", StatementLevel::Subtotal, total),
+        row("totalComprehensive", StatementLevel::Total, net + total),
         row(
             "comprehensiveGroup",
             StatementLevel::Line,
-            net - minority_result + oci.0 - oci.1,
+            net - minority_result + total - minority,
         ),
         row(
             "comprehensiveMinority",
             StatementLevel::Line,
-            minority_result + oci.1,
+            minority_result + minority,
         ),
     ];
     let summary = Summary {
         equity_group: value(&equity_liabilities, defs::EQUITY_GROUP),
         result_group: value(&income, defs::GROUP_RESULT),
-        oci_group: oci.0 - oci.1,
+        oci_group: total - minority,
         minority: value(&equity_liabilities, defs::MINORITY),
     };
     (
@@ -186,6 +236,7 @@ pub(crate) fn build(lines: &[Line], oci: (i64, i64)) -> (Statements, Summary) {
             income,
             comprehensive,
             unmapped: a.unmapped,
+            oci,
         },
         summary,
     )
@@ -282,7 +333,12 @@ pub fn report(input: &Input) -> Result<Report, StatutoryError> {
     };
     let base = consolidate(input.entries)?;
     let perimeter = base.perimeter.clone();
-    let (_, cgnc) = build(&lines_of(&base), (0, 0));
+    let translation = translation_of(&base);
+    let with = |remeasurements| Oci {
+        remeasurements,
+        translation,
+    };
+    let (_, cgnc) = build(&lines_of(&base), with((0, 0)));
     let mut rows = Vec::new();
     let mut previous = cgnc;
     let mut entries = input.entries.to_vec();
@@ -300,11 +356,11 @@ pub fn report(input: &Input) -> Result<Report, StatutoryError> {
         entries.extend(entries_of(&these));
         retained.extend(these);
         lines = lines_of(&consolidate(&entries)?);
-        let (_, now) = build(&lines, oci_of(&retained, &perimeter));
+        let (_, now) = build(&lines, with(oci_of(&retained, &perimeter)));
         rows.push(BridgeRow::between(BridgeStep::of(standard), &previous, &now));
         previous = now;
     }
-    let oci = oci_of(&retained, &perimeter);
+    let oci = with(oci_of(&retained, &perimeter));
     reverse_amortization(&mut lines, input.prior_amortization);
     let (_, now) = build(&lines, oci);
     rows.push(BridgeRow::between(BridgeStep::Goodwill, &previous, &now));

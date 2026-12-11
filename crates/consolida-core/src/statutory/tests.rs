@@ -362,3 +362,36 @@ fn an_equity_method_share_counts_from_the_acquisition() {
     assert_eq!(total(&o, K::EquityMethodResult), -18);
     assert_eq!(o.journal.iter().map(|l| l.cents).sum::<i64>(), 0);
 }
+
+#[test]
+fn the_minorities_bear_their_share_of_the_translation_difference() {
+    let ents = names(&["HO", "B"]);
+    let mut entries = books("HO", 5000, 0, 0, 0, 1200);
+    entries.extend(books("B", 1000, 500, 800, 500, 0));
+    entries.push(entry("B", "5141", -100));
+    let translation = BTreeMap::from([("B".to_owned(), 100)]);
+    let o = consolidate(&Input {
+        entities: &ents,
+        entries: &entries,
+        translation: &translation,
+        pre_acquisition: &[],
+        links: &[link("HO", "B", 60, 1200, 1200)],
+        closing: "2026-12",
+        fiscal_start: "2026-01",
+    })
+    .expect("valid register");
+    let step: Vec<_> = o
+        .journal
+        .iter()
+        .filter(|l| l.step == JournalStep::Translation)
+        .map(|l| (l.kind, l.cents))
+        .collect();
+    assert_eq!(step, vec![(K::Translation, -40), (K::Minority, 40)]);
+    let line = &o.balance.lines[&(K::Translation, String::new())];
+    assert_eq!(line.consolidated(), 60);
+    let st = statements::build_with(&items(&o), true);
+    assert_eq!(
+        net(&st.assets, "totalAssets"),
+        net(&st.liabilities, "totalLiabilities")
+    );
+}
