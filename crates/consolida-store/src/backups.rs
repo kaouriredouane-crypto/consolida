@@ -133,6 +133,11 @@ pub fn list(dir: &Path) -> Vec<BackupFile> {
     out
 }
 
+/// Date (seconds) of the most recent backup, automatic or named.
+pub fn last_backup_at(dir: &Path) -> Option<i64> {
+    list(dir).first().map(|b| b.created_at)
+}
+
 /// Resolves a backup id safely (no path traversal).
 pub fn resolve(dir: &Path, id: &str) -> Option<PathBuf> {
     let (sub, file) = id.split_once('/')?;

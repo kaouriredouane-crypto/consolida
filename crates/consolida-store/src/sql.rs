@@ -562,6 +562,10 @@ impl Repository for SqlRepository {
         std::mem::take(&mut self.dirty)
     }
 
+    fn pending_changes(&self) -> u64 {
+        self.dirty
+    }
+
     fn label(&self) -> String {
         self.container
             .file_name()

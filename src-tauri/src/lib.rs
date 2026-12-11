@@ -62,6 +62,7 @@ pub fn run() {
             commands::project::project_recent,
             commands::project::project_open_recent,
             commands::project::backup_list,
+            commands::project::backup_status,
             commands::project::backup_now,
             commands::project::backup_restore,
             commands::project::backup_choose_folder,

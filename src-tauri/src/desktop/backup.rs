@@ -27,6 +27,35 @@ pub struct BackupState {
     pub backups: Vec<BackupFile>,
 }
 
+/// What the top bar shows (« Sauvegardé il y a 2 min »). Read-only: it
+/// neither resets the change counter nor counts as user activity, so the
+/// idle lock still applies while the indicator refreshes.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupStatus {
+    /// Date of the last backup, in seconds; none yet if absent.
+    pub last_at: Option<i64>,
+    /// Changes not yet copied (the next copy comes within 3 minutes).
+    pub pending: bool,
+    pub folder_available: bool,
+}
+
+pub fn status(ws: &Workspace, host: &DesktopHost) -> Result<BackupStatus, AppError> {
+    let service = ws
+        .service
+        .as_ref()
+        .ok_or_else(|| AppError::new("NO_PROJECT", "errors.noProject", None))?;
+    if !service.is_open() {
+        return Err(AppError::new("LOCKED", "errors.locked", None));
+    }
+    let dir = folder(host)?;
+    Ok(BackupStatus {
+        last_at: backups::last_backup_at(&dir),
+        pending: service.pending_changes() > 0,
+        folder_available: std::fs::create_dir_all(host.backup_root()).is_ok(),
+    })
+}
+
 fn folder(host: &DesktopHost) -> Result<PathBuf, AppError> {
     let file = host
         .current

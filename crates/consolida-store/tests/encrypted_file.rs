@@ -138,6 +138,27 @@ fn backups_are_encrypted_copies_and_open_with_the_password() {
 }
 
 #[test]
+fn pending_changes_are_read_without_reset_and_last_backup_is_dated() {
+    let dir = temp("pending");
+    let (mut s, _, file) = create(&dir);
+    let folder = backups::project_dir(&dir.join("Sauvegardes"), &file);
+    assert_eq!(backups::last_backup_at(&folder), None);
+    let pending = s.pending_changes();
+    assert!(pending > 0, "the entity written must be pending");
+    assert_eq!(s.pending_changes(), pending, "reading must not reset the counter");
+    assert_eq!(s.take_dirty(), pending);
+    assert_eq!(s.pending_changes(), 0);
+    let repo = s
+        .repository_mut()
+        .as_any_mut()
+        .downcast_mut::<SqlRepository>()
+        .unwrap();
+    backups::create(repo, &folder, T / 1_000, None).unwrap();
+    backups::create(repo, &folder, T / 1_000 + 180, Some("Avant COMEX")).unwrap();
+    assert_eq!(backups::last_backup_at(&folder), Some(T / 1_000 + 180));
+}
+
+#[test]
 fn not_a_project_is_refused() {
     let dir = temp("junk");
     let junk = dir.join("faux.cbh");

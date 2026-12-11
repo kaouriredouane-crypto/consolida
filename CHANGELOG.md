@@ -2,6 +2,17 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.0.1] — Indicateur de sauvegarde
+
+### Ajouté
+- **Indicateur de sauvegarde** dans la barre du haut (application de bureau) : âge de la dernière copie chiffrée
+  (« Sauvegardé il y a 2 min »), date exacte au survol, pastille verte (à jour), bleue (copie dans moins de
+  3 minutes) ou orange (dossier de sauvegarde indisponible). La lecture de l'état ne compte pas comme une
+  activité : le verrouillage automatique reste inchangé.
+
+### Corrigé
+- Barre du haut à 1280 px : la puce « Périmètre » se tronque au lieu de chevaucher le bouton « Tous les filtres ».
+
 ## [2.0.0] — Version officielle 2.0
 
 ### Ajouté

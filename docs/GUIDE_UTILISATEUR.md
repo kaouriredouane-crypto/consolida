@@ -1005,6 +1005,15 @@ passe temporaire, à changer à sa première connexion.
 - **Changer…** choisit le dossier de sauvegarde. Un disque externe ou un dossier synchronisé protège contre la
   perte de l'ordinateur ; les copies restent chiffrées.
 
+**Indicateur de sauvegarde.** Dans la barre du haut, à côté du choix de la langue, une petite icône de disquette
+indique l'âge de la dernière copie : « 2 min » sur un écran de portable, « Sauvegardé il y a 2 min » sur un grand
+écran. Survolez-la (ou atteignez-la avec la touche Tab) pour voir la date exacte de la dernière copie. La pastille
+est **verte** quand tout est copié, **bleue** quand des modifications récentes attendent la prochaine copie (moins
+de 3 minutes), **orange** si le dossier de sauvegarde est indisponible (disque débranché : choisissez un autre
+dossier). Vos modifications, elles, sont toujours enregistrées aussitôt dans le fichier projet.
+
+![Indicateur de sauvegarde dans la barre du haut](guide/27-indicateur-sauvegarde.jpg)
+
 Pour **restaurer**, cliquez sur **Restaurer** en face de la sauvegarde voulue. L'état actuel est d'abord sauvegardé
 (« Avant restauration »), puis le projet se rouvre verrouillé : connectez-vous avec le **mot de passe en vigueur
 à la date de la sauvegarde**.

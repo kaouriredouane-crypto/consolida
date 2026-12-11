@@ -5,6 +5,7 @@ import type {
   Backend,
   BackupFile,
   BackupState,
+  BackupStatus,
   DemoSnapshot,
   Money,
   ProjectStatus,
@@ -58,6 +59,10 @@ export class TauriBackend implements Backend {
 
   backupList(): Promise<BackupState> {
     return command<BackupState>('backup_list');
+  }
+
+  backupStatus(): Promise<BackupStatus> {
+    return command<BackupStatus>('backup_status');
   }
 
   backupNow(name: string): Promise<BackupFile> {

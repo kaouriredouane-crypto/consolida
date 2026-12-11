@@ -45,7 +45,7 @@ const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
       ref={ref}
       type="button"
       title={`${label} : ${value}`}
-      className={`inline-flex h-8 max-w-[16rem] min-w-0 shrink-0 items-center gap-2 rounded-sm border border-border bg-surface px-2.5 text-small whitespace-nowrap text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent data-[state=open]:border-accent [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-text-3 ${className ?? ''}`}
+      className={`inline-flex h-8 max-w-[16rem] min-w-0 items-center gap-2 rounded-sm border border-border bg-surface px-2.5 text-small whitespace-nowrap text-text hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent data-[state=open]:border-accent [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-text-3 ${className ?? ''}`}
       {...rest}
     >
       {icon}
@@ -88,6 +88,7 @@ function Chips({
             icon={<CalendarRange aria-hidden="true" />}
             label={t('filters.period')}
             value={texts.period}
+            className="shrink-0"
             data-testid="chip-period"
           />
         }
@@ -101,7 +102,7 @@ function Chips({
             icon={<GitCompareArrows aria-hidden="true" />}
             label={t('filters.versions')}
             value={texts.versions}
-            className="hidden lg:inline-flex"
+            className="hidden shrink-0 lg:inline-flex"
             data-testid="chip-versions"
           />
         }

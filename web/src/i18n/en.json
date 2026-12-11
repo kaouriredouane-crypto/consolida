@@ -6170,5 +6170,26 @@
       "minority": "Non-controlling share",
       "amountLabel": "Dividend declared by {{entity}}"
     }
+  },
+  "save": {
+    "folderMissing": "Backup unavailable",
+    "none": "No backup yet",
+    "justNow": "Saved just now",
+    "minutes_one": "Saved {{count}} min ago",
+    "minutes_other": "Saved {{count}} min ago",
+    "hours_one": "Saved {{count}} h ago",
+    "hours_other": "Saved {{count}} h ago",
+    "days_one": "Saved {{count}} day ago",
+    "days_other": "Saved {{count}} days ago",
+    "lastAt": "Last backup copy: {{date}}",
+    "explain": "Every change is written to the project file at once. An encrypted copy is made every 3 minutes when something changed, and on closing.",
+    "pending": "Recent changes: the next copy will be made within 3 minutes.",
+    "short": {
+      "justNow": "Just now",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    }
   }
 }
