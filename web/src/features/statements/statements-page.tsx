@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -65,7 +66,11 @@ export function StatementsPage() {
     return (
       <div className="flex flex-col gap-6" data-testid="st-empty">
         {header}
-        <EmptyState title={t('statements.empty.title')} body={t('statements.empty.body')} />
+        <EmptyState
+          title={t('statements.empty.title')}
+          body={t('statements.empty.body')}
+          action={<EmptyAction kind="versions" />}
+        />
       </div>
     );
   if (!data || !selection || !request)

@@ -4,6 +4,7 @@ import type { AnalyticRule } from '@/backend/generated/AnalyticRule';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -83,7 +84,11 @@ export function AnalyticPage() {
     return (
       <div className="flex flex-col gap-6" data-testid="an-empty">
         {header}
-        <EmptyState title={t('analytic.empty.title')} body={t('analytic.empty.body')} />
+        <EmptyState
+          title={t('analytic.empty.title')}
+          body={t('analytic.empty.body')}
+          action={<EmptyAction kind="structure" />}
+        />
       </div>
     );
   if (!data || !selection)

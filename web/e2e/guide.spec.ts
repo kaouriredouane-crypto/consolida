@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fixture, open, settle } from './helpers';
+import { createProject, fixture, open, settle } from './helpers';
 
 /**
  * Captures of the French user guide (docs/GUIDE_UTILISATEUR.md, PLAN phase 9).
@@ -178,5 +178,20 @@ test('indicateur de sauvegarde', async ({ page }) => {
     type: 'jpeg',
     quality: 82,
     clip: { x: 900, y: 0, width: 900, height: 200 },
+  });
+});
+
+test('écran vide d’un projet neuf', async ({ page }) => {
+  test.setTimeout(120_000);
+  await createProject(page, 'Groupe Exemple');
+  await page.getByRole('button', { name: "Ignorer l'assistant" }).click();
+  await page.goto('/#/consolidation');
+  await expect(page.getByTestId('empty-action-versions')).toBeVisible();
+  await settle(page);
+  await page.screenshot({
+    path: `${DIR}/28-ecran-vide.jpg`,
+    type: 'jpeg',
+    quality: 82,
+    clip: { x: 0, y: 0, width: 1440, height: 640 },
   });
 });

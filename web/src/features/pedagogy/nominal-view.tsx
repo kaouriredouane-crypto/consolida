@@ -2,6 +2,7 @@ import type { NomFilter } from '@/backend/generated/NomFilter';
 import type { NomOverview } from '@/backend/generated/NomOverview';
 import { ChartFrame } from '@/components/ui/chart-frame';
 import { formatCompact, formatMoney, formatSignedCompact } from '@/lib/format';
+import { figureCounter } from '@/lib/figures';
 import { useCodeT } from '@/lib/i18n-helpers';
 import { decimal4, hours4, ppm } from './format';
 import {
@@ -27,6 +28,7 @@ const selectClass =
 /** Nominative method (Architecture layout): `DASHBOARD` and `COÛT PÉDAGOGIQUE`. */
 export function NominalView({ data, filter, onFilter }: Props) {
   const { t, locale } = useCodeT();
+  const fig = figureCounter(t);
   const d = data.dashboard;
   const source = t('pedagogy.sourceLine', { file: data.source.fileName });
   const prorata = data.costs.columns.find((c) => c.kind === 'PRORATA');
@@ -105,6 +107,7 @@ export function NominalView({ data, filter, onFilter }: Props) {
       </div>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <ChartFrame
+          figure={fig()}
           className="xl:col-span-7"
           title={t('pedagogy.nom.compareTitle')}
           subtitle={t('pedagogy.nom.compareSubtitle')}
@@ -114,6 +117,7 @@ export function NominalView({ data, filter, onFilter }: Props) {
         </ChartFrame>
         <div className="flex flex-col gap-6 xl:col-span-5">
           <ChartFrame
+            figure={fig()}
             title={
               best && prorata
                 ? t(best.gap > 0 ? 'pedagogy.nom.scenariosTitleUp' : 'pedagogy.nom.scenariosTitle', {
@@ -157,6 +161,7 @@ export function NominalView({ data, filter, onFilter }: Props) {
           </ChartFrame>
           {prorata ? (
             <ChartFrame
+              figure={fig()}
               title={t('pedagogy.nom.costsTitle')}
               subtitle={t('pedagogy.nom.costsSubtitle')}
               source={source}
@@ -167,6 +172,7 @@ export function NominalView({ data, filter, onFilter }: Props) {
         </div>
       </div>
       <ChartFrame
+        figure={fig()}
         title={t('pedagogy.nom.permanentsTitle')}
         subtitle={t('pedagogy.nom.permanentsSubtitle')}
         source={source}
@@ -181,6 +187,7 @@ export function NominalView({ data, filter, onFilter }: Props) {
       </ChartFrame>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <ChartFrame
+          figure={fig()}
           className={data.vacataires.length > 0 ? 'xl:col-span-5' : 'xl:col-span-12'}
           title={t('pedagogy.nom.naturesTitle')}
           subtitle={t('pedagogy.nom.naturesSubtitle')}
@@ -190,6 +197,7 @@ export function NominalView({ data, filter, onFilter }: Props) {
         </ChartFrame>
         {data.vacataires.length > 0 ? (
           <ChartFrame
+            figure={fig()}
             className="xl:col-span-7"
             title={t('pedagogy.nom.vacatairesTitle')}
             subtitle={t('pedagogy.nom.vacatairesSubtitle')}

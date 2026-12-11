@@ -71,7 +71,12 @@ export function CurriculumCompare({ curricula, source }: Props) {
     </label>
   );
   return (
-    <ChartFrame title={t('pedagogy.compare.title')} subtitle={t('pedagogy.compare.subtitle')} source={source}>
+    <ChartFrame
+      figure={t('common.figure', { n: 1 })}
+      title={t('pedagogy.compare.title')}
+      subtitle={t('pedagogy.compare.subtitle')}
+      source={source}
+    >
       <div className="flex flex-col gap-4" data-testid="curriculum-compare">
         <div className="flex flex-wrap items-end gap-3">
           {pick(t('pedagogy.edit.curricula.program'), program, setProgram, programs, 'compare-program')}

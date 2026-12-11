@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { IfrsLine } from '@/backend/generated/IfrsLine';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -88,7 +89,11 @@ export function IfrsStatementsPage() {
     return (
       <div className="flex flex-col gap-6" data-testid="is-empty">
         {header}
-        <EmptyState title={t('ifrsStatements.empty.title')} body={t('ifrsStatements.empty.body')} />
+        <EmptyState
+          title={t('ifrsStatements.empty.title')}
+          body={t('ifrsStatements.empty.body')}
+          action={<EmptyAction kind="import" />}
+        />
       </div>
     );
   if (!data || !selection)

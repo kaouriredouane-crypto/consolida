@@ -104,6 +104,7 @@ function ViewsBody({ ctx, linked }: { ctx: DashboardContext; linked: SavedView |
             {data.spec.visual !== 'TABLE' ? (
               <ChartFrame
                 titleId="views-chart-title"
+                figure={t('common.figure', { n: 1 })}
                 title={t(`views.visuals.${data.spec.visual}`)}
                 subtitle={
                   data.rows.length > CHART_ROWS

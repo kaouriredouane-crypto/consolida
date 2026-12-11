@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import type { Asset } from '@/backend/generated/Asset';
 import type { AssetsRequest } from '@/backend/generated/AssetsRequest';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -71,7 +72,11 @@ export function AssetsPage() {
     return (
       <div className="flex flex-col gap-6" data-testid="as-empty">
         {header}
-        <EmptyState title={t('assets.empty.title')} body={t('assets.empty.body')} />
+        <EmptyState
+          title={t('assets.empty.title')}
+          body={t('assets.empty.body')}
+          action={<EmptyAction kind="import" />}
+        />
       </div>
     );
   if (!data || !request)

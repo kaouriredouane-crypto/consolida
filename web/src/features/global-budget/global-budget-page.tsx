@@ -1,6 +1,7 @@
 import { Percent, Plus, Save } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -99,7 +100,11 @@ export function GlobalBudgetPage() {
     return (
       <div className="flex flex-col gap-6" data-testid="gb-empty">
         {header}
-        <EmptyState title={t('globalBudget.empty.title')} body={t('globalBudget.empty.body')} />
+        <EmptyState
+          title={t('globalBudget.empty.title')}
+          body={t('globalBudget.empty.body')}
+          action={<EmptyAction kind="versions" />}
+        />
       </div>
     );
   const data = view.data;

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { SettingsView } from '@/backend/generated/SettingsView';
 import type { StructureView } from '@/backend/generated/StructureView';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -67,7 +68,11 @@ function ConsolidationView({ view, structure, initial }: ViewProps) {
       />
       <ConsolidationControls view={view} structure={structure} value={choices} onChange={setChoices} />
       {view.settings.versions.length === 0 ? (
-        <EmptyState title={t('consolidation.noVersionTitle')} body={t('consolidation.noVersionBody')} />
+        <EmptyState
+          title={t('consolidation.noVersionTitle')}
+          body={t('consolidation.noVersionBody')}
+          action={<EmptyAction kind="versions" />}
+        />
       ) : !familyQuery ? (
         <EmptyState title={t('consolidation.incompleteTitle')} body={t('consolidation.incompleteBody')} />
       ) : failed ? (

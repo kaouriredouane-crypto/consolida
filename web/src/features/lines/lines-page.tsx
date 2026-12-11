@@ -131,6 +131,7 @@ function LinesView({ ctx }: { ctx: DashboardContext }) {
           />
           <ChartFrame
             titleId="lines-months-title"
+            figure={t('common.figure', { n: 1 })}
             title={t('lines.monthsTitle', { line: name })}
             subtitle={t('lines.monthsSubtitle')}
             source={source}

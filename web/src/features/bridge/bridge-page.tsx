@@ -140,6 +140,7 @@ function BridgeView({ ctx }: { ctx: DashboardContext }) {
           />
           <ChartFrame
             titleId="bridge-title"
+            figure={t('common.figure', { n: 1 })}
             title={chartTitle}
             subtitle={
               data.target === 'LANDING' && data.lastActual

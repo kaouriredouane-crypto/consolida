@@ -15,6 +15,8 @@ const desktop = (width: number, height: number) => ({
 export default defineConfig({
   testDir: './e2e',
   outputDir: './test-results',
+  // Visual references validated by the owner (e2e/visual.spec.ts).
+  snapshotPathTemplate: '{testDir}/__screenshots__/reference/{arg}{ext}',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

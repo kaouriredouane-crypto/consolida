@@ -118,6 +118,7 @@ function AxesView({ ctx }: { ctx: DashboardContext }) {
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartFrame
           titleId="axes-margin-title"
+          figure={t('common.figure', { n: 1 })}
           title={t('axes.marginTitle', { axis: data.axisName ?? '' })}
           subtitle={t('axes.marginSubtitle')}
           source={source}
@@ -143,6 +144,7 @@ function AxesView({ ctx }: { ctx: DashboardContext }) {
         </ChartFrame>
         <ChartFrame
           titleId="axes-scatter-title"
+          figure={t('common.figure', { n: 2 })}
           title={t('axes.scatterTitle')}
           subtitle={t('axes.scatterSubtitle')}
           source={source}

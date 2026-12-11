@@ -4,6 +4,7 @@ import type { Investment } from '@/backend/generated/Investment';
 import type { InvestmentsRequest } from '@/backend/generated/InvestmentsRequest';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { Field, Select } from '@/components/ui/field';
@@ -70,7 +71,11 @@ export function InvestmentsPage() {
     return (
       <div className="flex flex-col gap-6" data-testid="iv-empty">
         {header}
-        <EmptyState title={t('investments.empty.title')} body={t('investments.empty.body')} />
+        <EmptyState
+          title={t('investments.empty.title')}
+          body={t('investments.empty.body')}
+          action={<EmptyAction kind="versions" />}
+        />
       </div>
     );
   if (!data || !request)
