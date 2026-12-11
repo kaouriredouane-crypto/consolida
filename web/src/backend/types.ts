@@ -32,6 +32,15 @@ export interface BackupState {
   backups: BackupFile[];
 }
 
+/** Save indicator of the top bar (desktop application). */
+export interface BackupStatus {
+  /** Date of the last backup, Unix seconds; null: none yet. */
+  lastAt: number | null;
+  /** Changes not yet copied: the next copy comes within 3 minutes. */
+  pending: boolean;
+  folderAvailable: boolean;
+}
+
 /** Where the business core runs. */
 export type BackendKind = 'tauri' | 'mock';
 
@@ -60,6 +69,7 @@ export interface Backend {
   recentProjects(): Promise<RecentProject[]>;
   openRecent(index: number): Promise<ProjectStatus>;
   backupList(): Promise<BackupState>;
+  backupStatus(): Promise<BackupStatus>;
   backupNow(name: string): Promise<BackupFile>;
   backupRestore(id: string): Promise<ProjectStatus>;
   chooseBackupFolder(): Promise<string | null>;

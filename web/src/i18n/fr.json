@@ -6170,5 +6170,26 @@
       "minority": "Part des minoritaires",
       "amountLabel": "Dividende voté par {{entity}}"
     }
+  },
+  "save": {
+    "folderMissing": "Sauvegarde impossible",
+    "none": "Aucune sauvegarde pour l'instant",
+    "justNow": "Sauvegardé à l'instant",
+    "minutes_one": "Sauvegardé il y a {{count}} min",
+    "minutes_other": "Sauvegardé il y a {{count}} min",
+    "hours_one": "Sauvegardé il y a {{count}} h",
+    "hours_other": "Sauvegardé il y a {{count}} h",
+    "days_one": "Sauvegardé il y a {{count}} jour",
+    "days_other": "Sauvegardé il y a {{count}} jours",
+    "lastAt": "Dernière copie de sauvegarde : {{date}}",
+    "explain": "Chaque modification est enregistrée aussitôt dans le fichier projet. Une copie chiffrée est faite toutes les 3 minutes s'il y a eu des modifications, et à la fermeture.",
+    "pending": "Modifications récentes : la prochaine copie sera faite dans moins de 3 minutes.",
+    "short": {
+      "justNow": "À l'instant",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours"
+    }
   }
 }

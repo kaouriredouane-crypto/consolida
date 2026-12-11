@@ -13,7 +13,7 @@ use serde_json::Value;
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 
-use crate::desktop::backup::{self, now_ms, BackupState};
+use crate::desktop::backup::{self, now_ms, BackupState, BackupStatus};
 use crate::desktop::host::DesktopHost;
 
 pub struct AppState {
@@ -156,6 +156,14 @@ pub async fn backup_list(state: State<'_, AppState>) -> Result<BackupState, AppE
     let mut ws = state.workspace.lock().map_err(|_| poisoned())?;
     let host = state.host.lock().map_err(|_| poisoned())?;
     backup::state(&mut ws, &host)
+}
+
+/// Save indicator of the top bar (date of the last copy, changes pending).
+#[tauri::command]
+pub async fn backup_status(state: State<'_, AppState>) -> Result<BackupStatus, AppError> {
+    let ws = state.workspace.lock().map_err(|_| poisoned())?;
+    let host = state.host.lock().map_err(|_| poisoned())?;
+    backup::status(&ws, &host)
 }
 
 #[tauri::command]

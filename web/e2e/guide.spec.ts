@@ -157,3 +157,26 @@ test('menu Exporter et partage', async ({ page }) => {
   await expect(page.locator('main h1')).toBeVisible();
   await shot(page, '22-partages-actifs');
 });
+
+test('indicateur de sauvegarde', async ({ page }) => {
+  // The browser demo has no backups: a stand-in plays the desktop side.
+  await page.addInitScript(() => {
+    const status = { lastAt: Math.floor(Date.now() / 1000) - 150, pending: false, folderAvailable: true };
+    (window as unknown as Record<string, unknown>).__CONSOLIDA_E2E__ = {
+      backupStatus: () => status,
+      rpc: () => undefined,
+    };
+  });
+  await page.setViewportSize({ width: 1800, height: 900 });
+  await open(page, '/');
+  const indicator = page.getByTestId('save-indicator');
+  await indicator.focus();
+  await expect(page.getByText('Chaque modification est enregistrée aussitôt').first()).toBeVisible();
+  await settle(page);
+  await page.screenshot({
+    path: `${DIR}/27-indicateur-sauvegarde.jpg`,
+    type: 'jpeg',
+    quality: 82,
+    clip: { x: 900, y: 0, width: 900, height: 200 },
+  });
+});

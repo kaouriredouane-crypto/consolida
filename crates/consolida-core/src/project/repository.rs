@@ -84,6 +84,11 @@ pub trait Repository: Send {
     fn take_dirty(&mut self) -> u64 {
         0
     }
+    /// Writes not yet covered by a backup, without resetting the counter
+    /// (save indicator of the top bar).
+    fn pending_changes(&self) -> u64 {
+        0
+    }
     /// Human name of the store (file name or « démonstration »).
     fn label(&self) -> String;
     /// Downcasting hook (tests simulate a manual alteration of the file).

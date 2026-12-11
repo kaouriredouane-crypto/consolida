@@ -8,6 +8,7 @@ import { useFilters, type ConsolidationMode } from '@/stores/filters';
 import { usePreferences } from '@/stores/preferences';
 import { usePalette } from '../command-palette';
 import { BrandMark } from './brand-mark';
+import { SaveIndicator } from './save-indicator';
 import { UserMenu } from './user-menu';
 import { rpc, useProjectStatus, useStatusMutation } from '@/project/use-project';
 import { useSessionMemo } from '@/features/auth/session-memo';
@@ -80,6 +81,7 @@ export function FilterBar() {
         </button>
       </div>
       <div className="flex items-center gap-2 md:ms-auto">
+        <SaveIndicator />
         <div className="hidden sm:block">
           <SegmentedControl<Language>
             label={t('topbar.language')}

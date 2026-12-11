@@ -7,6 +7,7 @@ import type {
   Backend,
   BackupFile,
   BackupState,
+  BackupStatus,
   DemoSnapshot,
   Money,
   ProjectStatus,
@@ -73,6 +74,11 @@ export class MockBackend implements Backend {
 
   backupList(): Promise<BackupState> {
     return desktopOnly();
+  }
+
+  backupStatus(): Promise<BackupStatus> {
+    const status = desktopDouble()?.backupStatus;
+    return status ? Promise.resolve(status()) : desktopOnly();
   }
 
   backupNow(): Promise<BackupFile> {
@@ -180,6 +186,8 @@ interface DesktopDouble {
   listShares: () => ShareView[];
   /** Internet share (tests of v0.9.2); absent: no `cloudflared`. */
   shareTunnelCreate?: (request: ShareFileRequest) => ShareLanLink;
+  /** Save indicator of the top bar (tests of v2.0.1). */
+  backupStatus?: () => BackupStatus;
   /** Answers some requests (revoke, unblock); `undefined` for the others. */
   rpc: (request: Request) => unknown;
 }

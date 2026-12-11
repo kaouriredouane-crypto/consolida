@@ -901,6 +901,12 @@ impl ProjectService {
         self.repo.take_dirty()
     }
 
+    /// Writes since the last backup, read without resetting the counter
+    /// nor counting as user activity (save indicator).
+    pub fn pending_changes(&self) -> u64 {
+        self.repo.pending_changes()
+    }
+
     pub fn is_open(&self) -> bool {
         self.session.is_some()
     }

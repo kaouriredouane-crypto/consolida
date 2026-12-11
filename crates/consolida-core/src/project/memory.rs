@@ -182,6 +182,10 @@ impl Repository for MemoryRepository {
         std::mem::take(&mut self.dirty)
     }
 
+    fn pending_changes(&self) -> u64 {
+        self.dirty
+    }
+
     fn catalog(&self, kind: &str) -> StoreResult<Vec<String>> {
         let mut rows: Vec<(&i64, &String, &String)> = self
             .data()?
