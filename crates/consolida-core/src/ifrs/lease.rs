@@ -13,6 +13,8 @@ use super::{
 pub const ROU: &str = "2380";
 pub const ROU_DEPRECIATION: &str = "2838";
 pub const LIABILITY: &str = "1488";
+/// Part of the lease liabilities repaid within twelve months (IAS 1 §69).
+pub const CURRENT_LIABILITY: &str = "4489";
 pub const DEPRECIATION: &str = "6193";
 pub const INTEREST: &str = "6311";
 pub const RENT: &str = "6131";
@@ -72,6 +74,9 @@ pub struct LeaseFigures {
     pub liability_opening: i64,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub liability_closing: i64,
+    /// Part of the closing liability repaid within twelve months.
+    #[cfg_attr(feature = "ts", ts(type = "number"))]
+    pub liability_current: i64,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub rou_opening: i64,
     #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -198,6 +203,11 @@ pub fn figures(l: &Lease, start: (i32, u32), close: (i32, u32)) -> Result<LeaseF
         cost: s.cost,
         liability_opening: s.liability(mo),
         liability_closing: s.liability(mc),
+        liability_current: if mc == 0 {
+            0
+        } else {
+            s.liability(mc) - s.liability((mc + 12).min(s.n))
+        },
         rou_opening: s.rou(mo),
         rou_closing: s.rou(mc),
         interest: s.interest[mc] - s.interest[mo],
@@ -213,7 +223,8 @@ fn lines(f: &LeaseFigures, out: &mut Vec<(&'static str, i64)>) {
         out.push((ROU, f.cost));
         out.push((ROU_DEPRECIATION, f.rou_closing - f.cost));
     }
-    out.push((LIABILITY, -f.liability_closing));
+    out.push((LIABILITY, f.liability_current - f.liability_closing));
+    out.push((CURRENT_LIABILITY, -f.liability_current));
     out.push((OPENING, f.liability_opening - f.rou_opening));
     out.push((DEPRECIATION, f.depreciation));
     out.push((INTEREST, f.interest));
@@ -223,6 +234,7 @@ fn lines(f: &LeaseFigures, out: &mut Vec<(&'static str, i64)>) {
 fn details(f: &LeaseFigures, out: &mut Vec<Detail>) {
     let item = Some(f.code.as_str());
     out.push(detail("liabilityClosing", item, f.liability_closing));
+    out.push(detail("liabilityCurrent", item, f.liability_current));
     out.push(detail("rouClosing", item, f.rou_closing));
     out.push(detail("interest", item, f.interest));
     out.push(detail("depreciation", item, f.depreciation));

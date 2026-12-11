@@ -4,7 +4,7 @@
 //! consolidated balance after the restatements.
 //!
 //! Each account goes to the line of its longest matching prefix, so that the
-//! restatement accounts (2380, 2838, 3458, 4458, 1488, 1555) take their own
+//! restatement accounts (2380, 2838, 3458, 4458, 1488, 4489, 1555) take their own
 //! IFRS line before their CGNC class. Amounts are net (an asset, a liability,
 //! a product or a charge is positive).
 
@@ -79,6 +79,7 @@ const NON_CURRENT_LIABILITIES: &[Def] = &[
 
 const CURRENT_LIABILITIES: &[Def] = &[
     c("tradePayables", &["44"]),
+    c("currentLeaseLiabilities", &["4489"]),
     c("currentProvisions", &["45"]),
     c("otherCurrentLiabilities", &["47"]),
     c("bankOverdrafts", &["55"]),

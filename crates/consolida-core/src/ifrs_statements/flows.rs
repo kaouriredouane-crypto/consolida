@@ -69,7 +69,7 @@ fn flow_of_key(key: &str) -> Flow {
         "shareCapital" | "sharePremium" => Flow::Capital,
         "reserves" | defs::NET_INCOME | defs::MINORITY | defs::MINORITY_RESULT => Flow::Equity,
         "borrowings" => Flow::Borrowings,
-        "rightOfUse" | "leaseLiabilities" => Flow::Leases,
+        "rightOfUse" | "leaseLiabilities" | "currentLeaseLiabilities" => Flow::Leases,
         defs::TRANSLATION => Flow::Exchange,
         "cash" | "bankOverdrafts" => Flow::Cash,
         _ => Flow::OtherOperating,

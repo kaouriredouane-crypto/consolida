@@ -111,6 +111,18 @@ fn the_liability_is_the_present_value_of_the_rents() {
     assert_eq!(free.cost, 1_200_000);
     assert_eq!(free.liability_closing, 600_000);
     assert_eq!(free.rou_closing, 600_000);
+    // Every remaining rent falls due within twelve months.
+    assert_eq!(free.liability_current, 600_000);
+}
+
+#[test]
+fn the_lease_liability_due_within_a_year_is_current() {
+    let l = lease("2026-01-01", 36, 100_000, 0, true);
+    let f = figures(&l, (2026, 1), (2026, 12)).expect("figures");
+    assert_eq!(f.liability_closing, 2_400_000);
+    assert_eq!(f.liability_current, 1_200_000);
+    let before = figures(&l, (2025, 1), (2025, 12)).expect("figures");
+    assert_eq!(before.liability_current, 0);
 }
 
 #[test]
@@ -124,7 +136,12 @@ fn a_running_lease_is_restated_from_the_opening() {
     let f = figures(&c.leases[0], (2026, 1), (2026, 12)).expect("figures");
     assert_eq!(f.payments, 600_000);
     assert_eq!(line(p, lease::RENT), -600_000);
-    assert_eq!(line(p, lease::LIABILITY), -f.liability_closing);
+    assert_eq!(
+        line(p, lease::LIABILITY) + line(p, lease::CURRENT_LIABILITY),
+        -f.liability_closing
+    );
+    assert_eq!(line(p, lease::CURRENT_LIABILITY), -f.liability_current);
+    assert!(f.liability_current > 0 && f.liability_current < f.liability_closing);
     assert_eq!(
         line(p, lease::ROU) + line(p, lease::ROU_DEPRECIATION),
         f.rou_closing
