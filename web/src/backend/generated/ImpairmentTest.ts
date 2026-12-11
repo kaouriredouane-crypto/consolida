@@ -28,4 +28,9 @@ impairment: number,
 /**
  * Part of the loss above the goodwill, not allocated (100 %).
  */
-excess: number, };
+excess: number, 
+/**
+ * Impairment validated at an earlier closing, carried forward (§124),
+ * and the part of it from the previous fiscal years.
+ */
+carried: number, carriedBefore: number, };

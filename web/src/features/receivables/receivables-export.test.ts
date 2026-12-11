@@ -17,7 +17,9 @@ const view = {
   period: '2027-03',
   entities: [{ entity: 'UA', source: 'LEDGER', amounts: amounts(100) }],
   total: amounts(100),
-  customers: [{ entity: 'UA', customer: 'C001', name: 'Famille Secret', amounts: amounts(100), shareBps: 10_000 }],
+  customers: [
+    { entity: 'UA', customer: 'C001', name: 'Famille Secret', amounts: amounts(100), shareBps: 10_000 },
+  ],
   provision: {
     base: 50,
     proposed: 25,
