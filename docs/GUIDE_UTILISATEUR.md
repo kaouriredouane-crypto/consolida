@@ -123,6 +123,15 @@ les **Référentiels** (chapitre 5).
 - **Plan de postes** : commun à tout le groupe. Les modèles correspondant aux secteurs de vos entités sont
   pré-cochés (CGNC marocain, enseignement supérieur, clinique, rubriques internationales).
 
+### Un projet encore vide
+
+Tant qu'aucun montant n'est importé, chaque écran affiche une illustration, une phrase qui dit ce qui manque et
+**un bouton qui vous mène à la bonne étape** : **Créer une version** (Référentiels › Versions), **Importer des
+données** (Import des données) ou **Ajouter une entité** (Structure du groupe). Suivez ces boutons dans l'ordre :
+entités, versions, puis import.
+
+![Écran vide d'un projet neuf, avec son bouton « Créer une version »](guide/28-ecran-vide.jpg)
+
 ---
 
 ## 3. Se connecter, verrouiller, mot de passe perdu

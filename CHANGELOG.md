@@ -2,6 +2,22 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.0.2] — Finition vérifiée écran par écran
+
+### Ajouté
+- **Comparaison visuelle automatique** : les 45 écrans sont comparés à des captures de référence validées par le
+  propriétaire (PC 1440 clair et sombre, PC 1280, mobile 390). L'intégration continue échoue au-delà de 1 % de
+  pixels différents. Les références de la maquette v0.1.0 sont archivées.
+- Test d'un **projet vide** : chaque écran s'ouvre sans erreur et propose une action.
+- Rapport `docs/DESIGN_AUDIT.md` : checklist de finition (DESIGN §9) vérifiée écran par écran.
+
+### Modifié
+- Les états vides de 15 écrans (consolidation, balance, états CGNC et IFRS, trésorerie, immobilisations, comptes
+  clients, budgets…) proposent maintenant un bouton : « Créer une version », « Importer des données » ou
+  « Ajouter une entité ».
+- Numéros de figure (« Fig. 1 », « Fig. 2 »…) sur les graphes de la cascade, des tendances, des axes, du reporting
+  par poste, du constructeur de vues et du budget pédagogique.
+
 ## [2.0.1] — Indicateur de sauvegarde
 
 ### Ajouté
