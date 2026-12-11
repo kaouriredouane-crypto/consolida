@@ -1,6 +1,7 @@
 import { AlertTriangle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { TreasuryPlanRequest } from '@/backend/generated/TreasuryPlanRequest';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -63,7 +64,11 @@ export function TreasuryPlanPage() {
     return (
       <div className="flex flex-col gap-6" data-testid="tp-empty">
         {header}
-        <EmptyState title={t('treasuryPlan.empty.title')} body={t('treasuryPlan.empty.body')} />
+        <EmptyState
+          title={t('treasuryPlan.empty.title')}
+          body={t('treasuryPlan.empty.body')}
+          action={<EmptyAction kind="import" />}
+        />
       </div>
     );
   if (!data || !request)

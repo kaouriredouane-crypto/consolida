@@ -69,6 +69,7 @@ export function ScenarioCompare({ scenarios, source }: { scenarios: ScenarioResu
   const programCodes = scenarios[0]?.programs.map((p) => p.program ?? p.label) ?? [];
   return (
     <ChartFrame
+      figure={t('common.figure', { n: 1 })}
       title={t('pedagogy.scenarios.title')}
       subtitle={t('pedagogy.scenarios.subtitle')}
       source={source}

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -73,7 +74,14 @@ export function IfrsPage() {
       <ErrorState onRetry={() => void view.refetch()} message={errorMessage(t, view.error)} />,
     );
   if (settings.data && versions.length === 0)
-    return shell('ifrs-empty', <EmptyState title={t('ifrs.empty.title')} body={t('ifrs.empty.body')} />);
+    return shell(
+      'ifrs-empty',
+      <EmptyState
+        title={t('ifrs.empty.title')}
+        body={t('ifrs.empty.body')}
+        action={<EmptyAction kind="versions" />}
+      />,
+    );
   if (!data || !selection)
     return shell(
       'ifrs-loading',

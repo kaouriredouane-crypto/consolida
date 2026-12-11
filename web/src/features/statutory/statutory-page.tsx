@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Link } from '@/backend/generated/Link';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -87,7 +88,11 @@ export function StatutoryPage() {
     return (
       <div className="flex flex-col gap-6" data-testid="sc-empty">
         {header}
-        <EmptyState title={t('statutory.empty.title')} body={t('statutory.empty.body')} />
+        <EmptyState
+          title={t('statutory.empty.title')}
+          body={t('statutory.empty.body')}
+          action={<EmptyAction kind="versions" />}
+        />
       </div>
     );
   if (!data || !selection)

@@ -105,6 +105,7 @@ function TrendsView({ ctx }: { ctx: DashboardContext }) {
           />
           <ChartFrame
             titleId="trend-title"
+            figure={t('common.figure', { n: 1 })}
             title={t('trends.chartTitle', { indicator: tc(`kpis.${indicator}`) })}
             subtitle={t('trends.chartSubtitle', {
               months,

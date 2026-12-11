@@ -4,6 +4,7 @@ import type { ExportContext } from '@/backend/generated/ExportContext';
 import type { ReceivableSource } from '@/backend/generated/ReceivableSource';
 import type { ReceivablesRequest } from '@/backend/generated/ReceivablesRequest';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -91,7 +92,11 @@ export function ReceivablesPage() {
     return (
       <div className="flex flex-col gap-6" data-testid="rc-empty">
         {header}
-        <EmptyState title={t('receivables.empty.title')} body={t('receivables.empty.body')} />
+        <EmptyState
+          title={t('receivables.empty.title')}
+          body={t('receivables.empty.body')}
+          action={<EmptyAction kind="import" />}
+        />
       </div>
     );
   if (!data || !request)

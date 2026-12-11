@@ -172,6 +172,7 @@ export function StatView({ data }: { data: StatOverview }) {
         <Stat label={t('pedagogy.stat.kpi.internshipWeight')} value={ppm(pole.internshipWeightPpm)} />
       </div>
       <ChartFrame
+        figure={t('common.figure', { n: 1 })}
         title={t('pedagogy.stat.programsTitle')}
         subtitle={t('pedagogy.stat.programsSubtitle', { scenario: r.scenario })}
         source={source}
@@ -187,6 +188,7 @@ export function StatView({ data }: { data: StatOverview }) {
       <ScenarioCompare scenarios={data.scenarios} source={source} />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <ChartFrame
+          figure={t('common.figure', { n: 2 })}
           title={t('pedagogy.stat.naturesTitle')}
           subtitle={t('pedagogy.stat.naturesSubtitle')}
           source={source}
@@ -211,6 +213,7 @@ export function StatView({ data }: { data: StatOverview }) {
         </ChartFrame>
         <ChartFrame
           className="xl:self-start"
+          figure={t('common.figure', { n: 3 })}
           title={t('pedagogy.stat.curriculaTitle')}
           subtitle={t('pedagogy.stat.naturesSubtitle')}
           source={source}
@@ -226,6 +229,7 @@ export function StatView({ data }: { data: StatOverview }) {
       </div>
       <CurriculumCompare curricula={data.curricula} source={source} />
       <ChartFrame
+        figure={t('common.figure', { n: 4 })}
         title={t('pedagogy.stat.cohortsTitle')}
         subtitle={t('pedagogy.stat.cohortsSubtitle')}
         source={source}

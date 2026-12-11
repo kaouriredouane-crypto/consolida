@@ -6191,5 +6191,10 @@
       "days_one": "{{count}} day",
       "days_other": "{{count}} days"
     }
+  },
+  "emptyAction": {
+    "versions": "Create a version",
+    "import": "Import data",
+    "structure": "Add an entity"
   }
 }

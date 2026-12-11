@@ -3,6 +3,7 @@ import type { SettingsView } from '@/backend/generated/SettingsView';
 import type { StructureView } from '@/backend/generated/StructureView';
 import type { VersionState } from '@/backend/generated/VersionState';
 import type { Version } from '@/backend/generated/Version';
+import { EmptyAction } from '@/components/ui/empty-action';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageHeader } from '@/components/ui/page-header';
@@ -43,7 +44,11 @@ function VersionsView({ states, view, structure, header }: ViewProps) {
     <div className="mx-auto flex max-w-[1280px] flex-col gap-6">
       {header}
       {!current ? (
-        <EmptyState title={t('workflow.emptyTitle')} body={t('workflow.emptyBody')} />
+        <EmptyState
+          title={t('workflow.emptyTitle')}
+          body={t('workflow.emptyBody')}
+          action={<EmptyAction kind="versions" />}
+        />
       ) : (
         <>
           <div

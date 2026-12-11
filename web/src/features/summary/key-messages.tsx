@@ -45,10 +45,7 @@ export function KeyMessages({ comments, labels }: { comments: Comment[]; labels:
           <ol className="flex flex-col gap-4" data-testid="key-messages">
             {messages.map((m, i) => (
               <li key={m.id} className="flex gap-3">
-                <span
-                  aria-hidden="true"
-                  className="w-6 shrink-0 text-[28px] leading-7 font-light text-kicker tabular"
-                >
+                <span aria-hidden="true" className="w-6 shrink-0 text-h1 font-light text-kicker tabular">
                   {i + 1}
                 </span>
                 <div className="min-w-0">
