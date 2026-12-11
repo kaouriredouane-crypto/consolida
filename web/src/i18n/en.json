@@ -2087,7 +2087,7 @@
       "unmapped": "Accounts with no CGNC heading, shown on the « unclassified » lines: {{value}}",
       "sheetUnbalanced": "Total assets differ from total liabilities: check the entities' trial balances in the consolidated balance.",
       "noRegister": "The register of holdings is empty: every entity is integrated at 100%. Enter the holding links in the \"Register\" tab.",
-      "acquiredInYear": "{{value}} joined the perimeter during the fiscal year: its whole result for the year is integrated.",
+      "acquiredInYear": "{{value}} joined the perimeter during the fiscal year: only its result from the month of the acquisition is integrated; the earlier months join the acquired equity.",
       "sharesGap": "The cost of shares in the register differs from the 251 accounts of {{value}}: see the shares reconciliation."
     },
     "drill": {
@@ -5442,6 +5442,7 @@
     },
     "steps": {
       "SHARES": "Elimination of shares",
+      "PRE_ACQUISITION": "Result before the acquisition",
       "MINORITY_RESULT": "Minority share of profit",
       "AMORTIZATION": "Goodwill amortization",
       "EQUITY_METHOD": "Equity method",

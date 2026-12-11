@@ -44,6 +44,7 @@ fn run(entries: &[Entry], restatements: &[Restatement], closing: &str) -> Report
         entities: &entities,
         entries,
         translation: &none,
+        pre_acquisition: &[],
         links: &links(),
         closing,
         fiscal_start: &format!("{}-01", &closing[..4]),

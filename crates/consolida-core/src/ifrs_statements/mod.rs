@@ -77,6 +77,8 @@ pub struct Input<'a> {
     /// Converted balances of the entities, at the closing.
     pub entries: &'a [Entry],
     pub translation: &'a BTreeMap<String, i64>,
+    /// Result lines of the months before an acquisition of the year.
+    pub pre_acquisition: &'a [Entry],
     pub links: &'a [Link],
     pub closing: &'a str,
     pub fiscal_start: &'a str,
@@ -272,6 +274,7 @@ pub fn report(input: &Input) -> Result<Report, StatutoryError> {
             entities: input.entities,
             entries,
             translation: input.translation,
+            pre_acquisition: input.pre_acquisition,
             links: input.links,
             closing: input.closing,
             fiscal_start: input.fiscal_start,

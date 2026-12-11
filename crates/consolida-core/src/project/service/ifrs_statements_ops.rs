@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use super::balance_ops::{BalanceWarning, Gathered};
 use super::ifrs_dividends_ops::{dividend_entities, split, IfrsDividend, IfrsDividendEntity};
 use super::statements_ops::{balance_req, merge, StatementsRequest};
+use super::statutory_ops::pre_acquisition;
 use super::{err, store, ProjectService, ServiceResult};
 use crate::balance::BalanceRowKind;
 use crate::ifrs_statements::{self, defs, Bridge, EquityRow, Report, Restatement, Row};
@@ -171,10 +172,12 @@ impl ProjectService {
             .cloned()
             .collect();
         let closing = g.period.clone().unwrap_or_else(|| fiscal_start.to_owned());
+        let before = pre_acquisition(g, &links, fiscal_start);
         ifrs_statements::report(&ifrs_statements::Input {
             entities: &codes,
             entries: &g.entries,
             translation: &g.translation,
+            pre_acquisition: &before,
             links: &links,
             closing: &closing,
             fiscal_start,
@@ -199,10 +202,12 @@ impl ProjectService {
             .cloned()
             .collect();
         let closing = g.period.clone().unwrap_or_else(|| fiscal_start.to_owned());
+        let before = pre_acquisition(g, &links, fiscal_start);
         let o = statutory::consolidate(&statutory::Input {
             entities: &codes,
             entries: &g.entries,
             translation: &g.translation,
+            pre_acquisition: &before,
             links: &links,
             closing: &closing,
             fiscal_start,

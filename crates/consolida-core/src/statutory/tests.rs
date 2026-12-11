@@ -55,6 +55,7 @@ fn run(entities: &[String], entries: &[Entry], links: &[Link]) -> Outcome {
         entities,
         entries,
         translation: &none,
+        pre_acquisition: &[],
         links,
         closing: "2026-12",
         fiscal_start: "2026-01",
@@ -294,4 +295,70 @@ proptest! {
         let st = statements::build_with(&items(&o), true);
         prop_assert_eq!(net(&st.assets, "totalAssets"), net(&st.liabilities, "totalLiabilities"));
     }
+}
+
+fn run_with(entries: &[Entry], links: &[Link], before: &[Entry]) -> Outcome {
+    let ents: Vec<String> = links
+        .iter()
+        .flat_map(|l| [l.holder.clone(), l.subsidiary.clone()])
+        .collect::<std::collections::BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    let none = BTreeMap::new();
+    consolidate(&Input {
+        entities: &ents,
+        entries,
+        translation: &none,
+        pre_acquisition: before,
+        links,
+        closing: "2026-12",
+        fiscal_start: "2026-01",
+    })
+    .expect("valid register")
+}
+
+#[test]
+fn only_the_result_earned_since_an_acquisition_of_the_year_is_consolidated() {
+    let mut entries = books("HO", 5000, 0, 0, 0, 1200);
+    entries.extend(books("B", 1000, 500, 800, 500, 0));
+    // January to March, before the acquisition of April: a result of 60.
+    let before = vec![entry("B", "7111", -200), entry("B", "6111", 140)];
+    let mut l = link("HO", "B", 60, 1200, 1560);
+    l.acquired = "2026-04-01".into();
+    let o = run_with(&entries, &[l], &before);
+    assert_eq!(row(&o, "B").note, Some(PerimeterNote::AcquiredInYear));
+    assert_eq!(o.journal.iter().map(|l| l.cents).sum::<i64>(), 0);
+    // The minorities keep 40 % of the whole net assets (1 800).
+    assert_eq!(total(&o, K::Minority), -720);
+    assert_eq!(total(&o, K::MinorityResult), 96);
+    // No reserves were earned by the group since the acquisition.
+    assert_eq!(total(&o, K::ConsolidatedReserves), 0);
+    let st = statements::build_with(&items(&o), true);
+    assert_eq!(
+        net(&st.assets, "totalAssets"),
+        net(&st.liabilities, "totalLiabilities")
+    );
+    assert_eq!(net(&st.income, "consolidatedResult"), 240);
+    assert_eq!(net(&st.income, "groupResult"), 144);
+    let pre: Vec<_> = o
+        .journal
+        .iter()
+        .filter(|l| l.step == JournalStep::PreAcquisition)
+        .collect();
+    assert!(pre.iter().any(|l| l.code == "7111" && l.cents == 200));
+    assert!(pre.iter().any(|l| l.code == "6111" && l.cents == -140));
+}
+
+#[test]
+fn an_equity_method_share_counts_from_the_acquisition() {
+    let mut entries = books("HO", 5000, 0, 0, 0, 300);
+    entries.extend(books("C", 1000, 0, 400, 300, 0));
+    let before = vec![entry("C", "7111", -150), entry("C", "6111", 110)];
+    let mut l = link("HO", "C", 30, 300, 1040);
+    l.acquired = "2026-07-01".into();
+    let o = run_with(&entries, &[l], &before);
+    assert_eq!(row(&o, "C").method, Method::Equity);
+    // 30 % of the 60 earned from July.
+    assert_eq!(total(&o, K::EquityMethodResult), -18);
+    assert_eq!(o.journal.iter().map(|l| l.cents).sum::<i64>(), 0);
 }

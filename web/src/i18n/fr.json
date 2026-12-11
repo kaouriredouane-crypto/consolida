@@ -2087,7 +2087,7 @@
       "unmapped": "Comptes sans rubrique CGNC, montrés sur les lignes « non classés » : {{value}}",
       "sheetUnbalanced": "Le total de l'actif diffère de celui du passif : vérifiez les balances des entités dans la balance consolidée.",
       "noRegister": "Le registre des participations est vide : toutes les entités sont intégrées à 100 %. Saisissez les liens de détention dans l'onglet « Registre ».",
-      "acquiredInYear": "{{value}} est entrée dans le périmètre pendant l'exercice : tout son résultat de l'exercice est intégré.",
+      "acquiredInYear": "{{value}} est entrée dans le périmètre pendant l'exercice : seul son résultat depuis le mois de l'acquisition est intégré, le résultat des mois précédents rejoint les capitaux propres acquis.",
       "sharesGap": "Le coût des titres du registre diffère du solde des comptes 251 de {{value}} : voir le rapprochement des titres."
     },
     "drill": {
@@ -5442,6 +5442,7 @@
     },
     "steps": {
       "SHARES": "Élimination des titres",
+      "PRE_ACQUISITION": "Résultat antérieur à l'acquisition",
       "MINORITY_RESULT": "Résultat des minoritaires",
       "AMORTIZATION": "Amortissement de l'écart",
       "EQUITY_METHOD": "Mise en équivalence",

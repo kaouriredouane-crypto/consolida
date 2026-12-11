@@ -79,6 +79,7 @@ fn run(c: &Case, restatements: &[Restatement], prior: i64) -> Report {
         entities: &c.entities,
         entries: &c.entries,
         translation: &none,
+        pre_acquisition: &[],
         links: &c.links,
         closing: "2026-12",
         fiscal_start: "2026-01",
