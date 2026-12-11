@@ -13,6 +13,11 @@ on:
       - 'release-notes/**'
       - '**/*.md'
   workflow_dispatch:
+    inputs:
+      references:
+        description: "Régénérer les captures de référence visuelles sur cette branche (après accord du propriétaire)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,6 +32,7 @@ env:
 jobs:
   rust:
     name: Rust (fmt, clippy, tests, cargo deny)
+    if: ${{ !inputs.references }}
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
@@ -66,6 +72,7 @@ jobs:
 
   web:
     name: Interface (lint, tests, Playwright, licences)
+    if: ${{ !inputs.references }}
     runs-on: ubuntu-22.04
     timeout-minutes: 40
     steps:
@@ -125,6 +132,50 @@ jobs:
             web/dist-prototype/prototype.html
           if-no-files-found: warn
           retention-days: 3
+
+  # Visual references are only valid on the renderer that checks them (font
+  # rasterisation differs between Linux versions): they are produced here, on
+  # the same runner as the `web` job, then committed to the branch. Run on
+  # demand only, once the owner has accepted the new look (DESIGN_AUDIT §4).
+  references:
+    name: Références visuelles (régénération)
+    if: ${{ inputs.references }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Version de wasm-bindgen (Cargo.lock)
+        id: wbg
+        run: echo "version=$(grep -A1 'name = "wasm-bindgen"' Cargo.lock | sed -n 's/version = "\(.*\)"/\1/p')" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wbg.outputs.version }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Cœur Rust compilé en WASM
+        run: pnpm build:wasm
+      - name: Navigateur Playwright
+        run: pnpm --filter @consolida/web exec playwright install --with-deps chromium
+      - name: Régénération des références (45 écrans, 3 tailles)
+        run: pnpm --filter @consolida/web exec playwright test e2e/visual.spec.ts --update-snapshots=all --trace off
+      - name: Enregistrement sur la branche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/e2e/__screenshots__/reference
+          git diff --cached --quiet && exit 0
+          git commit -m "test(e2e): références visuelles produites sur le runner de la CI"
+          git push
 
   vendor-integrity:
     name: Intégrité de SheetJS embarqué

@@ -77,4 +77,4 @@ Les points 2, 9, 11 et 12 sont vérifiés sur les 45 écrans par les tests `visu
 
 ## 4. Mettre à jour les références visuelles
 
-Une modification volontaire de l'apparence fait échouer `e2e/visual.spec.ts`. Les nouvelles captures sont alors présentées au propriétaire, puis régénérées avec `--update-snapshots` une fois qu'il les a acceptées. On n'élargit jamais le seuil pour faire passer un écart.
+Une modification volontaire de l'apparence fait échouer `e2e/visual.spec.ts`. Les nouvelles captures sont alors présentées au propriétaire. Une fois qu'il les a acceptées, elles sont régénérées **sur la machine de la CI** : workflow CI lancé à la main, option « Régénérer les captures de référence » (voir `web/e2e/__screenshots__/reference/README.md`). On n'élargit jamais le seuil pour faire passer un écart.

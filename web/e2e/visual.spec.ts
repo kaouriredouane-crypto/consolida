@@ -11,6 +11,11 @@ import { ALL_SCREENS, open, settle } from './helpers';
  * The clock is fixed so that dates shown (imports, journal, backups) do
  * not change from one day to the next.
  */
+// The references are rendered on the CI runner (Ubuntu 22.04, ci.yml job
+// `references`): font rasterisation differs on other Linux versions, so the
+// comparison only means something there.
+test.skip(!process.env.CI, 'visual references: CI runner only');
+
 const FIXED_NOW = new Date('2027-04-15T09:30:00Z');
 
 /** File-name slug of a route: `/settings/kpi` → `settings-kpi`. */

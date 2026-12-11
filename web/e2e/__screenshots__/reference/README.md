@@ -15,7 +15,11 @@ Le test `e2e/visual.spec.ts` compare chaque écran à sa référence. Il échoue
 différents**. Les dates sont figées (horloge simulée au 15/04/2027) et les animations désactivées pour que la
 comparaison soit stable.
 
+Les références sont **produites sur la machine de la CI** (GitHub Actions, Ubuntu 22.04) : le lissage des
+caractères diffère d'une version de Linux à l'autre, donc une capture faite ailleurs ne serait jamais identique.
+Pour la même raison, le test ne tourne qu'en CI.
+
 Une modification volontaire de l'apparence se traite ainsi : présenter les nouvelles captures au propriétaire,
-puis, avec son accord, régénérer les références avec
-`npx playwright test e2e/visual.spec.ts --update-snapshots=changed`. Le seuil n'est jamais élargi pour faire
-passer un écart.
+puis, avec son accord, lancer le workflow **CI** à la main sur la branche de la PR (Actions › CI › Run workflow),
+case « Régénérer les captures de référence » cochée. La tâche « Références visuelles » enregistre les nouvelles
+captures sur la branche. Le seuil n'est jamais élargi pour faire passer un écart.
