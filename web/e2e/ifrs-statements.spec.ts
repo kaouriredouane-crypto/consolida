@@ -58,6 +58,8 @@ test.describe('États IFRS (v1.9.2)', () => {
     await expect(page.getByTestId('is-row-EQUITY-opening')).toBeVisible();
     await expect(page.getByTestId('is-row-EQUITY-dividendsAndOther')).toBeVisible();
     await expect(page.getByTestId('is-row-EQUITY-closing')).toBeVisible();
+    // The demo has no closing of 2025: the comparative year says why it is missing (IAS 1 §38).
+    await expect(page.getByTestId('is-equity-previous-none')).toBeVisible();
     // The parent's dividend leaves the group: it takes its own line.
     await page.getByTestId('is-dividend-input-HO').fill('10 000');
     await page.getByTestId('is-dividend-save-HO').click();
@@ -78,6 +80,7 @@ test.describe('États IFRS (v1.9.2)', () => {
       await expect(page.getByTestId(`is-row-FLOWS-${key}`)).toBeVisible();
     // Every movement of cash is explained.
     await expect(page.getByTestId('is-row-FLOWS-cfUnexplained')).toHaveCount(0);
+    await expect(page.getByTestId('is-flows-previous-none')).toBeVisible();
 
     await page.getByTestId('is-tabs').getByText('Capitaux propres', { exact: true }).click();
     await page.getByTestId('is-dividend-remove-HO').click();

@@ -228,3 +228,13 @@ fn the_comparative_year_has_its_own_changes_in_equity_and_cash_flows() {
     };
     assert_eq!(prev("cfClosingCash"), Some(cash("cash") - cash("bankOverdrafts")));
 }
+
+#[test]
+fn the_lease_liabilities_due_within_a_year_are_current() {
+    let mut s = demo_as("admin");
+    // The demo leases are pending: the simulation includes them.
+    let v = view(&mut s, true);
+    let current = get(&v.equity_liabilities, "currentLeaseLiabilities");
+    let non_current = get(&v.equity_liabilities, "leaseLiabilities");
+    assert!(current > 0 && non_current > 0);
+}

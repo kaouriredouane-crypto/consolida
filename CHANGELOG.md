@@ -2,6 +2,19 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.1.1] — Revue des décisions (2/2)
+
+### Modifié
+- **Filiale entrée en cours d'exercice** : seul le résultat gagné depuis le mois de l'acquisition est consolidé.
+  Les mois précédents rejoignent les capitaux propres acquis (nouvelle étape du journal).
+- **Écart de conversion** : les minoritaires en portent leur part (nouvelle étape du journal) ; en IFRS, l'écart
+  de la période figure dans les autres éléments du résultat global (IAS 21 §39).
+- **Dettes locatives IFRS 16** : séparées entre la part à moins d'un an (passif courant) et le reste (IAS 1 §69).
+
+### Ajouté
+- **N-1** du tableau des flux de trésorerie et du tableau de variation des capitaux propres (IAS 1 §38), à
+  l'écran et dans l'export Excel, dès que la clôture de l'exercice précédant N-1 est disponible.
+
 ## [2.1.0] — Revue des décisions (1/2)
 
 ### Modifié

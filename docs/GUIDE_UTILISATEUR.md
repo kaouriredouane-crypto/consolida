@@ -372,7 +372,8 @@ Auditeur).
    des sociétés mises en équivalence, Dotation aux amortissements des écarts d'acquisition, Résultat consolidé,
    part des minoritaires et part du groupe.
 5. Onglet **Écritures** : le journal de consolidation, filiale par filiale (élimination des titres, part des
-   minoritaires dans le résultat, amortissement de l'écart, mise en équivalence, dividendes intragroupe).
+   minoritaires dans le résultat, amortissement de l'écart, mise en équivalence, dividendes intragroupe, résultat
+   antérieur à l'acquisition, part des minoritaires dans l'écart de conversion).
 6. Onglet **Registre** : un lien par ligne (société détentrice, filiale, % d'intérêt, % de contrôle, contrôle
    conjoint, date d'acquisition, coût des titres, capitaux propres de la filiale à l'acquisition, durée
    d'amortissement de l'écart). **Ajouter un lien**, le modifier ou le supprimer est journalisé. Le registre
@@ -384,8 +385,10 @@ Méthode retenue :
   conjoint ; **mise en équivalence** de 20 % à 50 % ; en dessous de 20 %, l'entité est **hors périmètre**.
 - Une entité qui n'apparaît pas dans un registre non vide (ni détenue, ni détentrice) est hors périmètre. Si le
   registre est vide, toutes les entités sont additionnées et la page le signale.
-- Un lien acquis après la date d'arrêté n'est pas encore pris en compte ; un lien acquis pendant l'exercice est
-  signalé.
+- Un lien acquis après la date d'arrêté n'est pas encore pris en compte. Pour une filiale acquise **pendant
+  l'exercice**, seul le résultat gagné **depuis le mois de l'acquisition** est consolidé ; le résultat des mois
+  précédents rejoint les capitaux propres acquis (réserves et minoritaires). La page le signale.
+- Les minoritaires portent leur part de l'**écart de conversion** d'une filiale tenue dans une autre devise.
 - Le bouton **Exporter** produit le périmètre, le bilan, le CPC, le journal et le registre (Excel, PowerPoint,
   PDF).
 
@@ -464,12 +467,15 @@ l'Administrateur groupe et au Contrôleur groupe.
    - **Simulation** : toutes les propositions en attente sont ajoutées, pour voir l'effet complet. Le bandeau et les
      exports portent la mention « simulation » : ces états ne sont pas définitifs.
 3. Le bandeau donne les **capitaux propres** et le **résultat net IFRS** (avec leur montant CGNC en dessous), les
-   **autres éléments du résultat global** (écarts actuariels IAS 19) et le nombre de retraitements intégrés.
+   **autres éléments du résultat global** (écarts actuariels IAS 19 et écarts de conversion IAS 21) et le nombre de retraitements intégrés.
 4. Onglet **Situation financière** : actifs non courants et courants, capitaux propres (part du groupe et intérêts
-   minoritaires), passifs non courants et courants. Les droits d'utilisation et dettes locatives (IFRS 16), la
+   minoritaires), passifs non courants et courants. Les dettes locatives (IFRS 16) sont séparées entre la part
+   remboursable à **moins d'un an** (passif courant) et le reste (IAS 1 §69). Les droits d'utilisation et dettes
+   locatives, la
    provision pour avantages du personnel (IAS 19) et les impôts différés (IAS 12) y ont leur propre ligne.
 5. Onglet **Résultat global** : compte de résultat par nature jusqu'au résultat net (part du groupe et
-   minoritaires), puis les autres éléments du résultat global et le résultat global total.
+   minoritaires), puis les autres éléments du résultat global (écarts actuariels non recyclables, **écarts de
+   conversion** recyclables, part du groupe et minoritaires) et le résultat global total.
 6. Onglet **Passage CGNC → IFRS** : une ligne par norme (IFRS 16, IAS 19, IAS 38, IAS 12, IFRS 3), avec ses
    paragraphes, son effet sur l'ouverture, le résultat, le résultat global, les capitaux propres et la part des
    minoritaires. En IFRS, l'**écart d'acquisition n'est plus amorti** (IFRS 3 §B63, test de dépréciation IAS 36) :
@@ -495,6 +501,8 @@ l'Administrateur groupe et au Contrôleur groupe.
    Le tableau se rapproche au centime de la variation de trésorerie du bilan ; une ligne « Écart non expliqué »
    apparaîtrait sinon. Les nouveaux contrats de location n'ont pas d'effet de trésorerie.
    Ces deux états demandent un bilan d'ouverture : choisissez une version dans **Comparer à**.
+   La **colonne N-1** du tableau des flux et le **tableau de variation N-1** (IAS 1 §38) apparaissent dès que la
+   clôture de l'exercice qui précède N-1 est importée dans un réalisé ; sinon, un message l'indique.
 9. **Exporter** produit un classeur Excel (situation financière, résultat global, capitaux propres, flux,
    passage), un PowerPoint ou un PDF.
 
