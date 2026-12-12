@@ -14,7 +14,13 @@ export type IfrsStatementsView = { version: string, period: string | null, perio
  */
 equity: Array<IfrsEquityRow>, 
 /**
- * Statement of cash flows, same period.
+ * The same statement for the comparative year (IAS 1 §38), empty when
+ * the closing of the year before it is missing.
+ */
+equityPrevious: Array<IfrsEquityRow>, 
+/**
+ * Statement of cash flows, same period; `previous` holds the
+ * comparative year when its opening is known (IAS 1 §38).
  */
 cashFlows: Array<IfrsLine>, 
 /**

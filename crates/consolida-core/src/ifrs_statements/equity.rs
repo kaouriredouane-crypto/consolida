@@ -71,24 +71,37 @@ pub fn changes_in_equity(
     let (o, c) = (parts(open), parts(close));
     let result_minority = value(&close.income, defs::MINORITY_RESULT);
     let result_group = value(&close.income, defs::GROUP_RESULT);
-    let oci = value(&close.comprehensive, "remeasurements");
-    let oci_minority = value(&close.comprehensive, "comprehensiveMinority") - result_minority;
-    let oci_group = oci - oci_minority;
+    let (rm, tr) = (close.oci.remeasurements, close.oci.translation);
+    let (remeasured, translated) = (rm.0 - rm.1, tr.0 - tr.1);
+    let oci_minority = close.oci.minority();
+    let earlier = -open.oci.translation.1;
     let mut rows = vec![
         row("opening", Total, false, o),
         row("netResult", Line, false, [0, result_group, 0, result_minority]),
-        row("oci", Line, true, [0, oci_group, 0, oci_minority]),
+        row("oci", Line, true, [0, remeasured, translated, oci_minority]),
         row(
             "totalComprehensive",
             Subtotal,
             false,
-            [0, result_group + oci_group, 0, result_minority + oci_minority],
+            [
+                0,
+                result_group + remeasured,
+                translated,
+                result_minority + oci_minority,
+            ],
         ),
-        row("translation", Line, true, [0, 0, c[2] - o[2], 0]),
+        // The opening net assets are translated again at the closing rate:
+        // the earlier differences end in the reserves (minorities too).
+        row(
+            "translation",
+            Line,
+            true,
+            [0, o[2] + translated - c[2], c[2] - o[2] - translated, earlier],
+        ),
         row("capitalChanges", Line, true, [c[0] - o[0], 0, 0, 0]),
     ];
-    let reserves = c[1] - o[1] - result_group - oci_group;
-    let minority = c[3] - o[3] - result_minority - oci_minority;
+    let reserves = c[1] - o[1] - result_group - remeasured - (o[2] + translated - c[2]);
+    let minority = c[3] - o[3] - result_minority - oci_minority - earlier;
     match dividends {
         Some((group, nci)) => {
             rows.push(row("dividends", Line, false, [0, -group, 0, -nci]));

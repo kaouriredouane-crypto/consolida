@@ -3,12 +3,15 @@
 //! consolidated statements N / N-1 with the perimeter, the consolidation
 //! journal and the check of the cost of the shares.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use super::balance_ops::{BalanceEntity, BalanceWarning, Gathered};
 use super::settings_ops::err_internal;
 use super::statements_ops::{balance_req, lines, merge, StatementLine, StatementsRequest};
 use super::{err, store, ProjectService, ServiceResult};
+use crate::balance::{side_of, BalanceSide, Entry};
 use crate::project::workflow::fiscal_range;
 use crate::security::permissions::{access, allowed, Access, Permission, Target};
 use crate::statements::{self, Item, Row, Statements};
@@ -74,6 +77,33 @@ fn items(o: &Outcome) -> Vec<Item> {
             code: code.clone(),
             cents: l.consolidated(),
         })
+        .collect()
+}
+
+/// Result lines of the months before the acquisition of each subsidiary
+/// whose first link was acquired during the fiscal year (owner's review of
+/// 11/12/2026: the month of the acquisition counts as earned by the group).
+pub(super) fn pre_acquisition(g: &Gathered, links: &[Link], fiscal_start: &str) -> Vec<Entry> {
+    let mut first: BTreeMap<&str, &str> = BTreeMap::new();
+    for l in links {
+        let month = l.acquired.get(0..7).unwrap_or_default();
+        let e = first.entry(l.subsidiary.as_str()).or_insert(month);
+        if month < *e {
+            *e = month;
+        }
+    }
+    g.entries
+        .iter()
+        .zip(&g.sources)
+        .filter(|(e, s)| {
+            first.get(e.entity.as_str()).is_some_and(|acq| {
+                *acq > fiscal_start
+                    && s.period.as_str() >= fiscal_start
+                    && s.period.as_str() < *acq
+                    && (e.code.is_empty() || side_of(&e.code) == BalanceSide::Result)
+            })
+        })
+        .map(|(e, _)| e.clone())
         .collect()
 }
 
@@ -191,10 +221,12 @@ impl ProjectService {
             .cloned()
             .collect();
         let closing = g.period.clone().unwrap_or_else(|| fiscal_start.to_owned());
+        let before = pre_acquisition(g, &links, fiscal_start);
         statutory::consolidate(&statutory::Input {
             entities: &codes,
             entries: &g.entries,
             translation: &g.translation,
+            pre_acquisition: &before,
             links: &links,
             closing: &closing,
             fiscal_start,
@@ -312,5 +344,72 @@ impl ProjectService {
             can_edit,
             warnings,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::project::service::balance_ops::BalanceSource;
+
+    fn line(entity: &str, code: &str, period: &str, cents: i64) -> (Entry, BalanceSource) {
+        (
+            Entry {
+                entity: entity.into(),
+                code: code.into(),
+                partner: None,
+                cents,
+            },
+            BalanceSource {
+                batch: 1,
+                row: 1,
+                entity: entity.into(),
+                period: period.into(),
+                source_code: code.into(),
+                source_label: String::new(),
+                partner: None,
+                original_cents: cents,
+                cents,
+            },
+        )
+    }
+
+    #[test]
+    fn the_months_before_an_acquisition_of_the_year_are_set_apart() {
+        let (entries, sources): (Vec<_>, Vec<_>) = [
+            line("B", "7111", "2027-01", -10),
+            line("B", "7111", "2027-03", -20),
+            line("B", "6111", "2027-02", 5),
+            line("B", "7111", "2027-04", -40),
+            line("B", "5141", "2027-02", 99),
+            line("A", "7111", "2027-01", -7),
+        ]
+        .into_iter()
+        .unzip();
+        let g = Gathered {
+            period: Some("2027-06".into()),
+            periods: Vec::new(),
+            currency: "MAD".into(),
+            entities: Vec::new(),
+            entries,
+            sources,
+            translation: BTreeMap::new(),
+            warnings: Vec::new(),
+        };
+        let link = |sub: &str, acquired: &str| Link {
+            holder: "HO".into(),
+            subsidiary: sub.into(),
+            interest_bps: 10_000,
+            control_bps: 10_000,
+            joint: false,
+            acquired: acquired.into(),
+            cost_cents: 0,
+            equity_cents: 0,
+            goodwill_years: 0,
+        };
+        let before = pre_acquisition(&g, &[link("B", "2027-04-15"), link("A", "2026-05-01")], "2027-01");
+        let cents: Vec<i64> = before.iter().map(|e| e.cents).collect();
+        assert_eq!(cents, vec![-10, -20, 5]);
+        assert!(pre_acquisition(&g, &[link("B", "2027-01-01")], "2027-01").is_empty());
     }
 }

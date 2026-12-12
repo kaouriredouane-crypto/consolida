@@ -77,43 +77,67 @@ export function ifrsStatementsPage(v: IfrsStatementsView, tr: Tr, currency: stri
     ],
   ];
   const extra: XSheet[] = [];
-  if (v.equity.length > 0) {
-    const rows = visibleEquityRows(v.equity);
-    extra.push({
-      name: tr('ifrsStatements.export.equity'),
-      title: tr('ifrsStatements.equity.title'),
-      subtitle: scope(v.compareSheetPeriod),
+  const equitySheet = (rows: typeof v.equity, name: string, title: string, subtitle: string): XSheet => {
+    const shown = visibleEquityRows(rows);
+    return {
+      name,
+      title,
+      subtitle,
       source,
       header: [
         tr('ifrsStatements.table.heading'),
         ...EQUITY_COLUMNS.map((c) => tr(`ifrsStatements.equity.columns.${c}`)),
       ],
-      rows: rows.map((r) => [
+      rows: shown.map((r) => [
         text(tr(`ifrsStatements.equity.rows.${r.key}`)),
         ...r.values.map((c) => money(c)),
       ]),
-      bold: rows.flatMap((r, i) => (r.level === 'LINE' ? [] : [i])),
+      bold: shown.flatMap((r, i) => (r.level === 'LINE' ? [] : [i])),
       labelCols: 1,
-    });
+    };
+  };
+  if (v.equity.length > 0) {
+    extra.push(
+      equitySheet(
+        v.equity,
+        tr('ifrsStatements.export.equity'),
+        tr('ifrsStatements.equity.title'),
+        scope(v.compareSheetPeriod),
+      ),
+    );
+  }
+  if (v.equityPrevious.length > 0) {
+    extra.push(
+      equitySheet(
+        v.equityPrevious,
+        tr('ifrsStatements.export.equityPrevious'),
+        tr('ifrsStatements.equity.previousTitle'),
+        `${v.compare ?? '—'} · ${v.compareSheetPeriod ?? '—'} · ${currency} · ${mode}`,
+      ),
+    );
   }
   if (v.cashFlows.length > 0) {
+    // The comparative year is shown when its opening is known (IAS 1 §38).
+    const withPrevious = v.cashFlows.some((r) => r.previous !== null);
     const rows: XCell[][] = [];
     const bold: number[] = [];
     for (const r of visibleRows(v.cashFlows)) {
       if (r.level !== 'LINE') bold.push(rows.length);
       const label = text(tr(`ifrsStatements.rows.${r.key}`));
-      rows.push(r.level === 'SECTION' ? [label, text('')] : [label, money(r.cents)]);
+      const values = r.level === 'SECTION' ? [text('')] : [money(r.cents)];
+      if (withPrevious) values.push(r.level === 'SECTION' ? text('') : money(r.previous));
+      rows.push([label, ...values]);
     }
     extra.push({
       name: tr('ifrsStatements.export.flows'),
       title: tr('ifrsStatements.flows.title'),
       subtitle: scope(v.compareSheetPeriod),
       source,
-      header: [tr('ifrsStatements.table.heading'), tr('ifrsStatements.table.n')],
+      header: withPrevious ? header : header.slice(0, 2),
       rows,
       bold,
       labelCols: 1,
-      widths: [3, 1],
+      widths: withPrevious ? [3, 1, 1] : [3, 1],
     });
   }
   return {

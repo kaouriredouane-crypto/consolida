@@ -9,10 +9,12 @@ use serde::{Deserialize, Serialize};
 
 use super::balance_ops::{BalanceWarning, Gathered};
 use super::ifrs_dividends_ops::{dividend_entities, split, IfrsDividend, IfrsDividendEntity};
-use super::statements_ops::{balance_req, merge, StatementsRequest};
+use super::statements_ops::{balance_req, merge, Plan, StatementsRequest};
+use super::statutory_ops::pre_acquisition;
 use super::{err, store, ProjectService, ServiceResult};
-use crate::balance::BalanceRowKind;
+use crate::balance::{side_of, BalanceRowKind, BalanceSide};
 use crate::ifrs_statements::{self, defs, Bridge, EquityRow, Report, Restatement, Row};
+use crate::project::settings::Version;
 use crate::security::permissions::{access, Access, Permission};
 use crate::statements::StatementLevel;
 use crate::statutory::{self, Link};
@@ -78,7 +80,11 @@ pub struct IfrsStatementsView {
     /// Statement of changes in equity, from the comparative closing (empty
     /// without a comparative).
     pub equity: Vec<IfrsEquityRow>,
-    /// Statement of cash flows, same period.
+    /// The same statement for the comparative year (IAS 1 §38), empty when
+    /// the closing of the year before it is missing.
+    pub equity_previous: Vec<IfrsEquityRow>,
+    /// Statement of cash flows, same period; `previous` holds the
+    /// comparative year when its opening is known (IAS 1 §38).
     pub cash_flows: Vec<IfrsLine>,
     /// Dividends entered for the version.
     pub dividends: Vec<IfrsDividend>,
@@ -156,6 +162,44 @@ fn value(rows: &[Row], key: &str) -> i64 {
 }
 
 impl ProjectService {
+    /// Changes in equity and cash flows of the comparative year, from the
+    /// closing of the year before it (IAS 1 §38); `None` without it.
+    fn ifrs_comparative(
+        &mut self,
+        closing: &Report,
+        compare: &Version,
+        plan: &Plan,
+        register: &[Link],
+        simulate: bool,
+        now_ms: i64,
+    ) -> ServiceResult<Option<(Vec<EquityRow>, Vec<Row>)>> {
+        let at = |version: &str, period: &Option<String>| StatementsRequest {
+            version: version.to_owned(),
+            period: period.clone(),
+            compare: None,
+        };
+        let before = self.plan(&at(&compare.code, &plan.sheet_period), now_ms)?;
+        let (Some(c2), Some(period)) = (&before.compare, &before.sheet_period) else {
+            return Ok(None);
+        };
+        let g = self.gather(&balance_req(&c2.code, Some(period.clone())), now_ms)?;
+        if g.entries.iter().all(|e| side_of(&e.code) != BalanceSide::Sheet) {
+            return Ok(None);
+        }
+        let start = self.fiscal_start_of(&g, c2.fiscal_year)?;
+        let retained = self.ifrs_retained(&at(&c2.code, &before.sheet_period), simulate, now_ms)?;
+        let opening = self.ifrs_report(&g, register, &start, &retained.restatements, 0)?;
+        let paid = split(&self.ifrs_dividends(&compare.code)?, &closing.perimeter);
+        let equity = ifrs_statements::changes_in_equity(&opening.statements, &closing.statements, paid);
+        let flows = ifrs_statements::cash_flows(
+            &opening.lines,
+            &closing.lines,
+            (opening.statements.oci, closing.statements.oci),
+            paid.map(|(g, m)| g + m),
+        );
+        Ok(Some((equity, flows)))
+    }
+
     fn ifrs_report(
         &self,
         g: &Gathered,
@@ -171,10 +215,12 @@ impl ProjectService {
             .cloned()
             .collect();
         let closing = g.period.clone().unwrap_or_else(|| fiscal_start.to_owned());
+        let before = pre_acquisition(g, &links, fiscal_start);
         ifrs_statements::report(&ifrs_statements::Input {
             entities: &codes,
             entries: &g.entries,
             translation: &g.translation,
+            pre_acquisition: &before,
             links: &links,
             closing: &closing,
             fiscal_start,
@@ -199,10 +245,12 @@ impl ProjectService {
             .cloned()
             .collect();
         let closing = g.period.clone().unwrap_or_else(|| fiscal_start.to_owned());
+        let before = pre_acquisition(g, &links, fiscal_start);
         let o = statutory::consolidate(&statutory::Input {
             entities: &codes,
             entries: &g.entries,
             translation: &g.translation,
+            pre_acquisition: &before,
             links: &links,
             closing: &closing,
             fiscal_start,
@@ -301,6 +349,11 @@ impl ProjectService {
             .map(|e| (e.code, e.name))
             .collect();
         let dividend_entities = dividend_entities(&now.perimeter, &names);
+        let comparative = match (&previous, &plan.compare) {
+            (Some((s, _)), Some(c)) => self.ifrs_comparative(s, c, &plan, &register, req.simulate, now_ms)?,
+            _ => None,
+        };
+        let (equity_previous, flows_previous) = comparative.unzip();
         let (equity, cash_flows) = match &previous {
             Some((s, _)) => {
                 if plan.sheet_period.is_some() && plan.sheet_period != month_before(&start) {
@@ -310,12 +363,16 @@ impl ProjectService {
                         plan.sheet_period.clone().unwrap_or_default(),
                     );
                 }
-                let oci = value(&st.comprehensive, "remeasurements");
                 (
                     equity_rows(&ifrs_statements::changes_in_equity(&s.statements, st, paid)),
                     rows(
-                        &ifrs_statements::cash_flows(&s.lines, &now.lines, oci, paid.map(|(g, m)| g + m)),
-                        None,
+                        &ifrs_statements::cash_flows(
+                            &s.lines,
+                            &now.lines,
+                            (s.statements.oci, st.oci),
+                            paid.map(|(g, m)| g + m),
+                        ),
+                        flows_previous.as_deref(),
                     ),
                 )
             }
@@ -342,6 +399,7 @@ impl ProjectService {
             comprehensive: rows(&st.comprehensive, prev_income.map(|s| s.comprehensive.as_slice())),
             bridge: now.bridge.clone(),
             equity,
+            equity_previous: equity_previous.map(|e| equity_rows(&e)).unwrap_or_default(),
             cash_flows,
             dividends,
             dividend_entities,

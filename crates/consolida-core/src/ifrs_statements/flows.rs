@@ -27,7 +27,7 @@ use crate::balance::BalanceRowKind;
 use crate::statements::StatementLevel;
 
 use super::defs::{self, Line};
-use super::Row;
+use super::{Oci, Row};
 
 /// Where a line of the balance flows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -69,7 +69,7 @@ fn flow_of_key(key: &str) -> Flow {
         "shareCapital" | "sharePremium" => Flow::Capital,
         "reserves" | defs::NET_INCOME | defs::MINORITY | defs::MINORITY_RESULT => Flow::Equity,
         "borrowings" => Flow::Borrowings,
-        "rightOfUse" | "leaseLiabilities" => Flow::Leases,
+        "rightOfUse" | "leaseLiabilities" | "currentLeaseLiabilities" => Flow::Leases,
         defs::TRANSLATION => Flow::Exchange,
         "cash" | "bankOverdrafts" => Flow::Cash,
         _ => Flow::OtherOperating,
@@ -160,7 +160,15 @@ fn rou(lines: &[Line]) -> i64 {
 
 /// The statement of cash flows: `oci` is the other comprehensive income of
 /// the period (all shares), `dividends` the dividends paid when entered.
-pub fn cash_flows(open: &[Line], close: &[Line], oci: i64, dividends: Option<i64>) -> Vec<Row> {
+/// The translation differences stay on the exchange line, the minority
+/// share included: that of the period (`oci`) and that of the opening
+/// (`opening`), which ends in the reserves.
+pub fn cash_flows(
+    open: &[Line],
+    close: &[Line],
+    (opening, oci): (Oci, Oci),
+    dividends: Option<i64>,
+) -> Vec<Row> {
     let (o, c) = (balances(open, true), balances(close, false));
     let get = |m: &BTreeMap<Flow, i64>, f: Flow| m.get(&f).copied().unwrap_or_default();
     // Non-cash items: added back by kind, taken off the line they move.
@@ -175,7 +183,10 @@ pub fn cash_flows(open: &[Line], close: &[Line], oci: i64, dividends: Option<i64
             add(a, f, l.2);
         }
     }
-    add(Adjustment::OtherNonCash, Flow::Equity, oci);
+    add(Adjustment::OtherNonCash, Flow::Equity, oci.remeasurements.0);
+    let minority = oci.translation.1 - opening.translation.1;
+    *moved.entry(Flow::Equity).or_default() += minority;
+    *moved.entry(Flow::Exchange).or_default() -= minority;
     // The depreciation of the rights-of-use moves the lease flow.
     let rou = -(rou(close) - rou(open));
     if rou != 0 {

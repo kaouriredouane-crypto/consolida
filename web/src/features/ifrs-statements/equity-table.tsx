@@ -21,13 +21,21 @@ export function visibleEquityRows(rows: IfrsEquityRow[]) {
 }
 
 /** Statement of changes in equity (IAS 1 §106): one row per movement, one column per component. */
-export function EquityTable({ rows, caption }: { rows: IfrsEquityRow[]; caption: string }) {
+export function EquityTable({
+  rows,
+  caption,
+  id = 'EQUITY',
+}: {
+  rows: IfrsEquityRow[];
+  caption: string;
+  id?: 'EQUITY' | 'EQUITY_PREVIOUS';
+}) {
   const { t, tc } = useCodeT();
   const unit = useFilters((s) => s.unit);
   const amount = (cents: number) => (cents === 0 ? '—' : formatAmount(cents, unit));
   return (
     <div tabIndex={0} className="scroll-region overflow-x-auto rounded-md border border-border bg-surface">
-      <table className="w-full min-w-[52rem] text-small" data-testid="is-table-EQUITY">
+      <table className="w-full min-w-[52rem] text-small" data-testid={`is-table-${id}`}>
         <caption className="sr-only">{caption}</caption>
         <thead className="text-caption text-text-3">
           <tr>
@@ -54,7 +62,7 @@ export function EquityTable({ rows, caption }: { rows: IfrsEquityRow[]; caption:
                   ? 'border-t border-border bg-surface-2/60 font-medium'
                   : 'border-t border-border hover:bg-surface-2';
             return (
-              <tr key={r.key} data-testid={`is-row-EQUITY-${r.key}`} className={cls}>
+              <tr key={r.key} data-testid={`is-row-${id}-${r.key}`} className={cls}>
                 <th
                   scope="row"
                   className={`px-3 py-2 text-start ${r.level === 'LINE' ? 'ps-5 font-normal sm:ps-6' : ''}`}

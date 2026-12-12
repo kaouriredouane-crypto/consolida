@@ -23,6 +23,10 @@ pub struct Context<'a> {
     /// Integrated balances.
     pub integrated: &'a [Entry],
     pub dividends: &'a [(String, String, String, i64)],
+    /// Result lines of the months before an acquisition of the year.
+    pub pre_acquisition: &'a [Entry],
+    /// Integrated translation difference by entity.
+    pub translation: &'a BTreeMap<String, i64>,
     pub closing: &'a str,
     pub fiscal_start: &'a str,
 }
@@ -163,6 +167,38 @@ pub fn net_assets(entries: &[Entry], entity: &str) -> (i64, i64) {
     (equity.values().sum::<i64>() + result, result)
 }
 
+/// Result of an entity earned before its acquisition of the year, by
+/// account (4 digits; empty: unclassified), unscaled, debit − credit.
+fn pre_acquisition(cx: &Context, s: &str) -> BTreeMap<String, i64> {
+    let mut out: BTreeMap<String, i64> = BTreeMap::new();
+    for e in cx.pre_acquisition.iter().filter(|e| e.entity == s) {
+        *out.entry(e.code.chars().take(4).collect()).or_default() += e.cents;
+    }
+    out
+}
+
+/// Takes the result earned before the acquisition out of the
+/// consolidated result: it belongs to the acquired net assets (reserves
+/// and minority interests). Returns that result, integrated, as a credit
+/// counted positive.
+fn before_acquisition(cx: &Context, s: &str, factor: Decimal, m: Decimal, out: &mut Vec<JournalLine>) -> i64 {
+    let mut g = Group::new(s, None, JournalStep::PreAcquisition);
+    let mut result = 0;
+    for (code, cents) in pre_acquisition(cx, s) {
+        let c = part(factor * Decimal::from(cents));
+        let kind = if code.is_empty() {
+            BalanceRowKind::Unclassified
+        } else {
+            BalanceRowKind::Account
+        };
+        g.add(kind, &code, -c);
+        result -= c;
+    }
+    g.add(BalanceRowKind::Minority, "", -part(m * Decimal::from(result)));
+    g.close(out);
+    result
+}
+
 /// Integrated subsidiary (full or proportional).
 fn integrated(cx: &Context, s: &str, factor: Decimal, out: &mut Vec<JournalLine>) {
     let p = cx.perimeter;
@@ -194,11 +230,19 @@ fn integrated(cx: &Context, s: &str, factor: Decimal, out: &mut Vec<JournalLine>
         g.lines.extend(h.lines);
     }
     g.close(out);
-    let minority = part(m * Decimal::from(result));
+    let before = before_acquisition(cx, s, factor, m, out);
+    let minority = part(m * Decimal::from(result - before));
     let mut r = Group::new(s, None, JournalStep::MinorityResult);
     r.add(BalanceRowKind::MinorityResult, "", minority);
     r.add(BalanceRowKind::Minority, "", -minority);
     out.extend(r.lines);
+    // The minorities bear their share of the translation difference.
+    let t = cx.translation.get(s).copied().unwrap_or_default();
+    let share = part(m * Decimal::from(t));
+    let mut x = Group::new(s, None, JournalStep::Translation);
+    x.add(BalanceRowKind::Translation, "", -share);
+    x.add(BalanceRowKind::Minority, "", share);
+    out.extend(x.lines);
 }
 
 /// Entity accounted for by the equity method.
@@ -206,6 +250,8 @@ fn equity_method(cx: &Context, s: &str, out: &mut Vec<JournalLine>) {
     let p = cx.perimeter;
     let (equity, result) = own_funds(cx.raw, s);
     let e: i64 = equity.values().sum();
+    // Only the result earned since the acquisition is a share of result.
+    let earned = result + pre_acquisition(cx, s).values().sum::<i64>();
     for l in p.links.iter().filter(|l| l.subsidiary == s) {
         let fh = cx.factors.get(&l.holder).copied().unwrap_or_default();
         if fh.is_zero() {
@@ -228,7 +274,7 @@ fn equity_method(cx: &Context, s: &str, out: &mut Vec<JournalLine>) {
         g.add(
             BalanceRowKind::EquityMethodResult,
             "",
-            -part(share * Decimal::from(result)),
+            -part(share * Decimal::from(earned)),
         );
         let net_cost = Decimal::from(l.cost_cents) - held * Decimal::from(l.equity_cents);
         g.add(BalanceRowKind::Minority, "", part((fh - ih) * net_cost));

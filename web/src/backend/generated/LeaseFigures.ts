@@ -7,4 +7,8 @@ export type LeaseFigures = { code: string,
 /**
  * Initial liability, which is also the cost of the right of use.
  */
-cost: number, liabilityOpening: number, liabilityClosing: number, rouOpening: number, rouClosing: number, interest: number, depreciation: number, payments: number, };
+cost: number, liabilityOpening: number, liabilityClosing: number, 
+/**
+ * Part of the closing liability repaid within twelve months.
+ */
+liabilityCurrent: number, rouOpening: number, rouClosing: number, interest: number, depreciation: number, payments: number, };

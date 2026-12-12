@@ -33,6 +33,7 @@ const view = {
   income: [line('netResult', 'TOTAL', -40, 10)],
   comprehensive: [line('totalComprehensive', 'TOTAL', -40, 10)],
   equity: [],
+  equityPrevious: [],
   cashFlows: [],
   bridge: {
     cgncEquity: 1_000,
@@ -132,6 +133,24 @@ describe('ifrsStatementsPage', () => {
     expect(flows?.header).toHaveLength(2);
     expect(flows?.rows.map((r) => val(r[0]))).not.toContain('ifrsStatements.rows.cfUnexplained');
     expect(flows?.bold).toEqual([0, 2]);
+  });
+
+  it('adds the comparative year when its opening is known', () => {
+    const eq = [{ key: 'opening', level: 'TOTAL', optional: false, values: [1, 2, 0, 3, 0, 3] }];
+    const full = ifrsStatementsPage(
+      {
+        ...view,
+        equity: eq,
+        equityPrevious: eq,
+        cashFlows: [line('netResult', 'LINE', 8, 5), line('cfNetChange', 'TOTAL', 8, 5)],
+      } as IfrsStatementsView,
+      tr,
+      'MAD',
+    );
+    expect(full.sheets.map((s) => s.name)).toContain('ifrsStatements.export.equityPrevious');
+    const flows = full.sheets.find((s) => s.name === 'ifrsStatements.export.flows');
+    expect(flows?.header).toHaveLength(3);
+    expect(val(flows?.rows[0]?.[2])).toBe(5);
   });
 
   it('names the standard once per run of paragraphs', () => {

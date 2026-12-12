@@ -2087,7 +2087,7 @@
       "unmapped": "Accounts with no CGNC heading, shown on the « unclassified » lines: {{value}}",
       "sheetUnbalanced": "Total assets differ from total liabilities: check the entities' trial balances in the consolidated balance.",
       "noRegister": "The register of holdings is empty: every entity is integrated at 100%. Enter the holding links in the \"Register\" tab.",
-      "acquiredInYear": "{{value}} joined the perimeter during the fiscal year: its whole result for the year is integrated.",
+      "acquiredInYear": "{{value}} joined the perimeter during the fiscal year: only its result from the month of the acquisition is integrated; the earlier months join the acquired equity.",
       "sharesGap": "The cost of shares in the register differs from the 251 accounts of {{value}}: see the shares reconciliation."
     },
     "drill": {
@@ -5442,7 +5442,9 @@
     },
     "steps": {
       "SHARES": "Elimination of shares",
+      "PRE_ACQUISITION": "Result before the acquisition",
       "MINORITY_RESULT": "Minority share of profit",
+      "TRANSLATION": "Minority share of translation",
       "AMORTIZATION": "Goodwill amortization",
       "EQUITY_METHOD": "Equity method",
       "DIVIDENDS": "Intragroup dividends"
@@ -5632,6 +5634,7 @@
     },
     "details": {
       "liabilityClosing": "Lease liability at closing",
+      "liabilityCurrent": "Of which due within one year (IAS 1 §69)",
       "rouClosing": "Net right-of-use asset",
       "interest": "Interest expense",
       "depreciation": "Right-of-use depreciation",
@@ -5664,6 +5667,7 @@
       "1158": "Other comprehensive income (OCI)",
       "1161": "Retained earnings (opening restatements)",
       "1488": "Lease liabilities",
+      "4489": "Lease liabilities due within one year",
       "1555": "Retirement indemnity provisions",
       "211": "Start-up costs",
       "212": "Charges spread over several years",
@@ -6016,7 +6020,7 @@
       "totalEquity": "Total equity",
       "nonCurrentLiabilities": "Non-current liabilities",
       "borrowings": "Borrowings",
-      "leaseLiabilities": "Lease liabilities",
+      "leaseLiabilities": "Non-current lease liabilities",
       "employeeBenefits": "Employee benefits",
       "provisions": "Non-current provisions",
       "deferredTaxLiabilities": "Deferred tax liabilities",
@@ -6025,6 +6029,7 @@
       "totalNonCurrentLiabilities": "Total non-current liabilities",
       "currentLiabilities": "Current liabilities",
       "tradePayables": "Trade payables",
+      "currentLeaseLiabilities": "Current lease liabilities",
       "currentProvisions": "Current provisions",
       "otherCurrentLiabilities": "Other current liabilities",
       "bankOverdrafts": "Bank overdrafts",
@@ -6057,6 +6062,7 @@
       "groupResult": "of which group share",
       "ociSection": "Other comprehensive income",
       "remeasurements": "Remeasurements (not reclassified)",
+      "translationDifferences": "Translation differences (may be reclassified)",
       "totalOci": "Total other comprehensive income",
       "totalComprehensive": "Total comprehensive income",
       "comprehensiveGroup": "of which group share",
@@ -6123,6 +6129,7 @@
       "bridge": "CGNC-IFRS bridge",
       "citation": "Standard and paragraphs",
       "equity": "Equity",
+      "equityPrevious": "Equity N-1",
       "flows": "Cash flows",
       "source": "Source: consolidated CGNC statements and validated IFRS adjustments · Consolida calculation"
     },
@@ -6131,6 +6138,9 @@
       "subtitle": "From {{previous}} closing to {{period}} · {{currency}}",
       "none": "The statement of changes in equity needs an opening balance sheet: pick a comparative version with a balance sheet in “Compare with”.",
       "note": "Dividends are deduced from the change in reserves, unless you enter the amount declared per entity: the rest then goes to “Other movements”, never absorbed silently (IAS 1 §106-107).",
+      "noPrevious": "The comparative-year statement also needs the closing balance sheet of the year before it (IAS 1 §38): import it into an actuals version of that year to get it.",
+      "previousTitle": "Statement of changes in equity · comparative year",
+      "previousSubtitle": "Year ended {{period}} (IAS 1 §38)",
       "columns": {
         "capital": "Capital and premium",
         "reserves": "Reserves and profit",
@@ -6144,7 +6154,7 @@
         "netResult": "Profit for the period",
         "oci": "Other comprehensive income",
         "totalComprehensive": "Total comprehensive income",
-        "translation": "Translation differences",
+        "translation": "Earlier differences moved to reserves",
         "capitalChanges": "Change in share capital",
         "dividends": "Dividends",
         "otherMovements": "Other movements",
@@ -6157,6 +6167,7 @@
       "subtitle": "{{period}} · indirect method (IAS 7 §18 b) · {{currency}}",
       "none": "The statement of cash flows needs an opening balance sheet: pick a comparative version with a balance sheet in “Compare with”.",
       "note": "Indirect method starting from profit. Interest paid is classified as financing (IAS 7 §33); new leases have no cash effect (IAS 7 §43).",
+      "noPrevious": "The comparative column needs the closing balance sheet of the year before the comparative year (IAS 1 §38): import it into an actuals version of that year to get it.",
       "amount": "Amount"
     },
     "dividends": {

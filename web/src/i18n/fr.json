@@ -2087,7 +2087,7 @@
       "unmapped": "Comptes sans rubrique CGNC, montrés sur les lignes « non classés » : {{value}}",
       "sheetUnbalanced": "Le total de l'actif diffère de celui du passif : vérifiez les balances des entités dans la balance consolidée.",
       "noRegister": "Le registre des participations est vide : toutes les entités sont intégrées à 100 %. Saisissez les liens de détention dans l'onglet « Registre ».",
-      "acquiredInYear": "{{value}} est entrée dans le périmètre pendant l'exercice : tout son résultat de l'exercice est intégré.",
+      "acquiredInYear": "{{value}} est entrée dans le périmètre pendant l'exercice : seul son résultat depuis le mois de l'acquisition est intégré, le résultat des mois précédents rejoint les capitaux propres acquis.",
       "sharesGap": "Le coût des titres du registre diffère du solde des comptes 251 de {{value}} : voir le rapprochement des titres."
     },
     "drill": {
@@ -5442,7 +5442,9 @@
     },
     "steps": {
       "SHARES": "Élimination des titres",
+      "PRE_ACQUISITION": "Résultat antérieur à l'acquisition",
       "MINORITY_RESULT": "Résultat des minoritaires",
+      "TRANSLATION": "Écart de conversion des minoritaires",
       "AMORTIZATION": "Amortissement de l'écart",
       "EQUITY_METHOD": "Mise en équivalence",
       "DIVIDENDS": "Dividendes intragroupe"
@@ -5632,6 +5634,7 @@
     },
     "details": {
       "liabilityClosing": "Dette locative à la clôture",
+      "liabilityCurrent": "Dont remboursable à moins d'un an (IAS 1 §69)",
       "rouClosing": "Droit d'utilisation net",
       "interest": "Charge d'intérêts",
       "depreciation": "Amortissement du droit d'utilisation",
@@ -5664,6 +5667,7 @@
       "1158": "Autres éléments du résultat global (OCI)",
       "1161": "Report à nouveau (retraitements d'ouverture)",
       "1488": "Dettes locatives",
+      "4489": "Dettes locatives à moins d'un an",
       "1555": "Provisions pour indemnités de départ à la retraite",
       "211": "Frais préliminaires",
       "212": "Charges à répartir sur plusieurs exercices",
@@ -6016,7 +6020,7 @@
       "totalEquity": "Total capitaux propres",
       "nonCurrentLiabilities": "Passifs non courants",
       "borrowings": "Emprunts et dettes financières",
-      "leaseLiabilities": "Dettes locatives",
+      "leaseLiabilities": "Dettes locatives à plus d'un an",
       "employeeBenefits": "Avantages du personnel",
       "provisions": "Provisions non courantes",
       "deferredTaxLiabilities": "Impôts différés passifs",
@@ -6025,6 +6029,7 @@
       "totalNonCurrentLiabilities": "Total passifs non courants",
       "currentLiabilities": "Passifs courants",
       "tradePayables": "Fournisseurs et comptes rattachés",
+      "currentLeaseLiabilities": "Dettes locatives à moins d'un an",
       "currentProvisions": "Provisions courantes",
       "otherCurrentLiabilities": "Autres passifs courants",
       "bankOverdrafts": "Concours bancaires courants",
@@ -6057,6 +6062,7 @@
       "groupResult": "dont part du groupe",
       "ociSection": "Autres éléments du résultat global",
       "remeasurements": "Écarts actuariels (non recyclables)",
+      "translationDifferences": "Écarts de conversion (recyclables)",
       "totalOci": "Total autres éléments du résultat global",
       "totalComprehensive": "Résultat global total",
       "comprehensiveGroup": "dont part du groupe",
@@ -6123,6 +6129,7 @@
       "bridge": "Passage CGNC-IFRS",
       "citation": "Norme et paragraphes",
       "equity": "Capitaux propres",
+      "equityPrevious": "Capitaux propres N-1",
       "flows": "Flux de trésorerie",
       "source": "Source : états CGNC consolidés et retraitements IFRS validés · calcul Consolida"
     },
@@ -6131,6 +6138,9 @@
       "subtitle": "De la clôture {{previous}} à {{period}} · {{currency}}",
       "none": "Le tableau de variation demande un bilan d'ouverture : choisissez une version de comparaison qui a un bilan dans « Comparer à ».",
       "note": "Les dividendes sont déduits de la variation des réserves, sauf si vous saisissez le montant voté par entité : le reste va alors en « Autres mouvements », jamais absorbé en silence (IAS 1 §106-107).",
+      "noPrevious": "Le tableau de l'exercice N-1 demande aussi le bilan de clôture de l'exercice qui le précède (IAS 1 §38) : importez-le dans un réalisé de cet exercice pour l'obtenir.",
+      "previousTitle": "Tableau de variation des capitaux propres · exercice N-1",
+      "previousSubtitle": "Exercice clos le {{period}} (IAS 1 §38)",
       "columns": {
         "capital": "Capital et primes",
         "reserves": "Réserves et résultat",
@@ -6144,7 +6154,7 @@
         "netResult": "Résultat net de la période",
         "oci": "Autres éléments du résultat global",
         "totalComprehensive": "Résultat global de la période",
-        "translation": "Écarts de conversion",
+        "translation": "Écarts antérieurs reclassés en réserves",
         "capitalChanges": "Variation du capital",
         "dividends": "Dividendes",
         "otherMovements": "Autres mouvements",
@@ -6157,6 +6167,7 @@
       "subtitle": "{{period}} · méthode indirecte (IAS 7 §18 b) · {{currency}}",
       "none": "Le tableau des flux demande un bilan d'ouverture : choisissez une version de comparaison qui a un bilan dans « Comparer à ».",
       "note": "Méthode indirecte à partir du résultat net. Les intérêts versés sont classés en financement (IAS 7 §33) ; les nouveaux contrats de location n'ont pas d'effet de trésorerie (IAS 7 §43).",
+      "noPrevious": "La colonne N-1 demande le bilan de clôture de l'exercice qui précède N-1 (IAS 1 §38) : importez-le dans un réalisé de cet exercice pour l'obtenir.",
       "amount": "Montant"
     },
     "dividends": {

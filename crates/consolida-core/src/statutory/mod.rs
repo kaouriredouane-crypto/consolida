@@ -13,8 +13,11 @@
 //! recorded in docs/PLAN.md): goodwill is the group share
 //! `interest(holder) × (cost − held % × equity at acquisition)`; the
 //! minority interests are `(1 − interest)` of the equity of the
-//! subsidiary; the whole result of the year of an acquisition is
-//! integrated; no fair-value adjustment; the eliminated shares are posted
+//! subsidiary, and they bear the same share of its translation
+//! difference (owner's review of 11/12/2026); of the year of an acquisition, only the result earned
+//! from the month of the acquisition is integrated (the earlier months
+//! join the acquired net assets, owner's review of 11/12/2026); no
+//! fair-value adjustment; the eliminated shares are posted
 //! on account 2510.
 
 mod journal;
@@ -82,7 +85,8 @@ pub enum PerimeterNote {
     AcquiredLater,
     /// Control below 20 %.
     NoInfluence,
-    /// Acquired during the fiscal year: its whole result is integrated.
+    /// Acquired during the fiscal year: only its result earned from the
+    /// month of the acquisition is integrated.
     AcquiredInYear,
     /// Neither held nor holding in a non-empty register.
     NotHeld,
@@ -113,8 +117,13 @@ pub struct PerimeterRow {
 pub enum JournalStep {
     /// Elimination of the shares against the equity of the subsidiary.
     Shares,
+    /// Result earned before an acquisition of the year, taken out of the
+    /// consolidated result.
+    PreAcquisition,
     /// Minority share of the result.
     MinorityResult,
+    /// Minority share of the translation difference.
+    Translation,
     /// Amortization of the goodwill.
     Amortization,
     /// Valuation of an entity accounted for by the equity method.
@@ -261,6 +270,9 @@ pub struct Input<'a> {
     pub entries: &'a [Entry],
     /// Translation difference by entity.
     pub translation: &'a BTreeMap<String, i64>,
+    /// Result lines (converted, unscaled) of the months before the
+    /// acquisition of the subsidiaries acquired during the fiscal year.
+    pub pre_acquisition: &'a [Entry],
     pub links: &'a [Link],
     /// Month of the closing, YYYY-MM.
     pub closing: &'a str,
@@ -308,6 +320,8 @@ pub fn consolidate(input: &Input) -> Result<Outcome, StatutoryError> {
         raw: input.entries,
         integrated: &integrated.entries,
         dividends: &integrated.dividends,
+        pre_acquisition: input.pre_acquisition,
+        translation: &translation,
         closing: input.closing,
         fiscal_start: input.fiscal_start,
     });

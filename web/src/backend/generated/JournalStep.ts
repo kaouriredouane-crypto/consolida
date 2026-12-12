@@ -3,4 +3,4 @@
 /**
  * Step of the consolidation a journal line belongs to.
  */
-export type JournalStep = "SHARES" | "MINORITY_RESULT" | "AMORTIZATION" | "EQUITY_METHOD" | "DIVIDENDS";
+export type JournalStep = "SHARES" | "PRE_ACQUISITION" | "MINORITY_RESULT" | "TRANSLATION" | "AMORTIZATION" | "EQUITY_METHOD" | "DIVIDENDS";

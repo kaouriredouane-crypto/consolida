@@ -157,3 +157,84 @@ fn dividends_are_entered_by_the_group_only() {
     );
     assert!(r.is_err());
 }
+
+#[test]
+fn the_comparative_year_has_its_own_changes_in_equity_and_cash_flows() {
+    use super::settings::{SettingRecord, Version};
+    let mut s = demo_as("admin");
+    // Without the closing of 2025, the year 2026 has no opening.
+    let now = view(&mut s, false);
+    assert!(now.equity_previous.is_empty());
+    assert!(now.cash_flows.iter().all(|r| r.previous.is_none()));
+    s.save_setting(
+        SettingRecord::Version(Version {
+            code: "R2028".into(),
+            kind: "REALISE".into(),
+            label: "Réalisé 2028".into(),
+            fiscal_year: 2028,
+            locked: false,
+            fx_rate_type: None,
+            reference: None,
+            statuses: Default::default(),
+        }),
+        T,
+    )
+    .unwrap();
+    let v = s
+        .ifrs_statements(
+            IfrsStatementsRequest {
+                version: "R2028".into(),
+                period: None,
+                compare: Some("R2027".into()),
+                simulate: false,
+            },
+            T,
+        )
+        .unwrap();
+    // The comparative 2027 runs from the closing of 2026.
+    let e = &v.equity_previous;
+    assert!(!e.is_empty());
+    let closing = eq_row(e, "closing");
+    let total = v
+        .equity_liabilities
+        .iter()
+        .find(|r| r.key == "totalEquity")
+        .and_then(|r| r.previous)
+        .unwrap();
+    assert_eq!(closing[5], total);
+    let opening = eq_row(e, "opening");
+    for col in 0..6 {
+        let moves: i64 = e
+            .iter()
+            .filter(|r| r.level == crate::statements::StatementLevel::Line)
+            .map(|r| r.values[col])
+            .sum();
+        assert_eq!(opening[col] + moves, closing[col], "column {col}");
+    }
+    let prev = |key: &str| {
+        v.cash_flows
+            .iter()
+            .find(|r| r.key == key)
+            .and_then(|r| r.previous)
+    };
+    assert_eq!(prev("cfUnexplained"), Some(0));
+    let cash = |key: &str| {
+        v.assets
+            .iter()
+            .chain(&v.equity_liabilities)
+            .find(|r| r.key == key)
+            .and_then(|r| r.previous)
+            .unwrap_or_default()
+    };
+    assert_eq!(prev("cfClosingCash"), Some(cash("cash") - cash("bankOverdrafts")));
+}
+
+#[test]
+fn the_lease_liabilities_due_within_a_year_are_current() {
+    let mut s = demo_as("admin");
+    // The demo leases are pending: the simulation includes them.
+    let v = view(&mut s, true);
+    let current = get(&v.equity_liabilities, "currentLeaseLiabilities");
+    let non_current = get(&v.equity_liabilities, "leaseLiabilities");
+    assert!(current > 0 && non_current > 0);
+}
