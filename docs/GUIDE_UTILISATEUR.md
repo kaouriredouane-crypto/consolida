@@ -771,6 +771,36 @@ gomme l'efface. Un client est signalé **« Relance en retard »** tant que la d
 niveau proposé. Chaque enregistrement est journalisé. Dans l'export, les commentaires sont retirés si les noms
 sont masqués.
 
+### Facturation clients
+
+**Métiers › Facturation clients** tient, pour chaque entité, la fiche des clients, les factures et avoirs, et les
+encaissements. Tout ce qui est émis ou encaissé ici alimente directement **Comptes clients** (balance âgée, DSO,
+provisions et relances), en plus des grands livres importés.
+
+La page a trois rubriques :
+
+1. **Factures et avoirs** : une facture se prépare en **brouillon** (lignes, quantité, prix unitaire hors taxes,
+   remise, taux de TVA 20 %, 10 % ou exonéré, compte de produit). Le bouton **Émettre** lui donne son **numéro**
+   (`FA-2027-00001` pour une facture, `AV-…` pour un avoir), dans une suite propre à l'entité et à l'exercice,
+   sans trou. Une pièce émise ne se modifie plus et ne se supprime plus : on l'annule par un **avoir**. Le
+   panneau **Écriture** montre l'écriture CGNC proposée (3421 au débit, 712x et 4455 au crédit).
+2. **Encaissements** : virement, chèque, espèces, effet ou carte. Le montant est affecté aux factures du client,
+   automatiquement (la plus ancienne d'abord) ou à la main. Ce qui n'est affecté à aucune facture reste une
+   **avance** (compte 4421).
+3. **Clients** : code, nom, particulier ou entreprise, ICE, IF, RC, adresse, e-mail, délai de paiement et taux de
+   TVA par défaut. Pour une **entreprise**, le délai ne peut pas dépasser **120 jours** (loi 69-21) ; sans
+   précision, il est de 60 jours.
+
+Bon à savoir :
+
+- Le bandeau donne l'encours, l'échu, les avances et le nombre de pièces émises. Un trou dans une suite de
+  numéros est signalé.
+- Il faut le droit de **saisie des données** de l'entité pour créer ou émettre. La direction et l'auditeur
+  consultent la page en lecture seule, avec les **codes clients** à la place des noms.
+- Les écritures proposées ne sont **jamais passées** dans la comptabilité : elles servent à vérifier ou à saisir
+  dans votre logiciel comptable.
+- Chaque création, émission, encaissement et suppression est inscrit au journal.
+
 ### Remonter jusqu'à la source
 
 Sur le compte de résultat et la consolidation, **cliquez sur un montant** : Consolida affiche les lignes qui

@@ -10,10 +10,11 @@ use super::model::{BusinessUnit, Entity};
 use super::repository::Repository;
 use super::service::{
     AnalyticRequest, AnalyticRulesSaveRequest, AssetPlanRequest, AssetSaveRequest, AssetsRequest,
-    BalanceDrillRequest, BalanceRequest, CommitRequest, DunningSaveRequest, EmployeeSaveRequest,
-    ExportRequest, GatewayRequest, GatewaySaveRequest, GlobalBudgetRequest, GlobalBudgetSaveRequest,
-    IfrsDecideRequest, IfrsDividendRequest, IfrsStatementsRequest, InvestmentKey, InvestmentSaveRequest,
-    InvestmentsRequest, LeaseSaveRequest, NewProject, NewUser, ParticipationKey, ParticipationSaveRequest,
+    BalanceDrillRequest, BalanceRequest, BillingKey, BillingRequest, CommitRequest, CustomerSaveRequest,
+    DocumentSaveRequest, DunningSaveRequest, EmployeeSaveRequest, ExportRequest, GatewayRequest,
+    GatewaySaveRequest, GlobalBudgetRequest, GlobalBudgetSaveRequest, IfrsDecideRequest, IfrsDividendRequest,
+    IfrsStatementsRequest, InvestmentKey, InvestmentSaveRequest, InvestmentsRequest, LeaseSaveRequest,
+    NewProject, NewUser, ParticipationKey, ParticipationSaveRequest, PaymentSaveRequest,
     PedagogyCompareRequest, PedagogyCreateRequest, PedagogyImportRequest, PedagogySwitchRequest,
     PedagogyUpdateRequest, ProjectService, ProjectState, ProjectStatus, ProvisionGridRequest,
     ProvisionRuleRequest, ReceivablesDeleteRequest, ReceivablesRequest, RegisterKey, SaveProfileRequest,
@@ -299,6 +300,15 @@ pub enum Request {
     ProvisionGridSave(ProvisionGridRequest),
     ProvisionRuleSave(ProvisionRuleRequest),
     DunningSave(DunningSaveRequest),
+    /// Customer billing (v2.2.0).
+    Billing(BillingRequest),
+    CustomerSave(CustomerSaveRequest),
+    CustomerDelete(BillingKey),
+    DocumentSave(DocumentSaveRequest),
+    DocumentDelete(BillingKey),
+    DocumentIssue(BillingKey),
+    PaymentSave(PaymentSaveRequest),
+    PaymentDelete(BillingKey),
     #[serde(rename_all = "camelCase")]
     SetKeyMessage {
         #[cfg_attr(feature = "ts", ts(type = "number"))]
@@ -548,6 +558,14 @@ impl Workspace {
             Request::ProvisionGridSave(r) => to_value(self.service()?.provision_grid_save(r, now_ms)?),
             Request::ProvisionRuleSave(r) => to_value(self.service()?.provision_rule_save(r, now_ms)?),
             Request::DunningSave(r) => to_value(self.service()?.dunning_save(r, now_ms)?),
+            Request::Billing(r) => to_value(self.service()?.billing(r, now_ms)?),
+            Request::CustomerSave(r) => to_value(self.service()?.customer_save(r, now_ms)?),
+            Request::CustomerDelete(r) => to_value(self.service()?.customer_delete(r, now_ms)?),
+            Request::DocumentSave(r) => to_value(self.service()?.document_save(r, now_ms)?),
+            Request::DocumentDelete(r) => to_value(self.service()?.document_delete(r, now_ms)?),
+            Request::DocumentIssue(r) => to_value(self.service()?.document_issue(r, now_ms)?),
+            Request::PaymentSave(r) => to_value(self.service()?.payment_save(r, now_ms)?),
+            Request::PaymentDelete(r) => to_value(self.service()?.payment_delete(r, now_ms)?),
             Request::LineReport(r) => to_value(self.service()?.line_report(r, now_ms)?),
             Request::ViewReport(r) => to_value(self.service()?.view_report(r, now_ms)?),
             Request::ListViews => to_value(self.service()?.list_views(now_ms)?),

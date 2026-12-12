@@ -26,6 +26,8 @@ mod assets_tests;
 #[cfg(test)]
 mod balance_tests;
 #[cfg(test)]
+mod billing_tests;
+#[cfg(test)]
 mod dashboard_cgnc_tests;
 #[cfg(test)]
 mod ifrs_flows_tests;

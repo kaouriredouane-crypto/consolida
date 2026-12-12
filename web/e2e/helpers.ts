@@ -76,6 +76,7 @@ export const ALL_SCREENS = [
   '/treasury-plan',
   '/assets',
   '/receivables',
+  '/billing',
   '/analysis',
   '/versions',
   '/import',

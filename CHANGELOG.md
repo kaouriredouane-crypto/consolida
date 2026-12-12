@@ -2,6 +2,23 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.2.0] — Facturation clients (module Clients, partie 1/3)
+
+### Ajouté
+- **Facturation clients** (Métiers) : fiche client (particulier ou entreprise, ICE, IF, RC, délai de paiement,
+  TVA par défaut), factures et avoirs en brouillon puis émis, encaissements affectés aux factures (automatiquement
+  ou à la main), avances clients.
+- **Numérotation** par entité, nature et exercice (`FA-2027-00001`, `AV-…`), attribuée à l'émission, sans trou ;
+  une pièce émise est figée et s'annule par un avoir.
+- **Règles marocaines** : TVA 20 %, 10 % ou exonérée (avec mention), délai de paiement d'une entreprise limité à
+  120 jours (loi 69-21), 60 jours par défaut.
+- **Écritures CGNC proposées** pour chaque pièce et chaque encaissement (3421, 712x, 4455, 5141, 5161, 3425,
+  4421), jamais passées en comptabilité.
+
+### Modifié
+- **Comptes clients** : la balance âgée, le DSO, les provisions et les relances prennent en compte les factures
+  émises et les encaissements de la facturation, en plus des grands livres importés.
+
 ## [2.1.1] — Revue des décisions (2/2)
 
 ### Modifié

@@ -14,6 +14,7 @@ pub mod assets;
 pub mod audit;
 pub mod backup;
 pub mod balance;
+pub mod billing;
 pub mod budget;
 pub mod consolidation;
 pub mod demo;
