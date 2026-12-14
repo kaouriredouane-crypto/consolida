@@ -121,7 +121,10 @@ les **Référentiels** (chapitre 5).
 - **Business units** : les BU de chaque entité, **productives** (avec des produits) ou **support** (siège,
   services centraux).
 - **Plan de postes** : commun à tout le groupe. Les modèles correspondant aux secteurs de vos entités sont
-  pré-cochés (CGNC marocain, enseignement supérieur, clinique, rubriques internationales).
+  pré-cochés (CGNC marocain, enseignement supérieur, clinique, rubriques internationales). Le modèle **« CGNC
+  complet »** (toujours proposé) contient tous les comptes de produits et de charges du CGNC jusqu'à 4 chiffres :
+  cochez-le pour importer des balances au plan comptable marocain. Un projet existant peut l'ajouter dans
+  **Paramétrage › Référentiels › Plan de postes › Importer des modèles**.
 
 ### Un projet encore vide
 
@@ -261,7 +264,10 @@ Bon à savoir :
   balances mensuelles. Pour les créances et dettes intragroupe, ajoutez une colonne **Entité partenaire**.
 - **Reconnaissance des comptes (CGNC)** : un compte de la balance est relié automatiquement au poste du groupe dont
   le numéro le commence (61311000 → 61311), sinon au seul poste du groupe qui porte sa référence CGNC (61330000 →
-  le poste de référence 6133). Si plusieurs postes partagent la même référence, l'étape 6 vous laisse choisir. Les
+  le poste de référence 6133). Si plusieurs postes partagent la même référence, l'étape 6 vous laisse choisir :
+  les postes proposés sont classés par numéro CGNC commun et restent dans la classe du compte (6 ou 7). Si le
+  compte CGNC à 4 chiffres manque au plan du groupe (par exemple 6126 pour 6126300000), le bouton **« Créer 6126
+  dans le plan du groupe et relier »** l'ajoute sous son compte parent et relie la ligne en un clic. Les
   lignes sans numéro de compte (« RESULTAT », sous-totaux) sont écartées et comptées à l'étape 7.
 - **Pas encore de BU ?** À l'étape 5, choisissez **« Non réparti (pas encore de BU) »** (proposé d'office pour une
   balance) : les montants vont dans la BU « Non réparti » de l'entité (code `<entité>-NR`), créée automatiquement.
