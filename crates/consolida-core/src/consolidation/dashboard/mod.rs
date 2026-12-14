@@ -63,7 +63,7 @@ pub use views::{
     ViewSpec, ViewVisual, MAX_VIEW_ROWS,
 };
 
-use super::types::{ConsolidationMode, ConsolidationRequest, Dim, Perimeter};
+use super::types::{Alignment, ConsolidationMode, ConsolidationRequest, Dim, Perimeter};
 
 /// Common filters of the dashboards (EX-D00).
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -86,6 +86,10 @@ pub struct DashboardRequest {
     pub fiscal_to: String,
     pub mode: ConsolidationMode,
     pub allocation: bool,
+    /// The analysed months belong to `compare`; by default the reference
+    /// is read on the same months of its own fiscal year.
+    #[serde(default)]
+    pub alignment: Alignment,
 }
 
 impl DashboardRequest {
@@ -98,6 +102,7 @@ impl DashboardRequest {
             mode: self.mode,
             allocation: self.allocation,
             dims,
+            align_to: self.alignment.anchor(&self.compare),
         }
     }
 }

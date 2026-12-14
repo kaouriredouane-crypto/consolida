@@ -27,7 +27,11 @@ pub(crate) fn collect(data: &Prepared, q: &Query) -> SourceInfo {
     let mut batches = BTreeSet::new();
     let mut lines: u32 = 0;
     for f in &data.facts {
-        if f.period < q.from || f.period > q.to || !q.versions.contains(&f.version) {
+        if !q.versions.contains(&f.version) {
+            continue;
+        }
+        let (from, to) = q.window(f.version, (q.from, q.to));
+        if f.period < from || f.period > to {
             continue;
         }
         if !q.bu_in.get(f.bu as usize).copied().unwrap_or(false) {

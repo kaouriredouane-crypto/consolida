@@ -23,6 +23,7 @@ fn request() -> DashboardRequest {
         fiscal_to: "2027-08".into(),
         mode: ConsolidationMode::Consolidated,
         allocation: false,
+        alignment: Default::default(),
     }
 }
 

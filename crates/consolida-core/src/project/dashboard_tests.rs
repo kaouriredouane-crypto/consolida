@@ -21,6 +21,7 @@ fn request(mode: ConsolidationMode) -> DashboardRequest {
         fiscal_to: "2027-08".into(),
         mode,
         allocation: false,
+        alignment: Default::default(),
     }
 }
 
@@ -34,6 +35,7 @@ fn engine_total(s: &mut ProjectService, req: &DashboardRequest) -> Vec<i64> {
             mode: req.mode,
             allocation: req.allocation,
             dims: Vec::new(),
+            align_to: None,
         },
         T,
     )

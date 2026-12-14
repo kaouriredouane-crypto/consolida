@@ -107,23 +107,24 @@ pub(crate) fn run(
                     continue;
                 }
                 let driver = key.driver.as_ref().and_then(|d| data.driver_ix.get(d).copied());
-                let targets: Vec<(u32, Decimal)> =
-                    key.targets
-                        .iter()
-                        .filter_map(|t| {
-                            let bu = *data.bu_ix.get(&t.bu)?;
-                            if bu == source {
-                                return None;
-                            }
-                            let w = match key.method.as_str() {
-                                "FIXED" => Decimal::from(t.share_bps.unwrap_or(0).max(0)),
-                                "DRIVER" => driver
-                                    .map_or(Decimal::ZERO, |d| driver_weight(data, version, bu, d, group)),
-                                _ => Decimal::from(income.get(&bu).copied().unwrap_or(0).max(0)),
-                            };
-                            Some((bu, w))
-                        })
-                        .collect();
+                let targets: Vec<(u32, Decimal)> = key
+                    .targets
+                    .iter()
+                    .filter_map(|t| {
+                        let bu = *data.bu_ix.get(&t.bu)?;
+                        if bu == source {
+                            return None;
+                        }
+                        let w = match key.method.as_str() {
+                            "FIXED" => Decimal::from(t.share_bps.unwrap_or(0).max(0)),
+                            "DRIVER" => driver.map_or(Decimal::ZERO, |d| {
+                                driver_weight(data, version, bu, d, q.window(version, group))
+                            }),
+                            _ => Decimal::from(income.get(&bu).copied().unwrap_or(0).max(0)),
+                        };
+                        Some((bu, w))
+                    })
+                    .collect();
                 let weights: Vec<Decimal> = targets.iter().map(|t| t.1).collect();
                 let mut step = AllocationStep {
                     version: vcode.clone(),

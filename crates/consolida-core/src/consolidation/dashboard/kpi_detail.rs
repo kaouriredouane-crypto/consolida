@@ -88,7 +88,7 @@ pub fn kpi_detail(data: &Prepared, req: &KpiDetailRequest, scope: &Scope) -> Res
     let mut rows = Vec::new();
     for (entity, mut bus) in by_entity {
         let set: HashSet<u32> = bus.iter().copied().collect();
-        let fig = GroupFigures::new(data, &chart, &ctx.book, &set, ctx.versions);
+        let fig = GroupFigures::new(data, &chart, &ctx.book, &set, ctx.versions, ctx.shifts);
         let v = values(&card, &fig, &ctx);
         let target = target_for(data, &card.code, Some(&entity));
         let goal = target.and_then(|t| t.target).map(|t| ctx.prorated(card.unit, t));
@@ -105,7 +105,7 @@ pub fn kpi_detail(data: &Prepared, req: &KpiDetailRequest, scope: &Scope) -> Res
         bus.sort_by_key(|b| data.bus.get(*b as usize).map(|u| u.code.clone()));
         for bu in bus {
             let one: HashSet<u32> = [bu].into_iter().collect();
-            let fig = GroupFigures::new(data, &chart, &ctx.book, &one, ctx.versions);
+            let fig = GroupFigures::new(data, &chart, &ctx.book, &one, ctx.versions, ctx.shifts);
             let v = values(&card, &fig, &ctx);
             rows.push(KpiDetailRow {
                 is_bu: true,
@@ -186,7 +186,7 @@ pub fn kpi_preview(data: &Prepared, req: &KpiPreviewRequest, scope: &Scope) -> R
         .iter()
         .filter_map(|b| data.bu_entity.get(*b as usize).copied())
         .collect();
-    let fig = GroupFigures::new(data, &chart, &ctx.book, &bus, ctx.versions);
+    let fig = GroupFigures::new(data, &chart, &ctx.book, &bus, ctx.versions, ctx.shifts);
     let missing_drivers: Vec<String> = drivers_of(&expr)
         .into_iter()
         .filter(|d| !fig.has_driver(d))

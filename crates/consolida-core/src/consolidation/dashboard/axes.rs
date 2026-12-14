@@ -232,7 +232,7 @@ pub fn axis_report(data: &Prepared, req: &AxisRequest, scope: &Scope) -> Result<
                 amount = amount.saturating_add(s.account[v]);
                 if let (Some(d), Some(&version)) = (driver, q.versions.get(v)) {
                     let bu = u32::try_from(*ix).unwrap_or(u32::MAX);
-                    qty += driver_weight(data, version, bu, d, (q.from, q.to));
+                    qty += driver_weight(data, version, bu, d, q.window(version, (q.from, q.to)));
                 }
             }
             if any {

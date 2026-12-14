@@ -34,6 +34,7 @@ function AnalysisView({ ctx }: { ctx: DashboardContext }) {
       to: ctx.request.to,
       reference: ctx.request.reference,
       compare: ctx.request.compare,
+      alignment: ctx.request.alignment,
     }),
     [ctx.resolved.perimeter, ctx.request],
   );

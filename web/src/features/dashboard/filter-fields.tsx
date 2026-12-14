@@ -1,3 +1,4 @@
+import type { Alignment } from '@/backend/generated/Alignment';
 import type { SettingsView } from '@/backend/generated/SettingsView';
 import type { StructureView } from '@/backend/generated/StructureView';
 import { Field, Input, Select } from '@/components/ui/field';
@@ -102,6 +103,7 @@ export function VersionFields({ view, value }: Omit<Props, 'structure'>) {
           </Select>
         )}
       </Field>
+      {value.otherYear ? <AlignmentField value={value} /> : null}
       <Field label={t('filters.prior')} help={t('filters.priorHelp')}>
         {(p) => (
           <Select
@@ -120,6 +122,33 @@ export function VersionFields({ view, value }: Omit<Props, 'structure'>) {
     </div>
   );
 }
+
+/** Months of a reference of another fiscal year: its own year, or the same months. */
+function AlignmentField({ value }: { value: ResolvedFilters }) {
+  const { t, locale } = useCodeT();
+  const set = useFilters((s) => s.setDashboard);
+  const short = (p: string) => formatPeriod(p, locale, 'short');
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-small font-medium text-text">{t('filters.align')}</span>
+      <SegmentedControl<Alignment>
+        label={t('filters.align')}
+        value={value.align}
+        onChange={(align) => set({ align })}
+        testId="filter-align"
+        options={ALIGNMENTS.map((a) => ({ value: a, label: t(`filters.alignments.${a}`) }))}
+      />
+      <p className="text-small text-text-2" data-testid="filter-align-help">
+        {t('filters.alignHelp', {
+          reference: value.reference,
+          months: `${short(value.referenceFrom)} – ${short(value.referenceTo)}`,
+        })}
+      </p>
+    </div>
+  );
+}
+
+const ALIGNMENTS: Alignment[] = ['FISCAL_YEAR', 'CALENDAR'];
 
 /** Holding, saved group or entity (PRD §6.1). */
 export function PerimeterField({ view, structure, value }: Props) {
@@ -178,7 +207,17 @@ export function useFilterTexts(view: SettingsView, structure: StructureView, val
   return {
     period: `${t(`filters.periods.${value.period}`)} · ${months}`,
     months,
-    versions: t('filters.versionsText', { compare: value.compare, reference: value.reference }),
+    versions:
+      value.referenceFrom === value.rangeFrom && value.referenceTo === value.rangeTo
+        ? t('filters.versionsText', { compare: value.compare, reference: value.reference })
+        : t('filters.versionsShifted', {
+            compare: value.compare,
+            reference: value.reference,
+            months:
+              value.referenceFrom === value.referenceTo
+                ? short(value.referenceTo)
+                : `${short(value.referenceFrom)} – ${short(value.referenceTo)}`,
+          }),
     perimeter,
   };
 }

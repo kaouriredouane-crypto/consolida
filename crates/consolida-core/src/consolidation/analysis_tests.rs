@@ -85,6 +85,7 @@ fn variance(data: &Prepared) -> VarianceReport {
             compare: "R".into(),
             mode: ConsolidationMode::Consolidated,
             allocation: false,
+            alignment: Default::default(),
         },
         &Scope::all(),
     )
@@ -146,6 +147,7 @@ fn the_same_version_cannot_be_compared_with_itself() {
             compare: "R".into(),
             mode: ConsolidationMode::Consolidated,
             allocation: false,
+            alignment: Default::default(),
         },
         &Scope::all(),
     );

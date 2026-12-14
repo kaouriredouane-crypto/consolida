@@ -212,6 +212,7 @@ fn request(versions: &[&str], mode: ConsolidationMode, dims: Vec<Dim>) -> Consol
         mode,
         allocation: false,
         dims,
+        align_to: None,
     }
 }
 
@@ -446,5 +447,78 @@ fn invalid_requests_are_refused() {
     assert_eq!(
         consolidate(&data, &req, &Scope::all()).unwrap_err().message_key,
         "consolidation.errors.dims"
+    );
+}
+
+/// A budget of the next fiscal year (2028) next to the actual of 2027.
+fn next_year_budget() -> Dataset {
+    let mut d = dataset();
+    let mut b = version("B28", "BUDGET_INITIAL");
+    b.fiscal_year = 2028;
+    d.settings.versions.push(b);
+    d.amounts.push(fact(
+        90,
+        "B28",
+        "UA",
+        "MED",
+        Some("7111"),
+        "2027-09",
+        4_000_000,
+        None,
+    ));
+    d.amounts.push(fact(
+        91,
+        "B28",
+        "UA",
+        "MED",
+        Some("7111"),
+        "2027-10",
+        1_000_000,
+        None,
+    ));
+    d
+}
+
+#[test]
+fn each_version_is_read_on_its_own_fiscal_year_when_aligned() {
+    let data = Prepared::new(next_year_budget());
+    let mut req = request(
+        &["B28", "R"],
+        ConsolidationMode::Aggregated,
+        vec![Dim::Account, Dim::Period],
+    );
+    // Same calendar months: the 2028 budget has nothing on 2026-09..10.
+    assert_eq!(
+        value(&consolidate(&data, &req, &Scope::all()).unwrap(), &["7111"], 0),
+        0
+    );
+    // Aligned on the actual: September 2027 sits next to September 2026.
+    req.align_to = Some("R".into());
+    let cube = consolidate(&data, &req, &Scope::all()).unwrap();
+    assert_eq!(value(&cube, &["7111", "2026-09"], 0), 4_000_000);
+    assert_eq!(value(&cube, &["7111", "2026-10"], 0), 1_000_000);
+    // The actual is read as before.
+    let plain = consolidate(
+        &data,
+        &request(&["R"], ConsolidationMode::Aggregated, vec![Dim::Account]),
+        &Scope::all(),
+    )
+    .unwrap();
+    assert_eq!(value(&cube, &["7111"], 1), value(&plain, &["7111"], 0));
+}
+
+#[test]
+fn alignment_applies_to_a_version_read_alone_and_not_without_anchor() {
+    let data = Prepared::new(next_year_budget());
+    let mut req = request(&["B28"], ConsolidationMode::Aggregated, vec![Dim::Account]);
+    assert_eq!(
+        value(&consolidate(&data, &req, &Scope::all()).unwrap(), &["7111"], 0),
+        0
+    );
+    // A drill on the budget alone, aligned on the actual's months.
+    req.align_to = Some("R".into());
+    assert_eq!(
+        value(&consolidate(&data, &req, &Scope::all()).unwrap(), &["7111"], 0),
+        5_000_000
     );
 }

@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use super::allocate::driver_weight;
 use super::dataset::{format_period, parse_period, Prepared};
 use super::rows::Query;
-use super::types::{ConsolidationMode, ConsolidationRequest, Dim, EngineWarning, Perimeter};
+use super::types::{Alignment, ConsolidationMode, ConsolidationRequest, Dim, EngineWarning, Perimeter};
 use super::vpm::{split, BuFigures};
 use super::{consolidate, invalid};
 use crate::error::AppError;
@@ -31,6 +31,10 @@ pub struct VarianceRequest {
     pub compare: String,
     pub mode: ConsolidationMode,
     pub allocation: bool,
+    /// Months of `from..=to` belong to `compare`; by default the reference
+    /// is read on the same months of its own fiscal year.
+    #[serde(default)]
+    pub alignment: Alignment,
 }
 
 /// Volume, mix and price effects of an account linked to a driver.
@@ -143,6 +147,7 @@ fn base(req: &VarianceRequest, versions: Vec<String>, dims: Vec<Dim>) -> Consoli
         mode: req.mode,
         allocation: req.allocation,
         dims,
+        align_to: req.alignment.anchor(&req.compare),
     }
 }
 
@@ -244,8 +249,8 @@ fn add_vpm(
             let f = BuFigures {
                 reference,
                 compare,
-                qty_reference: driver_weight(data, vr, bu, d, (q.from, q.to)),
-                qty_compare: driver_weight(data, vc, bu, d, (q.from, q.to)),
+                qty_reference: driver_weight(data, vr, bu, d, q.window(vr, (q.from, q.to))),
+                qty_compare: driver_weight(data, vc, bu, d, q.window(vc, (q.from, q.to))),
             };
             if f != BuFigures::default() {
                 figures.push(f);
@@ -420,6 +425,7 @@ pub fn landing_report(
             mode: req.mode,
             allocation: req.allocation,
             dims: vec![Dim::Family, Dim::Account, Dim::Period],
+            align_to: None,
         },
         scope,
     )?;
