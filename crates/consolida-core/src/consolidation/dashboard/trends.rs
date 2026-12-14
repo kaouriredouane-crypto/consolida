@@ -307,7 +307,12 @@ pub fn trend_report(data: &Prepared, req: &TrendRequest, scope: &Scope) -> Resul
     let prior_code = prior_version(data, f).map(str::to_owned);
     let prior = match &prior_code {
         Some(p) => {
-            let (m, w) = monthly(data, &base, start - 12, end - 12, p, scope)?;
+            // N-1 is read twelve months earlier, never aligned.
+            let plain = ConsolidationRequest {
+                align_to: None,
+                ..base.clone()
+            };
+            let (m, w) = monthly(data, &plain, start - 12, end - 12, p, scope)?;
             warnings.extend(w);
             Some(m.into_iter().map(|(k, v)| (k + 12, v)).collect::<Monthly>())
         }

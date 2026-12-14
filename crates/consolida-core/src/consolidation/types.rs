@@ -41,6 +41,28 @@ pub enum ConsolidationMode {
     Consolidated,
 }
 
+/// How two versions of different fiscal years are compared.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+pub enum Alignment {
+    /// Each version on its own fiscal year: month 1 with month 1 (default).
+    #[default]
+    FiscalYear,
+    /// Both versions on the same calendar months.
+    Calendar,
+}
+
+impl Alignment {
+    /// Version the requested months belong to, for [`ConsolidationRequest::align_to`].
+    pub(crate) fn anchor(self, version: &str) -> Option<String> {
+        match self {
+            Self::FiscalYear => Some(version.to_owned()),
+            Self::Calendar => None,
+        }
+    }
+}
+
 /// Grouping dimension of the cells.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE")]
@@ -75,6 +97,12 @@ pub struct ConsolidationRequest {
     /// Step-down allocation of support BUs (EX-C22).
     pub allocation: bool,
     pub dims: Vec<Dim>,
+    /// Version whose months are requested (it may be absent from
+    /// `versions`): every version is read on the same months of its own
+    /// fiscal year (shifted by 12 months per year of difference). `None`:
+    /// every version is read on the requested calendar months.
+    #[serde(default)]
+    pub align_to: Option<String>,
 }
 
 /// One cell: the values of the dimensions and one amount per version.

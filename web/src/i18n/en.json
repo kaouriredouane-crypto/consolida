@@ -104,6 +104,13 @@
     "priorHelp": "Actuals of the previous year, same months.",
     "none": "None",
     "versionsText": "{{compare}} vs {{reference}}",
+    "align": "Months of the reference",
+    "alignments": {
+      "FISCAL_YEAR": "Its own fiscal year",
+      "CALENDAR": "Same months"
+    },
+    "alignHelp": "{{reference}} is read over {{months}}.",
+    "versionsShifted": "{{compare}} vs {{reference}} ({{months}})",
     "all": "All filters",
     "reset": "Back to defaults"
   },

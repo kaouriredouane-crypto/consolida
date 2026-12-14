@@ -1,3 +1,4 @@
+import type { Alignment } from '@/backend/generated/Alignment';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { LandingReport } from '@/backend/generated/LandingReport';
 import type { LandingRequest } from '@/backend/generated/LandingRequest';
@@ -15,6 +16,8 @@ export interface AnalysisChoices {
   to: string;
   reference: string;
   compare: string;
+  /** Months of the reference: its own fiscal year (default) or the same months. */
+  alignment?: Alignment;
 }
 
 export function perimeterOf(code: string): Perimeter {
@@ -44,6 +47,7 @@ export function toVarianceRequest(
     compare: c.compare,
     mode: mode === 'consolidated' ? 'CONSOLIDATED' : 'AGGREGATED',
     allocation,
+    alignment: c.alignment ?? 'FISCAL_YEAR',
   };
 }
 

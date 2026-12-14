@@ -20,6 +20,7 @@ fn request(mode: ConsolidationMode, dims: Vec<Dim>) -> ConsolidationRequest {
         mode,
         allocation: false,
         dims,
+        align_to: None,
     }
 }
 

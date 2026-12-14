@@ -126,6 +126,9 @@ pub(super) struct Ctx {
     pub q: Query,
     /// Versions of the reference, the compared version and N-1.
     pub versions: [Option<u16>; 3],
+    /// Months added to read the reference and the compared version (N-1
+    /// is read twelve months earlier by its own queries).
+    pub shifts: [i32; 3],
     pub fy_from: i32,
     pub fy_to: i32,
     pub book: Book,
@@ -165,9 +168,11 @@ impl Ctx {
             .filter(|(_, inside)| **inside)
             .filter_map(|(i, _)| u32::try_from(i).ok())
             .collect();
+        let shifts = [q.shift_of(r), q.shift_of(c), 0];
         Ok(Ctx {
             q,
             versions: [Some(r), Some(c), prior],
+            shifts,
             fy_from,
             fy_to,
             book,
@@ -254,6 +259,8 @@ fn book(
     }
     if let Some(prior) = &req.prior {
         let mut pq = req.query(vec![prior.clone()], dims);
+        // N-1 is read twelve months earlier, never aligned.
+        pq.align_to = None;
         pq.from = format_period(months.0 - 12);
         pq.to = format_period(months.1 - 12);
         for c in consolidate(data, &pq, scope)?.cells {

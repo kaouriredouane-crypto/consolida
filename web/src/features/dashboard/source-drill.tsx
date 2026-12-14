@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { DrillRequest } from '@/backend/generated/DrillRequest';
+import type { Alignment } from '@/backend/generated/Alignment';
 import { ErrorState } from '@/components/ui/error-state';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { SidePanel } from '@/components/ui/side-panel';
@@ -103,12 +104,20 @@ function Panel({ target, labels, unit, onClose }: Props & { target: SourceTarget
   );
 }
 
+/** Version whose months a dashboard shows, for the alignment of the drills. */
+export function anchorOf(r: { alignment: Alignment; compare: string }): string | null {
+  return r.alignment === 'FISCAL_YEAR' ? r.compare : null;
+}
+
 /** Drill request of a key over a range, for one version. */
 export function drillOf(
   filters: {
     perimeter: DrillRequest['query']['perimeter'];
     mode: DrillRequest['query']['mode'];
     allocation: boolean;
+    /** Alignment of the dashboard and the version its months belong to. */
+    alignment: Alignment;
+    compare: string;
   },
   version: string,
   range: { from: string; to: string },
@@ -124,6 +133,7 @@ export function drillOf(
       mode: filters.mode,
       allocation: filters.allocation,
       dims,
+      alignTo: anchorOf(filters),
     },
     version,
     key,

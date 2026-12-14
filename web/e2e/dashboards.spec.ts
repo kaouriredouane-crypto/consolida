@@ -154,6 +154,26 @@ test.describe('Filtres communs (EX-D00)', () => {
   });
 });
 
+test.describe('Comparaison de deux exercices', () => {
+  test('a reference of another year is read on its own fiscal year, or on the same months', async ({
+    page,
+  }) => {
+    await open(page, '/pnl?cmp=R2027&ref=R2026&n1=-');
+    const revenue = page.locator('tr[data-row="F:REVENUE"] td').nth(0);
+    await expect(revenue).not.toHaveText(/^[—0\s]*$/);
+    const aligned = toCents(await revenue.innerText());
+    expect(aligned).not.toBe(0);
+    // The filters offer the choice, with the months of the reference.
+    await page.getByTestId('filters-open').click();
+    await expect(page.getByTestId('filter-align-help')).toContainText('R2026 est lu sur');
+    await page.getByTestId('filter-align').getByRole('radio', { name: 'Mêmes mois' }).click();
+    await expect(page).toHaveURL(/al=cal/);
+    await page.keyboard.press('Escape');
+    // R2026 has nothing on the months of 2027.
+    await expect(revenue).toHaveText(/^[—0\s]*$/);
+  });
+});
+
 test.describe('Titres-messages et rôles', () => {
   test.skip(({ isMobile }) => isMobile, 'the lock button is on wider screens');
 

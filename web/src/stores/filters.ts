@@ -4,6 +4,8 @@ import type { Unit } from '@/lib/format';
 export type ConsolidationMode = 'consolidated' | 'aggregated';
 
 /** Month, year to date, fiscal year or free range (EX-D00). */
+import type { Alignment } from '@/backend/generated/Alignment';
+
 export type PeriodKind = 'MONTH' | 'YTD' | 'YEAR' | 'CUSTOM';
 export const PERIOD_KINDS: PeriodKind[] = ['MONTH', 'YTD', 'YEAR', 'CUSTOM'];
 
@@ -23,6 +25,8 @@ export interface DashboardFilters {
   compare: string;
   /** N-1 version; `-` for none. */
   prior: string;
+  /** Months of the reference: its own fiscal year (default) or the same months. */
+  align: Alignment;
 }
 
 export const EMPTY_DASHBOARD: DashboardFilters = {
@@ -33,6 +37,7 @@ export const EMPTY_DASHBOARD: DashboardFilters = {
   reference: '',
   compare: '',
   prior: '',
+  align: 'FISCAL_YEAR',
 };
 
 /** Common filter bar state (EX-D00), mirrored in the address (see `useFilterUrl`). */
@@ -75,6 +80,7 @@ export function toSearch(s: Pick<FiltersState, 'mode' | 'unit' | 'allocation' | 
   if (d.reference) out.ref = d.reference;
   if (d.compare) out.cmp = d.compare;
   if (d.prior) out.n1 = d.prior;
+  if (d.align === 'CALENDAR') out.al = 'cal';
   if (s.mode !== 'consolidated') out.mode = 'agg';
   if (s.allocation) out.alloc = 'on';
   if (s.unit !== 'kMAD') out.unit = s.unit;
@@ -104,6 +110,7 @@ export function fromSearch(search: Record<string, unknown>): Partial<FiltersStat
       reference: code('ref'),
       compare: code('cmp'),
       prior: str('n1') === '-' ? '-' : code('n1'),
+      align: str('al') === 'cal' ? 'CALENDAR' : 'FISCAL_YEAR',
     },
   };
 }

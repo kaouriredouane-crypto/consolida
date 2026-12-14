@@ -2,6 +2,19 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.1.3] — Comparaison de deux exercices
+
+### Ajouté
+- **Choix « Mois de la référence »** dans les filtres, quand les deux versions comparées n'ont pas le même
+  exercice : « Son propre exercice » (par défaut) ou « Mêmes mois ». Le bandeau des versions indique les mois
+  lus pour la référence.
+
+### Corrigé
+- **Budget d'un autre exercice affiché à 0** : la synthèse, le compte de résultat, la cascade, la carte de
+  chaleur, les tendances, les KPI, le reporting par poste, les axes, l'analyse des écarts et le détail des
+  lignes sources lisent maintenant chaque version sur son propre exercice (par exemple Budget 2026-2027
+  face au Réalisé 2025-2026, mois par mois).
+
 ## [2.1.2] — Liaison des comptes à l'import
 
 ### Ajouté

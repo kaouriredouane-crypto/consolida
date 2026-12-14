@@ -174,6 +174,7 @@ fn a_project_of_one_million_facts_opens_and_shows_its_pages_in_time() {
         fiscal_to: "2027-06".into(),
         mode: ConsolidationMode::Consolidated,
         allocation: false,
+        alignment: Default::default(),
     };
     // First page after opening.
     let started = Instant::now();

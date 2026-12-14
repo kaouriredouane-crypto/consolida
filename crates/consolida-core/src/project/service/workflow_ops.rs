@@ -176,6 +176,7 @@ impl ProjectService {
                 compare: v.code.clone(),
                 mode: ConsolidationMode::Aggregated,
                 allocation: false,
+                alignment: Default::default(),
             },
             &Scope::all(),
         )?;

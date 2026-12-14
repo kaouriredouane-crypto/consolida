@@ -207,6 +207,7 @@ fn a_duplicated_version_carries_the_same_figures() {
                 mode: ConsolidationMode::Consolidated,
                 allocation: false,
                 dims: vec![],
+                align_to: None,
             },
             T,
         )

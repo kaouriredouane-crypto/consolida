@@ -221,6 +221,7 @@ pub fn bridge_report(data: &Prepared, req: &BridgeRequest, scope: &Scope) -> Res
                 compare: f.compare.clone(),
                 mode: f.mode,
                 allocation: f.allocation,
+                alignment: f.alignment,
             },
             scope,
         )?;

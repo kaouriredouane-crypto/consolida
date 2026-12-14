@@ -33,6 +33,9 @@ pub(crate) struct Query {
     pub bu_in: Vec<bool>,
     /// Allocations are computed month by month when cells are by month.
     pub by_period: bool,
+    /// Months added to `from..=to` to read each version (request order):
+    /// a row of version `i` read on month `m` is reported on `m - shifts[i]`.
+    pub shifts: Vec<i32>,
 }
 
 impl Query {
@@ -78,6 +81,7 @@ impl Query {
             }
         }
         let bu_in = perimeter_mask(data, &req.perimeter, scope)?;
+        let shifts = version_shifts(data, &req.versions, req.align_to.as_deref());
         Ok(Self {
             from,
             to,
@@ -88,7 +92,23 @@ impl Query {
             dims: req.dims.clone(),
             bu_in,
             by_period: req.dims.contains(&Dim::Period),
+            shifts,
         })
+    }
+
+    /// Months added to the requested months to read a version (by index).
+    pub fn shift_of(&self, version: u16) -> i32 {
+        self.versions
+            .iter()
+            .position(|v| *v == version)
+            .and_then(|i| self.shifts.get(i).copied())
+            .unwrap_or(0)
+    }
+
+    /// Real months of a version for requested months.
+    pub fn window(&self, version: u16, months: (i32, i32)) -> (i32, i32) {
+        let s = self.shift_of(version);
+        (months.0 + s, months.1 + s)
     }
 
     /// Position of a version in the request.
@@ -111,6 +131,26 @@ impl Query {
     pub fn covers_all(&self) -> bool {
         self.bu_in.iter().all(|b| *b)
     }
+}
+
+/// Shift of each version (months): 12 per fiscal year between it and the
+/// version the months belong to; 0 without alignment.
+fn version_shifts(data: &Prepared, versions: &[String], align_to: Option<&str>) -> Vec<i32> {
+    let year = |code: &str| {
+        data.settings
+            .versions
+            .iter()
+            .find(|v| v.code == code)
+            .map(|v| v.fiscal_year)
+    };
+    let anchor = align_to.and_then(year);
+    versions
+        .iter()
+        .map(|code| match (anchor, year(code)) {
+            (Some(a), Some(y)) => y.saturating_sub(a).saturating_mul(12),
+            _ => 0,
+        })
+        .collect()
 }
 
 fn perimeter_mask(data: &Prepared, p: &Perimeter, scope: &Scope) -> Result<Vec<bool>, AppError> {
@@ -281,7 +321,8 @@ impl Ledger {
                 .versions
                 .get(v as usize)
                 .map_or("AVG", |x| x.rate_type.as_str());
-            let (start, facts) = data.slice(v, q.from, q.to);
+            let shift = q.shifts.get(vpos).copied().unwrap_or(0);
+            let (start, facts) = data.slice(v, q.from + shift, q.to + shift);
             for (offset, f) in facts.iter().enumerate() {
                 if !q.bu_in.get(f.bu as usize).copied().unwrap_or(false) {
                     continue;
@@ -315,7 +356,7 @@ impl Ledger {
                     entity: f.entity,
                     bu: f.bu,
                     line: Line::Account(f.account),
-                    period: f.period,
+                    period: f.period - shift,
                     cents: if income { amount } else { -amount },
                     origin: Origin::Fact,
                     fact: index as u32,

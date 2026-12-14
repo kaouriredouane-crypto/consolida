@@ -178,6 +178,12 @@ Si un autre utilisateur a perdu son mot de passe, l'administrateur le réinitial
   exercice ou période libre), **versions comparées** (par exemple Réalisé 2027 contre Budget 2027) et
   **périmètre** (tout le holding, un regroupement, une entité ou une BU). Vos choix vous suivent d'une page
   à l'autre.
+- **Deux exercices différents** (par exemple Réalisé 2025-2026 contre Budget 2026-2027) : par défaut, chaque
+  version est lue **sur son propre exercice**, mois par mois (le 1er mois de l'une face au 1er mois de
+  l'autre, puis les cumuls). Le choix **« Mois de la référence »**, dans « Tous les filtres », propose aussi
+  **« Mêmes mois »** (les deux versions sur les mêmes mois du calendrier) ; il indique les mois lus pour la
+  référence, que rappelle aussi le bandeau des versions. La colonne N-1, elle, est toujours lue douze mois
+  plus tôt.
 - **Agrégation / Consolidation** : l'agrégation additionne les entités ; la consolidation retire en plus les
   opérations entre sociétés du groupe.
 - **Unité** : MAD, k MAD ou M MAD.

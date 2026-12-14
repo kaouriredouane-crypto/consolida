@@ -122,6 +122,7 @@ pub(super) fn request(mode: ConsolidationMode) -> DashboardRequest {
         fiscal_to: "2027-08".into(),
         mode,
         allocation: false,
+        alignment: Default::default(),
     }
 }
 
@@ -362,4 +363,24 @@ fn the_user_scope_restricts_the_dashboards() {
         .iter()
         .chain(&r.top_unfavorable)
         .all(|t| t.entity == "UA"));
+}
+
+#[test]
+fn a_version_of_another_fiscal_year_is_compared_on_its_own_months_by_default() {
+    let data = Prepared::new(dataset());
+    let mut req = request(ConsolidationMode::Aggregated);
+    // The actual of 2026 (September–November 2025) as the reference.
+    req.reference = "P".into();
+    req.prior = None;
+    let revenue = |r: &SummaryReport| {
+        let c = r.kpis.iter().find(|k| k.code == "REVENUE").unwrap();
+        (c.reference, c.compare)
+    };
+    let aligned = summary_report(&data, &req, &Scope::all()).unwrap();
+    assert_eq!(revenue(&aligned), (Some(2_400_000), Some(5_100_000)));
+    assert!(aligned.sources.lines > 0);
+    // Same calendar months: nothing in 2026-09..11 for the 2026 actual.
+    req.alignment = Alignment::Calendar;
+    let calendar = summary_report(&data, &req, &Scope::all()).unwrap();
+    assert_eq!(revenue(&calendar).0.unwrap_or(0), 0);
 }

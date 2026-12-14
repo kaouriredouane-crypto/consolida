@@ -104,6 +104,13 @@
     "priorHelp": "Réalisé de l'exercice précédent, sur les mêmes mois.",
     "none": "Aucune",
     "versionsText": "{{compare}} vs {{reference}}",
+    "align": "Mois de la référence",
+    "alignments": {
+      "FISCAL_YEAR": "Son propre exercice",
+      "CALENDAR": "Mêmes mois"
+    },
+    "alignHelp": "{{reference}} est lu sur {{months}}.",
+    "versionsShifted": "{{compare}} vs {{reference}} ({{months}})",
     "all": "Tous les filtres",
     "reset": "Revenir aux choix par défaut"
   },
