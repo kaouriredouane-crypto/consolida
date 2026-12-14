@@ -199,6 +199,19 @@ fn the_sector_indicators_are_computed_on_their_sector() {
         / rust_decimal::Decimal::from(row("F:REVENUE").compare))
     .round_dp_with_strategy(0, rust_decimal::RoundingStrategy::MidpointAwayFromZero);
     assert_eq!(margin.compare, i64::try_from(expected).ok());
+    // Gross margin = (revenue − purchases consumed) ÷ revenue: the other
+    // operating income (grants, write-backs) is not in it, so it stays
+    // below 100 %.
+    let gross = kpi(ALL_SECTORS, "GROSS_MARGIN_RATE");
+    let purchases = row("F:PURCHASES").compare;
+    let revenue = row("F:REVENUE").compare;
+    assert!(row("F:OTHER_INCOME").compare != 0);
+    let expected = (rust_decimal::Decimal::from(revenue - purchases.abs())
+        * rust_decimal::Decimal::from(10_000)
+        / rust_decimal::Decimal::from(revenue))
+    .round_dp_with_strategy(0, rust_decimal::RoundingStrategy::MidpointAwayFromZero);
+    assert_eq!(gross.compare, i64::try_from(expected).ok());
+    assert!(gross.compare.is_some_and(|v| v <= 10_000));
     // Occupancy of the clinic: 7 months × 2 958 actual patient days over
     // 120 beds × 212 calendar days (September → March).
     let occupancy = kpi("HEALTH", "BED_OCCUPANCY");

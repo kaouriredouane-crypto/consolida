@@ -15,7 +15,7 @@ faire d'autre que lire des chiffres déjà calculés par le moteur (aucun accès
 | `FAM("…")` | Une famille de gestion (`REVENUE`, `PURCHASES`, `EXTERNAL`, `PERSONNEL`…) | `FAM("REVENUE")` |
 | `ACC("…")` | Un poste exact, ou tous les postes d'un préfixe (`"6136"`, `"61*"`) | `ACC("71*")` |
 | `GRP("…")` | Un **groupe de postes** nommé, défini dans Paramètres › KPI (voir question 1) | `GRP("VACATIONS")` |
-| `RUB("…")` | Un solde ou un total : `GROSS_MARGIN`, `VALUE_ADDED`, `EBITDA`, `OPERATING_RESULT`, `CURRENT_RESULT`, `NET_RESULT`, `INCOME` (tous les produits), `CHARGES` (toutes les charges), `SUPPORT_CHARGES` (charges des BU support) | `RUB("EBITDA")` |
+| `RUB("…")` | Un solde ou un total : `GROSS_MARGIN` (chiffre d'affaires − achats consommés, hors autres produits), `VALUE_ADDED`, `EBITDA`, `OPERATING_RESULT`, `CURRENT_RESULT`, `NET_RESULT`, `INCOME` (tous les produits), `CHARGES` (toutes les charges), `SUPPORT_CHARGES` (charges des BU support) | `RUB("EBITDA")` |
 | `DRV("…")` | Un inducteur d'activité (étudiants, lits, journées…) | `DRV("STUDENTS")` |
 | `REF(x)` | `x` dans la version de **référence** (le budget, en général) | `REF(FAM("REVENUE"))` |
 | `PREV(x)` | `x` sur les mêmes mois de l'**année précédente** (N-1) | `PREV(FAM("REVENUE"))` |
