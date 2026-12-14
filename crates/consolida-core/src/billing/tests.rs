@@ -427,3 +427,14 @@ proptest! {
         prop_assert_eq!(check_allocations(&p, &open), Ok(()));
     }
 }
+
+#[test]
+fn numbers_of_the_accounting_software() {
+    assert!(valid_number("F2027/0153"));
+    assert!(valid_number("FAC-2027 001"));
+    assert!(valid_number("Facture.12_B"));
+    assert!(!valid_number(""));
+    assert!(!valid_number(" F1"));
+    assert!(!valid_number("F<1>"));
+    assert!(!valid_number(&"9".repeat(MAX_NUMBER_LEN + 1)));
+}

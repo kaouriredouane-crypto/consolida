@@ -150,6 +150,21 @@ pub fn valid_code(code: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
 }
 
+/// Longest number accepted from the accounting software.
+pub const MAX_NUMBER_LEN: usize = 40;
+
+/// A document number typed from the accounting software that issued it:
+/// 1 to 40 letters, digits, spaces or `- / _ .`, not starting or ending
+/// with a space.
+pub fn valid_number(number: &str) -> bool {
+    !number.is_empty()
+        && number.len() <= MAX_NUMBER_LEN
+        && number.trim() == number
+        && number
+            .chars()
+            .all(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '/' | '_' | '.'))
+}
+
 /// One line of an invoice or credit note.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

@@ -120,6 +120,18 @@ export function DocumentDialog({ view, document: start, pending, error, onSubmit
               </Select>
             )}
           </Field>
+          <Field label={t('billing.document.number')} help={t('billing.document.numberHelp')}>
+            {({ id, describedBy }) => (
+              <Input
+                id={id}
+                value={d.number ?? ''}
+                maxLength={40}
+                aria-describedby={describedBy}
+                data-testid="bl-document-number"
+                onChange={(e) => set('number', e.target.value === '' ? null : e.target.value)}
+              />
+            )}
+          </Field>
           <Field label={t('billing.document.date')}>
             {({ id }) => (
               <Input

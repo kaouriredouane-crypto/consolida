@@ -301,3 +301,36 @@ fn roles_without_the_right_read_codes_and_cannot_write() {
     assert!(v.can_edit && v.names_visible);
     assert!(c.billing(BillingRequest { entity: "UB".into() }, T).is_err());
 }
+
+#[test]
+fn the_number_of_the_accounting_software_is_kept_and_unique() {
+    let mut s = setup();
+    let mut d = draft("B01", "2027-01-05", 100_000);
+    d.number = Some("  F2027/0153 ".into());
+    let n = issue(&mut s, d);
+    assert_eq!(n, "F2027/0153");
+    // The same number cannot be recorded twice in the entity.
+    let mut again = draft("P01", "2027-01-06", 1_000);
+    again.number = Some("F2027/0153".into());
+    let id = s
+        .document_save(DocumentSaveRequest { document: again }, T)
+        .unwrap();
+    assert!(s.document_issue(key(&id), T).is_err());
+    s.document_delete(key(&id), T).unwrap();
+    // A number with forbidden characters is refused at once.
+    let mut bad = draft("P01", "2027-01-06", 1_000);
+    bad.number = Some("F<1>".into());
+    assert!(s.document_save(DocumentSaveRequest { document: bad }, T).is_err());
+    // Without a typed number, the internal series still starts at 1, and
+    // the software's numbers make no gap.
+    let internal = issue(&mut s, draft("P01", "2027-01-07", 1_000));
+    assert!(internal.ends_with("-00001"), "{internal}");
+    let v = view(&mut s);
+    assert!(v.gaps.is_empty());
+    let row = v
+        .documents
+        .iter()
+        .find(|r| r.document.number.as_deref() == Some("F2027/0153"))
+        .unwrap();
+    assert_eq!(row.open, Some(120_000));
+}

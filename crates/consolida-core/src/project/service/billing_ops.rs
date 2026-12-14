@@ -2,7 +2,10 @@
 //! `entity|code`), invoices and credit notes (`billing_doc`, key
 //! `entity|id`) and receipts (`billing_payment`, key `entity|id`).
 //!
-//! - A draft may be changed or deleted; issuing gives it its number and
+//! - Consolida follows the invoices that the accounting software issues
+//!   (owner's choice, 14/12/2026): a document is recorded with the number
+//!   of that software, or gets an internal number without gap if none is
+//!   typed. A draft may be changed or deleted; recording it as issued
 //!   freezes it. An issued document is cancelled by a credit note.
 //! - Receipts are set against the open invoices of their customer; what is
 //!   left is an advance.
@@ -21,8 +24,8 @@ use super::{err, store, ProjectService, ServiceResult};
 use crate::assets;
 use crate::billing::{
     self, auto_allocate, check_allocations, due_date, fiscal_label, ledger_entries, next_number, open_items,
-    sequence_gaps, Customer, DocKind, DocStatus, Document, EntryLine, OpenItem, Payment, Totals,
-    MAX_BUSINESS_TERMS,
+    sequence_gaps, valid_number, Customer, DocKind, DocStatus, Document, EntryLine, OpenItem, Payment,
+    Totals, MAX_BUSINESS_TERMS,
 };
 use crate::receivables::Ledger;
 use crate::security::permissions::{allowed, Permission, Target};
@@ -274,7 +277,11 @@ impl ProjectService {
         let mut pays = self.billing_payments(&req.entity)?;
         let open = open_items(&docs, &pays, None);
         let open_of: BTreeMap<&str, i64> = open.iter().map(|o| (o.number.as_str(), o.open)).collect();
-        let gaps = sequence_gaps(docs.iter().filter_map(|d| d.number.as_deref()));
+        let gaps = sequence_gaps(
+            docs.iter()
+                .filter(|d| d.status == DocStatus::Issued)
+                .filter_map(|d| d.number.as_deref()),
+        );
 
         let mut rows: Vec<CustomerRow> = customers
             .iter()
@@ -305,7 +312,10 @@ impl ProjectService {
             .into_iter()
             .map(|d| DocumentRow {
                 totals: d.totals(),
-                open: d.number.as_deref().and_then(|n| open_of.get(n).copied()),
+                open: (d.status == DocStatus::Issued)
+                    .then_some(d.number.as_deref())
+                    .flatten()
+                    .and_then(|n| open_of.get(n).copied()),
                 entry: billing::document_entry(&d),
                 document: d,
             })
@@ -447,7 +457,17 @@ impl ProjectService {
             l.account = l.account.trim().to_owned();
         }
         d.status = DocStatus::Draft;
-        d.number = None;
+        // Consolida follows the invoices of the accounting software: the
+        // draft keeps the number it issued them under, if typed.
+        d.number = d
+            .number
+            .as_deref()
+            .map(str::trim)
+            .filter(|n| !n.is_empty())
+            .map(str::to_owned);
+        if d.number.as_deref().is_some_and(|n| !valid_number(n)) {
+            return Err(invalid("billing.errors.number"));
+        }
         self.require(now_ms, Permission::EditData, Target::Entity(&d.entity))?;
         self.billing_entity(&d.entity)?;
         d.validate().map_err(invalid)?;
@@ -557,14 +577,26 @@ impl ProjectService {
                 return Err(invalid("billing.errors.overCredited"));
             }
         }
-        let label = fiscal_label(date, fy_start);
-        let issued = docs
-            .iter()
-            .filter_map(|x| x.number.as_deref().map(|n| (n, x.date.as_str())));
-        let (number, last) = next_number(d.kind, &label, issued);
-        if last.as_deref().is_some_and(|l| l > d.date.as_str()) {
-            return Err(invalid("billing.errors.dateBeforeLast"));
-        }
+        let issued = docs.iter().filter(|x| x.status == DocStatus::Issued);
+        let number = match d.number.clone() {
+            // The number of the accounting software, unique in the entity.
+            Some(n) => {
+                if issued.clone().any(|x| x.number.as_deref() == Some(n.as_str())) {
+                    return Err(err("CONFLICT", "billing.errors.numberUsed"));
+                }
+                n
+            }
+            // No number typed: an internal one, without gap.
+            None => {
+                let label = fiscal_label(date, fy_start);
+                let numbers = issued.filter_map(|x| x.number.as_deref().map(|n| (n, x.date.as_str())));
+                let (number, last) = next_number(d.kind, &label, numbers);
+                if last.as_deref().is_some_and(|l| l > d.date.as_str()) {
+                    return Err(invalid("billing.errors.dateBeforeLast"));
+                }
+                number
+            }
+        };
         d.status = DocStatus::Issued;
         d.number = Some(number.clone());
         let k = key(&d.entity, &d.id);

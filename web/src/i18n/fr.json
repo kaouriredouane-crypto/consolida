@@ -5362,7 +5362,7 @@
   },
   "billing": {
     "title": "Facturation clients",
-    "subtitle": "Clients, factures et avoirs, encaissements et lettrage. Ce qui est émis ici alimente les comptes clients (balance âgée, DSO, provisions, relances).",
+    "subtitle": "Clients, factures et avoirs de votre logiciel comptable, encaissements et lettrage. Ce qui est saisi ici alimente les comptes clients (balance âgée, DSO, provisions, relances).",
     "band": "Facturation de {{entity}} au {{date}}",
     "source": "Source : factures, avoirs et encaissements saisis dans Consolida.",
     "save": "Enregistrer",
@@ -5371,7 +5371,7 @@
     "readOnly": "Lecture seule : votre rôle ne permet pas de saisir pour cette entité. Les noms des clients sont remplacés par leurs codes.",
     "empty": {
       "title": "Aucune entité",
-      "body": "Créez d'abord les entités du groupe : chaque entité a ses clients, ses factures et sa numérotation."
+      "body": "Créez d'abord les entités du groupe : chaque entité a ses clients et ses factures."
     },
     "tabs": {
       "label": "Rubrique",
@@ -5387,9 +5387,9 @@
       "overdueHint": "Échéance dépassée à la date du jour",
       "advances": "Avances clients",
       "advancesHint": "Encaissements non affectés (4421)",
-      "issued": "Factures émises",
-      "draftsHint_one": "{{count}} brouillon à émettre",
-      "draftsHint_other": "{{count}} brouillons à émettre"
+      "issued": "Factures validées",
+      "draftsHint_one": "{{count}} brouillon à valider",
+      "draftsHint_other": "{{count}} brouillons à valider"
     },
     "states": {
       "draft": "Brouillon",
@@ -5409,7 +5409,7 @@
       "title": "Clients de l'entité",
       "subtitle": "{{n}} clients · montants en {{currency}}",
       "new": "Nouveau client",
-      "none": "Aucun client. Créez un client pour pouvoir émettre une facture.",
+      "none": "Aucun client. Créez un client pour pouvoir saisir une facture.",
       "open": "Reste dû",
       "overdue": "Échu",
       "advances": "Avances",
@@ -5449,14 +5449,14 @@
       "base": "HT",
       "total": "TTC",
       "open": "Reste dû",
-      "gaps": "Numéros manquants dans la série : {{numbers}}. Une facture émise ne doit jamais disparaître."
+      "gaps": "Numéros internes manquants dans la série : {{numbers}}. Une pièce validée ne doit jamais disparaître."
     },
     "document": {
       "newInvoice": "Nouvelle facture",
       "newCredit": "Avoir sur la facture {{origin}}",
       "editInvoice": "Modifier le brouillon de facture",
       "editCredit": "Modifier le brouillon d'avoir",
-      "body": "Le brouillon reste modifiable. À l'émission, Consolida lui donne son numéro et le fige ; une facture émise s'annule par un avoir.",
+      "body": "Recopiez la pièce telle que votre logiciel comptable l'a émise, avec son numéro. Le brouillon reste modifiable ; une fois validée, la pièce est figée et s'annule par un avoir.",
       "saveDraft": "Enregistrer le brouillon",
       "customer": "Client",
       "date": "Date",
@@ -5467,16 +5467,18 @@
       "note": "Mention libre",
       "draftOf": "Brouillon du {{date}}",
       "edit": "Modifier {{doc}}",
-      "issue": "Émettre {{doc}}",
+      "issue": "Valider {{doc}}",
       "delete": "Supprimer {{doc}}",
       "credit": "Faire un avoir sur {{doc}}",
       "saved": "Brouillon enregistré.",
-      "issueTitle": "Émettre ce document ?",
-      "issueBody": "Consolida lui donne le numéro suivant de la série et le fige : il ne pourra plus être modifié ni supprimé, seulement annulé par un avoir. Il entre dans les comptes clients.",
-      "issueConfirm": "Émettre",
-      "issued": "Document émis sous le numéro {{number}}.",
+      "issueTitle": "Valider ce document ?",
+      "issueBody": "Il est enregistré sous le numéro de votre logiciel comptable, ou à défaut sous le numéro interne suivant, et figé : il ne pourra plus être modifié ni supprimé, seulement annulé par un avoir. Il entre dans les comptes clients.",
+      "issueConfirm": "Valider",
+      "issued": "Document validé sous le numéro {{number}}.",
       "deleteTitle": "Supprimer ce brouillon ?",
-      "deleteBody": "Un brouillon n'a pas de numéro : sa suppression ne crée pas de trou dans la série."
+      "deleteBody": "Un brouillon n'est pas encore dans les comptes clients : le supprimer ne les change pas.",
+      "number": "N° dans le logiciel comptable",
+      "numberHelp": "Laissez vide pour un numéro interne (FA-…, sans trou)."
     },
     "lines": {
       "title": "Lignes",
@@ -5547,7 +5549,7 @@
       "date": "Date invalide.",
       "due": "Échéance invalide.",
       "dueBeforeDate": "L'échéance précède la date de la pièce.",
-      "future": "Une pièce ne peut pas être émise à une date future.",
+      "future": "Une pièce ne peut pas porter une date future.",
       "noLine": "Ajoutez au moins une ligne.",
       "tooManyLines": "200 lignes au plus.",
       "lineLabel": "Chaque ligne a besoin d'une désignation.",
@@ -5559,15 +5561,17 @@
       "zero": "Le total de la pièce doit être positif.",
       "origin": "Un avoir doit viser une facture émise du même client.",
       "kind": "Un brouillon ne change pas de type.",
-      "issued": "Une pièce émise ne se modifie ni ne se supprime : faites un avoir.",
+      "issued": "Une pièce validée ne se modifie ni ne se supprime : faites un avoir.",
       "overCredited": "Les avoirs dépasseraient le montant de la facture.",
-      "dateBeforeLast": "La date précède celle de la dernière pièce émise de la série.",
+      "dateBeforeLast": "La date précède celle de la dernière pièce de la série interne.",
       "amount": "Montant invalide.",
       "allocation": "Affectation invalide.",
       "overAllocated": "L'affectation dépasse le montant de l'encaissement.",
       "allocationInvoice": "La facture affectée n'est pas une facture ouverte de ce client.",
       "allocationOpen": "L'affectation dépasse le reste dû de la facture.",
-      "bank": "Le compte de trésorerie doit commencer par 514 ou 516."
+      "bank": "Le compte de trésorerie doit commencer par 514 ou 516.",
+      "number": "Numéro invalide : 40 caractères au plus, lettres, chiffres, espaces et - / _ .",
+      "numberUsed": "Ce numéro est déjà enregistré pour cette entité."
     }
   },
   "statutory": {
