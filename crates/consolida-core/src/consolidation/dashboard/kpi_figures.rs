@@ -292,7 +292,10 @@ impl<'a> GroupFigures<'a> {
                     "CHARGES" | "SUPPORT_CHARGES" => {
                         income.saturating_sub(line_value(&owned, "S:NET_RESULT"))
                     }
-                    "GROSS_MARGIN" => income.saturating_add(get("F:PURCHASES")),
+                    // Revenue less the purchases consumed: the other
+                    // operating income (grants, write-backs, own work
+                    // capitalised) is not part of the gross margin.
+                    "GROSS_MARGIN" => get("F:REVENUE").saturating_add(get("F:PURCHASES")),
                     other => line_value(&owned, &format!("S:{other}")),
                 }
             }

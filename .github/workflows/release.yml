@@ -122,7 +122,7 @@ jobs:
           # Un fichier à la fois, avec nouvelles tentatives espacées.
           for f in "Consolida_${VERSION}_captures.zip" "Consolida_${VERSION}_source.zip" \
                    web/dist-prototype/prototype.html web/e2e/__screenshots__/current/exemple-*.pdf \
-                   web/e2e/__screenshots__/current/exemple-*.pptx \
+                   web/e2e/__screenshots__/current/exemple-*.pptx web/e2e/__screenshots__/current/exemple-*.xlsx \
                    web/e2e/__screenshots__/current/Guide_utilisateur_Consolida.pdf; do
             bash scripts/release-upload.sh "v${VERSION}" "$f"
           done

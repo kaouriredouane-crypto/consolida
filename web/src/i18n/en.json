@@ -4534,7 +4534,22 @@
     "severity": "Severity",
     "alert": "Alert",
     "subject": "Subject",
-    "detail": "Detail"
+    "detail": "Detail",
+    "deliverable": {
+      "back": "Contents",
+      "generated": "Prepared with Consolida on {{date}}",
+      "confidential": "Strictly confidential",
+      "frozen": "Values only, no formulas",
+      "number": "No.",
+      "page": "Page",
+      "sheet": "Sheet",
+      "message": "Key message",
+      "summary": "Executive summary",
+      "summaryTitle": "Key messages",
+      "agenda": "Contents",
+      "pageRef": "p. {{n}}",
+      "draft": "Working document"
+    }
   },
   "kpiPer": {
     "FTE": "FTE",

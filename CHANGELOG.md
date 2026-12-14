@@ -2,6 +2,25 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.2.0] — Livrables au format cabinet
+
+### Modifié
+- **Export Excel** : onglet « Sommaire » (titre, informations, liste des onglets avec liens et message clé),
+  puis un onglet par vue avec bandeau, titre-message, sous-titre, unité, en-têtes à la couleur du groupe,
+  totaux grisés et en gras, négatifs entre parenthèses, zéros en tiret, source sous le tableau, lien « ← Sommaire ».
+  Quadrillage masqué, volets figés, filtres, impression paysage ajustée à la largeur avec l'en-tête du tableau
+  répété et un pied de page « Strictement confidentiel · Page x sur y ».
+- **Export PowerPoint** : couverture à la couleur du groupe, diapositive « Les messages clés » (les titres-messages
+  de toutes les diapositives avec leur page), intercalaires quand plusieurs pages sont exportées, bandeau de
+  rubrique, titres en Georgia dimensionnés selon leur longueur, tableaux sans grille (filet sous l'en-tête,
+  totaux grisés), totaux des cascades à la couleur du groupe, pied de page confidentiel.
+- Les exemples joints à la Release comprennent désormais les classeurs Excel et le compte de résultat.
+
+### Corrigé
+- **Taux de marge brute supérieur à 100 %** : la marge brute ajoutait les autres produits d'exploitation
+  (subventions, reprises, production immobilisée) au chiffre d'affaires. Elle vaut maintenant chiffre
+  d'affaires − achats consommés, comme l'indique sa fiche.
+
 ## [2.1.3] — Comparaison de deux exercices
 
 ### Ajouté
