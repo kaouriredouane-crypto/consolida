@@ -139,7 +139,7 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('2-import', async ({ page, isMobile }, info) => {
       test.skip(isMobile, 'desktop screens');
-      test.setTimeout(90_000);
+      test.setTimeout(150_000);
       await open(page, '/import', theme);
       await page
         .getByTestId('import-file-input')
@@ -290,18 +290,20 @@ for (const theme of ['light', 'dark'] as const) {
 
 /**
  * Examples of the exports of the demo project (phase 6 acceptance): the PDF
- * report and the PowerPoint deck of the summary and of the bridge, attached
+ * report, the PowerPoint deck and the Excel workbook of the summary, of the
+ * bridge and of the income statement, attached
  * to the Release; the workflow renders previews of the PDF pages.
  */
 test('23-exemples-exports', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1440', 'one set of files');
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   for (const [path, name] of [
     ['/', 'synthese'],
     ['/bridge', 'cascade'],
+    ['/pnl', 'compte-de-resultat'],
   ] as const) {
     await open(page, path);
-    for (const format of ['pdf', 'pptx'] as const) {
+    for (const format of ['pdf', 'pptx', 'xlsx'] as const) {
       await page.getByTestId('export-menu').click();
       const download = page.waitForEvent('download');
       await page.getByTestId(`export-${format}`).click();

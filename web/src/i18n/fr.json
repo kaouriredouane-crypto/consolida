@@ -4534,7 +4534,22 @@
     "severity": "Gravité",
     "alert": "Alerte",
     "subject": "Objet",
-    "detail": "Détail"
+    "detail": "Détail",
+    "deliverable": {
+      "back": "Sommaire",
+      "generated": "Établi avec Consolida le {{date}}",
+      "confidential": "Strictement confidentiel",
+      "frozen": "Valeurs figées, sans formule",
+      "number": "N°",
+      "page": "Page",
+      "sheet": "Onglet",
+      "message": "Message clé",
+      "summary": "Synthèse",
+      "summaryTitle": "Les messages clés",
+      "agenda": "Sommaire",
+      "pageRef": "p. {{n}}",
+      "draft": "Document de travail"
+    }
   },
   "kpiPer": {
     "FTE": "ETP",

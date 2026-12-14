@@ -8,13 +8,16 @@ export const TEXT_2 = '48433A';
 export const TEXT_3 = '6B6457';
 export const BORDER = 'D9CFBD';
 export const SURFACE_2 = 'ECE5D7';
-export const GRAPHITE = '18160F';
 export const UP = '2E6A3E';
 export const DOWN = 'A8321D';
+export const GRAPHITE = '18160F';
 export const DEFAULT_ACCENT = '1F3A5C';
 /** Series colours after the accent (chart tokens 2 to 8). */
 export const SERIES = ['2F6F73', 'B07A1E', '7A2E1F', '6B7A2A', '6B3E66', '8A8172', 'C2A878'];
-export const FONT = 'Calibri';
+export const SURFACE = 'F4EFE6';
+/** Body font of the slides and serif of the titles, installed with every Office. */
+export const FONT = 'Arial';
+export const TITLE_FONT = 'Georgia';
 
 /** `#1f3a5c` → `1F3A5C`; anything else falls back to the default accent. */
 export function hex(color: string | null | undefined): string {

@@ -62,24 +62,31 @@ test.describe('Exports Excel (EX-E03, EX-E04)', () => {
       await expect(page.getByTestId('export-menu')).toBeVisible({ timeout: 15_000 });
       const { name, wb } = await exportXlsx(page);
       expect(name, path).toMatch(/^Groupe_Atlas_.+_\d{4}-\d{2}-\d{2}\.xlsx$/);
-      expect(wb.SheetNames[0], path).toBe('Informations');
+      expect(wb.SheetNames[0], path).toBe('Sommaire');
       expect(wb.SheetNames.length, path).toBeGreaterThan(1);
       if (sheet) expect(wb.SheetNames, path).toContain(sheet);
       const all = texts(wb);
       for (const v of all) expect(v, `${path}: ${v}`).not.toMatch(/^[a-z]+(\.[a-zA-Z0-9_]+){1,4}$/);
-      const second = wb.Sheets[wb.SheetNames[1] ?? ''];
-      expect(String(second?.['A3']?.v ?? ''), path).toMatch(/^Source/);
+      // Every view sheet ends with its source line, in column B under the table.
+      const second = wb.Sheets[wb.SheetNames[1] ?? ''] ?? {};
+      const column = Object.entries(second)
+        .filter(([ref]) => /^B\d+$/.test(ref))
+        .map(([, c]) => String((c as XLSX.CellObject).v ?? ''));
+      expect(
+        column.some((v) => v.startsWith('Source')),
+        path,
+      ).toBe(true);
     }
   });
 
   test('names are replaced by codes unless the option is unticked', async ({ page }) => {
     await open(page, '/controls');
     const masked = await exportXlsx(page);
-    const cover = masked.wb.Sheets['Informations'];
-    expect(cover?.['B4']?.v).toBe('U01');
+    const cover = masked.wb.Sheets['Sommaire'];
+    expect(cover?.['D7']?.v).toBe('U01');
     expect(texts(masked.wb).join(' ')).not.toContain('Administrateur groupe');
     const named = await exportXlsx(page, false);
-    expect(named.wb.Sheets['Informations']?.['B4']?.v).toBe('Administrateur groupe');
+    expect(named.wb.Sheets['Sommaire']?.['D7']?.v).toBe('Administrateur groupe');
   });
 
   test('direction may not export; an entity controller exports its own scope only', async ({ page }) => {
@@ -178,7 +185,7 @@ test.describe('Exports PowerPoint (EX-E02)', () => {
           expect(t, `${path} ${slide}`).not.toMatch(/^[a-z]+(\.[a-zA-Z0-9_]+){1,4}$/);
       }
       const cover = (await zip.file('ppt/slides/slide1.xml')?.async('string')) ?? '';
-      expect(cover, path).toContain('Groupe Atlas');
+      expect(cover, path).toMatch(/Groupe Atlas/i);
       expect(cover, path).toContain('U01');
       const charts = parts(zip, /^ppt\/charts\/chart\d+\.xml$/);
       if (['/', '/bridge', '/trends', '/axes'].includes(path)) expect(charts.length, path).toBeGreaterThan(0);

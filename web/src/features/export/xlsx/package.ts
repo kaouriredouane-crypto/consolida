@@ -1,0 +1,100 @@
+/**
+ * Touches up the package that SheetJS Community wrote: it has no cell
+ * styles, frozen panes, page setup, header and footer or tab colour, so
+ * they are added to the XML of each sheet, and the stylesheet is replaced
+ * by the one of the {@link StyleBook}.
+ */
+import type { StyleBook } from './styles';
+
+type Cfb = typeof import('xlsx').CFB;
+
+/** What is added to one sheet. */
+export interface SheetFinish {
+  /** Style index per cell reference (`B7` → 12); other cells keep style 0. */
+  styles: Map<string, number>;
+  /** Frozen columns and rows (0 and 0: nothing frozen). */
+  freeze: { x: number; y: number };
+  /** Tab colour, without `#`. */
+  tab?: string;
+  /** Page footer (`&L…&C…&R…`). */
+  footer: string;
+}
+
+const COL = (c: number) => {
+  let s = '';
+  for (let n = c + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
+  return s;
+};
+export const cellRef = (r: number, c: number) => `${COL(c)}${r + 1}`;
+
+/** XML of a frozen pane (ECMA-376 §18.3.1.66), or nothing. */
+export function paneXml(x: number, y: number, encodeCell: (c: { r: number; c: number }) => string): string {
+  if (x === 0 && y === 0) return '';
+  const pane = x > 0 && y > 0 ? 'bottomRight' : y > 0 ? 'bottomLeft' : 'topRight';
+  const attrs = [
+    x > 0 ? `xSplit="${x}"` : '',
+    y > 0 ? `ySplit="${y}"` : '',
+    `topLeftCell="${encodeCell({ r: y, c: x })}"`,
+    `activePane="${pane}"`,
+    'state="frozen"',
+  ].filter(Boolean);
+  return `<pane ${attrs.join(' ')}/><selection pane="${pane}"/>`;
+}
+
+const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Applies {@link SheetFinish} to the XML of one worksheet. */
+export function finishSheet(xml: string, f: SheetFinish): string {
+  let out = xml.replace(
+    /<c r="([A-Z]+\d+)"([^>]*?)(\/?)>/g,
+    (_m, ref: string, attrs: string, close: string) => {
+      const rest = attrs.replace(/\s+s="\d+"/, '');
+      const s = f.styles.get(ref) ?? 0;
+      return `<c r="${ref}"${s ? ` s="${s}"` : ''}${rest}${close}>`;
+    },
+  );
+  // Sheet properties come first in a worksheet (§18.3.1.99).
+  const pr = `<sheetPr>${f.tab ? `<tabColor rgb="FF${f.tab}"/>` : ''}<pageSetUpPr fitToPage="1"/></sheetPr>`;
+  out = out.replace(/<sheetPr[^>]*\/>|<sheetPr[\s\S]*?<\/sheetPr>/, '');
+  out = out.replace(/(<worksheet[^>]*>)/, `$1${pr}`);
+  const pane = paneXml(f.freeze.x, f.freeze.y, ({ r, c }) => cellRef(r, c));
+  const view = `<sheetViews><sheetView showGridLines="0" workbookViewId="0">${pane}</sheetView></sheetViews>`;
+  out = /<sheetViews>[\s\S]*?<\/sheetViews>/.test(out)
+    ? out.replace(/<sheetViews>[\s\S]*?<\/sheetViews>/, view)
+    : out.replace(/(<dimension[^>]*\/>)/, `$1${view}`);
+  const setup =
+    '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>' +
+    `<headerFooter><oddFooter>${escapeXml(f.footer)}</oddFooter></headerFooter>`;
+  const margins = '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.3" footer="0.3"/>';
+  out = out.replace(/<pageMargins[^>]*\/>/, '');
+  // Page margins, setup and footer follow the links, filter and merges (§18.3.1.99).
+  return out.replace(/<\/worksheet>/, `${margins}${setup}</worksheet>`);
+}
+
+/**
+ * Rewrites the package: the stylesheet, then each sheet in order
+ * (`sheet1.xml` is the first sheet of the workbook).
+ */
+export function finishPackage(
+  CFB: Cfb,
+  bytes: Uint8Array,
+  book: StyleBook,
+  sheets: SheetFinish[],
+): Uint8Array {
+  const zip = CFB.read(bytes, { type: 'array' });
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+  const put = (path: string, xml: string) => {
+    const entry = CFB.find(zip, path);
+    if (entry) entry.content = enc.encode(xml) as unknown as typeof entry.content;
+    else CFB.utils.cfb_add(zip, path, enc.encode(xml));
+  };
+  put('/xl/styles.xml', book.xml());
+  sheets.forEach((f, i) => {
+    const entry = CFB.find(zip, `/xl/worksheets/sheet${i + 1}.xml`);
+    if (!entry?.content) return;
+    put(`/xl/worksheets/sheet${i + 1}.xml`, finishSheet(dec.decode(entry.content as Uint8Array), f));
+  });
+  const out = CFB.write(zip, { type: 'array', fileType: 'zip' }) as ArrayBuffer | number[];
+  return out instanceof ArrayBuffer ? new Uint8Array(out) : Uint8Array.from(out);
+}

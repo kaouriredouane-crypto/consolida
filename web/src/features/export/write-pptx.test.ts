@@ -6,7 +6,7 @@ import { money, text, type XPage } from './document';
 import { patchChartXml } from './pptx/patch';
 import { tableChunks } from './pptx/table';
 import { plotted, unitFor } from './pptx/units';
-import { planSlides, writePptx } from './write-pptx';
+import { deckOutline, planSlides, writePptx } from './write-pptx';
 
 const tr = (k: string, v?: Record<string, string>) => `[${k}${v ? `:${Object.values(v).join(',')}` : ''}]`;
 const ctx: ExportContext = {
@@ -99,28 +99,60 @@ describe('pptx export', () => {
     expect(xml).toContain('<c:pt idx="4"><c:v>2</c:v></c:pt>');
   });
 
-  it('writes a cover, a native chart and a table continued on a second slide', async () => {
+  it('writes a cover, an executive summary, a native chart and a table continued on a second slide', async () => {
     const bytes = await writePptx([page], ctx, tr);
     const zip = await JSZip.loadAsync(bytes);
     const slides = Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n));
-    expect(slides).toHaveLength(4);
+    expect(slides).toHaveLength(5);
     const charts = Object.keys(zip.files).filter((n) => /^ppt\/charts\/chart\d+\.xml$/.test(n));
     expect(charts).toHaveLength(1);
     const chart = (await zip.file(charts[0] ?? '')?.async('string')) ?? '';
     expect(chart).toContain('<c:dLbls><c:delete val="1"/></c:dLbls>');
     expect(chart).toContain('<c:grouping val="stacked"/>');
+    // Totals of the cascade in the holding colour.
+    expect(chart).toContain('0F766E');
     const read = async (n: number) => (await zip.file(`ppt/slides/slide${n}.xml`)?.async('string')) ?? '';
-    expect(await read(1)).toContain('Groupe Atlas &amp; Santé');
+    // Cover in the holding colour, with the confidential mention.
+    expect(await read(1)).toContain('GROUPE ATLAS &amp; SANTÉ');
+    expect(await read(1)).toContain('0F766E');
+    expect(await read(1)).toContain('[EXPORT.DELIVERABLE.CONFIDENTIAL]');
     // Metadata stays well-formed XML (pptxgenjs does not escape the company).
     expect(await zip.file('docProps/app.xml')?.async('string')).toContain(
       '<Company>Groupe Atlas &amp; Santé</Company>',
     );
-    expect(await read(2)).toContain('Le résultat dépasse le budget de 3 M MAD');
-    expect(await read(2)).toContain('0F766E');
-    expect(await read(4)).toContain('[export.continued]');
-    expect(await read(3)).toContain('<a:tbl>');
+    // Executive summary: every message title with its page.
+    const summary = await read(2);
+    expect(summary).toContain('[export.deliverable.summaryTitle]');
+    expect(summary).toContain('Le résultat dépasse le budget de 3 M MAD');
+    expect(summary).toContain('[export.deliverable.pageRef:3]');
+    expect(summary).toContain('[export.deliverable.pageRef:4]');
+    // Message title in a serif, tracker naming the page and the view.
+    expect(await read(3)).toContain('Le résultat dépasse le budget de 3 M MAD');
+    expect(await read(3)).toContain('Georgia');
+    expect(await read(3)).toContain('CASCADE DES ÉCARTS · PAR POSTE');
+    expect(await read(5)).toContain('[export.continued]');
+    expect(await read(5)).toContain('2/2');
+    expect(await read(4)).toContain('<a:tbl>');
     // 19 M MAD on the last slide, in k MAD as stated above the table.
-    expect(await read(4)).toContain('<a:t>19 000</a:t>');
-    expect(await read(4)).toContain('[units.kMAD]');
+    expect(await read(5)).toMatch(/<a:t>19\s000<\/a:t>/);
+    expect(await read(5)).toContain('[units.kMAD]');
+    expect(await read(5)).toContain('[export.deliverable.confidential]');
+  });
+
+  it('numbers the summary after the dividers of a multi-page deck', () => {
+    const second: XPage = {
+      ...page,
+      title: 'Autre page',
+      sheets: [page.sheets[0] as XPage['sheets'][number]],
+    };
+    const outline = deckOutline([page, second], planSlides([page, second]));
+    expect(outline.withSummary).toBe(true);
+    expect(outline.withDividers).toBe(true);
+    // Cover 1, summary 2, divider 3, chart 4, table 5-6, divider 7, chart 8.
+    expect(outline.items.map((i) => i.page)).toEqual([4, 5, 8]);
+    // Same message twice: told apart by the view name.
+    expect(outline.items[0]?.title).toBe('Le résultat dépasse le budget de 3 M MAD — Par poste');
+    expect(outline.items[2]?.title).toBe('Le résultat dépasse le budget de 3 M MAD — Par poste');
+    expect(outline.items[1]?.title).toBe('Détail');
   });
 });
