@@ -959,8 +959,11 @@ ouvre la page en lecture seule.
 
 Sur chaque page de pilotage, le bouton **Exporter** propose :
 
-- **Excel (.xlsx)** : un onglet par vue, avec les valeurs et les formats ;
-- **PowerPoint (.pptx)** : une diapositive par vue, avec des graphes PowerPoint modifiables ;
+- **Excel (.xlsx)** : un onglet « Sommaire » avec des liens vers chaque onglet, puis un onglet par vue (titre-message,
+  tableau aux couleurs du groupe, totaux mis en valeur, négatifs entre parenthèses, source). Le classeur s'imprime
+  directement en A4 paysage, avec un pied de page « Strictement confidentiel » numéroté ;
+- **PowerPoint (.pptx)** : une couverture, une diapositive « Les messages clés » qui reprend le titre de chaque
+  diapositive avec sa page, puis une diapositive par vue avec des graphes PowerPoint modifiables ;
 - **PDF** : un rapport A4 paysage, avec page de garde, sommaire et commentaires des écarts.
 
 L'option **« Remplacer les noms des personnes par des codes »** est cochée par défaut (protection des données
@@ -980,7 +983,7 @@ Depuis la version 2.0, le bouton **Exporter** est aussi présent sur tous les é
 | Immobilisations | Le tableau des immobilisations par rubrique et le registre des biens |
 | Comptes clients, Consolidation statutaire, Retraitements et États IFRS | Comme décrit dans leurs sections du chapitre 7 |
 
-Chaque onglet Excel rappelle sa **source** en troisième ligne. Les droits sont respectés : un contrôleur d'entité
+Chaque onglet Excel rappelle sa **source** sous le tableau. Les droits sont respectés : un contrôleur d'entité
 n'exporte que son périmètre, et **aucun salaire individuel** ne figure dans ses exports.
 
 ![Exporter depuis l'écran Trésorerie](guide/65-export-tresorerie.jpg)
