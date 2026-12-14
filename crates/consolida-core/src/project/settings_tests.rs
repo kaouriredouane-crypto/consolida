@@ -243,6 +243,7 @@ fn several_templates_merge_into_one_valid_chart() {
     use std::collections::BTreeSet;
     let all = [
         ChartTemplate::CgncSimplified,
+        ChartTemplate::CgncComplete,
         ChartTemplate::HigherEducation,
         ChartTemplate::Clinic,
         ChartTemplate::GenericInternational,

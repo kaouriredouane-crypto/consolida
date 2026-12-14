@@ -9,6 +9,7 @@ pub mod number;
 pub mod period;
 mod prepare;
 pub mod profile;
+mod propose;
 pub mod table;
 mod table_ifrs;
 mod table_invest;
@@ -188,6 +189,9 @@ pub struct UnmappedLine {
     #[cfg_attr(feature = "ts", ts(type = "number"))]
     pub cents: i64,
     pub suggestions: Vec<Suggestion>,
+    /// Group account that can be created for the line from its CGNC
+    /// number (classes 6 and 7), when the group chart lacks it.
+    pub proposal: Option<crate::project::settings::Account>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
