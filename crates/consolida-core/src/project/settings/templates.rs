@@ -11,6 +11,8 @@ use super::{Account, DriverUnit};
 pub enum ChartTemplate {
     /// « CGNC simplifié (classes 6 et 7) ».
     CgncSimplified,
+    /// « CGNC complet (classes 6 et 7, comptes à 4 chiffres) ».
+    CgncComplete,
     HigherEducation,
     Clinic,
     /// « Générique international ».
@@ -18,8 +20,9 @@ pub enum ChartTemplate {
 }
 
 impl ChartTemplate {
-    pub const ALL: [ChartTemplate; 4] = [
+    pub const ALL: [ChartTemplate; 5] = [
         ChartTemplate::CgncSimplified,
+        ChartTemplate::CgncComplete,
         ChartTemplate::HigherEducation,
         ChartTemplate::Clinic,
         ChartTemplate::GenericInternational,
@@ -27,7 +30,7 @@ impl ChartTemplate {
 }
 
 /// (code, parent, label fr, label en, nature, family, CGNC reference).
-type Row = (
+pub(super) type Row = (
     &'static str,
     &'static str,
     &'static str,
@@ -37,8 +40,8 @@ type Row = (
     &'static str,
 );
 
-const P: &str = "PRODUIT";
-const C: &str = "CHARGE";
+pub(super) const P: &str = "PRODUIT";
+pub(super) const C: &str = "CHARGE";
 
 const CGNC: &[Row] = &[
     (
@@ -215,8 +218,8 @@ const CGNC: &[Row] = &[
     (
         "6136",
         "613",
-        "Rémunérations du personnel extérieur et honoraires",
-        "External staff and fees",
+        "Rémunérations d'intermédiaires et honoraires",
+        "Intermediary fees and honoraria",
         C,
         "EXTERNAL",
         "6136",
@@ -1078,6 +1081,7 @@ const GENERIC: &[Row] = &[
 fn rows(template: ChartTemplate) -> &'static [Row] {
     match template {
         ChartTemplate::CgncSimplified => CGNC,
+        ChartTemplate::CgncComplete => super::cgnc_complete::CGNC_COMPLETE,
         ChartTemplate::HigherEducation => HIGHER_EDUCATION,
         ChartTemplate::Clinic => CLINIC,
         ChartTemplate::GenericInternational => GENERIC,

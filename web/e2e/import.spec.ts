@@ -39,7 +39,7 @@ test.describe('Import réel (phase 2)', () => {
     const line = page.getByTestId('import-unmapped-618500');
     await expect(line).toBeVisible();
     await line.getByRole('combobox').selectOption('6131');
-    await line.getByRole('button', { name: 'Relier' }).click();
+    await line.getByRole('button', { name: 'Relier', exact: true }).click();
     await expect(page.getByTestId('import-all-mapped')).toBeVisible();
     await next(page);
     // Step 7: Moroccan formats read, total of the file reconciled.
@@ -66,6 +66,30 @@ test.describe('Import réel (phase 2)', () => {
     await page.getByTestId('confirm-dialog').getByRole('button', { name: 'Annuler le lot' }).click();
     await expect(row).toContainText('Annulé');
     expect(errors).toEqual([]);
+  });
+
+  test('creates the missing CGNC account from an unmapped line, then links it', async ({ page }) => {
+    test.setTimeout(90_000);
+    await open(page, '/import');
+    await load(page, 'budget_ua_med_mois_en_colonnes.xlsx');
+    for (let i = 0; i < 4; i += 1) await next(page);
+    await page.getByTestId('import-entity').selectOption('UA');
+    await page.getByTestId('import-bu').selectOption('MED');
+    await page.getByTestId('import-version').selectOption('B2027');
+    await next(page);
+    await expect(page.getByTestId('import-step-6')).toBeVisible();
+    const line = page.getByTestId('import-unmapped-618500');
+    // Suggestions keep to the class of the line: no product for a charge.
+    for (const s of await line.locator('[data-testid^="import-suggestion-"]').all()) {
+      await expect(s).toHaveAttribute('data-testid', /import-suggestion-6/);
+    }
+    // The demo chart has no 618 heading: the CGNC heading is proposed first.
+    const create = line.getByTestId('import-create-618500');
+    await expect(create).toContainText("618 · Autres charges d'exploitation");
+    await create.click();
+    await expect(page.getByTestId('import-all-mapped')).toBeVisible();
+    await page.goto('/#/settings/accounts');
+    await expect(page.getByTestId('accounts-table')).toContainText("Autres charges d'exploitation");
   });
 
   test('reads a Windows-1252 CSV with a period column and flags the injected formula', async ({ page }) => {

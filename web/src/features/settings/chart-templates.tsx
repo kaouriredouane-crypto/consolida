@@ -12,6 +12,7 @@ import { rpc } from '@/project/use-project';
 import { SETTINGS_KEY } from './use-settings';
 
 export const CHART_TEMPLATES: ChartTemplate[] = [
+  'CGNC_COMPLETE',
   'CGNC_SIMPLIFIED',
   'HIGHER_EDUCATION',
   'CLINIC',
@@ -19,22 +20,17 @@ export const CHART_TEMPLATES: ChartTemplate[] = [
 ];
 
 /**
- * Templates proposed for the group: one per sector present among its
- * entities (higher education, health), the CGNC for any other sector or an
- * empty group. A mixed group gets several, merged into one group chart.
+ * Templates proposed for the group: the full CGNC, so that the entities'
+ * accounts are recognised by their number, plus one template per sector
+ * present among its entities (higher education, health) for their
+ * management detail. A mixed group gets several, merged into one chart.
  */
 export function proposedTemplates(structure: StructureView | undefined): ChartTemplate[] {
-  const proposed = new Set<ChartTemplate>();
+  const proposed = new Set<ChartTemplate>(['CGNC_COMPLETE']);
   for (const { entity } of structure?.entities ?? []) {
-    proposed.add(
-      entity.sector === 'HIGHER_EDUCATION'
-        ? 'HIGHER_EDUCATION'
-        : entity.sector === 'HEALTH'
-          ? 'CLINIC'
-          : 'CGNC_SIMPLIFIED',
-    );
+    if (entity.sector === 'HIGHER_EDUCATION') proposed.add('HIGHER_EDUCATION');
+    if (entity.sector === 'HEALTH') proposed.add('CLINIC');
   }
-  if (proposed.size === 0) proposed.add('CGNC_SIMPLIFIED');
   return CHART_TEMPLATES.filter((t) => proposed.has(t));
 }
 

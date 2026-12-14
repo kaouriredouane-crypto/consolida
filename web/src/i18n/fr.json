@@ -429,6 +429,8 @@
       "choose": "— choisir un poste du groupe —",
       "target": "Poste du groupe pour {{source}}",
       "accept": "Relier",
+      "create": "Créer {{account}} dans le plan du groupe et relier",
+      "createHint": "Compte du CGNC, ajouté sous {{parent}}",
       "toast": "{{source}} relié à {{target}} (règle mémorisée)",
       "undo": "Annuler",
       "readOnly": "Votre rôle ne permet pas de créer des règles de correspondance."
@@ -2995,6 +2997,7 @@
       "TO_CLASSIFY": "Placer dans « À classer »"
     },
     "chartTemplates": {
+      "CGNC_COMPLETE": "CGNC complet",
       "CGNC_SIMPLIFIED": "CGNC simplifié",
       "HIGHER_EDUCATION": "Enseignement supérieur",
       "CLINIC": "Clinique",
@@ -3336,6 +3339,7 @@
     "none": "Rien pour l'instant.",
     "proposed": "Proposé pour votre secteur",
     "templateHint": {
+      "CGNC_COMPLETE": "Tous les comptes des classes 6 et 7 à 4 chiffres : vos comptes sont reconnus par leur numéro",
       "CGNC_SIMPLIFIED": "Classes du CGNC marocain",
       "HIGHER_EDUCATION": "Scolarité, vacations, pédagogie",
       "CLINIC": "Séjours, actes, consommables médicaux",

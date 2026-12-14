@@ -2,6 +2,19 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.1.2] — Liaison des comptes à l'import
+
+### Ajouté
+- **Modèle « CGNC complet »** : les comptes de produits et de charges du CGNC (classes 6 et 7) jusqu'à 4 chiffres,
+  proposé à la création de tout projet.
+- **Étape 6 de l'import** : bouton « Créer … dans le plan du groupe et relier » quand le compte CGNC manque au plan.
+
+### Modifié
+- **Suggestions de l'étape 6** : classées par numéro CGNC commun et limitées à la classe du compte (6 ou 7).
+- **Reconnaissance des comptes** : un poste dont le numéro ne suit pas sa référence CGNC n'est plus choisi par
+  préfixe (61311000 → 6131 « Locations et charges locatives », et non plus « Honoraires vacataires »).
+- Mises à jour de sécurité de l'outillage (`cross-spawn`, `minimatch`).
+
 ## [2.1.1] — Revue des décisions (2/2)
 
 ### Modifié

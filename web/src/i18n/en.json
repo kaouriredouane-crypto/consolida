@@ -429,6 +429,8 @@
       "choose": "— choose a group account —",
       "target": "Group account for {{source}}",
       "accept": "Map",
+      "create": "Create {{account}} in the group chart and link",
+      "createHint": "CGNC account, added under {{parent}}",
       "toast": "{{source}} mapped to {{target}} (rule remembered)",
       "undo": "Undo",
       "readOnly": "Your role cannot create mapping rules."
@@ -2995,6 +2997,7 @@
       "TO_CLASSIFY": "Put in « To classify »"
     },
     "chartTemplates": {
+      "CGNC_COMPLETE": "Full CGNC",
       "CGNC_SIMPLIFIED": "Simplified CGNC",
       "HIGHER_EDUCATION": "Higher education",
       "CLINIC": "Clinic",
@@ -3336,6 +3339,7 @@
     "none": "Nothing yet.",
     "proposed": "Proposed for your sector",
     "templateHint": {
+      "CGNC_COMPLETE": "Every class 6 and 7 account to four digits: your accounts are recognised by their number",
       "CGNC_SIMPLIFIED": "Moroccan CGNC classes",
       "HIGHER_EDUCATION": "Tuition, visiting staff, teaching",
       "CLINIC": "Stays, procedures, medical supplies",
