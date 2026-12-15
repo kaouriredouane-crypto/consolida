@@ -41,6 +41,16 @@ export function paneXml(x: number, y: number, encodeCell: (c: { r: number; c: nu
   return `<pane ${attrs.join(' ')}/><selection pane="${pane}"/>`;
 }
 
+/** Worksheet parts that follow the header and footer (§18.3.1.99). */
+const AFTER_FOOTER =
+  /<(rowBreaks|colBreaks|customProperties|cellWatches|ignoredErrors|smartTags|drawing|legacyDrawing|legacyDrawingHF|drawingHF|picture|oleObjects|controls|webPublishItems|tableParts|extLst)[\s>/]/;
+
+/**
+ * Text for a header or footer section: `&` starts a code there
+ * (`&S` strikes through, `&P` is the page), so a literal one is doubled.
+ */
+export const footerText = (s: string) => s.replace(/&/g, '&&');
+
 const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Applies {@link SheetFinish} to the XML of one worksheet. */
@@ -66,9 +76,14 @@ export function finishSheet(xml: string, f: SheetFinish): string {
     '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>' +
     `<headerFooter><oddFooter>${escapeXml(f.footer)}</oddFooter></headerFooter>`;
   const margins = '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.3" footer="0.3"/>';
-  out = out.replace(/<pageMargins[^>]*\/>/, '');
-  // Page margins, setup and footer follow the links, filter and merges (§18.3.1.99).
-  return out.replace(/<\/worksheet>/, `${margins}${setup}</worksheet>`);
+  out = out.replace(/<pageMargins[^>]*\/>/, '').replace(/<pageSetup[^>]*\/>/, '');
+  out = out.replace(/<headerFooter[\s\S]*?<\/headerFooter>|<headerFooter[^>]*\/>/, '');
+  // Page margins, setup and footer follow the links, filter and merges and
+  // come before the parts that close a worksheet, such as the ignored
+  // errors SheetJS writes (§18.3.1.99): Excel refuses any other order.
+  const after = AFTER_FOOTER.exec(out);
+  const at = after ? after.index : out.lastIndexOf('</worksheet>');
+  return `${out.slice(0, at)}${margins}${setup}${out.slice(at)}`;
 }
 
 /**

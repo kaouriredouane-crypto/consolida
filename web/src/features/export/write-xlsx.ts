@@ -2,7 +2,7 @@ import type { ExportContext } from '@/backend/generated/ExportContext';
 import type { XPage } from './document';
 import { Grid } from './xlsx/grid';
 import { C0, coverSheet, HEADER_ROW, viewSheet } from './xlsx/sheets';
-import { finishPackage, type SheetFinish } from './xlsx/package';
+import { finishPackage, footerText, type SheetFinish } from './xlsx/package';
 import { StyleBook, palette } from './xlsx/styles';
 import { hex } from './pptx/palette';
 
@@ -19,6 +19,8 @@ export function sheetName(name: string, used: Set<string>): string {
       .replace(/[[\]:*?/\\]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
+      // Excel refuses a sheet name that starts or ends with an apostrophe.
+      .replace(/^'+|'+$/g, '')
       .slice(0, 31) || 'Feuille';
   let out = base;
   for (let i = 2; used.has(out.toLowerCase()); i++) out = `${base.slice(0, 31 - String(i).length - 1)} ${i}`;
@@ -55,7 +57,7 @@ export async function writeXlsx(pages: XPage[], ctx: ExportContext, tr: Translat
   const book = new StyleBook();
   const st = palette(accent);
   const finishes: SheetFinish[] = [];
-  const footer = `&L${ctx.holdingName}&C${tr('export.deliverable.confidential')}&R${tr('export.pdf.page', { n: '&P', total: '&N' })}`;
+  const footer = `&L${footerText(ctx.holdingName)}&C${footerText(tr('export.deliverable.confidential'))}&R${tr('export.pdf.page', { n: '&P', total: '&N' })}`;
 
   const coverName = sheetName(tr('export.deliverable.agenda'), used);
   const names = pages.map((p) => p.sheets.map((s) => sheetName(s.name, used)));
