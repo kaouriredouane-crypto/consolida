@@ -1,3 +1,4 @@
+import { drawable } from './pptx/chart';
 import type { PDFDocument, PDFImage } from 'pdf-lib';
 import type { ExportContext } from '@/backend/generated/ExportContext';
 import type { XPage, XSheet } from './document';
@@ -69,7 +70,7 @@ function sheetPages(
 ): number {
   const first = doc.getPageCount() + 2; // + cover and contents
   const page = () => new Painter(doc.addPage([PAGE_W, PAGE_H]), fonts);
-  if (sheet.chart) {
+  if (drawable(sheet.chart)) {
     const p = page();
     header(p, group, sheet, accent, sheet.title);
     const unit = drawChart(

@@ -2,6 +2,18 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.2.4] — Graphes PowerPoint sans réparation
+
+### Corrigé
+- **Export PowerPoint** : PowerPoint proposait de « réparer » la « Synthèse pour la direction » exportée avec des
+  données réelles. Les bornes de l'axe de la cascade, arrondies au dixième de million, pouvaient devenir égales
+  (cascade plate, nulle ou à petits montants) ou non numériques (cascade sans étape). L'unité suit désormais l'ordre
+  de grandeur des montants, et les bornes ne sont écrites que si elles sont valides ; sinon PowerPoint les calcule.
+- **PowerPoint et PDF** : un graphe sans donnée n'est plus dessiné.
+
+### Tests
+- `pptx/chart-bounds.test.ts` : cascades vide, nulle, plate, à petits montants et négative.
+
 ## [2.2.3] — Textes des classeurs Excel au format standard
 
 ### Corrigé
