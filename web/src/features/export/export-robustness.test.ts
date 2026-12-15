@@ -79,7 +79,12 @@ function expectOpenable(bytes: Uint8Array) {
   expect(parts.size).toBeGreaterThan(0);
   for (const [path, xml] of parts) {
     expect(FORBIDDEN_XML.test(xml), path).toBe(false);
-    if (/worksheets\/sheet\d+\.xml$/.test(path)) expect(misplaced(xml), path).toEqual([]);
+    if (/worksheets\/sheet\d+\.xml$/.test(path)) {
+      expect(misplaced(xml), path).toEqual([]);
+      // Text lives in the shared strings: `t="str"` marks a formula result,
+      // which Excel may refuse for a long text without its formula.
+      expect(xml, path).not.toContain('t="str"');
+    }
   }
   return parts;
 }

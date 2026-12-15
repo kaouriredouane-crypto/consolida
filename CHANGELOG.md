@@ -2,6 +2,18 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.2.3] — Textes des classeurs Excel au format standard
+
+### Corrigé
+- **Export Excel** : le message « Nous avons trouvé un problème dans le contenu » persistait sur la « Synthèse pour
+  la direction » exportée avec des données réelles. Les textes des cellules étaient enregistrés avec le type réservé
+  au résultat d'une formule, qu'Excel tolère pour un texte court mais peut refuser pour un texte long (périmètre de
+  plusieurs entités, liste de lots, titre-message développé). Ils sont désormais enregistrés dans la table de textes
+  partagés, comme le fait Excel lui-même. Concerne tous les exports Excel, l'export pédagogique et les modèles d'import.
+
+### Tests
+- Le test de robustesse vérifie qu'aucune cellule de texte n'utilise plus ce type.
+
 ## [2.2.2] — Audit complet des exports
 
 ### Corrigé

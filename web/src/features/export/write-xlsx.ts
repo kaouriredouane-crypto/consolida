@@ -112,6 +112,6 @@ export async function writeXlsx(pages: XPage[], ctx: ExportContext, tr: Translat
       Ref: `'${(wb.SheetNames[i + 1] ?? '').replace(/'/g, "''")}'!$${HEADER_ROW + 1}:$${HEADER_ROW + 1}`,
     })),
   };
-  const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+  const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx', bookSST: true }) as ArrayBuffer;
   return finishPackage(XLSX.CFB, new Uint8Array(out), book, finishes);
 }
