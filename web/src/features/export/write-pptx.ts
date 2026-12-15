@@ -1,7 +1,7 @@
 import type { ExportContext } from '@/backend/generated/ExportContext';
 import type { Unit } from '@/lib/format';
 import type { XPage, XSheet } from './document';
-import { addChart, type Box } from './pptx/chart';
+import { addChart, drawable, type Box } from './pptx/chart';
 import { cover, footer, heading, M, W } from './pptx/layout';
 import { divider, summary } from './pptx/sections';
 import { hex } from './pptx/palette';
@@ -27,7 +27,7 @@ interface SlidePlan {
 export function planSlides(pages: XPage[]): SlidePlan[] {
   return pages.flatMap((page) =>
     page.sheets.flatMap((sheet) => {
-      if (sheet.chart) return [{ page, sheet, rows: [], part: 1, parts: 1 }];
+      if (drawable(sheet.chart)) return [{ page, sheet, rows: [], part: 1, parts: 1 }];
       const kept = sheet.deckRows ?? sheet.rows.map((_, i) => i);
       const chunks = tableChunks(kept.length);
       return chunks.map((idx, i) => ({
@@ -117,7 +117,7 @@ export async function writePptx(pages: XPage[], ctx: ExportContext, tr: Translat
     current = plan.page;
     const slide = pptx.addSlide();
     let unit: Unit;
-    if (sheet.chart) {
+    if (drawable(sheet.chart)) {
       unit = addChart(pptx, slide, sheet.chart, CONTENT, accent, names);
     } else {
       unit = tableUnitFor(moneyAmounts(sheet.rows));

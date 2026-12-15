@@ -27,6 +27,32 @@ export function chartAmounts(chart: XChart): number[] {
     : chart.series.flatMap((s) => s.values.filter((v): v is number => v !== null));
 }
 
+/**
+ * Whether a chart has something to draw: PowerPoint asks to repair a
+ * chart without categories, so an empty view falls back to its table.
+ */
+export function drawable(chart: XChart | undefined): chart is XChart {
+  if (!chart) return false;
+  return chart.kind === 'cascade'
+    ? chart.steps.length > 0
+    : chart.categories.length > 0 && chart.series.some((s) => s.values.length > 0);
+}
+
+/**
+ * Value axis bounds of a cascade, in the slide unit, or none. PowerPoint
+ * refuses a maximum that is not above the minimum (empty, all-zero or
+ * nearly flat cascades, once rounded) and any value that is not finite.
+ */
+export function cascadeBounds(
+  range: { min: number | undefined; max: number },
+  unit: Unit,
+): { valAxisMinVal?: number; valAxisMaxVal?: number } {
+  const max = plotted(range.max, unit);
+  const min = range.min === undefined ? 0 : plotted(range.min, unit);
+  if (max === null || min === null || !Number.isFinite(max) || !Number.isFinite(min) || max <= min) return {};
+  return range.min === undefined ? { valAxisMaxVal: max } : { valAxisMinVal: min, valAxisMaxVal: max };
+}
+
 /** Axes and labels shared by every chart (DESIGN §6.4 and §6.5). */
 function common(box: Box, unit: Unit) {
   return {
@@ -69,10 +95,10 @@ export function addChart(
   names: CascadeNames,
 ): Unit {
   if (chart.kind === 'cascade') {
-    const unit: Unit = 'MMAD';
+    // Unit from the largest level, so that a small holding keeps its bars.
     const bars = cascadeGeometry(chart.steps);
     const range = cascadeRange(chart.steps, bars, true);
-    const bound = (v: number) => Math.round(v / 10_000_000) / 10;
+    const unit = unitFor([range.high, range.low].filter(Number.isFinite));
     const part = (tone: 'total' | 'up' | 'down') =>
       bars.map((b) => (b.tone === tone ? plotted(b.value, unit) : 0) ?? 0);
     const data = [
@@ -90,8 +116,7 @@ export function addChart(
       // Axis hidden and truncated as on the screen; every bar carries its value.
       valAxisHidden: true,
       valGridLine: { style: 'none' },
-      ...(range.min !== undefined ? { valAxisMinVal: bound(range.min) } : {}),
-      valAxisMaxVal: bound(range.max),
+      ...cascadeBounds(range, unit),
       showValue: true,
       dataLabelPosition: 'inEnd',
       dataLabelColor: 'FFFFFF',
