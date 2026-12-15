@@ -50,6 +50,8 @@ export class Grid {
   readonly merges: { s: { r: number; c: number }; e: { r: number; c: number } }[] = [];
   readonly links = new Map<string, string>();
   readonly heights: number[] = [];
+  /** Formula per cell reference (without `=`); the cell keeps its value as the cached result. */
+  readonly formulas = new Map<string, string>();
 
   set(r: number, c: number, value: Value, style: number, format?: FormatName): void {
     const row = (this.values[r] ??= []);
@@ -74,6 +76,10 @@ export class Grid {
   /** Link to a cell of another sheet of the workbook. */
   link(r: number, c: number, sheet: string): void {
     this.links.set(cellRef(r, c), `#'${sheet.replace(/'/g, "''")}'!A1`);
+  }
+
+  formula(r: number, c: number, f: string): void {
+    this.formulas.set(cellRef(r, c), f);
   }
 
   height(r: number, points: number): void {

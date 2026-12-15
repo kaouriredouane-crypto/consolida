@@ -4,7 +4,7 @@ import type { SummaryReport } from '@/backend/generated/SummaryReport';
 import type { TopVariance } from '@/backend/generated/TopVariance';
 import { bps, money, text, type XCell, type XPage, type XSheet } from '../document';
 import type { Kit } from '../kit';
-import { figuresCells, figuresHeader, stepLabel } from './common';
+import { cascadeCalc, figuresCalc, figuresCells, figuresHeader, stepLabel } from './common';
 
 /** Value of an indicator in its unit (amount, rate or amount per unit). */
 function kpiCell(kpi: KpiCard, v: number | null): XCell {
@@ -31,6 +31,7 @@ export function summaryPage(r: SummaryReport, kit: Kit, key: string, source: str
     header: [kit.tr(by === 'line' ? 'summary.byFamily' : 'summary.byEntity'), kit.tr('export.amount')],
     rows: steps.map((s) => [text(stepLabel(kit, s.code, by, r.reference, r.compare)), money(s.amount)]),
     labelCols: 1,
+    calc: cascadeCalc(steps),
     chart: {
       kind: 'cascade',
       labels: steps.map((s) => stepLabel(kit, s.code, by, r.reference, r.compare)),
@@ -53,6 +54,7 @@ export function summaryPage(r: SummaryReport, kit: Kit, key: string, source: str
       ...figuresCells(i),
     ]),
     labelCols: 2,
+    calc: figuresCalc(2),
   });
   return {
     page: 'SUMMARY',
@@ -72,6 +74,8 @@ export function summaryPage(r: SummaryReport, kit: Kit, key: string, source: str
           k.unit === 'PERCENT' ? { k: 'empty' } : bps(k.varianceBps),
         ]),
         labelCols: 1,
+        // A KPI's favourable direction depends on the indicator: no colour.
+        calc: figuresCalc(1, false),
       },
       cascade(kit.tr('export.sheets.bridgeByLine'), r.waterfallByLine, 'line'),
       cascade(kit.tr('export.sheets.bridgeByEntity'), r.waterfallByEntity, 'entity'),

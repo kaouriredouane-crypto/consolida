@@ -1,5 +1,5 @@
 import type { TreasuryPlanView } from '@/backend/generated/TreasuryPlanView';
-import { money, text, type XCell, type XPage } from '@/features/export/document';
+import { money, text, type XCalc, type XCell, type XPage } from '@/features/export/document';
 import type { Tr } from '@/features/statements/statements-export';
 import { columnLabel } from './format';
 
@@ -20,6 +20,22 @@ export function treasuryPlanPage(v: TreasuryPlanView, tr: Tr, currency: string):
   ];
   const bold = v.lines.flatMap((l, i) => (l.key === 'netFlow' || l.key === 'closingCash' ? [i + 1] : []));
   const closing = v.lines.find((l) => l.key === 'closingCash');
+  // Net flow = Σ flows; closing cash = previous closing (or opening) + net
+  // flow; the total column sums the periods of a flow line.
+  const n = v.columns.length;
+  const net = v.lines.findIndex((l) => l.key === 'netFlow') + 1;
+  const close = v.lines.findIndex((l) => l.key === 'closingCash') + 1;
+  const calc: XCalc[] = [{ op: 'add', col: n + 1, of: v.columns.map((_, i) => i + 1) }];
+  if (net > 1) calc.push({ op: 'sum', row: net, of: Array.from({ length: net - 1 }, (_, i) => i + 1) });
+  if (net > 0 && close > 0)
+    v.columns.forEach((_, i) =>
+      calc.push({
+        op: 'cell',
+        row: close,
+        col: i + 1,
+        terms: [i === 0 ? [0, 1] : [close, i], [net, i + 1]],
+      }),
+    );
   return {
     page: 'TREASURY_PLAN',
     title: tr('treasuryPlan.title'),
@@ -37,6 +53,7 @@ export function treasuryPlanPage(v: TreasuryPlanView, tr: Tr, currency: string):
         rows,
         labelCols: 1,
         bold: [0, ...bold],
+        calc,
         ...(closing
           ? {
               chart: {

@@ -4,7 +4,7 @@
  * they are added to the XML of each sheet, and the stylesheet is replaced
  * by the one of the {@link StyleBook}.
  */
-import type { StyleBook } from './styles';
+import { DXF, type StyleBook } from './styles';
 
 type Cfb = typeof import('xlsx').CFB;
 
@@ -18,6 +18,19 @@ export interface SheetFinish {
   tab?: string;
   /** Page footer (`&L…&C…&R…`). */
   footer: string;
+  /** Ranges of variance cells coloured by sign (`E7:E40 F7:F40`). */
+  toned?: string;
+}
+
+/** Worksheet parts that follow the conditional formats (§18.3.1.99). */
+const AFTER_CF =
+  /<(dataValidations|hyperlinks|printOptions|pageMargins|pageSetup|headerFooter|rowBreaks|colBreaks|customProperties|cellWatches|ignoredErrors|smartTags|drawing|legacyDrawing|legacyDrawingHF|drawingHF|picture|oleObjects|controls|webPublishItems|tableParts|extLst)[\s>/]/;
+
+/** Variances in green when favourable (≥ 0 for the core), in red below. */
+function tonedXml(sqref: string): string {
+  const rule = (dxf: number, priority: number, op: string) =>
+    `<cfRule type="cellIs" dxfId="${dxf}" priority="${priority}" operator="${op}"><formula>0</formula></cfRule>`;
+  return `<conditionalFormatting sqref="${sqref}">${rule(DXF.negative, 1, 'lessThan')}${rule(DXF.positive, 2, 'greaterThan')}</conditionalFormatting>`;
 }
 
 const COL = (c: number) => {
@@ -91,6 +104,11 @@ export function finishSheet(xml: string, f: SheetFinish): string {
     '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>' +
     `<headerFooter><oddFooter>${escapeXml(f.footer)}</oddFooter></headerFooter>`;
   const margins = '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.3" footer="0.3"/>';
+  if (f.toned) {
+    const next = AFTER_CF.exec(out);
+    const at = next ? next.index : out.lastIndexOf('</worksheet>');
+    out = `${out.slice(0, at)}${tonedXml(f.toned)}${out.slice(at)}`;
+  }
   out = out.replace(/<pageMargins[^>]*\/>/, '').replace(/<pageSetup[^>]*\/>/, '');
   out = out.replace(/<headerFooter[\s\S]*?<\/headerFooter>|<headerFooter[^>]*\/>/, '');
   // Page margins, setup and footer follow the links, filter and merges and
@@ -120,6 +138,18 @@ export function finishPackage(
     else CFB.utils.cfb_add(zip, path, enc.encode(xml));
   };
   put('/xl/styles.xml', book.xml());
+  // Excel recomputes the formulas on opening (they give the cached values).
+  const wbEntry = CFB.find(zip, '/xl/workbook.xml');
+  if (wbEntry?.content) {
+    const xml = dec.decode(wbEntry.content as Uint8Array).replace(/<calcPr[^>]*\/>/, '');
+    const calc = '<calcPr calcId="191029" fullCalcOnLoad="1"/>';
+    put(
+      '/xl/workbook.xml',
+      xml.includes('</definedNames>')
+        ? xml.replace('</definedNames>', `</definedNames>${calc}`)
+        : xml.replace('</sheets>', `</sheets>${calc}`),
+    );
+  }
   sheets.forEach((f, i) => {
     const entry = CFB.find(zip, `/xl/worksheets/sheet${i + 1}.xml`);
     if (!entry?.content) return;

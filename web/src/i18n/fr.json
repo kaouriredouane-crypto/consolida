@@ -4548,7 +4548,19 @@
       "summaryTitle": "Les messages clés",
       "agenda": "Sommaire",
       "pageRef": "p. {{n}}",
-      "draft": "Document de travail"
+      "draft": "Document de travail",
+      "formulas": "Écarts, taux, totaux et soldes en formules"
+    },
+    "assumptions": {
+      "sheet": "Hypothèses",
+      "title": "Les montants de l'application, modifiables",
+      "note": "Chaque montant ci-dessous est lu par une formule des onglets de vue. Modifiez un montant en bleu : les écarts, les taux, les totaux et les soldes qui en dépendent se recalculent dans tout le classeur.",
+      "view": "Onglet",
+      "line": "Ligne",
+      "column": "Colonne",
+      "amount": "Montant",
+      "source": "Source : montants calculés par Consolida à la date d'export ; toute modification n'est faite que dans ce classeur.",
+      "message": "Montants modifiables : le classeur se recalcule"
     }
   },
   "kpiPer": {
