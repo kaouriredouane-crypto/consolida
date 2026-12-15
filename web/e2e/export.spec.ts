@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
 import * as XLSX from 'xlsx';
+import { mismatches } from '../src/features/export/formula-check';
 import { open, signInAs } from './helpers';
 
 const PAGES: [string, string][] = [
@@ -34,28 +35,32 @@ async function exportXlsx(page: Page, mask = true): Promise<{ name: string; wb: 
   const download = page.waitForEvent('download');
   await page.getByTestId('export-xlsx').click();
   const file = await download;
-  const wb = XLSX.read(readFileSync(await file.path()), { type: 'buffer' });
+  const bytes = readFileSync(await file.path());
+  if (process.env.EXPORT_DIR) writeFileSync(`${process.env.EXPORT_DIR}/${file.suggestedFilename()}`, bytes);
+  const wb = XLSX.read(bytes, { type: 'buffer', cellFormula: true, sheetStubs: true });
   return { name: file.suggestedFilename(), wb };
 }
 
-/** Every cell: values only, no formula, no untranslated key. */
+/** Every cell, without an untranslated key; each formula gives back the core's value. */
 function texts(wb: XLSX.WorkBook): string[] {
   const out: string[] = [];
   for (const name of wb.SheetNames) {
     for (const [ref, cell] of Object.entries(wb.Sheets[name] ?? {})) {
       if (ref.startsWith('!')) continue;
       const c = cell as XLSX.CellObject;
-      expect(c.f, `${name}!${ref}`).toBeUndefined();
-      out.push(String(c.v));
+      if (c.t !== 'z') out.push(String(c.v));
     }
   }
+  expect(mismatches(wb)).toEqual([]);
   return out;
 }
 
 test.describe('Exports Excel (EX-E03, EX-E04)', () => {
   test.skip(({ isMobile }) => isMobile, 'downloads are checked on the desktop');
 
-  test('each dashboard page exports a workbook: cover, one sheet per view, values only', async ({ page }) => {
+  test('each dashboard page exports a workbook: cover, one sheet per view, formulas giving the core values', async ({
+    page,
+  }) => {
     test.setTimeout(240_000);
     for (const [path, sheet] of PAGES) {
       await open(page, path);

@@ -2,7 +2,7 @@ import type { LineReport } from '@/backend/generated/LineReport';
 import type { LineRow } from '@/backend/generated/LineRow';
 import { money, text, type XPage, type XSheet } from '../document';
 import type { Kit } from '../kit';
-import { figuresCells, figuresHeader } from './common';
+import { figuresCalc, figuresCells, figuresHeader } from './common';
 
 /** D12 — one account or family: months, then breakdowns by account, entity, BU and axis. */
 export function linesPage(r: LineReport, kit: Kit, key: string, source: string): XPage {
@@ -18,6 +18,8 @@ export function linesPage(r: LineReport, kit: Kit, key: string, source: string):
       [text(kit.tr('common.total')), ...figuresCells(r.total)],
     ],
     labelCols: 1,
+    bold: [rows.length],
+    calc: [...figuresCalc(1), { op: 'sum', row: rows.length, of: rows.map((_, i) => i) }],
   });
   const sheets: XSheet[] = [
     {

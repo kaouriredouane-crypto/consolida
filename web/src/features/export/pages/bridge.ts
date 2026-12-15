@@ -2,7 +2,7 @@ import type { BridgeReport } from '@/backend/generated/BridgeReport';
 import type { BridgeStep } from '@/backend/generated/BridgeStep';
 import { money, qty, text, type XPage, type XSheet } from '../document';
 import type { Kit } from '../kit';
-import { stepLabel } from './common';
+import { cascadeCalc, stepLabel } from './common';
 
 /** D03 — variance cascade by line, by entity and by effect, and the volume / mix / price detail. */
 export function bridgePage(r: BridgeReport, kit: Kit, key: string, source: string): XPage {
@@ -24,6 +24,7 @@ export function bridgePage(r: BridgeReport, kit: Kit, key: string, source: strin
     header: [name, kit.tr('export.amount')],
     rows: list.map((s) => [text(stepLabel(kit, s.code, by, r.reference, end)), money(s.amount)]),
     labelCols: 1,
+    calc: cascadeCalc(list),
     chart: {
       kind: 'cascade',
       labels: list.map((s) => stepLabel(kit, s.code, by, r.reference, end)),
@@ -63,6 +64,7 @@ export function bridgePage(r: BridgeReport, kit: Kit, key: string, source: strin
         money(v.variance),
       ]),
       labelCols: 1,
+      calc: [{ op: 'add', col: 7, of: [4, 5, 6] }],
     });
   }
   return { page: 'BRIDGE', title: kit.tr('bridge.title'), sheets };

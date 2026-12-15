@@ -3,7 +3,8 @@ import type { StatementRow } from '@/backend/generated/StatementRow';
 import { statementRowLabel } from '@/features/dashboard/statement';
 import { money, text, type XCell, type XPage } from '../document';
 import type { Kit } from '../kit';
-import { figuresCells, figuresHeader } from './common';
+import { figuresCalc, figuresCells, figuresHeader } from './common';
+import type { XCalc } from '../document';
 
 /** D02 — income statement by intermediate balances, every level unfolded. */
 export function pnlPage(r: PnlStatement, kit: Kit, key: string, source: string): XPage {
@@ -18,6 +19,15 @@ export function pnlPage(r: PnlStatement, kit: Kit, key: string, source: string):
     if (r.hasLanding) cells.push(money(row.figures.landing));
     return cells;
   });
+  // A balance sums its member lines, a line its entities, an entity its BUs.
+  const index = new Map(r.rows.map((row, i) => [row.id, i]));
+  const sums = r.rows.flatMap((row, i): XCalc[] => {
+    const of =
+      row.members.length > 0
+        ? row.members.flatMap((id) => (index.has(id) ? [index.get(id) ?? 0] : []))
+        : r.rows.flatMap((x, j) => (x.parentId === row.id ? [j] : []));
+    return of.length > 0 ? [{ op: 'sum', row: i, of }] : [];
+  });
   return {
     page: 'PNL',
     title: kit.tr('pnl.title'),
@@ -31,6 +41,7 @@ export function pnlPage(r: PnlStatement, kit: Kit, key: string, source: string):
         rows,
         labelCols: 1,
         bold: r.rows.flatMap((row, i) => (row.level === 0 ? [i] : [])),
+        calc: [...figuresCalc(1), ...sums],
         // Slides: balances and lines; the entity and BU detail stays in Excel.
         deckRows: r.rows.flatMap((row, i) => (row.level <= 1 ? [i] : [])),
       },

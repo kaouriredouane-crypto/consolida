@@ -15,6 +15,12 @@ export const DEFAULT_ACCENT = '1F3A5C';
 /** Series colours after the accent (chart tokens 2 to 8). */
 export const SERIES = ['2F6F73', 'B07A1E', '7A2E1F', '6B7A2A', '6B3E66', '8A8172', 'C2A878'];
 export const SURFACE = 'F4EFE6';
+/** Paper of the pages (background token) and the editorial marks (kickers). */
+export const PAPER = 'F4EFE5';
+export const KICKER = '7A2E1F';
+/** Variances in text: positive and negative tokens, AA on paper. */
+export const GAIN = '2A6139';
+export const LOSS = 'A8321D';
 /** Body font of the slides and serif of the titles, installed with every Office. */
 export const FONT = 'Arial';
 export const TITLE_FONT = 'Georgia';

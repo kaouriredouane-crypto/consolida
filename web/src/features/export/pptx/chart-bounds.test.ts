@@ -83,7 +83,13 @@ describe('degenerate charts', () => {
   it('PDF is written with the same charts', async () => {
     const font = (w: number) =>
       readFileSync(`node_modules/@fontsource/inter/files/inter-latin-${w}-normal.woff`);
-    const bytes = await writePdf(pages, ctx, tr, { regular: font(400), bold: font(600) });
+    const bytes = await writePdf(pages, ctx, tr, {
+      regular: font(400),
+      bold: font(600),
+      title: readFileSync(
+        'node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff',
+      ),
+    });
     expect(new TextDecoder().decode(bytes)).not.toMatch(/NaN|Infinity/);
   }, 30_000);
 });

@@ -2,6 +2,34 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.3.0] — Livrables Excel dynamiques, PDF et PowerPoint au design de l'application
+
+### Ajouté
+- **Excel dynamique** (décision du propriétaire du 15/12/2026, qui remplace la règle « valeurs seules » pour les
+  livrables des tableaux de bord) : totaux, écarts, pourcentages et soldes sont des **formules** ; un onglet
+  **« Hypothèses »** regroupe les montants saisis, et les modifier recalcule tout le classeur ; plages nommées
+  (`Vue01_…`, `Hypotheses_Montants`) ; écarts favorables en vert et défavorables en rouge (mise en forme
+  conditionnelle). Une formule n'est écrite que si elle redonne exactement la valeur calculée par l'application,
+  qui reste enregistrée comme résultat.
+- **PDF au style de l'application** (« Éditorial de cabinet ») : fond papier, surtitres en petites capitales
+  lie-de-vin, « Fig. n », titres-messages en **Source Serif 4** sur un filet d'encre, texte en Inter, tableaux comme
+  à l'écran (totaux sur fond foncé, écarts verts ou rouges), cascade début et fin à l'encre, couverture et sommaire
+  au même style.
+- **PowerPoint au style de l'application** : mêmes couleurs, fond papier, surtitres, « Fig. n », filet d'encre,
+  tableaux et cascade ; polices Georgia et Arial, présentes sur tous les ordinateurs.
+
+### Modifié
+- La couverture et les intercalaires PowerPoint ne sont plus en aplat de la couleur du holding ; celle-ci reste
+  la couleur de la première série des graphes.
+
+### Dépendances
+- `@fontsource/source-serif-4` 5.2.9 (OFL-1.1, police autorisée) : version statique de la police de titres,
+  embarquée dans les PDF.
+
+### Tests
+- `xlsx/formulas.test.ts` (formules, garde d'exactitude, recalcul depuis « Hypothèses », noms, couleurs) ;
+  l'e2e vérifie que chaque formule des 19 classeurs de démonstration redonne la valeur de l'application.
+
 ## [2.2.4] — Graphes PowerPoint sans réparation
 
 ### Corrigé

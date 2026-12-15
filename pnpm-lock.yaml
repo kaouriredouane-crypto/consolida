@@ -63,6 +63,9 @@ importers:
       '@fontsource/inter':
         specifier: 5.2.8
         version: 5.2.8
+      '@fontsource/source-serif-4':
+        specifier: 5.2.9
+        version: 5.2.9
       '@pdf-lib/fontkit':
         specifier: 1.1.1
         version: 1.1.1
@@ -343,6 +346,9 @@ packages:
 
   '@fontsource/inter@5.2.8':
     resolution: {integrity: sha512-P6r5WnJoKiNVV+zvW2xM13gNdFhAEpQ9dQJHt3naLvfg+LkF2ldgSLiF4T41lf1SQCM9QmkqPTn4TH568IRagg==}
+
+  '@fontsource/source-serif-4@5.2.9':
+    resolution: {integrity: sha512-er/Pym9emsEVJNf947umJ4kXarXfsiN6CN7kTYinefKRaHLwiquiiHOZvKvxWgkV8JMCf3pV3g0NcsPFpVCH9w==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2153,6 +2159,8 @@ snapshots:
   '@fontsource-variable/source-serif-4@5.3.1': {}
 
   '@fontsource/inter@5.2.8': {}
+
+  '@fontsource/source-serif-4@5.2.9': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

@@ -4528,7 +4528,8 @@
       "author": "Author",
       "allMonths": "All months",
       "open": "Open",
-      "page": "Page {{n}} of {{total}}"
+      "page": "Page {{n}} of {{total}}",
+      "figure": "Fig. {{n}}"
     },
     "value": "Value",
     "severity": "Severity",
@@ -4548,7 +4549,19 @@
       "summaryTitle": "Key messages",
       "agenda": "Contents",
       "pageRef": "p. {{n}}",
-      "draft": "Working document"
+      "draft": "Working document",
+      "formulas": "Variances, rates, totals and balances as formulas"
+    },
+    "assumptions": {
+      "sheet": "Assumptions",
+      "title": "The application's amounts, editable",
+      "note": "Each amount below is read by a formula of the view sheets. Change an amount in blue: the variances, rates, totals and balances that depend on it are recomputed across the workbook.",
+      "view": "Sheet",
+      "line": "Row",
+      "column": "Column",
+      "amount": "Amount",
+      "source": "Source: amounts computed by Consolida at export time; any change is made in this workbook only.",
+      "message": "Editable amounts: the workbook recomputes"
     }
   },
   "kpiPer": {

@@ -128,7 +128,13 @@ describe('exports survive hostile data', () => {
     const font = (w: number) =>
       readFileSync(`node_modules/@fontsource/inter/files/inter-latin-${w}-normal.woff`);
     const start = Date.now();
-    const bytes = await writePdf(pages, ctx, tr, { regular: font(400), bold: font(600) });
+    const bytes = await writePdf(pages, ctx, tr, {
+      regular: font(400),
+      bold: font(600),
+      title: readFileSync(
+        'node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff',
+      ),
+    });
     expect(Date.now() - start).toBeLessThan(15_000);
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
   }, 30_000);

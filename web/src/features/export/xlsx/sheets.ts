@@ -109,6 +109,8 @@ export function coverSheet(
   book: StyleBook,
   ctx: ExportContext,
   tr: Translate,
+  /** The « Hypothèses » sheet, listed last, when the workbook has formulas. */
+  assumptions?: string,
 ) {
   const L = 4;
   g.set(1, C0, ctx.holdingName.toUpperCase(), book.id(st.brand));
@@ -143,28 +145,30 @@ export function coverSheet(
   ];
   head.forEach((k, i) => g.set(top + 1, C0 + i, tr(k), book.id(st.head(false))));
   g.height(top + 1, 22);
-  const count = pages.reduce((a, q) => a + q.sheets.length, 0);
+  const rows = pages.flatMap((p, pi) =>
+    p.sheets.map((s, si) => ({ page: p.title, name: names[pi]?.[si] ?? s.name, title: s.title })),
+  );
+  if (assumptions)
+    rows.push({ page: assumptions, name: assumptions, title: tr('export.assumptions.message') });
   let r = top + 2;
   let n = 1;
-  pages.forEach((p, pi) =>
-    p.sheets.forEach((s, si) => {
-      const name = names[pi]?.[si] ?? s.name;
-      const last = n === count;
-      const base = (right = false) => st.cell({ bold: false, last, label: !right, right });
-      g.set(r, C0, n, book.id(base(true)));
-      g.set(r, C0 + 1, p.title, book.id(base()));
-      g.set(r, C0 + 2, name, book.id({ ...base(), ...(st.tocLink.font ? { font: st.tocLink.font } : {}) }));
-      g.link(r, C0 + 2, name);
-      g.set(r, C0 + 3, s.title, book.id({ ...base(), wrap: true }));
-      g.height(r, 16 * lines(s.title, 70, 1.05) + 6);
-      r++;
-      n++;
-    }),
-  );
+  rows.forEach((s) => {
+    const name = s.name;
+    const last = n === rows.length;
+    const base = (right = false) => st.cell({ bold: false, last, label: !right, right });
+    g.set(r, C0, n, book.id(base(true)));
+    g.set(r, C0 + 1, s.page, book.id(base()));
+    g.set(r, C0 + 2, name, book.id({ ...base(), ...(st.tocLink.font ? { font: st.tocLink.font } : {}) }));
+    g.link(r, C0 + 2, name);
+    g.set(r, C0 + 3, s.title, book.id({ ...base(), wrap: true }));
+    g.height(r, 16 * lines(s.title, 70, 1.05) + 6);
+    r++;
+    n++;
+  });
   g.set(
     r + 1,
     C0,
-    `${tr('export.deliverable.confidential')} · ${tr('export.deliverable.frozen')}`.toUpperCase(),
+    `${tr('export.deliverable.confidential')} · ${tr(assumptions ? 'export.deliverable.formulas' : 'export.deliverable.frozen')}`.toUpperCase(),
     book.id(st.confidential),
   );
   return { cols: [3, 6, 30, 40, 70] };

@@ -109,12 +109,14 @@ describe('pptx export', () => {
     const chart = (await zip.file(charts[0] ?? '')?.async('string')) ?? '';
     expect(chart).toContain('<c:dLbls><c:delete val="1"/></c:dLbls>');
     expect(chart).toContain('<c:grouping val="stacked"/>');
-    // Totals of the cascade in the holding colour.
-    expect(chart).toContain('0F766E');
+    // Start and end of the cascade in ink, as on the screen (DESIGN §6.6).
+    expect(chart).toContain('18160F');
     const read = async (n: number) => (await zip.file(`ppt/slides/slide${n}.xml`)?.async('string')) ?? '';
-    // Cover in the holding colour, with the confidential mention.
+    // Cover on the paper of the application (decided by the owner on
+    // 15/12/2026), kicker in lie-de-vin, with the confidential mention.
     expect(await read(1)).toContain('GROUPE ATLAS &amp; SANTÉ');
-    expect(await read(1)).toContain('0F766E');
+    expect(await read(1)).toContain('<a:srgbClr val="F4EFE5"/>');
+    expect(await read(1)).toContain('7A2E1F');
     expect(await read(1)).toContain('[EXPORT.DELIVERABLE.CONFIDENTIAL]');
     // Metadata stays well-formed XML (pptxgenjs does not escape the company).
     expect(await zip.file('docProps/app.xml')?.async('string')).toContain(

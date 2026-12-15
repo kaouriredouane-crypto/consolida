@@ -1,4 +1,4 @@
-import { bps, money, text, type XCell } from '../document';
+import { bps, money, text, type XCalc, type XCell } from '../document';
 import type { Kit } from '../kit';
 
 /** Figures compared on every page: reference, compare, variance. */
@@ -21,6 +21,24 @@ export function figuresHeader(kit: Kit, reference: string, compare: string): str
 
 export function figuresCells(f: Figures): XCell[] {
   return [money(f.reference), money(f.compare), money(f.variance), bps(f.varianceBps)];
+}
+
+/**
+ * Formulas of the four comparison columns starting at column `at`:
+ * variance = compare − reference, rate = variance / |reference|. `tone`
+ * colours the variances by sign (favourable ≥ 0 in the core).
+ */
+export function figuresCalc(at: number, tone = true): XCalc[] {
+  return [
+    { op: 'diff', col: at + 2, a: at, b: at + 1, tone },
+    { op: 'pct', col: at + 3, num: at + 2, den: at, tone },
+  ];
+}
+
+/** A cascade ends on the start plus every step: END = Σ the rows above it. */
+export function cascadeCalc(steps: { kind: string }[]): XCalc[] {
+  const end = steps.findIndex((s) => s.kind === 'END');
+  return end > 0 ? [{ op: 'sum', row: end, of: steps.slice(0, end).map((_, i) => i) }] : [];
 }
 
 /** Label of a cascade step (start, end, « others », family or entity). */

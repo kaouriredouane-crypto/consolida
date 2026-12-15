@@ -1,7 +1,7 @@
 import type PptxGenJS from 'pptxgenjs';
 import type { ExportContext } from '@/backend/generated/ExportContext';
-import { footer, H, heading, M, titleSize, W } from './layout';
-import { BORDER, FONT, INK, TEXT_3, TITLE_FONT } from './palette';
+import { footer, heading, M, paperSlide, titleSize, W } from './layout';
+import { BORDER, FONT, INK, KICKER, TEXT_3, TITLE_FONT } from './palette';
 
 type Translate = (key: string, values?: Record<string, string>) => string;
 
@@ -12,19 +12,18 @@ type Translate = (key: string, values?: Record<string, string>) => string;
 export function summary(
   pptx: PptxGenJS,
   items: { title: string; page: number }[],
-  o: { tracker: string; accent: string },
+  o: { tracker: string },
   ctx: ExportContext,
   logo: string | null,
   tr: Translate,
 ) {
-  const slide = pptx.addSlide();
+  const slide = paperSlide(pptx);
   heading(slide, {
     tracker: o.tracker,
     title: tr('export.deliverable.summaryTitle'),
     subtitle: '',
     unit: '',
     source: '',
-    accent: o.accent,
   });
   const top = 2.05;
   const rowH = Math.min(0.62, 4.3 / Math.max(items.length, 1));
@@ -37,7 +36,7 @@ export function summary(
       h: rowH,
       fontFace: TITLE_FONT,
       fontSize: 18,
-      color: o.accent,
+      color: KICKER,
       valign: 'middle',
     });
     slide.addText(it.title, {
@@ -67,35 +66,36 @@ export function summary(
   footer(slide, ctx, logo, tr);
 }
 
-/** Section divider between the pages of a multi-page export. */
+/** Section divider between the pages of a multi-page export: section number, title, ink rule. */
 export function divider(
   pptx: PptxGenJS,
-  o: { number: number; title: string; accent: string },
+  o: { number: number; title: string },
   ctx: ExportContext,
   logo: string | null,
   tr: Translate,
 ) {
-  const slide = pptx.addSlide();
-  slide.addShape('rect', { x: 0, y: 0, w: 4.2, h: H, fill: { color: o.accent }, line: { color: o.accent } });
+  const slide = paperSlide(pptx);
   slide.addText(String(o.number).padStart(2, '0'), {
-    x: 0.8,
-    y: 2.6,
+    x: 1,
+    y: 1.9,
     w: 3,
-    h: 1.6,
+    h: 1.2,
     fontFace: TITLE_FONT,
-    fontSize: 72,
-    color: 'FFFFFF',
+    fontSize: 60,
+    color: KICKER,
   });
   slide.addText(o.title, {
-    x: 4.8,
-    y: 2.8,
-    w: 7.8,
-    h: 1.4,
+    x: 1,
+    y: 3.15,
+    w: W - 2,
+    h: 1.2,
     fontFace: TITLE_FONT,
     fontSize: 32,
+    bold: true,
     color: INK,
-    valign: 'middle',
+    valign: 'top',
     fit: 'shrink',
   });
+  slide.addShape('line', { x: 1, y: 4.45, w: W - 2, h: 0, line: { color: INK, width: 1.5 } });
   footer(slide, ctx, logo, tr);
 }
