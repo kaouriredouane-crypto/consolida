@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { open, signInAs } from './helpers';
 
-test.describe('Facturation clients (v2.2.0)', () => {
+test.describe('Facturation clients (v2.3.0)', () => {
   test('the screen opens on the demo with its band and its three sections', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));

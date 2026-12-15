@@ -1,4 +1,4 @@
-//! Customer billing (v2.2.0): customers (`billing_customer`, key
+//! Customer billing (v2.3.0): customers (`billing_customer`, key
 //! `entity|code`), invoices and credit notes (`billing_doc`, key
 //! `entity|id`) and receipts (`billing_payment`, key `entity|id`).
 //!

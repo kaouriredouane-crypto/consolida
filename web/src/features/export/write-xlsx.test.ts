@@ -55,34 +55,66 @@ describe('xlsx export', () => {
 
   it('writes values with formats, never formulas, under the title, subtitle and source', async () => {
     const wb = XLSX.read(await writeXlsx([page], ctx, tr), { type: 'array', cellStyles: true });
-    expect(wb.SheetNames).toEqual(['export.cover.sheet', 'Compte de résultat']);
+    expect(wb.SheetNames).toEqual(['export.deliverable.agenda', 'Compte de résultat']);
     const ws = wb.Sheets['Compte de résultat'];
-    expect(ws?.['A1']?.v).toBe('Le résultat dépasse le budget');
-    expect(ws?.['A3']?.v).toBe('Source : Consolida');
-    expect(ws?.['A5']?.v).toBe('Poste');
-    expect(ws?.['A6']?.v).toBe('\'=HYPERLINK("x")');
-    expect(ws?.['A6']?.f).toBeUndefined();
-    expect(ws?.['B6']?.v).toBe(123456.78);
-    expect(ws?.['B6']?.z).toBe('#,##0;-#,##0;0');
-    expect(ws?.['C6']?.v).toBeCloseTo(-0.031);
-    expect(ws?.['C7']).toBeUndefined();
-    expect(ws?.['!autofilter']?.ref).toBe('A5:C7');
-    const cover = wb.Sheets['export.cover.sheet'];
-    expect(cover?.['B4']?.v).toBe('U02');
+    // Column A is a margin; title block, then the table from row 6.
+    expect(ws?.['B1']?.v).toBe('GROUPE ATLAS · COMPTE DE RÉSULTAT');
+    expect(ws?.['B2']?.v).toBe('Le résultat dépasse le budget');
+    expect(ws?.['B3']?.v).toBe('Montants, MAD');
+    expect(ws?.['B6']?.v).toBe('Poste');
+    expect(ws?.['B7']?.v).toBe('\'=HYPERLINK("x")');
+    expect(ws?.['B7']?.f).toBeUndefined();
+    expect(ws?.['C7']?.v).toBe(123456.78);
+    // Negatives in parentheses, zero as a dash.
+    expect(ws?.['C7']?.z).toBe('#,##0;(#,##0);"–"');
+    expect(ws?.['D7']?.v).toBeCloseTo(-0.031);
+    expect(ws?.['D7']?.z).toBe('0.0%;(0.0%);"–"');
+    expect(ws?.['D8']?.v).toBe('');
+    expect(ws?.['B10']?.v).toBe('Source : Consolida');
+    expect(ws?.['!autofilter']?.ref).toBe('B6:D8');
+    const cover = wb.Sheets['export.deliverable.agenda'];
+    expect(cover?.['D7']?.v).toBe('U02');
+    // Contents: one linked line per view.
+    expect(cover?.['D15']?.v).toBe('Compte de résultat');
+    expect(cover?.['D15']?.l?.Target).toBe("#'Compte de résultat'!A1");
+    expect(cover?.['E15']?.v).toBe('Le résultat dépasse le budget');
   });
 
-  it('freezes the header row and the label columns', async () => {
+  it('styles the header, freezes it with the labels and prints in landscape', async () => {
     const bytes = await writeXlsx([page], ctx, tr);
     const zip = XLSX.CFB.read(bytes, { type: 'array' });
-    const xml = new TextDecoder().decode(
-      XLSX.CFB.find(zip, '/xl/worksheets/sheet2.xml')?.content as Uint8Array,
-    );
+    const file = (p: string) => new TextDecoder().decode(XLSX.CFB.find(zip, p)?.content as Uint8Array);
+    const xml = file('/xl/worksheets/sheet2.xml');
     expect(xml).toContain(
-      '<pane xSplit="1" ySplit="5" topLeftCell="B6" activePane="bottomRight" state="frozen"/>',
+      '<pane xSplit="2" ySplit="6" topLeftCell="C7" activePane="bottomRight" state="frozen"/>',
     );
-    const cover = new TextDecoder().decode(
-      XLSX.CFB.find(zip, '/xl/worksheets/sheet1.xml')?.content as Uint8Array,
-    );
+    expect(xml).toContain('showGridLines="0"');
+    expect(xml).toContain('orientation="landscape"');
+    expect(xml).toContain('fitToWidth="1"');
+    expect(xml).toContain('<tabColor rgb="FF1F3A5C"/>');
+    expect(xml).toContain('&amp;C[export.deliverable.confidential]');
+    // Worksheet parts in the order of the schema.
+    const order = [
+      '<sheetPr',
+      '<dimension',
+      '<sheetViews',
+      '<sheetData',
+      '<autoFilter',
+      '<mergeCells',
+      '<pageMargins',
+      '<pageSetup',
+      '<headerFooter',
+    ];
+    const at = order.map((t) => xml.indexOf(t));
+    expect(at.every((v) => v >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    // Header cells filled with the holding colour, in white bold Arial.
+    const styles = file('/xl/styles.xml');
+    const head = /<c r="B6" s="(\d+)"/.exec(xml)?.[1];
+    expect(head).toBeDefined();
+    expect(styles).toContain('<fgColor rgb="FF1F3A5C"/>');
+    expect(styles).toContain('<name val="Georgia"/>');
+    const cover = file('/xl/worksheets/sheet1.xml');
     expect(cover).not.toContain('<pane');
     expect(paneXml(0, 5, ({ r, c }) => `${c}:${r}`)).toContain('activePane="bottomLeft"');
   });

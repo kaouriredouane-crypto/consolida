@@ -121,7 +121,10 @@ les **Référentiels** (chapitre 5).
 - **Business units** : les BU de chaque entité, **productives** (avec des produits) ou **support** (siège,
   services centraux).
 - **Plan de postes** : commun à tout le groupe. Les modèles correspondant aux secteurs de vos entités sont
-  pré-cochés (CGNC marocain, enseignement supérieur, clinique, rubriques internationales).
+  pré-cochés (CGNC marocain, enseignement supérieur, clinique, rubriques internationales). Le modèle **« CGNC
+  complet »** (toujours proposé) contient tous les comptes de produits et de charges du CGNC jusqu'à 4 chiffres :
+  cochez-le pour importer des balances au plan comptable marocain. Un projet existant peut l'ajouter dans
+  **Paramétrage › Référentiels › Plan de postes › Importer des modèles**.
 
 ### Un projet encore vide
 
@@ -175,6 +178,12 @@ Si un autre utilisateur a perdu son mot de passe, l'administrateur le réinitial
   exercice ou période libre), **versions comparées** (par exemple Réalisé 2027 contre Budget 2027) et
   **périmètre** (tout le holding, un regroupement, une entité ou une BU). Vos choix vous suivent d'une page
   à l'autre.
+- **Deux exercices différents** (par exemple Réalisé 2025-2026 contre Budget 2026-2027) : par défaut, chaque
+  version est lue **sur son propre exercice**, mois par mois (le 1er mois de l'une face au 1er mois de
+  l'autre, puis les cumuls). Le choix **« Mois de la référence »**, dans « Tous les filtres », propose aussi
+  **« Mêmes mois »** (les deux versions sur les mêmes mois du calendrier) ; il indique les mois lus pour la
+  référence, que rappelle aussi le bandeau des versions. La colonne N-1, elle, est toujours lue douze mois
+  plus tôt.
 - **Agrégation / Consolidation** : l'agrégation additionne les entités ; la consolidation retire en plus les
   opérations entre sociétés du groupe.
 - **Unité** : MAD, k MAD ou M MAD.
@@ -261,7 +270,10 @@ Bon à savoir :
   balances mensuelles. Pour les créances et dettes intragroupe, ajoutez une colonne **Entité partenaire**.
 - **Reconnaissance des comptes (CGNC)** : un compte de la balance est relié automatiquement au poste du groupe dont
   le numéro le commence (61311000 → 61311), sinon au seul poste du groupe qui porte sa référence CGNC (61330000 →
-  le poste de référence 6133). Si plusieurs postes partagent la même référence, l'étape 6 vous laisse choisir. Les
+  le poste de référence 6133). Si plusieurs postes partagent la même référence, l'étape 6 vous laisse choisir :
+  les postes proposés sont classés par numéro CGNC commun et restent dans la classe du compte (6 ou 7). Si le
+  compte CGNC à 4 chiffres manque au plan du groupe (par exemple 6126 pour 6126300000), le bouton **« Créer 6126
+  dans le plan du groupe et relier »** l'ajoute sous son compte parent et relie la ligne en un clic. Les
   lignes sans numéro de compte (« RESULTAT », sous-totaux) sont écartées et comptées à l'étape 7.
 - **Pas encore de BU ?** À l'étape 5, choisissez **« Non réparti (pas encore de BU) »** (proposé d'office pour une
   balance) : les montants vont dans la BU « Non réparti » de l'entité (code `<entité>-NR`), créée automatiquement.
@@ -978,8 +990,11 @@ ouvre la page en lecture seule.
 
 Sur chaque page de pilotage, le bouton **Exporter** propose :
 
-- **Excel (.xlsx)** : un onglet par vue, avec les valeurs et les formats ;
-- **PowerPoint (.pptx)** : une diapositive par vue, avec des graphes PowerPoint modifiables ;
+- **Excel (.xlsx)** : un onglet « Sommaire » avec des liens vers chaque onglet, puis un onglet par vue (titre-message,
+  tableau aux couleurs du groupe, totaux mis en valeur, négatifs entre parenthèses, source). Le classeur s'imprime
+  directement en A4 paysage, avec un pied de page « Strictement confidentiel » numéroté ;
+- **PowerPoint (.pptx)** : une couverture, une diapositive « Les messages clés » qui reprend le titre de chaque
+  diapositive avec sa page, puis une diapositive par vue avec des graphes PowerPoint modifiables ;
 - **PDF** : un rapport A4 paysage, avec page de garde, sommaire et commentaires des écarts.
 
 L'option **« Remplacer les noms des personnes par des codes »** est cochée par défaut (protection des données
@@ -999,7 +1014,7 @@ Depuis la version 2.0, le bouton **Exporter** est aussi présent sur tous les é
 | Immobilisations | Le tableau des immobilisations par rubrique et le registre des biens |
 | Comptes clients, Consolidation statutaire, Retraitements et États IFRS | Comme décrit dans leurs sections du chapitre 7 |
 
-Chaque onglet Excel rappelle sa **source** en troisième ligne. Les droits sont respectés : un contrôleur d'entité
+Chaque onglet Excel rappelle sa **source** sous le tableau. Les droits sont respectés : un contrôleur d'entité
 n'exporte que son périmètre, et **aucun salaire individuel** ne figure dans ses exports.
 
 ![Exporter depuis l'écran Trésorerie](guide/65-export-tresorerie.jpg)

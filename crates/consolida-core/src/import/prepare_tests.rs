@@ -557,8 +557,10 @@ fn cgnc_numbering_is_recognised_by_the_longest_unique_prefix() {
             .find(|r| r.source_code == code)
             .and_then(|r| r.account.clone())
     };
-    // The longest posting group code that starts the source code.
-    assert_eq!(account_of("61311000").as_deref(), Some("61311"));
+    // The longest posting group code, numbered like the CGNC, that starts
+    // the source code. 61311 « Honoraires vacataires » (reference 6136) is
+    // not a CGNC number: the rents 61311… go to 6131 by its reference.
+    assert_eq!(account_of("61311000").as_deref(), Some("6131"));
     assert_eq!(account_of("61740000").as_deref(), Some("6174"));
     assert_eq!(account_of("71241100").as_deref(), Some("712411"));
     // Then the CGNC reference of a single posting account (6133 → 61312).
@@ -573,4 +575,73 @@ fn cgnc_numbering_is_recognised_by_the_longest_unique_prefix() {
     assert_eq!(p.check.rows_ignored, 1);
     assert!(keys(&p).contains(&"import.issues.balanceNoCode"));
     assert_eq!(account_total(&p, Some("712411")), 90_000);
+}
+
+/// A mixed group that ticked the sector templates and the full CGNC: the
+/// entity's ten-digit CGNC accounts are recognised by their number, never
+/// by a sector account numbered freely; without the full CGNC, the
+/// suggestions keep to the class of the line and put its CGNC heading first.
+#[test]
+fn ten_digit_cgnc_accounts_find_their_four_digit_group_account() {
+    use crate::project::settings::templates::{chart, ChartTemplate};
+    let merged = |templates: &[ChartTemplate]| {
+        let mut accounts: Vec<Account> = Vec::new();
+        for t in templates {
+            for a in chart(*t) {
+                if !accounts.iter().any(|b| b.code == a.code) {
+                    accounts.push(a);
+                }
+            }
+        }
+        accounts
+    };
+    let g = grid(&[
+        &["Compte", "Libellé", "Débit", "Crédit"],
+        &["6126300000", "Achats de prestations de services e", "1200077", ""],
+        &["6126303000", "Prestations -Professeurs associés", "2827608", ""],
+        &["6137010000", "Redevances pour brevets et marques", "2425300", ""],
+        &["6131200000", "Loyers", "1000", ""],
+        &["7124110000", "Frais de scolarité", "", "9000"],
+    ]);
+    let sectors = [
+        ChartTemplate::CgncSimplified,
+        ChartTemplate::Clinic,
+        ChartTemplate::HigherEducation,
+    ];
+    let mut f = fixture();
+    f.settings.mapping_rules.clear();
+    f.settings.accounts = merged(&[sectors.as_slice(), &[ChartTemplate::CgncComplete]].concat());
+    let p = prepare(&g, &config(&g, Some("UA"), Some("ADM")), &ctx(&f, "TO_CLASSIFY")).unwrap();
+    let account_of = |code: &str| {
+        p.records
+            .iter()
+            .find(|r| r.source_code == code)
+            .and_then(|r| r.account.clone())
+    };
+    assert_eq!(account_of("6126300000").as_deref(), Some("6126"));
+    assert_eq!(account_of("6126303000").as_deref(), Some("6126"));
+    assert_eq!(account_of("6137010000").as_deref(), Some("6137"));
+    assert_eq!(account_of("6131200000").as_deref(), Some("6131"));
+    assert_eq!(account_of("7124110000").as_deref(), Some("712411"));
+    assert!(p.check.unmapped.is_empty(), "{:?}", p.check.unmapped);
+
+    f.settings.accounts = merged(&sectors);
+    let p = prepare(&g, &config(&g, Some("UA"), Some("ADM")), &ctx(&f, "TO_CLASSIFY")).unwrap();
+    let line = p.check.unmapped.iter().find(|u| u.code == "6126300000").unwrap();
+    assert!(!line.suggestions.is_empty());
+    for s in &line.suggestions {
+        assert!(s.account.starts_with('6'), "{} offered for a charge", s.account);
+    }
+    // 612 « Achats consommés » is a heading: its leaves sharing the 612
+    // number come first.
+    let first = f
+        .settings
+        .accounts
+        .iter()
+        .find(|a| a.code == line.suggestions[0].account)
+        .unwrap();
+    assert!(
+        first.cgnc_ref.as_deref().unwrap_or("").starts_with("612"),
+        "{first:?}"
+    );
 }

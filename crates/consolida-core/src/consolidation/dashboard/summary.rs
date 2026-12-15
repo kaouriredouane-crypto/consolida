@@ -286,7 +286,7 @@ impl Context<'_> {
                     v,
                     u32::try_from(bu).unwrap_or(u32::MAX),
                     driver,
-                    months,
+                    self.q.window(v, months),
                 )
             })
             .sum()

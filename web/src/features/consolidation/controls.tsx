@@ -66,6 +66,7 @@ export function toRequest(
     mode: mode === 'consolidated' ? 'CONSOLIDATED' : 'AGGREGATED',
     allocation,
     dims,
+    alignTo: null,
   };
 }
 

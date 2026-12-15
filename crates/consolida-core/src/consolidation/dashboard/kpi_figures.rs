@@ -158,6 +158,7 @@ impl<'a> GroupFigures<'a> {
         book: &Book,
         bus: &HashSet<u32>,
         versions: [Option<u16>; 3],
+        shifts: [i32; 3],
     ) -> Self {
         let support: HashSet<u32> = bus
             .iter()
@@ -200,10 +201,17 @@ impl<'a> GroupFigures<'a> {
             .iter()
             .filter(|f| wanted.contains(&f.version) && bus.contains(&f.bu))
         {
+            // Months of the reference or compared version as read (aligned).
+            let shift = versions
+                .iter()
+                .take(2)
+                .position(|v| *v == Some(f.version))
+                .and_then(|k| shifts.get(k).copied())
+                .unwrap_or(0);
             let v = per_bu
                 .entry((f.driver, f.version, f.bu))
                 .or_default()
-                .entry(f.period)
+                .entry(f.period - shift)
                 .or_default();
             *v += f.value;
         }
@@ -284,7 +292,10 @@ impl<'a> GroupFigures<'a> {
                     "CHARGES" | "SUPPORT_CHARGES" => {
                         income.saturating_sub(line_value(&owned, "S:NET_RESULT"))
                     }
-                    "GROSS_MARGIN" => income.saturating_add(get("F:PURCHASES")),
+                    // Revenue less the purchases consumed: the other
+                    // operating income (grants, write-backs, own work
+                    // capitalised) is not part of the gross margin.
+                    "GROSS_MARGIN" => get("F:REVENUE").saturating_add(get("F:PURCHASES")),
                     other => line_value(&owned, &format!("S:{other}")),
                 }
             }

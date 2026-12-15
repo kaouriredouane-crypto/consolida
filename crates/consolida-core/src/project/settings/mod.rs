@@ -5,6 +5,7 @@
 //! Every record validates itself against the current settings (`Context`),
 //! so the interface never decides what is acceptable.
 
+mod cgnc_complete;
 pub mod kpi_file;
 pub mod mapping;
 pub mod templates;

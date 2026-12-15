@@ -2,7 +2,7 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
-## [2.2.0] — Facturation clients (module Clients, partie 1/3)
+## [2.3.0] — Facturation clients (module Clients, partie 1/3)
 
 ### Ajouté
 - **Facturation clients** (Métiers) : suivi des factures et avoirs émis par le logiciel comptable, fiche client
@@ -18,6 +18,51 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
 ### Modifié
 - **Comptes clients** : la balance âgée, le DSO, les provisions et les relances prennent en compte les factures
   validées et les encaissements de la facturation, en plus des grands livres importés.
+
+## [2.2.0] — Livrables au format cabinet
+
+### Modifié
+- **Export Excel** : onglet « Sommaire » (titre, informations, liste des onglets avec liens et message clé),
+  puis un onglet par vue avec bandeau, titre-message, sous-titre, unité, en-têtes à la couleur du groupe,
+  totaux grisés et en gras, négatifs entre parenthèses, zéros en tiret, source sous le tableau, lien « ← Sommaire ».
+  Quadrillage masqué, volets figés, filtres, impression paysage ajustée à la largeur avec l'en-tête du tableau
+  répété et un pied de page « Strictement confidentiel · Page x sur y ».
+- **Export PowerPoint** : couverture à la couleur du groupe, diapositive « Les messages clés » (les titres-messages
+  de toutes les diapositives avec leur page), intercalaires quand plusieurs pages sont exportées, bandeau de
+  rubrique, titres en Georgia dimensionnés selon leur longueur, tableaux sans grille (filet sous l'en-tête,
+  totaux grisés), totaux des cascades à la couleur du groupe, pied de page confidentiel.
+- Les exemples joints à la Release comprennent désormais les classeurs Excel et le compte de résultat.
+
+### Corrigé
+- **Taux de marge brute supérieur à 100 %** : la marge brute ajoutait les autres produits d'exploitation
+  (subventions, reprises, production immobilisée) au chiffre d'affaires. Elle vaut maintenant chiffre
+  d'affaires − achats consommés, comme l'indique sa fiche.
+
+## [2.1.3] — Comparaison de deux exercices
+
+### Ajouté
+- **Choix « Mois de la référence »** dans les filtres, quand les deux versions comparées n'ont pas le même
+  exercice : « Son propre exercice » (par défaut) ou « Mêmes mois ». Le bandeau des versions indique les mois
+  lus pour la référence.
+
+### Corrigé
+- **Budget d'un autre exercice affiché à 0** : la synthèse, le compte de résultat, la cascade, la carte de
+  chaleur, les tendances, les KPI, le reporting par poste, les axes, l'analyse des écarts et le détail des
+  lignes sources lisent maintenant chaque version sur son propre exercice (par exemple Budget 2026-2027
+  face au Réalisé 2025-2026, mois par mois).
+
+## [2.1.2] — Liaison des comptes à l'import
+
+### Ajouté
+- **Modèle « CGNC complet »** : les comptes de produits et de charges du CGNC (classes 6 et 7) jusqu'à 4 chiffres,
+  proposé à la création de tout projet.
+- **Étape 6 de l'import** : bouton « Créer … dans le plan du groupe et relier » quand le compte CGNC manque au plan.
+
+### Modifié
+- **Suggestions de l'étape 6** : classées par numéro CGNC commun et limitées à la classe du compte (6 ou 7).
+- **Reconnaissance des comptes** : un poste dont le numéro ne suit pas sa référence CGNC n'est plus choisi par
+  préfixe (61311000 → 6131 « Locations et charges locatives », et non plus « Honoraires vacataires »).
+- Mises à jour de sécurité de l'outillage (`cross-spawn`, `minimatch`).
 
 ## [2.1.1] — Revue des décisions (2/2)
 

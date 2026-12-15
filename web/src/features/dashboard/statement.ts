@@ -71,6 +71,8 @@ export function drillRequestOf(
       mode: request.mode,
       allocation: request.allocation,
       dims: k.dims,
+      // N-1 is read twelve months earlier, never aligned.
+      alignTo: isPrior ? null : request.alignment === 'FISCAL_YEAR' ? request.compare : null,
     },
     version,
     key: k.key,

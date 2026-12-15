@@ -158,6 +158,8 @@ fn leaves(
     if let Some(prior) = prior {
         let (from, to) = shifted(req)?;
         let mut q = req.query(vec![prior.to_owned()], dims);
+        // N-1 is read twelve months earlier, never aligned.
+        q.align_to = None;
         q.from = from;
         q.to = to;
         for c in consolidate(data, &q, scope)?.cells {

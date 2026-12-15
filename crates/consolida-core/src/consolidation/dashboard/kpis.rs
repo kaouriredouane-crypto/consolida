@@ -137,7 +137,7 @@ pub fn kpi_report(data: &Prepared, req: &DashboardRequest, scope: &Scope) -> Res
             .collect();
         entities.sort();
         entities.dedup();
-        let fig = GroupFigures::new(data, &chart, &ctx.book, &group_bus, ctx.versions);
+        let fig = GroupFigures::new(data, &chart, &ctx.book, &group_bus, ctx.versions, ctx.shifts);
         // A single entity: its own target first.
         let only = (entities.len() == 1).then(|| entities[0].as_str());
         let mut kpis = Vec::new();

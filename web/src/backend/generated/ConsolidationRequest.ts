@@ -11,4 +11,11 @@ from: string, to: string, versions: Array<string>, mode: ConsolidationMode,
 /**
  * Step-down allocation of support BUs (EX-C22).
  */
-allocation: boolean, dims: Array<Dim>, };
+allocation: boolean, dims: Array<Dim>, 
+/**
+ * Version whose months are requested (it may be absent from
+ * `versions`): every version is read on the same months of its own
+ * fiscal year (shifted by 12 months per year of difference). `None`:
+ * every version is read on the requested calendar months.
+ */
+alignTo: string | null, };

@@ -22,6 +22,11 @@ export interface ResolvedFilters extends DashboardFilters {
   fiscalTo: string;
   /** N-1 version, or null when there is none. */
   priorVersion: string | null;
+  /** Whether the reference belongs to another fiscal year than the compared version. */
+  otherYear: boolean;
+  /** Months of the reference as read (its own fiscal year, or the same months). */
+  referenceFrom: string;
+  referenceTo: string;
 }
 
 const byKind = (versions: Version[], kind: string, year: number) =>
@@ -87,6 +92,7 @@ export function useResolvedFilters(
           mode: 'AGGREGATED',
           allocation: false,
           dims: [{ kind: 'PERIOD' }],
+          alignTo: null,
         }
       : null,
   );
@@ -116,8 +122,14 @@ export function useResolvedFilters(
       rangeTo = month;
       rangeFrom = f.from && f.from <= month ? f.from : shiftMonth(month, -11);
     }
+    const otherYear = !!reference && reference.fiscalYear !== compare.fiscalYear;
+    const shift =
+      otherYear && f.align === 'FISCAL_YEAR' ? 12 * (reference.fiscalYear - compare.fiscalYear) : 0;
     return {
       ...f,
+      otherYear,
+      referenceFrom: shiftMonth(rangeFrom, shift),
+      referenceTo: shiftMonth(rangeTo, shift),
       perimeter,
       month,
       compare: compare.code,
@@ -150,6 +162,7 @@ export function useDashboardRequest(r: ResolvedFilters | null): DashboardRequest
       fiscalTo: r.fiscalTo,
       mode: mode === 'consolidated' ? 'CONSOLIDATED' : 'AGGREGATED',
       allocation,
+      alignment: r.align,
     };
   }, [r, mode, allocation]);
 }

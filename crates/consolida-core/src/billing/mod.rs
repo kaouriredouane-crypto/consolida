@@ -1,4 +1,4 @@
-//! Customer billing (v2.2.0): the customers of an entity, its invoices and
+//! Customer billing (v2.3.0): the customers of an entity, its invoices and
 //! credit notes, and the receipts set against them. The documents issued
 //! here feed the customer ledger of the entity, so the aged balance, the
 //! DSO, the provisions and the reminders of `receivables` work on them

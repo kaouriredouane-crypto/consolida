@@ -19,7 +19,7 @@ import { useBilling } from './use-billing';
 type Tab = 'documents' | 'payments' | 'customers';
 
 /**
- * Customer billing (v2.2.0): customers, invoices and credit notes, receipts
+ * Customer billing (v2.3.0): customers, invoices and credit notes, receipts
  * and lettering. What is issued here feeds the customer accounts (aged
  * balance, DSO, provisions, reminders).
  */

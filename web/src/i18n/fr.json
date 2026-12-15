@@ -105,6 +105,13 @@
     "priorHelp": "Réalisé de l'exercice précédent, sur les mêmes mois.",
     "none": "Aucune",
     "versionsText": "{{compare}} vs {{reference}}",
+    "align": "Mois de la référence",
+    "alignments": {
+      "FISCAL_YEAR": "Son propre exercice",
+      "CALENDAR": "Mêmes mois"
+    },
+    "alignHelp": "{{reference}} est lu sur {{months}}.",
+    "versionsShifted": "{{compare}} vs {{reference}} ({{months}})",
     "all": "Tous les filtres",
     "reset": "Revenir aux choix par défaut"
   },
@@ -430,6 +437,8 @@
       "choose": "— choisir un poste du groupe —",
       "target": "Poste du groupe pour {{source}}",
       "accept": "Relier",
+      "create": "Créer {{account}} dans le plan du groupe et relier",
+      "createHint": "Compte du CGNC, ajouté sous {{parent}}",
       "toast": "{{source}} relié à {{target}} (règle mémorisée)",
       "undo": "Annuler",
       "readOnly": "Votre rôle ne permet pas de créer des règles de correspondance."
@@ -2996,6 +3005,7 @@
       "TO_CLASSIFY": "Placer dans « À classer »"
     },
     "chartTemplates": {
+      "CGNC_COMPLETE": "CGNC complet",
       "CGNC_SIMPLIFIED": "CGNC simplifié",
       "HIGHER_EDUCATION": "Enseignement supérieur",
       "CLINIC": "Clinique",
@@ -3337,6 +3347,7 @@
     "none": "Rien pour l'instant.",
     "proposed": "Proposé pour votre secteur",
     "templateHint": {
+      "CGNC_COMPLETE": "Tous les comptes des classes 6 et 7 à 4 chiffres : vos comptes sont reconnus par leur numéro",
       "CGNC_SIMPLIFIED": "Classes du CGNC marocain",
       "HIGHER_EDUCATION": "Scolarité, vacations, pédagogie",
       "CLINIC": "Séjours, actes, consommables médicaux",
@@ -4524,7 +4535,22 @@
     "severity": "Gravité",
     "alert": "Alerte",
     "subject": "Objet",
-    "detail": "Détail"
+    "detail": "Détail",
+    "deliverable": {
+      "back": "Sommaire",
+      "generated": "Établi avec Consolida le {{date}}",
+      "confidential": "Strictement confidentiel",
+      "frozen": "Valeurs figées, sans formule",
+      "number": "N°",
+      "page": "Page",
+      "sheet": "Onglet",
+      "message": "Message clé",
+      "summary": "Synthèse",
+      "summaryTitle": "Les messages clés",
+      "agenda": "Sommaire",
+      "pageRef": "p. {{n}}",
+      "draft": "Document de travail"
+    }
   },
   "kpiPer": {
     "FTE": "ETP",

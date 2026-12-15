@@ -2,7 +2,7 @@ import type PptxGenJS from 'pptxgenjs';
 import type { Unit } from '@/lib/format';
 import type { XSheet } from '../document';
 import type { Box } from './chart';
-import { BORDER, FONT, INK, SURFACE_2, TEXT_2 } from './palette';
+import { BORDER, FONT, INK, SURFACE, TEXT_2 } from './palette';
 import { cellText } from './units';
 
 /** Rows of a table slide; longer tables continue on the next slides. */
@@ -32,8 +32,10 @@ export function columnWidths(sheet: XSheet, width: number): number[] {
 }
 
 /**
- * Native table (DESIGN §6.9): figures right-aligned, unit stated above
- * the table, balances and totals in bold, light row separators.
+ * Native table (DESIGN §6.9), in the manner of a consulting exhibit: no
+ * grid, a strong rule under the header and at the foot, hairlines between
+ * rows, totals shaded and in bold, figures right-aligned, unit stated
+ * above the table.
  */
 export function addTable(
   slide: PptxGenJS.Slide,
@@ -43,39 +45,44 @@ export function addTable(
   unit: Unit,
   accent: string,
 ) {
-  const size = sheet.header.length > 8 ? 8 : sheet.header.length > 6 ? 9 : 10;
-  const line = { type: 'solid' as const, pt: 0.5, color: BORDER };
+  const size = sheet.header.length > 8 ? 9 : sheet.header.length > 6 ? 10 : 11;
+  const hair = { type: 'solid' as const, pt: 0.5, color: BORDER };
+  const strong = { type: 'solid' as const, pt: 1, color: INK };
   const none = { type: 'none' as const };
   const head: PptxGenJS.TableRow = sheet.header.map((h, i) => ({
     text: h,
     options: {
       bold: true,
       color: TEXT_2,
-      fill: { color: SURFACE_2 },
+      fontSize: size - 1,
       align: i < sheet.labelCols ? 'left' : 'right',
-      border: [none, none, { type: 'solid', pt: 1.25, color: accent }, none],
+      valign: 'bottom',
+      border: [none, none, { type: 'solid', pt: 1.5, color: accent }, none],
     },
   }));
-  const body: PptxGenJS.TableRow[] = rows.map((r) => {
+  const body: PptxGenJS.TableRow[] = rows.map((r, ri) => {
     const bold = sheet.bold?.includes(r) ?? false;
+    const last = ri === rows.length - 1;
     return (sheet.rows[r] ?? []).map((cell, i) => ({
       text: cellText(cell, unit),
       options: {
         bold,
         color: INK,
+        ...(bold ? { fill: { color: SURFACE } } : {}),
         align: i < sheet.labelCols || cell.k === 'text' ? 'left' : 'right',
-        border: [none, none, line, none],
+        border: [bold ? strong : none, none, last ? strong : hair, none],
       },
     }));
   });
+  const rowH = Math.min(0.4, box.h / (Math.max(rows.length, 1) + 1));
   slide.addTable([head, ...body], {
     ...box,
     colW: columnWidths(sheet, box.w),
     fontFace: FONT,
     fontSize: size,
     valign: 'middle',
-    margin: [2, 6, 2, 6],
-    rowH: Math.min(0.32, box.h / (ROWS_PER_SLIDE + 1)),
+    margin: [3, 6, 3, 6],
+    rowH,
     autoPage: false,
   });
 }

@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { DashboardContext } from '@/features/dashboard/dashboard-gate';
 import { DashboardPage } from '@/features/dashboard/dashboard-page';
 import { EditableHeadline, useHeadlineText } from '@/features/dashboard/headline';
-import { SourceDrill, type SourceTarget } from '@/features/dashboard/source-drill';
+import { anchorOf, SourceDrill, type SourceTarget } from '@/features/dashboard/source-drill';
 import { useSourceText } from '@/features/dashboard/source-note';
 import { useAxisReport } from '@/features/dashboard/use-analytics';
 import { titleKey } from '@/features/dashboard/use-dashboard';
@@ -54,6 +54,7 @@ function AxesView({ ctx }: { ctx: DashboardContext }) {
         mode: q.mode,
         allocation: q.allocation,
         dims: [{ kind: 'FAMILY' as const }],
+        alignTo: anchorOf(q),
       },
       version,
       key: ['REVENUE'],

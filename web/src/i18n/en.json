@@ -105,6 +105,13 @@
     "priorHelp": "Actuals of the previous year, same months.",
     "none": "None",
     "versionsText": "{{compare}} vs {{reference}}",
+    "align": "Months of the reference",
+    "alignments": {
+      "FISCAL_YEAR": "Its own fiscal year",
+      "CALENDAR": "Same months"
+    },
+    "alignHelp": "{{reference}} is read over {{months}}.",
+    "versionsShifted": "{{compare}} vs {{reference}} ({{months}})",
     "all": "All filters",
     "reset": "Back to defaults"
   },
@@ -430,6 +437,8 @@
       "choose": "— choose a group account —",
       "target": "Group account for {{source}}",
       "accept": "Map",
+      "create": "Create {{account}} in the group chart and link",
+      "createHint": "CGNC account, added under {{parent}}",
       "toast": "{{source}} mapped to {{target}} (rule remembered)",
       "undo": "Undo",
       "readOnly": "Your role cannot create mapping rules."
@@ -2996,6 +3005,7 @@
       "TO_CLASSIFY": "Put in « To classify »"
     },
     "chartTemplates": {
+      "CGNC_COMPLETE": "Full CGNC",
       "CGNC_SIMPLIFIED": "Simplified CGNC",
       "HIGHER_EDUCATION": "Higher education",
       "CLINIC": "Clinic",
@@ -3337,6 +3347,7 @@
     "none": "Nothing yet.",
     "proposed": "Proposed for your sector",
     "templateHint": {
+      "CGNC_COMPLETE": "Every class 6 and 7 account to four digits: your accounts are recognised by their number",
       "CGNC_SIMPLIFIED": "Moroccan CGNC classes",
       "HIGHER_EDUCATION": "Tuition, visiting staff, teaching",
       "CLINIC": "Stays, procedures, medical supplies",
@@ -4524,7 +4535,22 @@
     "severity": "Severity",
     "alert": "Alert",
     "subject": "Subject",
-    "detail": "Detail"
+    "detail": "Detail",
+    "deliverable": {
+      "back": "Contents",
+      "generated": "Prepared with Consolida on {{date}}",
+      "confidential": "Strictly confidential",
+      "frozen": "Values only, no formulas",
+      "number": "No.",
+      "page": "Page",
+      "sheet": "Sheet",
+      "message": "Key message",
+      "summary": "Executive summary",
+      "summaryTitle": "Key messages",
+      "agenda": "Contents",
+      "pageRef": "p. {{n}}",
+      "draft": "Working document"
+    }
   },
   "kpiPer": {
     "FTE": "FTE",

@@ -127,6 +127,7 @@ fn req(mode: ConsolidationMode, allocation: bool, dims: Vec<Dim>) -> Consolidati
         mode,
         allocation,
         dims,
+        align_to: None,
     }
 }
 

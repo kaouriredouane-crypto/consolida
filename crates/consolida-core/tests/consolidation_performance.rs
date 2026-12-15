@@ -158,6 +158,7 @@ fn whole_holding_twelve_months_three_versions_on_a_million_facts() {
         mode: ConsolidationMode::Consolidated,
         allocation: false,
         dims: vec![Dim::Account, Dim::Period],
+        align_to: None,
     };
     let start = Instant::now();
     let cube = consolidate(&data, &req, &Scope::all()).unwrap();
@@ -182,6 +183,7 @@ fn each_dashboard_page_is_computed_in_less_than_two_seconds() {
         fiscal_to: "2027-08".into(),
         mode: ConsolidationMode::Consolidated,
         allocation: false,
+        alignment: Default::default(),
     };
     let start = Instant::now();
     let summary = summary_report(&data, &req, &Scope::all()).unwrap();

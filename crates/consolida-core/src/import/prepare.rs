@@ -213,10 +213,21 @@ fn validate_config(cfg: &ImportConfig, rows: usize) -> Result<(), ConfigError> {
     Ok(())
 }
 
+/// A group code that follows the CGNC numbering: it extends its own CGNC
+/// reference (6126 for 6126, 712411 for 7124), or has none. A sector
+/// account numbered freely (61311 « Honoraires vacataires », reference
+/// 6136) is not a CGNC number: 6131… (rents) must not fall into it.
+fn numbered_like_cgnc(a: &Account) -> bool {
+    a.cgnc_ref
+        .as_deref()
+        .is_none_or(|r| r.is_empty() || a.code.starts_with(r))
+}
+
 /// Group account recognised from the chart of accounts (CGNC numbering):
-/// the longest posting (leaf) group code that starts the source code, then
-/// the longest CGNC reference of a single posting account. An ambiguous
-/// reference (several group accounts share it) recognises nothing.
+/// the longest posting (leaf) group code, numbered like the CGNC, that
+/// starts the source code, then the longest CGNC reference of a single
+/// posting account. An ambiguous reference (several group accounts share
+/// it) recognises nothing.
 fn recognise(leaves: &[&Account], source: &str) -> Option<String> {
     let source = source.trim();
     if source.is_empty() || !source.chars().all(|c| c.is_ascii_digit()) {
@@ -224,7 +235,7 @@ fn recognise(leaves: &[&Account], source: &str) -> Option<String> {
     }
     if let Some(a) = leaves
         .iter()
-        .filter(|a| !a.code.is_empty() && source.starts_with(a.code.as_str()))
+        .filter(|a| !a.code.is_empty() && numbered_like_cgnc(a) && source.starts_with(a.code.as_str()))
         .max_by_key(|a| a.code.len())
     {
         return Some(a.code.clone());
@@ -325,6 +336,28 @@ fn driver_suggestions(drivers: &[DriverUnit], code: &str, label: &str) -> Vec<Su
         .collect()
 }
 
+/// Class of the CGNC (first digit) of a numeric source code.
+fn cgnc_class(code: &str) -> Option<char> {
+    let code = code.trim();
+    (!code.is_empty() && code.chars().all(|c| c.is_ascii_digit()))
+        .then(|| code.chars().next())
+        .flatten()
+}
+
+/// Class of a group account: the first digit of its CGNC reference, or of
+/// its code when numeric; none for a free code (« REV »).
+fn account_class(a: &Account) -> Option<char> {
+    a.cgnc_ref
+        .as_deref()
+        .and_then(cgnc_class)
+        .or_else(|| cgnc_class(&a.code))
+}
+
+/// Up to three group accounts for an unmapped line. A source code of class
+/// 6 or 7 keeps to its CGNC class (a 6… charge is never offered a 7… product),
+/// and the CGNC number comes first: a group account whose reference (or
+/// CGNC-like code) starts the source code scores by the length of that
+/// match; the label similarity breaks ties and ranks the others.
 fn suggestions(accounts: &[Account], code: &str, label: &str) -> Vec<Suggestion> {
     // Amounts are posted on leaf accounts only: a parent is a subtotal.
     let is_parent = |a: &Account| {
@@ -332,24 +365,47 @@ fn suggestions(accounts: &[Account], code: &str, label: &str) -> Vec<Suggestion>
             .iter()
             .any(|b| b.parent.as_deref() == Some(a.code.as_str()))
     };
-    let mut scored: Vec<(u32, u8, &Account)> = accounts
+    let code = code.trim();
+    // Only the classes of the group chart (charges and products) restrict:
+    // a code numbered otherwise (an analytic 9…) keeps every account.
+    let class = cgnc_class(code).filter(|c| matches!(c, '6' | '7'));
+    let by_number = |a: &Account| {
+        let mut matched = a
+            .cgnc_ref
+            .as_deref()
+            .filter(|r| !r.is_empty() && code.starts_with(r))
+            .map_or(0, str::len);
+        if numbered_like_cgnc(a) && !a.code.is_empty() && code.starts_with(a.code.as_str()) {
+            matched = matched.max(a.code.len());
+        }
+        matched
+    };
+    let mut scored: Vec<(u32, u32, u8, &Account)> = accounts
         .iter()
         .filter(|a| !is_parent(a))
+        .filter(|a| class.is_none() || account_class(a).is_none_or(|c| Some(c) == class))
         .map(|a| {
-            let mut score = similarity(label, &a.label_fr).max(similarity(label, &a.label_en));
-            if !code.is_empty() && code.starts_with(&a.code) {
-                let by_code = u32::try_from(70 + 5 * a.code.len()).unwrap_or(99).min(99);
-                score = score.max(by_code);
-            }
-            (score, a.level, a)
+            let words = similarity(label, &a.label_fr).max(similarity(label, &a.label_en));
+            let matched = u32::try_from(by_number(a)).unwrap_or(0);
+            let score = if matched > 0 {
+                (60 + 8 * matched).min(99).max(words)
+            } else {
+                words
+            };
+            (score, words, a.level, a)
         })
-        .filter(|(s, _, _)| *s >= 35)
+        .filter(|(s, _, _, _)| *s >= 35)
         .collect();
-    scored.sort_by(|x, y| y.0.cmp(&x.0).then(y.1.cmp(&x.1)).then(x.2.code.cmp(&y.2.code)));
+    scored.sort_by(|x, y| {
+        y.0.cmp(&x.0)
+            .then(y.1.cmp(&x.1))
+            .then(y.2.cmp(&x.2))
+            .then(x.3.code.cmp(&y.3.code))
+    });
     scored
         .into_iter()
         .take(3)
-        .map(|(score, _, a)| Suggestion {
+        .map(|(score, _, _, a)| Suggestion {
             account: a.code.clone(),
             label_fr: a.label_fr.clone(),
             label_en: a.label_en.clone(),
@@ -975,6 +1031,11 @@ pub fn prepare(
         unmapped: unmapped
             .into_iter()
             .map(|((entity, code, label), (rows, cents))| UnmappedLine {
+                proposal: if drivers_mode {
+                    None
+                } else {
+                    super::propose::proposal(&ctx.settings.accounts, &code)
+                },
                 suggestions: if drivers_mode {
                     driver_suggestions(&ctx.settings.drivers, &code, &label)
                 } else {

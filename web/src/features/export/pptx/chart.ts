@@ -2,7 +2,7 @@ import type PptxGenJS from 'pptxgenjs';
 import type { Unit } from '@/lib/format';
 import { cascadeGeometry, cascadeRange } from '@/components/charts/waterfall-geometry';
 import type { XChart } from '../document';
-import { BORDER, DOWN, FONT, GRAPHITE, INK, SERIES, TEXT_2, UP } from './palette';
+import { BORDER, DOWN, FONT, INK, SERIES, TEXT_2, UP } from './palette';
 import { labelFormat, plotted, unitFor } from './units';
 
 export interface Box {
@@ -86,7 +86,7 @@ export function addChart(
       barDir: 'col',
       barGrouping: 'stacked',
       barGapWidthPct: 60,
-      chartColors: ['transparent', GRAPHITE, UP, DOWN],
+      chartColors: ['transparent', accent, UP, DOWN],
       // Axis hidden and truncated as on the screen; every bar carries its value.
       valAxisHidden: true,
       valGridLine: { style: 'none' },

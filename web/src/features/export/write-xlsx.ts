@@ -1,34 +1,16 @@
 import type { ExportContext } from '@/backend/generated/ExportContext';
-import { neutralise, type XCell, type XPage } from './document';
+import type { XPage } from './document';
+import { Grid } from './xlsx/grid';
+import { C0, coverSheet, HEADER_ROW, viewSheet } from './xlsx/sheets';
+import { finishPackage, type SheetFinish } from './xlsx/package';
+import { StyleBook, palette } from './xlsx/styles';
+import { hex } from './pptx/palette';
+
+export { paneXml } from './xlsx/package';
+export { plain } from './xlsx/grid';
+export { HEADER_ROW } from './xlsx/sheets';
 
 type Translate = (key: string, values?: Record<string, string>) => string;
-
-/** Number formats: whole currency units, negatives with a minus sign. */
-export const MONEY_FORMAT = '#,##0;-#,##0;0';
-export const PERCENT_FORMAT = '0.0%';
-
-interface Plain {
-  value: string | number | null;
-  format?: string;
-}
-
-/** Value written in a cell: cents → currency units, basis points → ratio. */
-export function plain(cell: XCell): Plain {
-  switch (cell.k) {
-    case 'text':
-      return { value: neutralise(cell.v) };
-    case 'money':
-      return { value: cell.v / 100, format: MONEY_FORMAT };
-    case 'bps':
-      return { value: cell.v / 10_000, format: PERCENT_FORMAT };
-    case 'qty':
-      return { value: cell.v / 100, format: '#,##0.##' };
-    case 'int':
-      return { value: cell.v, format: '0' };
-    default:
-      return { value: null };
-  }
-}
 
 /** Sheet names: at most 31 characters, no `[]:*?/\`, unique. */
 export function sheetName(name: string, used: Set<string>): string {
@@ -52,127 +34,82 @@ export function fileName(holding: string, page: string, generatedAt: string, ext
   const clean = (s: string) =>
     s
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[̀-ͯ]/g, '')
       .replace(/[^A-Za-z0-9]+/g, '_')
       .replace(/^_+|_+$/g, '');
   return `${[clean(holding), clean(page), generatedAt.slice(0, 10)].filter(Boolean).join('_')}.${ext}`;
 }
 
-/** Rows above every table: title, subtitle, source, blank line. */
-const TOP = 4;
-
 /**
- * Writes the pages as an .xlsx file (EX-E03): a cover sheet, then one
- * sheet per view, with number formats, frozen panes and filters. Values
- * only, never formulas.
+ * Writes the pages as an .xlsx file (EX-E03) laid out as a deliverable: a
+ * cover sheet with linked contents, then one sheet per view with its
+ * message title, subtitle, unit, styled table (totals shaded, negatives in
+ * parentheses) and source; frozen header, filters, landscape print fitted
+ * to the width with a confidential footer. Values only, never formulas.
  */
 export async function writeXlsx(pages: XPage[], ctx: ExportContext, tr: Translate): Promise<Uint8Array> {
   const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
   const used = new Set<string>();
-  /** Frozen panes per sheet, in order (the cover sheet freezes nothing). */
-  const freezes: { x: number; y: number }[] = [{ x: 0, y: 0 }];
+  const accent = hex(ctx.accent);
+  const book = new StyleBook();
+  const st = palette(accent);
+  const finishes: SheetFinish[] = [];
+  const footer = `&L${ctx.holdingName}&C${tr('export.deliverable.confidential')}&R${tr('export.pdf.page', { n: '&P', total: '&N' })}`;
 
-  const cover: (string | null)[][] = [
-    [neutralise(ctx.holdingName)],
-    [pages.map((p) => p.title).join(' · ')],
-    [],
-    [tr('export.cover.author'), neutralise(ctx.author)],
-    [tr('export.cover.date'), ctx.generatedAt.slice(0, 16).replace('T', ' ')],
-    [tr('export.cover.currency'), ctx.currency],
-    [tr('export.cover.masked'), tr(ctx.maskNames ? 'export.cover.yes' : 'export.cover.no')],
-    [],
-    [tr('export.cover.contents')],
-    ...pages.flatMap((p) => p.sheets.map((s) => [p.title, neutralise(s.name)])),
-  ];
-  const cs = XLSX.utils.aoa_to_sheet(cover);
-  cs['!cols'] = [{ wch: 28 }, { wch: 60 }];
-  XLSX.utils.book_append_sheet(wb, cs, sheetName(tr('export.cover.sheet'), used));
+  const coverName = sheetName(tr('export.deliverable.agenda'), used);
+  const names = pages.map((p) => p.sheets.map((s) => sheetName(s.name, used)));
 
-  for (const page of pages) {
-    for (const sheet of page.sheets) {
-      const body = sheet.rows.map((r) => r.map(plain));
-      const aoa: (string | number | null)[][] = [
-        [neutralise(sheet.title)],
-        [neutralise(sheet.subtitle)],
-        [neutralise(sheet.source)],
-        [],
-        sheet.header.map(neutralise),
-        ...body.map((r) => r.map((c) => c.value)),
-      ];
-      const ws = XLSX.utils.aoa_to_sheet(aoa);
-      body.forEach((r, ri) =>
-        r.forEach((c, ci) => {
-          const cell = ws[XLSX.utils.encode_cell({ r: TOP + 1 + ri, c: ci })] as { z?: string } | undefined;
-          if (cell && c.format) cell.z = c.format;
-        }),
-      );
-      const cols = Math.max(1, sheet.header.length);
-      ws['!cols'] = Array.from({ length: cols }, (_, ci) => ({
-        wch: Math.min(
-          48,
-          Math.max(
-            ci < sheet.labelCols ? 14 : 12,
-            String(sheet.header[ci] ?? '').length + 2,
-            ...aoa.slice(TOP + 1, TOP + 201).map((r) => String(r[ci] ?? '').length + 2),
-          ),
-        ),
-      }));
-      freezes.push({ x: sheet.labelCols, y: TOP + 1 });
-      if (sheet.rows.length > 0) {
-        ws['!autofilter'] = {
-          ref: XLSX.utils.encode_range({
-            s: { r: TOP, c: 0 },
-            e: { r: TOP + sheet.rows.length, c: cols - 1 },
-          }),
-        };
-      }
-      XLSX.utils.book_append_sheet(wb, ws, sheetName(sheet.name, used));
+  const add = (
+    g: Grid,
+    name: string,
+    cols: number[],
+    finish: Omit<SheetFinish, 'styles' | 'footer'>,
+    filter?: string,
+  ) => {
+    const ws = XLSX.utils.aoa_to_sheet(g.rows());
+    for (const [ref, z] of g.formats) {
+      const cell = ws[ref] as { z?: string } | undefined;
+      if (cell) cell.z = z;
     }
-  }
-  const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
-  return freezePanes(XLSX.CFB, new Uint8Array(out), freezes);
-}
-
-/** XML of a frozen pane (ECMA-376 §18.3.1.66), or nothing. */
-export function paneXml(x: number, y: number, encodeCell: (c: { r: number; c: number }) => string): string {
-  if (x === 0 && y === 0) return '';
-  const pane = x > 0 && y > 0 ? 'bottomRight' : y > 0 ? 'bottomLeft' : 'topRight';
-  const attrs = [
-    x > 0 ? `xSplit="${x}"` : '',
-    y > 0 ? `ySplit="${y}"` : '',
-    `topLeftCell="${encodeCell({ r: y, c: x })}"`,
-    `activePane="${pane}"`,
-    'state="frozen"',
-  ].filter(Boolean);
-  return `<pane ${attrs.join(' ')}/><selection pane="${pane}"/>`;
-}
-
-type Cfb = typeof import('xlsx').CFB;
-
-/**
- * SheetJS Community does not write frozen panes: they are added to the
- * view of each sheet in the written package.
- */
-function freezePanes(CFB: Cfb, bytes: Uint8Array, freezes: { x: number; y: number }[]): Uint8Array {
-  const zip = CFB.read(bytes, { type: 'array' });
-  const enc = new TextEncoder();
-  const dec = new TextDecoder();
-  const col = (c: number) => {
-    let s = '';
-    for (let n = c + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
-    return s;
+    for (const [ref, target] of g.links) {
+      const cell = ws[ref] as { l?: { Target: string } } | undefined;
+      if (cell) cell.l = { Target: target };
+    }
+    ws['!cols'] = cols.map((wch) => ({ wch }));
+    ws['!rows'] = g.heights.map((hpt) => (hpt ? { hpt } : {}));
+    ws['!merges'] = g.merges;
+    if (filter) ws['!autofilter'] = { ref: filter };
+    XLSX.utils.book_append_sheet(wb, ws, name);
+    finishes.push({ ...finish, styles: g.styles, footer });
   };
-  const encodeCell = ({ r, c }: { r: number; c: number }) => `${col(c)}${r + 1}`;
-  freezes.forEach(({ x, y }, i) => {
-    const pane = paneXml(x, y, encodeCell);
-    if (!pane) return;
-    const entry = CFB.find(zip, `/xl/worksheets/sheet${i + 1}.xml`);
-    if (!entry?.content) return;
-    const xml = dec.decode(entry.content as Uint8Array);
-    const next = xml.replace(/<sheetView([^>]*?)\/>/, `<sheetView$1>${pane}</sheetView>`);
-    entry.content = enc.encode(next) as unknown as typeof entry.content;
-  });
-  const out = CFB.write(zip, { type: 'array', fileType: 'zip' }) as ArrayBuffer | number[];
-  return out instanceof ArrayBuffer ? new Uint8Array(out) : Uint8Array.from(out);
+
+  const cover = new Grid();
+  add(cover, coverName, coverSheet(cover, pages, names, st, book, ctx, tr).cols, { freeze: { x: 0, y: 0 } });
+  pages.forEach((page, pi) =>
+    page.sheets.forEach((sheet, si) => {
+      const g = new Grid();
+      const { cols, last, end } = viewSheet(g, sheet, page, st, book, ctx, tr, coverName);
+      const filter =
+        sheet.rows.length > 0
+          ? XLSX.utils.encode_range({ s: { r: HEADER_ROW, c: C0 }, e: { r: end, c: last } })
+          : undefined;
+      add(
+        g,
+        names[pi]?.[si] ?? sheet.name,
+        cols,
+        { freeze: { x: C0 + sheet.labelCols, y: HEADER_ROW + 1 }, tab: accent },
+        filter,
+      );
+    }),
+  );
+  wb.Workbook = {
+    Names: finishes.slice(1).map((_, i) => ({
+      Name: '_xlnm.Print_Titles',
+      Sheet: i + 1,
+      Ref: `'${(wb.SheetNames[i + 1] ?? '').replace(/'/g, "''")}'!$${HEADER_ROW + 1}:$${HEADER_ROW + 1}`,
+    })),
+  };
+  const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+  return finishPackage(XLSX.CFB, new Uint8Array(out), book, finishes);
 }
