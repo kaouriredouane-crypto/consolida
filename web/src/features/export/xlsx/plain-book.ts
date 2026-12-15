@@ -101,6 +101,6 @@ export async function writePlainBook(sheets: PlainSheet[], opts: PlainBookOption
     XLSX.utils.book_append_sheet(wb, ws, sheetName(sheet.name, used));
     finishes.push({ styles: g.styles, freeze: { x: labels, y: 1 }, tab: accent, footer });
   }
-  const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+  const out = XLSX.write(wb, { type: 'array', bookType: 'xlsx', bookSST: true }) as ArrayBuffer;
   return finishPackage(XLSX.CFB, new Uint8Array(out), book, finishes);
 }
