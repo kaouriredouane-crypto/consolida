@@ -58,7 +58,9 @@ function texts(wb: XLSX.WorkBook): string[] {
 test.describe('Exports Excel (EX-E03, EX-E04)', () => {
   test.skip(({ isMobile }) => isMobile, 'downloads are checked on the desktop');
 
-  test('each dashboard page exports a workbook: cover, one sheet per view, formulas giving the core values', async ({ page }) => {
+  test('each dashboard page exports a workbook: cover, one sheet per view, formulas giving the core values', async ({
+    page,
+  }) => {
     test.setTimeout(240_000);
     for (const [path, sheet] of PAGES) {
       await open(page, path);
