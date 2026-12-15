@@ -2,6 +2,30 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.2.2] — Audit complet des exports
+
+### Corrigé
+- **Export PowerPoint** : PowerPoint pouvait proposer de « réparer » les présentations. Le fichier de présentation et
+  les graphes ne suivaient pas l'ordre imposé par la norme (page de notes mal placée, trois axes au lieu de deux,
+  éléments des séries dans le désordre, regroupement absent des courbes). Ils sont remis en conformité à l'écriture.
+- **Export Excel** : un libellé importé contenant un caractère invisible (tabulation verticale, caractère de
+  contrôle), un texte de plus de 32 767 caractères, un nombre hors limites ou un très long titre empêchait
+  l'ouverture du classeur. Ces cas sont nettoyés ou tronqués à l'écriture ; le pied de page est raccourci si besoin.
+- **Export PDF** : un mot très long (plusieurs milliers de caractères sans espace) bloquait l'export pendant
+  plusieurs minutes ; il est désormais coupé instantanément.
+- Une vue sans colonne ne produit plus de tableau vide invalide dans PowerPoint.
+
+### Modifié
+- **Export Excel du budget pédagogique** et **modèles d'import** : même mise en forme que les livrables (en-tête à la
+  couleur du groupe, filets, formats de nombres maison, volets figés, filtres, impression paysage avec pied de page
+  confidentiel). Les montants d'exemple des modèles sont de vrais nombres.
+
+### Tests
+- Audit des 21 rubriques exportables en Excel, PowerPoint et PDF (63 fichiers), des 12 modèles d'import et de
+  l'export pédagogique : 0 erreur au validateur officiel Open XML de Microsoft, PDF sans erreur de structure.
+- Nouveau test permanent : données hostiles (caractères de contrôle, textes géants, nombres infinis, vue vide,
+  « & » et guillemets dans le nom du groupe) dans les trois formats et les classeurs de données.
+
 ## [2.2.1] — Classeurs Excel réparés
 
 ### Corrigé

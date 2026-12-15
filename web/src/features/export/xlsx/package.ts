@@ -46,10 +46,25 @@ const AFTER_FOOTER =
   /<(rowBreaks|colBreaks|customProperties|cellWatches|ignoredErrors|smartTags|drawing|legacyDrawing|legacyDrawingHF|drawingHF|picture|oleObjects|controls|webPublishItems|tableParts|extLst)[\s>/]/;
 
 /**
+ * Text without what XML 1.0 forbids: control characters (imported labels
+ * can carry them), the non-characters U+FFFE and U+FFFF, and unpaired
+ * surrogates. Excel refuses a workbook that holds any of them.
+ */
+export const xmlSafe = (s: string) =>
+  s
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
+    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
+
+/**
  * Text for a header or footer section: `&` starts a code there
  * (`&S` strikes through, `&P` is the page), so a literal one is doubled.
+ * A footer holds 255 characters at most: a section is kept short.
  */
-export const footerText = (s: string) => s.replace(/&/g, '&&');
+export const footerText = (s: string) => {
+  const t = xmlSafe(s).replace(/\s+/g, ' ').trim();
+  return (t.length > 60 ? `${t.slice(0, 59)}…` : t).replace(/&/g, '&&');
+};
 
 const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

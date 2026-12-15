@@ -121,7 +121,7 @@ export async function writePptx(pages: XPage[], ctx: ExportContext, tr: Translat
       unit = addChart(pptx, slide, sheet.chart, CONTENT, accent, names);
     } else {
       unit = tableUnitFor(moneyAmounts(sheet.rows));
-      addTable(slide, sheet, plan.rows, CONTENT, unit, accent);
+      if (sheet.header.length > 0) addTable(slide, sheet, plan.rows, CONTENT, unit, accent);
     }
     heading(slide, {
       tracker: [

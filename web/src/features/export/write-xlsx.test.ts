@@ -3,64 +3,9 @@ import * as XLSX from 'xlsx';
 import type { ExportContext } from '@/backend/generated/ExportContext';
 import { bps, money, neutralise, text, type XPage } from './document';
 import { fileName, paneXml, sheetName, writeXlsx } from './write-xlsx';
+import { SCHEMA, topLevel } from './ooxml-check';
 
 const tr = (k: string) => `[${k}]`;
-/** Children of a worksheet, in the order of ECMA-376 §18.3.1.99. */
-const SCHEMA = [
-  'sheetPr',
-  'dimension',
-  'sheetViews',
-  'sheetFormatPr',
-  'cols',
-  'sheetData',
-  'sheetCalcPr',
-  'sheetProtection',
-  'protectedRanges',
-  'scenarios',
-  'autoFilter',
-  'sortState',
-  'dataConsolidate',
-  'customSheetViews',
-  'mergeCells',
-  'phoneticPr',
-  'conditionalFormatting',
-  'dataValidations',
-  'hyperlinks',
-  'printOptions',
-  'pageMargins',
-  'pageSetup',
-  'headerFooter',
-  'rowBreaks',
-  'colBreaks',
-  'customProperties',
-  'cellWatches',
-  'ignoredErrors',
-  'smartTags',
-  'drawing',
-  'legacyDrawing',
-  'legacyDrawingHF',
-  'drawingHF',
-  'picture',
-  'oleObjects',
-  'controls',
-  'webPublishItems',
-  'tableParts',
-  'extLst',
-];
-/** Names of the direct children of the root element. */
-function topLevel(xml: string): string[] {
-  const body = xml.slice(xml.indexOf('>', xml.indexOf('<worksheet')) + 1, xml.lastIndexOf('</worksheet>'));
-  const names: string[] = [];
-  let depth = 0;
-  for (const m of body.matchAll(/<(\/?)([A-Za-z]+)[^>]*?(\/?)>/g)) {
-    if (m[1]) depth -= 1;
-    else {
-      if (depth === 0) names.push(m[2] ?? '');
-      if (!m[3]) depth += 1;
-    }
-  }
-  return names;
-}
 const ctx: ExportContext = {
   holdingName: 'Groupe Atlas & Cie',
   currency: 'MAD',

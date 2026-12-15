@@ -7,7 +7,8 @@ import { useCodeT } from '@/lib/i18n-helpers';
 import { useStructure } from '@/project/use-project';
 import { useSettings } from '../../settings/use-settings';
 import type { ImportKind } from '../wizard/store';
-import { buildTemplate, writeTemplate } from './templates';
+import { buildTemplate } from './templates';
+import { writeTemplate } from './write-template';
 
 /** Downloads the standard Excel template of a kind of import (EX-I13). */
 export function TemplateButton({ kind }: { kind: ImportKind }) {

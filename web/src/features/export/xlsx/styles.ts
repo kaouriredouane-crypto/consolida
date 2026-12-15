@@ -23,6 +23,9 @@ export const FORMATS = {
   qty: '#,##0.00;(#,##0.00);"–"',
   qtyWhole: '#,##0;(#,##0);"–"',
   int: '0',
+  /** Data workbooks: amounts to the cent, ratios to the hundredth of a point. */
+  money2: '#,##0.00;(#,##0.00);"–"',
+  ratio: '0.00%;(0.00%);"–"',
 } as const;
 export type FormatName = keyof typeof FORMATS;
 
