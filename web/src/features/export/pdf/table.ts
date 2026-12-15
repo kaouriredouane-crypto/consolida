@@ -1,6 +1,7 @@
 import type { Unit } from '@/lib/format';
 import type { XSheet } from '../document';
-import { BORDER, INK, SURFACE_2, TEXT_2 } from '../pptx/palette';
+import { toneColor, tonedColumns } from '../tone';
+import { BORDER, INK, SURFACE_2, TEXT_3 } from '../pptx/palette';
 import { columnWidths } from '../pptx/table';
 import { cellText } from '../pptx/units';
 import type { Box } from './chart';
@@ -37,7 +38,16 @@ export function paginate(
 ): number[][] {
   const widths = columnWidths(sheet, w);
   const size = style(sheet).size;
-  const head = height(rowLines(p, sheet, sheet.header, widths, true), size);
+  const head = height(
+    rowLines(
+      p,
+      sheet,
+      sheet.header.map((h) => h.toUpperCase()),
+      widths,
+      true,
+    ),
+    size,
+  );
   const pages: number[][] = [];
   let current: number[] = [];
   let used = head;
@@ -56,43 +66,44 @@ export function paginate(
   return pages;
 }
 
-/** Table (DESIGN §6.9): figures right-aligned, header ruled in the accent, totals in bold. */
-export function drawTable(
-  p: Painter,
-  sheet: XSheet,
-  rows: number[],
-  box: Box,
-  unit: Unit,
-  accent: string,
-): number {
+/**
+ * Table as the application draws it (DESIGN §6.9): small capitals in the
+ * header over an ink rule, hairlines, totals on the darker surface and in
+ * bold, variances green or red, figures right-aligned.
+ */
+export function drawTable(p: Painter, sheet: XSheet, rows: number[], box: Box, unit: Unit): number {
   const widths = columnWidths(sheet, box.w);
   const base = style(sheet);
   const size = base.size;
-  const draw = (cells: string[], y: number, bold: boolean, head: boolean) => {
+  const toned = tonedColumns(sheet);
+  const draw = (cells: string[], y: number, bold: boolean, row: number | null) => {
+    const head = row === null;
     const lines = rowLines(p, sheet, cells, widths, bold);
     const h = height(lines, size);
-    if (head) p.rect(box.x, y, box.w, h, SURFACE_2);
+    if (bold && !head) p.rect(box.x, y, box.w, h, SURFACE_2);
     let x = box.x;
     lines.forEach((cell, i) => {
       const w = widths[i] ?? 0;
       const right = i >= sheet.labelCols && (head || sheet.rows[0]?.[i]?.k !== 'text');
+      const color = head ? TEXT_3 : toneColor(sheet.rows[row]?.[i], toned.has(i));
       cell.forEach((l, j) =>
         p.text(l, x + PAD, y + PAD + j * size * LINE, w - 2 * PAD, {
           ...base,
           bold,
-          color: head ? TEXT_2 : INK,
+          color,
           align: right ? 'right' : 'left',
         }),
       );
       x += w;
     });
-    p.line(box.x, y + h, box.x + box.w, y + h, head ? accent : BORDER, head ? 1 : 0.4);
+    p.line(box.x, y + h, box.x + box.w, y + h, head ? INK : BORDER, head ? 0.9 : 0.4);
     return h;
   };
-  let y = box.y + draw(sheet.header, box.y, true, true);
+  const header = sheet.header.map((h) => h.toUpperCase());
+  let y = box.y + draw(header, box.y, true, null);
   for (const r of rows) {
     const cells = (sheet.rows[r] ?? []).map((c) => cellText(c, unit));
-    y += draw(cells, y, sheet.bold?.includes(r) ?? false, false);
+    y += draw(cells, y, sheet.bold?.includes(r) ?? false, r);
   }
   return y - box.y;
 }

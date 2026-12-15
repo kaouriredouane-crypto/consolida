@@ -2,7 +2,7 @@ import type { ExportContext } from '@/backend/generated/ExportContext';
 import type { Unit } from '@/lib/format';
 import type { XPage, XSheet } from './document';
 import { addChart, drawable, type Box } from './pptx/chart';
-import { cover, footer, heading, M, W } from './pptx/layout';
+import { cover, footer, heading, M, paperSlide, W } from './pptx/layout';
 import { divider, summary } from './pptx/sections';
 import { hex } from './pptx/palette';
 import { patchCharts } from './pptx/patch';
@@ -106,22 +106,24 @@ export async function writePptx(pages: XPage[], ctx: ExportContext, tr: Translat
   };
   const plans = planSlides(pages);
   const outline = deckOutline(pages, plans);
-  cover(pptx, { title, ctx, accent, logo }, tr);
+  cover(pptx, { title, ctx, logo }, tr);
   if (outline.withSummary)
-    summary(pptx, outline.items, { tracker: tr('export.deliverable.summary'), accent }, ctx, logo, tr);
+    summary(pptx, outline.items, { tracker: tr('export.deliverable.summary') }, ctx, logo, tr);
   let current: XPage | null = null;
+  let fig = 0;
   for (const plan of plans) {
     const { sheet } = plan;
     if (outline.withDividers && plan.page !== current)
-      divider(pptx, { number: pages.indexOf(plan.page) + 1, title: plan.page.title, accent }, ctx, logo, tr);
+      divider(pptx, { number: pages.indexOf(plan.page) + 1, title: plan.page.title }, ctx, logo, tr);
     current = plan.page;
-    const slide = pptx.addSlide();
+    const slide = paperSlide(pptx);
+    if (plan.part === 1) fig++;
     let unit: Unit;
     if (drawable(sheet.chart)) {
       unit = addChart(pptx, slide, sheet.chart, CONTENT, accent, names);
     } else {
       unit = tableUnitFor(moneyAmounts(sheet.rows));
-      if (sheet.header.length > 0) addTable(slide, sheet, plan.rows, CONTENT, unit, accent);
+      if (sheet.header.length > 0) addTable(slide, sheet, plan.rows, CONTENT, unit);
     }
     heading(slide, {
       tracker: [
@@ -135,7 +137,7 @@ export async function writePptx(pages: XPage[], ctx: ExportContext, tr: Translat
       subtitle: sheet.subtitle,
       unit: tr('export.unitNote', { unit: tr(`units.${unit}`) }),
       source: sheet.source,
-      accent,
+      fig: tr('export.pdf.figure', { n: String(fig) }),
     });
     footer(slide, ctx, logo, tr);
   }

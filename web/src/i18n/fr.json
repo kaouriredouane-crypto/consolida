@@ -4528,7 +4528,8 @@
       "author": "Auteur",
       "allMonths": "Tous les mois",
       "open": "Ouvert",
-      "page": "Page {{n}} sur {{total}}"
+      "page": "Page {{n}} sur {{total}}",
+      "figure": "Fig. {{n}}"
     },
     "value": "Valeur",
     "severity": "Gravité",
