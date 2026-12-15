@@ -7,9 +7,9 @@ const tr = (k: string) => `[${k}]`;
 
 describe('pedagogy export', () => {
   it('formats each unit without computing', () => {
-    expect(plainCell({ t: 'MONEY', v: 123456 }, tr)).toEqual({ value: 1234.56, format: '#,##0.00' });
+    expect(plainCell({ t: 'MONEY', v: 123456 }, tr)).toEqual({ value: 1234.56, format: 'money2' });
     expect(plainCell({ t: 'HOURS', v: 15_000 }, tr).value).toBe(1.5);
-    expect(plainCell({ t: 'RATIO', v: 536_000 }, tr)).toEqual({ value: 0.536, format: '0.00%' });
+    expect(plainCell({ t: 'RATIO', v: 536_000 }, tr)).toEqual({ value: 0.536, format: 'ratio' });
     expect(plainCell({ t: 'LABEL', v: 'cols.cohort' }, tr).value).toBe('[pedagogy.export.cols.cohort]');
     expect(plainCell({ t: 'EMPTY' }, tr).value).toBeNull();
   });

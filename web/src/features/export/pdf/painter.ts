@@ -83,9 +83,16 @@ export class Painter {
 
   fit(text: string, w: number, style: TextStyle): string {
     if (this.width(text, style) <= w) return text;
-    let s = text;
-    while (s.length > 1 && this.width(`${s}…`, style) > w) s = s.slice(0, -1);
-    return `${s.trimEnd()}…`;
+    // Longest prefix that fits with « … », by bisection: a long label
+    // (an imported text without spaces) stays quick to shorten.
+    let lo = 1;
+    let hi = text.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (this.width(`${text.slice(0, mid)}…`, style) <= w) lo = mid;
+      else hi = mid - 1;
+    }
+    return `${text.slice(0, lo).trimEnd()}…`;
   }
 
   /** Words laid out on lines of at most `w` points (at most `max` lines). */

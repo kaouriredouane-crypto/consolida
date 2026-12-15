@@ -187,9 +187,9 @@ export function buildTemplate(kind: ImportKind, t: Tr, src: Sources): Template {
           h('amount'),
           h('letter'),
         ],
-        [ent, 'C0001', h('exampleCustomer'), 'FA-2027-0001', '15/01/2027', '14/02/2027', '45 000,00', 'A'],
-        [ent, 'C0001', h('exampleCustomer'), 'RG-2027-0001', '10/02/2027', '', '-45 000,00', 'A'],
-        [ent, 'C0001', h('exampleCustomer'), 'FA-2027-0102', '15/03/2027', '14/04/2027', '45 000,00', ''],
+        [ent, 'C0001', h('exampleCustomer'), 'FA-2027-0001', '15/01/2027', '14/02/2027', 45_000, 'A'],
+        [ent, 'C0001', h('exampleCustomer'), 'RG-2027-0001', '10/02/2027', '', -45_000, 'A'],
+        [ent, 'C0001', h('exampleCustomer'), 'FA-2027-0102', '15/03/2027', '14/04/2027', 45_000, ''],
       ];
       break;
     case 'AGED_RECEIVABLES':
@@ -283,20 +283,4 @@ export function buildTemplate(kind: ImportKind, t: Tr, src: Sources): Template {
       },
     ],
   };
-}
-
-/** Writes the template as an .xlsx file (SheetJS, bundled locally). */
-export async function writeTemplate(template: Template): Promise<Uint8Array> {
-  const XLSX = await import('xlsx');
-  const book = XLSX.utils.book_new();
-  for (const sheet of template.sheets) {
-    const ws = XLSX.utils.aoa_to_sheet(sheet.rows);
-    const widths = sheet.rows[0]?.map((_, c) =>
-      Math.min(60, Math.max(10, ...sheet.rows.map((r) => String(r[c] ?? '').length + 2))),
-    );
-    ws['!cols'] = (widths ?? [60]).map((wch) => ({ wch }));
-    XLSX.utils.book_append_sheet(book, ws, sheet.name.slice(0, 31));
-  }
-  const out = XLSX.write(book, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
-  return new Uint8Array(out);
 }

@@ -1,5 +1,5 @@
 import { neutralise, type XCell } from '../document';
-import { cellRef } from './package';
+import { cellRef, xmlSafe } from './package';
 import { FORMATS, type FormatName } from './styles';
 
 export type Value = string | number | null;
@@ -22,6 +22,22 @@ export function plain(cell: XCell): { value: Value; format?: FormatName } {
   }
 }
 
+/** Longest text an Excel cell holds. */
+const MAX_TEXT = 32_767;
+
+/**
+ * Text safe for a cell: neutralised (CLAUDE.md §7), without the control
+ * characters that XML 1.0 forbids (imported labels can carry them), without
+ * unpaired surrogates, and cut to the length Excel accepts.
+ */
+export function cellText(value: string): string {
+  const clean = xmlSafe(neutralise(value));
+  return clean.length > MAX_TEXT ? `${clean.slice(0, MAX_TEXT - 1)}…` : clean;
+}
+
+/** A number Excel can store, or an empty cell. */
+const finite = (v: Value): Value => (typeof v === 'number' && !Number.isFinite(v) ? null : v);
+
 /**
  * Cells of one sheet before SheetJS writes them: values, style indexes,
  * merges, internal links and row heights. Text is neutralised on entry
@@ -38,7 +54,7 @@ export class Grid {
   set(r: number, c: number, value: Value, style: number, format?: FormatName): void {
     const row = (this.values[r] ??= []);
     while (row.length < c) row.push(null);
-    row[c] = typeof value === 'string' ? neutralise(value) : value;
+    row[c] = typeof value === 'string' ? cellText(value) : finite(value);
     if (style) this.styles.set(cellRef(r, c), style);
     if (format) this.formats.set(cellRef(r, c), FORMATS[format]);
   }
@@ -61,7 +77,8 @@ export class Grid {
   }
 
   height(r: number, points: number): void {
-    this.heights[r] = points;
+    // Excel refuses a row taller than 409 points.
+    this.heights[r] = Math.min(409, Math.max(0, points));
   }
 
   /** Rows of the sheet, padded so that every row exists. */

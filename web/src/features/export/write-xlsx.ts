@@ -2,7 +2,7 @@ import type { ExportContext } from '@/backend/generated/ExportContext';
 import type { XPage } from './document';
 import { Grid } from './xlsx/grid';
 import { C0, coverSheet, HEADER_ROW, viewSheet } from './xlsx/sheets';
-import { finishPackage, footerText, type SheetFinish } from './xlsx/package';
+import { finishPackage, footerText, xmlSafe, type SheetFinish } from './xlsx/package';
 import { StyleBook, palette } from './xlsx/styles';
 import { hex } from './pptx/palette';
 
@@ -15,7 +15,7 @@ type Translate = (key: string, values?: Record<string, string>) => string;
 /** Sheet names: at most 31 characters, no `[]:*?/\`, unique. */
 export function sheetName(name: string, used: Set<string>): string {
   const base =
-    name
+    xmlSafe(name)
       .replace(/[[\]:*?/\\]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
