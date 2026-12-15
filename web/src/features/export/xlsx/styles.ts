@@ -74,7 +74,7 @@ export class StyleBook {
       '<fill><patternFill patternType="gray125"/></fill>',
     ];
     const borders: string[] = ['<border><left/><right/><top/><bottom/><diagonal/></border>'];
-    const formats = Object.values(FORMATS);
+    const formats = [...new Set(Object.values(FORMATS))];
     const pick = (list: string[], xml: string) => {
       const i = list.indexOf(xml);
       if (i >= 0) return i;

@@ -2,6 +2,14 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.2.1] — Classeurs Excel réparés
+
+### Corrigé
+- **Export Excel** : Excel signalait « un problème dans le contenu » à l'ouverture des classeurs de la v2.2.0.
+  La mise en page (marges, impression, pied de page) était écrite après un bloc que la norme place en dernier ;
+  elle est désormais à sa place. Un test vérifie l'ordre de tous les éléments de chaque feuille.
+- Un « & » dans le nom du groupe s'affiche correctement dans le pied de page.
+
 ## [2.2.0] — Livrables au format cabinet
 
 ### Modifié
