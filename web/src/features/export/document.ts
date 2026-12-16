@@ -24,6 +24,12 @@ export type XChart =
       kind: 'bar' | 'line';
       categories: string[];
       series: { name: string; values: (number | null)[] }[];
+    }
+  /** Flow diagram (« où va chaque dirham »): amounts in cents, labels by node id. */
+  | {
+      kind: 'flow';
+      links: { source: string; target: string; amount: number }[];
+      labels: Record<string, string>;
     };
 
 /**
@@ -69,6 +75,8 @@ export interface XSheet {
   bold?: number[];
   /** Chart shown on the slide and in the PDF, above or instead of the table. */
   chart?: XChart;
+  /** Second view of the previous figure (same number, « (suite) »), as a toggle on the screen. */
+  continues?: boolean;
   /**
    * Formulas of the Excel sheet. `tone` colours a variance column (green
    * when ≥ 0, red below), the core's own rule for a favourable variance.

@@ -4477,6 +4477,8 @@
     "mask": "Replace people's names with codes",
     "saved": "Export saved: {{file}}",
     "amount": "Amount (MAD)",
+    "flowFrom": "From",
+    "flowTo": "To",
     "indicator": "Indicator",
     "line": "Line",
     "driver": "Driver",
@@ -4497,7 +4499,8 @@
       "bridgeByLine": "Bridge by line",
       "bridgeByEntity": "Bridge by entity",
       "reciprocity": "Intragroup reciprocity",
-      "imports": "Import anomalies"
+      "imports": "Import anomalies",
+      "flows": "Result flows"
     },
     "cover": {
       "sheet": "Information",

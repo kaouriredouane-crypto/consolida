@@ -2,6 +2,7 @@ import type PptxGenJS from 'pptxgenjs';
 import type { Unit } from '@/lib/format';
 import { cascadeGeometry, cascadeRange } from '@/components/charts/waterfall-geometry';
 import type { XChart } from '../document';
+import { addFlow } from './flow';
 import { BORDER, DOWN, FONT, GRAPHITE, INK, SERIES, TEXT_2, UP } from './palette';
 import { labelFormat, plotted, scaled, unitFor } from './units';
 
@@ -22,6 +23,7 @@ export interface CascadeNames {
 
 /** Amounts drawn by a chart, to choose its unit. */
 export function chartAmounts(chart: XChart): number[] {
+  if (chart.kind === 'flow') return chart.links.map((l) => l.amount);
   return chart.kind === 'cascade'
     ? chart.steps.map((s) => s.amount)
     : chart.series.flatMap((s) => s.values.filter((v): v is number => v !== null));
@@ -33,6 +35,7 @@ export function chartAmounts(chart: XChart): number[] {
  */
 export function drawable(chart: XChart | undefined): chart is XChart {
   if (!chart) return false;
+  if (chart.kind === 'flow') return chart.links.some((l) => l.amount > 0);
   return chart.kind === 'cascade'
     ? chart.steps.length > 0
     : chart.categories.length > 0 && chart.series.some((s) => s.values.length > 0);
@@ -125,6 +128,7 @@ export function addChart(
   accent: string,
   names: CascadeNames,
 ): Unit {
+  if (chart.kind === 'flow') return addFlow(pptx, slide, chart, box, accent);
   if (chart.kind === 'cascade') {
     // Unit from the largest level, so that a small holding keeps its bars.
     const bars = cascadeGeometry(chart.steps);

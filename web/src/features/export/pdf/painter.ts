@@ -160,6 +160,11 @@ export class Painter {
     });
   }
 
+  /** Filled SVG path in page coordinates (top left origin), with an opacity. */
+  path(d: string, fill: string, opacity = 1) {
+    this.page.drawSvgPath(d, { x: 0, y: PAGE_H, color: this.color(fill), opacity, borderWidth: 0 });
+  }
+
   circle(x: number, y: number, r: number, fill: string) {
     this.page.drawCircle({ x, y: PAGE_H - y, size: r, color: this.color(fill) });
   }

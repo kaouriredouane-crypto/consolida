@@ -2,6 +2,29 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.3.3] — Le diagramme de flux dans les exports de la synthèse
+
+### Ajouté
+- **Fig. 3 « Du chiffre d'affaires au résultat net : où va chaque dirham »** dans les exports de la Synthèse pour la
+  direction (retour du propriétaire du 16/12/2026 : la Fig. 3 exportée ne ressemblait pas à celle de l'écran) :
+  - **PowerPoint** : diagramme dessiné en formes (PowerPoint n'a pas de type de graphe « flux »), colonnes, couleurs
+    et étiquettes comme à l'écran (soldes de gestion dans la couleur du holding, charges en encre claire) ;
+  - **PDF** : même diagramme en dessin vectoriel, étiquettes sur fond papier ;
+  - **Excel** : onglet « Flux du résultat » (de, vers, montant).
+- Mise en page du diagramme partagée par le PowerPoint et le PDF (`flow-layout.ts`) : colonnes par profondeur depuis
+  les produits, une seule échelle, bandes empilées sur leurs nœuds. Présentation seulement : les flux viennent de
+  `consolida-core`.
+
+### Modifié
+- **Numérotation des figures** alignée sur l'écran : la cascade par entité est la « Fig. 2 (suite) » (à l'écran, les
+  deux cascades sont une même figure avec une bascule), le flux est la Fig. 3, les écarts défavorables et favorables
+  les Fig. 4 et 5.
+- Le partage par lien montre le flux sous forme de tableau (le visualiseur n'a pas de diagramme de flux).
+
+### Tests
+- `flow-export.test.ts` : mise en page (colonnes, échelle, empilement), formes PowerPoint, numérotation des figures,
+  un seul `<a:pPr>` par paragraphe.
+
 ## [2.3.2] — Présentations PowerPoint de nouveau lisibles
 
 ### Corrigé

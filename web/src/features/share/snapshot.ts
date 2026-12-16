@@ -21,7 +21,7 @@ function cell(c: XCell, unit: Unit): ShareCell {
   return { t, n: true };
 }
 
-function chart(c: XChart, tr: Translate): ShareChart {
+function chart(c: Exclude<XChart, { kind: 'flow' }>, tr: Translate): ShareChart {
   const unit = unitFor(chartAmounts(c));
   const unitText = tr(`units.${unit}`);
   if (c.kind === 'cascade') {
@@ -65,7 +65,8 @@ function sheet(s: XSheet, tr: Translate): ShareSheet {
       cells: r.map((c) => cell(c, unit)),
       ...(bold.has(i) ? { bold: true as const } : {}),
     })),
-    ...(s.chart ? { chart: chart(s.chart, tr) } : {}),
+    // The viewer has no flow diagram: a flow view is shared as its table.
+    ...(s.chart && s.chart.kind !== 'flow' ? { chart: chart(s.chart, tr) } : {}),
   };
 }
 

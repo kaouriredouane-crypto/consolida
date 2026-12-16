@@ -117,7 +117,7 @@ export async function writePptx(pages: XPage[], ctx: ExportContext, tr: Translat
       divider(pptx, { number: pages.indexOf(plan.page) + 1, title: plan.page.title }, ctx, logo, tr);
     current = plan.page;
     const slide = paperSlide(pptx);
-    if (plan.part === 1) fig++;
+    if (plan.part === 1 && !sheet.continues) fig++;
     let unit: Unit;
     if (drawable(sheet.chart)) {
       unit = addChart(pptx, slide, sheet.chart, CONTENT, accent, names);
@@ -137,7 +137,9 @@ export async function writePptx(pages: XPage[], ctx: ExportContext, tr: Translat
       subtitle: sheet.subtitle,
       unit: tr('export.unitNote', { unit: tr(`units.${unit}`) }),
       source: sheet.source,
-      fig: tr('export.pdf.figure', { n: String(fig) }),
+      fig: [tr('export.pdf.figure', { n: String(fig) }), sheet.continues ? tr('export.continued') : '']
+        .filter(Boolean)
+        .join(' '),
     });
     footer(slide, ctx, logo, tr);
   }

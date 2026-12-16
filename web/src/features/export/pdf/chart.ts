@@ -4,6 +4,7 @@ import type { XChart } from '../document';
 import { BORDER, DOWN, GRAPHITE, INK, SERIES, TEXT_2, TEXT_3, UP } from '../pptx/palette';
 import { cascadeUnit, chartAmounts } from '../pptx/chart';
 import { unitFor } from '../pptx/units';
+import { drawFlow } from './flow';
 import type { Painter } from './painter';
 
 export interface Box {
@@ -170,6 +171,7 @@ function series(p: Painter, chart: Extract<XChart, { kind: 'bar' | 'line' }>, bo
 
 /** Draws a chart in `box` (labels below it) and returns its unit. */
 export function drawChart(p: Painter, chart: XChart, box: Box, accent: string): Unit {
+  if (chart.kind === 'flow') return drawFlow(p, chart, { ...box, y: box.y + 8, h: box.h - 16 }, accent);
   if (chart.kind === 'cascade') {
     return cascade(p, chart, { ...box, y: box.y + 14, h: box.h - 40 });
   }
