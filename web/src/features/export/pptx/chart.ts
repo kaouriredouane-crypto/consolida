@@ -3,7 +3,7 @@ import type { Unit } from '@/lib/format';
 import { cascadeGeometry, cascadeRange } from '@/components/charts/waterfall-geometry';
 import type { XChart } from '../document';
 import { BORDER, DOWN, FONT, GRAPHITE, INK, SERIES, TEXT_2, UP } from './palette';
-import { labelFormat, plotted, unitFor } from './units';
+import { labelFormat, plotted, scaled, unitFor } from './units';
 
 export interface Box {
   x: number;
@@ -38,19 +38,50 @@ export function drawable(chart: XChart | undefined): chart is XChart {
     : chart.categories.length > 0 && chart.series.some((s) => s.values.length > 0);
 }
 
+/** Round step of an axis spanning `span` (1, 2 or 5 times a power of ten). */
+function roundStep(span: number): number {
+  const raw = span / 4;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const ratio = raw / power;
+  return (ratio <= 1 ? 1 : ratio <= 2 ? 2 : ratio <= 5 ? 5 : 10) * power;
+}
+
 /**
- * Value axis bounds of a cascade, in the slide unit, or none. PowerPoint
- * refuses a maximum that is not above the minimum (empty, all-zero or
- * nearly flat cascades, once rounded) and any value that is not finite.
+ * Value axis bounds of a cascade, in the slide unit, or none. The bounds
+ * are rounded outwards so that every bar stays inside the axis. PowerPoint
+ * refuses a maximum that is not above the minimum and any value that is
+ * not finite, so empty, all-zero or nearly flat cascades keep its default.
  */
 export function cascadeBounds(
   range: { min: number | undefined; max: number },
   unit: Unit,
 ): { valAxisMinVal?: number; valAxisMaxVal?: number } {
-  const max = plotted(range.max, unit);
-  const min = range.min === undefined ? 0 : plotted(range.min, unit);
-  if (max === null || min === null || !Number.isFinite(max) || !Number.isFinite(min) || max <= min) return {};
-  return range.min === undefined ? { valAxisMaxVal: max } : { valAxisMinVal: min, valAxisMaxVal: max };
+  if (!Number.isFinite(range.max) || (range.min !== undefined && !Number.isFinite(range.min))) return {};
+  const max = scaled(range.max, unit);
+  const min = range.min === undefined ? 0 : scaled(range.min, unit);
+  if (!(max - min >= 0.01)) return {};
+  const step = roundStep(max - min);
+  const top = Math.ceil(max / step) * step;
+  const bottom = Math.max(0, Math.floor(min / step) * step);
+  const tidy = (v: number) => Number(v.toPrecision(12));
+  if (!(top > bottom)) return {};
+  return range.min === undefined
+    ? { valAxisMaxVal: tidy(top) }
+    : { valAxisMinVal: tidy(bottom), valAxisMaxVal: tidy(top) };
+}
+
+/**
+ * Unit of a cascade: from its largest level, so that a small holding keeps
+ * its bars, but one step smaller when every effect is below one unit, so
+ * that effects of a few hundred thousand dirhams on a result of several
+ * hundred millions keep a readable label.
+ */
+export function cascadeUnit(levels: number[], effects: number[]): Unit {
+  const unit = unitFor(levels);
+  const largest = effects.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  if (unit === 'MMAD' && largest > 0 && largest < 100_000_000) return 'kMAD';
+  if (unit === 'kMAD' && largest > 0 && largest < 100_000) return 'MAD';
+  return unit;
 }
 
 /** Axes and labels shared by every chart (DESIGN §6.4 and §6.5). */
@@ -98,11 +129,14 @@ export function addChart(
     // Unit from the largest level, so that a small holding keeps its bars.
     const bars = cascadeGeometry(chart.steps);
     const range = cascadeRange(chart.steps, bars, true);
-    const unit = unitFor([range.high, range.low].filter(Number.isFinite));
+    const unit = cascadeUnit(
+      [range.high, range.low].filter(Number.isFinite),
+      chart.steps.filter((s) => s.kind === 'DELTA').map((s) => s.amount),
+    );
     const part = (tone: 'total' | 'up' | 'down') =>
-      bars.map((b) => (b.tone === tone ? plotted(b.value, unit) : 0) ?? 0);
+      bars.map((b) => (b.tone === tone ? scaled(b.value, unit) : 0));
     const data = [
-      { name: names.base, labels: chart.labels, values: bars.map((b) => plotted(b.base, unit) ?? 0) },
+      { name: names.base, labels: chart.labels, values: bars.map((b) => scaled(b.base, unit)) },
       { name: names.total, labels: chart.labels, values: part('total') },
       { name: names.up, labels: chart.labels, values: part('up') },
       { name: names.down, labels: chart.labels, values: part('down') },

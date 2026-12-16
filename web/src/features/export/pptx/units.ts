@@ -35,6 +35,19 @@ export function plotted(cents: number | null, unit: Unit): number | null {
   return Math.round(cents / 100);
 }
 
+/** Cents per unit of a chart. */
+const PER_UNIT: Record<Unit, number> = { MAD: 100, kMAD: 100_000, MMAD: 100_000_000 };
+
+/**
+ * Value plotted on a cascade, in the slide unit, without rounding: a
+ * cascade stacks its bars on the running level, so rounding each part
+ * would move the effects and erase the small ones next to large totals.
+ * The labels round for display through their number format.
+ */
+export function scaled(cents: number, unit: Unit): number {
+  return Math.round((cents / PER_UNIT[unit]) * 1e6) / 1e6;
+}
+
 /** Number format of the data labels and axes, per unit. */
 export function labelFormat(unit: Unit): string {
   return unit === 'MMAD' ? '#,##0.0;(#,##0.0);;' : '#,##0;(#,##0);;';

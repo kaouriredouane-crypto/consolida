@@ -2,7 +2,10 @@ import { DOWN } from './palette';
 import { conformChart, conformPresentation, conformText } from './schema';
 
 /** Number format of the decrease labels of a cascade: always in parentheses. */
-const DOWN_FORMAT = '(#,##0.0);(#,##0.0);;';
+function downFormat(code: string): string {
+  const positive = code.split(';')[0] ?? code;
+  return `(${positive});(${positive});;`;
+}
 
 /**
  * Touches up one chart part written by pptxgenjs, which has no per-series
@@ -18,7 +21,10 @@ export function patchChartXml(xml: string): string {
     if (fill.includes('<a:noFill/>'))
       return ser.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/, '<c:dLbls><c:delete val="1"/></c:dLbls>');
     if (fill.includes(`val="${DOWN}"`))
-      return ser.replace(/(<c:dLbls><c:numFmt formatCode=")[^"]*(")/, `$1${DOWN_FORMAT}$2`);
+      return ser.replace(
+        /(<c:dLbls><c:numFmt formatCode=")([^"]*)(")/,
+        (_, open: string, code: string, close: string) => `${open}${downFormat(code)}${close}`,
+      );
     return ser;
   });
   return series.replace(/<c:pt idx="\d+"><c:v><\/c:v><\/c:pt>/g, '');
