@@ -4,7 +4,7 @@ members = ["crates/consolida-core", "crates/consolida-store", "crates/consolida-
 default-members = ["crates/consolida-core", "crates/consolida-store", "crates/consolida-share-server"]
 
 [workspace.package]
-version = "2.3.0"
+version = "2.3.1"
 edition = "2021"
 license = "UNLICENSED"
 publish = false

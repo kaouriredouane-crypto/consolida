@@ -2,6 +2,22 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.3.1] — Cascades PowerPoint et PDF justes sur les données réelles
+
+### Corrigé
+- **Cascades PowerPoint** (retour du cas réel du 16/12/2026, « Synthèse pour la direction ») : les valeurs des barres
+  empilées étaient arrondies au dixième de million une à une ; sur un résultat de 424 M MAD, les effets de quelques
+  centaines de milliers de dirhams disparaissaient ou se plaçaient au mauvais niveau, et l'axe était resserré sur
+  quelques dixièmes. Les valeurs sont désormais écrites sans arrondi (seules les étiquettes arrondissent), et les
+  bornes de l'axe sont arrondies vers l'extérieur pour contenir toutes les barres.
+- **Unité des cascades** (PowerPoint et PDF) : milliers de MAD quand tous les effets sont inférieurs à 1 M MAD ; le
+  PDF affichait toujours les cascades en millions.
+- Format des baisses entre parenthèses adapté à l'unité (plus de décimale en trop en milliers).
+
+### Tests
+- `pptx/cascade-precision.test.ts` : résultat de 424 M MAD avec de petits effets ; chaque effet part du niveau
+  courant, toutes les barres sont dans l'axe, unité en milliers, bornes arrondies vers l'extérieur.
+
 ## [2.3.0] — Livrables Excel dynamiques, PDF et PowerPoint au design de l'application
 
 ### Ajouté
