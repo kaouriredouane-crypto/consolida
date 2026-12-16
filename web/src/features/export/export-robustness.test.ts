@@ -106,11 +106,13 @@ describe('exports survive hostile data', () => {
     }
   });
 
-  it('PowerPoint: notes master after the slide masters, two axes per plot', async () => {
+  it('PowerPoint: presentation part as pptxgenjs writes it, two axes per plot', async () => {
     const parts = expectOpenable(await writePptx(pages, ctx, tr));
     const pres = [...parts].find(([p]) => p.endsWith('ppt/presentation.xml'))?.[1] ?? '';
-    expect(pres.indexOf('<p:notesMasterIdLst')).toBeGreaterThan(pres.indexOf('</p:sldMasterIdLst>'));
-    expect(pres.indexOf('<p:notesMasterIdLst')).toBeLessThan(pres.indexOf('<p:sldIdLst'));
+    // Moving the notes master list before the slide list, as the schema
+    // orders it, made PowerPoint refuse every file (owner's trial,
+    // 16/12/2026): the presentation part is left as pptxgenjs writes it.
+    expect(pres.indexOf('<p:notesMasterIdLst')).toBeGreaterThan(pres.indexOf('</p:sldIdLst>'));
     const charts = [...parts].filter(([p]) => /charts\/chart\d+\.xml$/.test(p));
     expect(charts.length).toBeGreaterThan(0);
     for (const [path, xml] of charts) {

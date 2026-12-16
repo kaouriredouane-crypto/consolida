@@ -98,12 +98,5 @@ export function conformChart(xml: string): string {
   return conformPlot(conformPlot(xml.replace(FORBIDDEN, ''), 'bar'), 'line');
 }
 
-/** The presentation part: the notes master list follows the slide masters (§19.2.1.26). */
-export function conformPresentation(xml: string): string {
-  const notes = /<p:notesMasterIdLst>[\s\S]*?<\/p:notesMasterIdLst>/.exec(xml)?.[0];
-  if (!notes) return xml;
-  return xml.replace(notes, '').replace(/(<\/p:sldMasterIdLst>)/, `$1${notes}`);
-}
-
 /** Any other XML part: without the characters XML forbids. */
 export const conformText = (xml: string) => xml.replace(FORBIDDEN, '');

@@ -2,6 +2,19 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
+## [2.3.2] — Présentations PowerPoint de nouveau lisibles
+
+### Corrigé
+- **PowerPoint** (essais du propriétaire du 16/12/2026, par fichiers de test isolant chaque retouche) : la retouche
+  de `ppt/presentation.xml` ajoutée en v2.2.2 (liste du masque des commentaires placée avant la liste des
+  diapositives, ordre du schéma) faisait réparer ou refuser **toutes** les présentations par PowerPoint. Elle est
+  retirée : la partie est laissée telle que pptxgenjs l'écrit, ordre que PowerPoint accepte. Les autres retouches
+  (graphes, caractères interdits, recompression) sont conservées, chacune vérifiée par un fichier de test ouvert
+  dans PowerPoint.
+
+### Tests
+- `export-robustness.test.ts` : la partie présentation garde l'ordre de pptxgenjs (régression du 16/12/2026).
+
 ## [2.3.1] — Cascades PowerPoint et PDF justes sur les données réelles
 
 ### Corrigé

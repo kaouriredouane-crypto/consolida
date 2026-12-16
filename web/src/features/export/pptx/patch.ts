@@ -1,5 +1,5 @@
 import { DOWN } from './palette';
-import { conformChart, conformPresentation, conformText } from './schema';
+import { conformChart, conformText } from './schema';
 
 /** Number format of the decrease labels of a cascade: always in parentheses. */
 function downFormat(code: string): string {
@@ -43,11 +43,7 @@ export async function patchCharts(bytes: Uint8Array): Promise<Uint8Array> {
     const xml = await file.async('string');
     zip.file(
       name,
-      /^ppt\/charts\/chart\d+\.xml$/.test(name)
-        ? conformChart(patchChartXml(xml))
-        : name === 'ppt/presentation.xml'
-          ? conformPresentation(conformText(xml))
-          : conformText(xml),
+      /^ppt\/charts\/chart\d+\.xml$/.test(name) ? conformChart(patchChartXml(xml)) : conformText(xml),
     );
   }
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
