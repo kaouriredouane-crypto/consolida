@@ -241,6 +241,7 @@
     "openPnl": "Open the income statement",
     "waterfallTitleVersions": "From {{reference}} net result to {{compare}} net result",
     "bridgeMeasure": "Net result, effect of each line",
+    "bridgeMeasureEntity": "Net result, effect of each entity",
     "topMeasure": "Variances by account × entity",
     "topEmpty": "No variance in this direction over the period.",
     "keyMessagesEmptyTitle": "No key message yet",

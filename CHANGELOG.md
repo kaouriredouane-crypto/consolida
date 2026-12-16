@@ -11,6 +11,8 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
   retirée : la partie est laissée telle que pptxgenjs l'écrit, ordre que PowerPoint accepte. Les autres retouches
   (graphes, caractères interdits, recompression) sont conservées, chacune vérifiée par un fichier de test ouvert
   dans PowerPoint.
+- Sous-titre de la cascade par entité (Fig. 3 de la synthèse, PowerPoint et PDF) : « effet de chaque entité » au lieu
+  de « effet de chaque ligne », pour la distinguer de la cascade par ligne (Fig. 2).
 
 ### Tests
 - `export-robustness.test.ts` : la partie présentation garde l'ordre de pptxgenjs (régression du 16/12/2026).

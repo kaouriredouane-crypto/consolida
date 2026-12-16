@@ -241,6 +241,7 @@
     "openPnl": "Ouvrir le compte de résultat",
     "waterfallTitleVersions": "Du résultat net {{reference}} au résultat net {{compare}}",
     "bridgeMeasure": "Résultat net, effet de chaque ligne",
+    "bridgeMeasureEntity": "Résultat net, effet de chaque entité",
     "topMeasure": "Écarts poste × entité",
     "topEmpty": "Aucun écart dans ce sens sur la période.",
     "keyMessagesEmptyTitle": "Aucun message clé pour l'instant",

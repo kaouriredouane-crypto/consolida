@@ -26,7 +26,7 @@ export function summaryPage(r: SummaryReport, kit: Kit, key: string, source: str
   const cascade = (name: string, steps: BridgeStep[], by: 'line' | 'entity'): XSheet => ({
     name,
     title: kit.tr('summary.waterfallTitleVersions', { reference: r.reference, compare: r.compare }),
-    subtitle: kit.scope(kit.tr('summary.bridgeMeasure')),
+    subtitle: kit.scope(kit.tr(by === 'line' ? 'summary.bridgeMeasure' : 'summary.bridgeMeasureEntity')),
     source,
     header: [kit.tr(by === 'line' ? 'summary.byFamily' : 'summary.byEntity'), kit.tr('export.amount')],
     rows: steps.map((s) => [text(stepLabel(kit, s.code, by, r.reference, r.compare)), money(s.amount)]),
