@@ -72,12 +72,11 @@ function sheetPages(
   group: string,
   sheet: XSheet,
   accent: string,
-  n: number,
+  fig: string,
   tr: Translate,
 ): number {
   const first = doc.getPageCount() + 2; // + cover and contents
   const page = () => paperPage(doc, fonts);
-  const fig = tr('export.pdf.figure', { n: String(n) });
   if (drawable(sheet.chart)) {
     const p = page();
     header(p, group, sheet, fig, sheet.title);
@@ -153,19 +152,25 @@ export async function writePdf(
   const logo = await embedLogo(doc, ctx.logo);
   cover(doc, fonts, pages, ctx, extras, logo, tr);
   const entries: Entry[] = [];
+  let n = 0;
+  const figure = (continues = false) => {
+    if (!continues) n++;
+    const fig = tr('export.pdf.figure', { n: String(n) });
+    return continues ? `${fig} ${tr('export.continued')}` : fig;
+  };
   for (const page of pages)
     for (const sheet of page.sheets)
       entries.push({
         title: sheet.title,
         group: page.title,
-        page: sheetPages(doc, fonts, page.title, sheet, accent, entries.length + 1, tr),
+        page: sheetPages(doc, fonts, page.title, sheet, accent, figure(sheet.continues), tr),
       });
   if (extras.notes && extras.notes.rows.length > 0) {
     const group = tr('export.pdf.notes');
     entries.push({
       title: extras.notes.title,
       group,
-      page: sheetPages(doc, fonts, group, extras.notes, accent, entries.length + 1, tr),
+      page: sheetPages(doc, fonts, group, extras.notes, accent, figure(), tr),
     });
   }
   contents(doc, fonts, entries, tr);

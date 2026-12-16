@@ -20,7 +20,7 @@ export function kpiLabel(kit: Kit, kpi: KpiCard): string {
     : kit.tr(`kpis.${kpi.code}`);
 }
 
-/** D01 — executive summary: indicators, cascades and top variances. */
+/** D01 — executive summary: indicators, cascades, flows and top variances (the figures of the screen). */
 export function summaryPage(r: SummaryReport, kit: Kit, key: string, source: string): XPage {
   const headline = kit.headline(r.headline, key);
   const cascade = (name: string, steps: BridgeStep[], by: 'line' | 'entity'): XSheet => ({
@@ -38,6 +38,30 @@ export function summaryPage(r: SummaryReport, kit: Kit, key: string, source: str
       steps,
     },
   });
+  const flowLabel = (id: string): string => {
+    if (id === 'INCOME') return kit.tr('subtotals.INCOME');
+    const [kind, code = ''] = id.split(':');
+    if (kind === 'S') return kit.tr(`subtotals.${code}`);
+    if (kind === 'F') return kit.tr(`families.${code}`);
+    return kit.labels.family(code);
+  };
+  const { links, stoppedAt } = r.flows;
+  const labels = Object.fromEntries(
+    [...new Set(links.flatMap((l) => [l.source, l.target]))].map((id) => [id, flowLabel(id)]),
+  );
+  const measure = kit.scope(kit.tr('summary.flowsMeasure'));
+  const flows: XSheet = {
+    name: kit.tr('export.sheets.flows'),
+    title: kit.tr('summary.flowsTitle', { compare: r.compare }),
+    subtitle: stoppedAt
+      ? `${measure} · ${kit.tr('summary.flowsStopped', { balance: kit.tr(`subtotals.${stoppedAt}`) })}`
+      : measure,
+    source,
+    header: [kit.tr('export.flowFrom'), kit.tr('export.flowTo'), kit.tr('export.amount')],
+    rows: links.map((l) => [text(labels[l.source]), text(labels[l.target]), money(l.amount)]),
+    labelCols: 2,
+    chart: { kind: 'flow', links, labels },
+  };
   const top = (name: string, items: TopVariance[]): XSheet => ({
     name,
     title: name,
@@ -78,7 +102,9 @@ export function summaryPage(r: SummaryReport, kit: Kit, key: string, source: str
         calc: figuresCalc(1, false),
       },
       cascade(kit.tr('export.sheets.bridgeByLine'), r.waterfallByLine, 'line'),
-      cascade(kit.tr('export.sheets.bridgeByEntity'), r.waterfallByEntity, 'entity'),
+      // The screen shows both cascades as one figure with a toggle.
+      { ...cascade(kit.tr('export.sheets.bridgeByEntity'), r.waterfallByEntity, 'entity'), continues: true },
+      ...(links.length > 0 ? [flows] : []),
       top(kit.tr('summary.topUnfavorable'), r.topUnfavorable),
       top(kit.tr('summary.topFavorable'), r.topFavorable),
     ],

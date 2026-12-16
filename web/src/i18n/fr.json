@@ -4477,6 +4477,8 @@
     "mask": "Remplacer les noms des personnes par des codes",
     "saved": "Export enregistré : {{file}}",
     "amount": "Montant (MAD)",
+    "flowFrom": "De",
+    "flowTo": "Vers",
     "indicator": "Indicateur",
     "line": "Ligne",
     "driver": "Inducteur",
@@ -4497,7 +4499,8 @@
       "bridgeByLine": "Cascade par ligne",
       "bridgeByEntity": "Cascade par entité",
       "reciprocity": "Réciprocité intragroupe",
-      "imports": "Anomalies d'import"
+      "imports": "Anomalies d'import",
+      "flows": "Flux du résultat"
     },
     "cover": {
       "sheet": "Informations",
