@@ -2,7 +2,7 @@
 
 Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Changelog » ; versions selon `docs/PLAN.md`.
 
-## [2.3.0] — Facturation clients (module Clients, partie 1/3)
+## [2.4.0] — Facturation clients (module Clients, partie 1/3)
 
 ### Ajouté
 - **Facturation clients** (Métiers) : suivi des factures et avoirs émis par le logiciel comptable, fiche client
@@ -18,6 +18,144 @@ Toutes les évolutions notables de Consolida. Format inspiré de « Keep a Chang
 ### Modifié
 - **Comptes clients** : la balance âgée, le DSO, les provisions et les relances prennent en compte les factures
   validées et les encaissements de la facturation, en plus des grands livres importés.
+
+## [2.3.3] — Le diagramme de flux dans les exports de la synthèse
+
+### Ajouté
+- **Fig. 3 « Du chiffre d'affaires au résultat net : où va chaque dirham »** dans les exports de la Synthèse pour la
+  direction (retour du propriétaire du 16/12/2026 : la Fig. 3 exportée ne ressemblait pas à celle de l'écran) :
+  - **PowerPoint** : diagramme dessiné en formes (PowerPoint n'a pas de type de graphe « flux »), colonnes, couleurs
+    et étiquettes comme à l'écran (soldes de gestion dans la couleur du holding, charges en encre claire) ;
+  - **PDF** : même diagramme en dessin vectoriel, étiquettes sur fond papier ;
+  - **Excel** : onglet « Flux du résultat » (de, vers, montant).
+- Mise en page du diagramme partagée par le PowerPoint et le PDF (`flow-layout.ts`) : colonnes par profondeur depuis
+  les produits, une seule échelle, bandes empilées sur leurs nœuds. Présentation seulement : les flux viennent de
+  `consolida-core`.
+
+### Modifié
+- **Numérotation des figures** alignée sur l'écran : la cascade par entité est la « Fig. 2 (suite) » (à l'écran, les
+  deux cascades sont une même figure avec une bascule), le flux est la Fig. 3, les écarts défavorables et favorables
+  les Fig. 4 et 5.
+- Le partage par lien montre le flux sous forme de tableau (le visualiseur n'a pas de diagramme de flux).
+
+### Tests
+- `flow-export.test.ts` : mise en page (colonnes, échelle, empilement), formes PowerPoint, numérotation des figures,
+  un seul `<a:pPr>` par paragraphe.
+
+## [2.3.2] — Présentations PowerPoint de nouveau lisibles
+
+### Corrigé
+- **PowerPoint** (essais du propriétaire du 16/12/2026, par fichiers de test isolant chaque retouche) : la retouche
+  de `ppt/presentation.xml` ajoutée en v2.2.2 (liste du masque des commentaires placée avant la liste des
+  diapositives, ordre du schéma) faisait réparer ou refuser **toutes** les présentations par PowerPoint. Elle est
+  retirée : la partie est laissée telle que pptxgenjs l'écrit, ordre que PowerPoint accepte. Les autres retouches
+  (graphes, caractères interdits, recompression) sont conservées, chacune vérifiée par un fichier de test ouvert
+  dans PowerPoint.
+- Sous-titre de la cascade par entité (Fig. 3 de la synthèse, PowerPoint et PDF) : « effet de chaque entité » au lieu
+  de « effet de chaque ligne », pour la distinguer de la cascade par ligne (Fig. 2).
+
+### Tests
+- `export-robustness.test.ts` : la partie présentation garde l'ordre de pptxgenjs (régression du 16/12/2026).
+
+## [2.3.1] — Cascades PowerPoint et PDF justes sur les données réelles
+
+### Corrigé
+- **Cascades PowerPoint** (retour du cas réel du 16/12/2026, « Synthèse pour la direction ») : les valeurs des barres
+  empilées étaient arrondies au dixième de million une à une ; sur un résultat de 424 M MAD, les effets de quelques
+  centaines de milliers de dirhams disparaissaient ou se plaçaient au mauvais niveau, et l'axe était resserré sur
+  quelques dixièmes. Les valeurs sont désormais écrites sans arrondi (seules les étiquettes arrondissent), et les
+  bornes de l'axe sont arrondies vers l'extérieur pour contenir toutes les barres.
+- **Unité des cascades** (PowerPoint et PDF) : milliers de MAD quand tous les effets sont inférieurs à 1 M MAD ; le
+  PDF affichait toujours les cascades en millions.
+- Format des baisses entre parenthèses adapté à l'unité (plus de décimale en trop en milliers).
+
+### Tests
+- `pptx/cascade-precision.test.ts` : résultat de 424 M MAD avec de petits effets ; chaque effet part du niveau
+  courant, toutes les barres sont dans l'axe, unité en milliers, bornes arrondies vers l'extérieur.
+
+## [2.3.0] — Livrables Excel dynamiques, PDF et PowerPoint au design de l'application
+
+### Ajouté
+- **Excel dynamique** (décision du propriétaire du 15/12/2026, qui remplace la règle « valeurs seules » pour les
+  livrables des tableaux de bord) : totaux, écarts, pourcentages et soldes sont des **formules** ; un onglet
+  **« Hypothèses »** regroupe les montants saisis, et les modifier recalcule tout le classeur ; plages nommées
+  (`Vue01_…`, `Hypotheses_Montants`) ; écarts favorables en vert et défavorables en rouge (mise en forme
+  conditionnelle). Une formule n'est écrite que si elle redonne exactement la valeur calculée par l'application,
+  qui reste enregistrée comme résultat.
+- **PDF au style de l'application** (« Éditorial de cabinet ») : fond papier, surtitres en petites capitales
+  lie-de-vin, « Fig. n », titres-messages en **Source Serif 4** sur un filet d'encre, texte en Inter, tableaux comme
+  à l'écran (totaux sur fond foncé, écarts verts ou rouges), cascade début et fin à l'encre, couverture et sommaire
+  au même style.
+- **PowerPoint au style de l'application** : mêmes couleurs, fond papier, surtitres, « Fig. n », filet d'encre,
+  tableaux et cascade ; polices Georgia et Arial, présentes sur tous les ordinateurs.
+
+### Modifié
+- La couverture et les intercalaires PowerPoint ne sont plus en aplat de la couleur du holding ; celle-ci reste
+  la couleur de la première série des graphes.
+
+### Dépendances
+- `@fontsource/source-serif-4` 5.2.9 (OFL-1.1, police autorisée) : version statique de la police de titres,
+  embarquée dans les PDF.
+
+### Tests
+- `xlsx/formulas.test.ts` (formules, garde d'exactitude, recalcul depuis « Hypothèses », noms, couleurs) ;
+  l'e2e vérifie que chaque formule des 19 classeurs de démonstration redonne la valeur de l'application.
+
+## [2.2.4] — Graphes PowerPoint sans réparation
+
+### Corrigé
+- **Export PowerPoint** : PowerPoint proposait de « réparer » la « Synthèse pour la direction » exportée avec des
+  données réelles. Les bornes de l'axe de la cascade, arrondies au dixième de million, pouvaient devenir égales
+  (cascade plate, nulle ou à petits montants) ou non numériques (cascade sans étape). L'unité suit désormais l'ordre
+  de grandeur des montants, et les bornes ne sont écrites que si elles sont valides ; sinon PowerPoint les calcule.
+- **PowerPoint et PDF** : un graphe sans donnée n'est plus dessiné.
+
+### Tests
+- `pptx/chart-bounds.test.ts` : cascades vide, nulle, plate, à petits montants et négative.
+
+## [2.2.3] — Textes des classeurs Excel au format standard
+
+### Corrigé
+- **Export Excel** : le message « Nous avons trouvé un problème dans le contenu » persistait sur la « Synthèse pour
+  la direction » exportée avec des données réelles. Les textes des cellules étaient enregistrés avec le type réservé
+  au résultat d'une formule, qu'Excel tolère pour un texte court mais peut refuser pour un texte long (périmètre de
+  plusieurs entités, liste de lots, titre-message développé). Ils sont désormais enregistrés dans la table de textes
+  partagés, comme le fait Excel lui-même. Concerne tous les exports Excel, l'export pédagogique et les modèles d'import.
+
+### Tests
+- Le test de robustesse vérifie qu'aucune cellule de texte n'utilise plus ce type.
+
+## [2.2.2] — Audit complet des exports
+
+### Corrigé
+- **Export PowerPoint** : PowerPoint pouvait proposer de « réparer » les présentations. Le fichier de présentation et
+  les graphes ne suivaient pas l'ordre imposé par la norme (page de notes mal placée, trois axes au lieu de deux,
+  éléments des séries dans le désordre, regroupement absent des courbes). Ils sont remis en conformité à l'écriture.
+- **Export Excel** : un libellé importé contenant un caractère invisible (tabulation verticale, caractère de
+  contrôle), un texte de plus de 32 767 caractères, un nombre hors limites ou un très long titre empêchait
+  l'ouverture du classeur. Ces cas sont nettoyés ou tronqués à l'écriture ; le pied de page est raccourci si besoin.
+- **Export PDF** : un mot très long (plusieurs milliers de caractères sans espace) bloquait l'export pendant
+  plusieurs minutes ; il est désormais coupé instantanément.
+- Une vue sans colonne ne produit plus de tableau vide invalide dans PowerPoint.
+
+### Modifié
+- **Export Excel du budget pédagogique** et **modèles d'import** : même mise en forme que les livrables (en-tête à la
+  couleur du groupe, filets, formats de nombres maison, volets figés, filtres, impression paysage avec pied de page
+  confidentiel). Les montants d'exemple des modèles sont de vrais nombres.
+
+### Tests
+- Audit des 21 rubriques exportables en Excel, PowerPoint et PDF (63 fichiers), des 12 modèles d'import et de
+  l'export pédagogique : 0 erreur au validateur officiel Open XML de Microsoft, PDF sans erreur de structure.
+- Nouveau test permanent : données hostiles (caractères de contrôle, textes géants, nombres infinis, vue vide,
+  « & » et guillemets dans le nom du groupe) dans les trois formats et les classeurs de données.
+
+## [2.2.1] — Classeurs Excel réparés
+
+### Corrigé
+- **Export Excel** : Excel signalait « un problème dans le contenu » à l'ouverture des classeurs de la v2.2.0.
+  La mise en page (marges, impression, pied de page) était écrite après un bloc que la norme place en dernier ;
+  elle est désormais à sa place. Un test vérifie l'ordre de tous les éléments de chaque feuille.
+- Un « & » dans le nom du groupe s'affiche correctement dans le pied de page.
 
 ## [2.2.0] — Livrables au format cabinet
 

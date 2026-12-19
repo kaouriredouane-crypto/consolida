@@ -15,6 +15,15 @@ export const TEXT_3 = '6B6457';
 export const RULE = 'D9CFBD';
 export const SURFACE = 'F4EFE6';
 export const WHITE = 'FFFFFF';
+/** Variances (DESIGN §2.1): favourable and unfavourable, as on the screen. */
+export const POSITIVE = '2A6139';
+export const NEGATIVE = 'A8321D';
+/** Amounts a reader may change (« Hypothèses »): blue ink on a light fill. */
+export const INPUT_INK = '1F3A9C';
+export const INPUT_FILL = 'FBF6E3';
+
+/** Differential styles of the conditional formats: 0 unfavourable, 1 favourable. */
+export const DXF = { negative: 0, positive: 1 } as const;
 
 /** Number formats: thousands separated, negatives in parentheses, zero as a dash. */
 export const FORMATS = {
@@ -23,6 +32,9 @@ export const FORMATS = {
   qty: '#,##0.00;(#,##0.00);"–"',
   qtyWhole: '#,##0;(#,##0);"–"',
   int: '0',
+  /** Data workbooks: amounts to the cent, ratios to the hundredth of a point. */
+  money2: '#,##0.00;(#,##0.00);"–"',
+  ratio: '0.00%;(0.00%);"–"',
 } as const;
 export type FormatName = keyof typeof FORMATS;
 
@@ -74,7 +86,7 @@ export class StyleBook {
       '<fill><patternFill patternType="gray125"/></fill>',
     ];
     const borders: string[] = ['<border><left/><right/><top/><bottom/><diagonal/></border>'];
-    const formats = Object.values(FORMATS);
+    const formats = [...new Set(Object.values(FORMATS))];
     const pick = (list: string[], xml: string) => {
       const i = list.indexOf(xml);
       if (i >= 0) return i;
@@ -125,7 +137,8 @@ export class StyleBook {
       '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>',
       `<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>`,
       '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>',
-      '<dxfs count="0"/><tableStyles count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"/>',
+      `<dxfs count="2"><dxf><font><color rgb="FF${NEGATIVE}"/></font></dxf><dxf><font><color rgb="FF${POSITIVE}"/></font></dxf></dxfs>`,
+      '<tableStyles count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"/>',
       '</styleSheet>',
     ].join('');
   }
@@ -166,6 +179,15 @@ export function palette(accent: string) {
       valign: 'center',
       wrap: true,
       indent: right ? 0 : 1,
+    }),
+    /** An amount the reader may change (« Hypothèses » sheet). */
+    input: (format: FormatName | undefined, last: boolean): Style => ({
+      font: body({ color: INPUT_INK }),
+      fill: INPUT_FILL,
+      border: { top: null, bottom: last ? strong : hair },
+      ...(format ? { format } : {}),
+      align: 'right',
+      valign: 'center',
     }),
     cell: (o: {
       format?: FormatName;

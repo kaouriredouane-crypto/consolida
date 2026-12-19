@@ -2,8 +2,9 @@ import { cascadeGeometry, cascadeRange } from '@/components/charts/waterfall-geo
 import { formatAmount, type Unit } from '@/lib/format';
 import type { XChart } from '../document';
 import { BORDER, DOWN, GRAPHITE, INK, SERIES, TEXT_2, TEXT_3, UP } from '../pptx/palette';
-import { chartAmounts } from '../pptx/chart';
+import { cascadeUnit, chartAmounts } from '../pptx/chart';
 import { unitFor } from '../pptx/units';
+import { drawFlow } from './flow';
 import type { Painter } from './painter';
 
 export interface Box {
@@ -51,9 +52,13 @@ function legend(p: Painter, names: string[], colors: string[], box: Box) {
  * decreases in negative, thin connectors, a value on every bar, axis
  * truncated as on the screen.
  */
-function cascade(p: Painter, chart: Extract<XChart, { kind: 'cascade' }>, box: Box) {
+function cascade(p: Painter, chart: Extract<XChart, { kind: 'cascade' }>, box: Box): Unit {
   const bars = cascadeGeometry(chart.steps);
   const range = cascadeRange(chart.steps, bars, true);
+  const unit = cascadeUnit(
+    [range.high, range.low].filter(Number.isFinite),
+    chart.steps.filter((s) => s.kind === 'DELTA').map((s) => s.amount),
+  );
   const lo = range.min ?? Math.min(0, range.low);
   const span = range.max - lo || 1;
   const y = (v: number) => box.y + box.h - ((Math.max(v, lo) - lo) / span) * box.h;
@@ -72,8 +77,8 @@ function cascade(p: Painter, chart: Extract<XChart, { kind: 'cascade' }>, box: B
     );
     const text =
       b.tone === 'total'
-        ? formatAmount(b.signed, 'MMAD')
-        : `${b.signed >= 0 ? '+' : ''}${formatAmount(b.signed, 'MMAD')}`;
+        ? formatAmount(b.signed, unit)
+        : `${b.signed >= 0 ? '+' : ''}${formatAmount(b.signed, unit)}`;
     p.text(text, x - 10, top - 11, barW + 20, { ...VALUE, align: 'center' });
     const next = bars[i + 1];
     if (next) {
@@ -83,6 +88,7 @@ function cascade(p: Painter, chart: Extract<XChart, { kind: 'cascade' }>, box: B
   });
   p.line(box.x, box.y + box.h, box.x + box.w, box.y + box.h, BORDER, 0.75);
   categories(p, chart.labels, box, slot);
+  return unit;
 }
 
 /** Value axis: light horizontal grid, labels on the left, zero line marked. */
@@ -165,9 +171,9 @@ function series(p: Painter, chart: Extract<XChart, { kind: 'bar' | 'line' }>, bo
 
 /** Draws a chart in `box` (labels below it) and returns its unit. */
 export function drawChart(p: Painter, chart: XChart, box: Box, accent: string): Unit {
+  if (chart.kind === 'flow') return drawFlow(p, chart, { ...box, y: box.y + 8, h: box.h - 16 }, accent);
   if (chart.kind === 'cascade') {
-    cascade(p, chart, { ...box, y: box.y + 14, h: box.h - 40 });
-    return 'MMAD';
+    return cascade(p, chart, { ...box, y: box.y + 14, h: box.h - 40 });
   }
   series(p, chart, { ...box, y: box.y + 8, h: box.h - 46 }, accent);
   return unitFor(chartAmounts(chart));

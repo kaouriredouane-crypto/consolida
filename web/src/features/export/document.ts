@@ -24,7 +24,34 @@ export type XChart =
       kind: 'bar' | 'line';
       categories: string[];
       series: { name: string; values: (number | null)[] }[];
+    }
+  /** Flow diagram (« où va chaque dirham »): amounts in cents, labels by node id. */
+  | {
+      kind: 'flow';
+      links: { source: string; target: string; amount: number }[];
+      labels: Record<string, string>;
     };
+
+/**
+ * How Excel recomputes a cell from others (EX-E03; formulas decided by the
+ * owner on 15/12/2026). The core still computes every figure (C6): the
+ * writer keeps the core's value as the cached result and writes a formula
+ * only where it gives exactly that value.
+ */
+export type XCalc =
+  /** In every row: column `col` = column `b` − column `a`. */
+  | { op: 'diff'; col: number; a: number; b: number; tone?: boolean }
+  /** In every row: `col` = `num` / |`den`|, to 0.01 % (empty when `den` is 0). */
+  | { op: 'pct'; col: number; num: number; den: number; tone?: boolean }
+  /** In every row: `col` = Σ columns `of`. */
+  | { op: 'add'; col: number; of: number[] }
+  /**
+   * Row `row` = Σ rows `of`, in the figure columns not derived row by row
+   * (only columns `cols` when given).
+   */
+  | { op: 'sum'; row: number; of: number[]; cols?: number[] }
+  /** One cell = Σ other cells (`[row, column]`), such as a running balance. */
+  | { op: 'cell'; row: number; col: number; terms: [number, number][] };
 
 /** One view of a page: one sheet of the workbook, one slide, one PDF page. */
 export interface XSheet {
@@ -48,6 +75,13 @@ export interface XSheet {
   bold?: number[];
   /** Chart shown on the slide and in the PDF, above or instead of the table. */
   chart?: XChart;
+  /** Second view of the previous figure (same number, « (suite) »), as a toggle on the screen. */
+  continues?: boolean;
+  /**
+   * Formulas of the Excel sheet. `tone` colours a variance column (green
+   * when ≥ 0, red below), the core's own rule for a favourable variance.
+   */
+  calc?: XCalc[];
 }
 
 export interface XPage {

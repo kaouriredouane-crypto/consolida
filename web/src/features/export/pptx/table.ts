@@ -2,7 +2,8 @@ import type PptxGenJS from 'pptxgenjs';
 import type { Unit } from '@/lib/format';
 import type { XSheet } from '../document';
 import type { Box } from './chart';
-import { BORDER, FONT, INK, SURFACE, TEXT_2 } from './palette';
+import { toneColor, tonedColumns } from '../tone';
+import { BORDER, FONT, INK, SURFACE_2, TEXT_3 } from './palette';
 import { cellText } from './units';
 
 /** Rows of a table slide; longer tables continue on the next slides. */
@@ -32,32 +33,26 @@ export function columnWidths(sheet: XSheet, width: number): number[] {
 }
 
 /**
- * Native table (DESIGN §6.9), in the manner of a consulting exhibit: no
- * grid, a strong rule under the header and at the foot, hairlines between
- * rows, totals shaded and in bold, figures right-aligned, unit stated
- * above the table.
+ * Native table, as the application draws it (DESIGN §6.9): no grid, small
+ * capitals in the header over an ink rule, hairlines between rows, totals
+ * on the darker surface and in bold, variances green or red, figures
+ * right-aligned, unit stated above the table.
  */
-export function addTable(
-  slide: PptxGenJS.Slide,
-  sheet: XSheet,
-  rows: number[],
-  box: Box,
-  unit: Unit,
-  accent: string,
-) {
+export function addTable(slide: PptxGenJS.Slide, sheet: XSheet, rows: number[], box: Box, unit: Unit) {
+  const toned = tonedColumns(sheet);
   const size = sheet.header.length > 8 ? 9 : sheet.header.length > 6 ? 10 : 11;
   const hair = { type: 'solid' as const, pt: 0.5, color: BORDER };
   const strong = { type: 'solid' as const, pt: 1, color: INK };
   const none = { type: 'none' as const };
   const head: PptxGenJS.TableRow = sheet.header.map((h, i) => ({
-    text: h,
+    text: h.toUpperCase(),
     options: {
       bold: true,
-      color: TEXT_2,
-      fontSize: size - 1,
+      color: TEXT_3,
+      fontSize: size - 2,
       align: i < sheet.labelCols ? 'left' : 'right',
       valign: 'bottom',
-      border: [none, none, { type: 'solid', pt: 1.5, color: accent }, none],
+      border: [none, none, { type: 'solid', pt: 1, color: INK }, none],
     },
   }));
   const body: PptxGenJS.TableRow[] = rows.map((r, ri) => {
@@ -67,10 +62,10 @@ export function addTable(
       text: cellText(cell, unit),
       options: {
         bold,
-        color: INK,
-        ...(bold ? { fill: { color: SURFACE } } : {}),
+        color: toneColor(cell, toned.has(i)),
+        ...(bold ? { fill: { color: SURFACE_2 } } : {}),
         align: i < sheet.labelCols || cell.k === 'text' ? 'left' : 'right',
-        border: [bold ? strong : none, none, last ? strong : hair, none],
+        border: [none, none, last ? strong : hair, none],
       },
     }));
   });

@@ -300,7 +300,7 @@ pub enum Request {
     ProvisionGridSave(ProvisionGridRequest),
     ProvisionRuleSave(ProvisionRuleRequest),
     DunningSave(DunningSaveRequest),
-    /// Customer billing (v2.3.0).
+    /// Customer billing (v2.4.0).
     Billing(BillingRequest),
     CustomerSave(CustomerSaveRequest),
     CustomerDelete(BillingKey),

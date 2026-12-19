@@ -44,6 +44,12 @@ export function balancePage(v: BalanceView, tr: Tr, currency: string, en: boolea
         labelCols: 1,
         bold,
         deckRows: rows.slice(0, 30).map((_, i) => i),
+        // Σ entities = aggregate; aggregate + eliminations = consolidated (§6).
+        calc: [
+          { op: 'add', col: v.entities.length + 1, of: v.entities.map((_, i) => i + 1) },
+          { op: 'add', col: v.entities.length + 3, of: [v.entities.length + 1, v.entities.length + 2] },
+          { op: 'sum', row: v.rows.length, of: v.rows.map((_, i) => i) },
+        ],
       },
       {
         name: tr('balance.pairs.title'),

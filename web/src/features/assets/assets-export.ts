@@ -40,6 +40,11 @@ export function assetsPage(v: AssetsView, tr: Tr, currency: string, en: boolean)
         rows: rubrics,
         labelCols: 1,
         bold: [v.rubrics.length],
+        // Net = gross − depreciation at closing; the total sums the rubrics.
+        calc: [
+          { op: 'diff', col: 9, a: 8, b: 4 },
+          { op: 'sum', row: v.rubrics.length, of: v.rubrics.map((_, i) => i) },
+        ],
       },
       {
         name: tr('assets.register.title'),
@@ -68,6 +73,7 @@ export function assetsPage(v: AssetsView, tr: Tr, currency: string, en: boolean)
         ]),
         labelCols: 1,
         deckRows: v.assets.slice(0, 30).map((_, i) => i),
+        calc: [{ op: 'diff', col: 7, a: 6, b: 4 }],
       },
     ],
   };

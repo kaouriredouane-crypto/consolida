@@ -1,4 +1,4 @@
-//! Customer billing through the service (v2.3.0).
+//! Customer billing through the service (v2.4.0).
 
 use super::demo_project::{open_demo, DEMO_PASSWORD};
 use super::service::{

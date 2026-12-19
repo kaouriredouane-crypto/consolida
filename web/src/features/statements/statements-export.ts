@@ -1,6 +1,6 @@
 import type { StatementLine } from '@/backend/generated/StatementLine';
 import type { StatementsView } from '@/backend/generated/StatementsView';
-import { money, text, type XCell, type XPage, type XSheet } from '@/features/export/document';
+import { money, text, type XCalc, type XCell, type XPage, type XSheet } from '@/features/export/document';
 
 export type Tr = (key: string, params?: Record<string, string>) => string;
 
@@ -43,6 +43,8 @@ export function statementSheets(
     rows: s.cells,
     labelCols: 1,
     bold: s.bold,
+    // Assets: net = gross − depreciation (statements/mod.rs).
+    ...(header.length === 5 ? { calc: [{ op: 'diff', col: 3, a: 2, b: 1 }] satisfies XCalc[] } : {}),
   });
   return [
     sheet(

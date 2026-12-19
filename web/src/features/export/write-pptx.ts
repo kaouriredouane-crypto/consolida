@@ -1,8 +1,8 @@
 import type { ExportContext } from '@/backend/generated/ExportContext';
 import type { Unit } from '@/lib/format';
 import type { XPage, XSheet } from './document';
-import { addChart, type Box } from './pptx/chart';
-import { cover, footer, heading, M, W } from './pptx/layout';
+import { addChart, drawable, type Box } from './pptx/chart';
+import { cover, footer, heading, M, paperSlide, W } from './pptx/layout';
 import { divider, summary } from './pptx/sections';
 import { hex } from './pptx/palette';
 import { patchCharts } from './pptx/patch';
@@ -27,7 +27,7 @@ interface SlidePlan {
 export function planSlides(pages: XPage[]): SlidePlan[] {
   return pages.flatMap((page) =>
     page.sheets.flatMap((sheet) => {
-      if (sheet.chart) return [{ page, sheet, rows: [], part: 1, parts: 1 }];
+      if (drawable(sheet.chart)) return [{ page, sheet, rows: [], part: 1, parts: 1 }];
       const kept = sheet.deckRows ?? sheet.rows.map((_, i) => i);
       const chunks = tableChunks(kept.length);
       return chunks.map((idx, i) => ({
@@ -106,22 +106,24 @@ export async function writePptx(pages: XPage[], ctx: ExportContext, tr: Translat
   };
   const plans = planSlides(pages);
   const outline = deckOutline(pages, plans);
-  cover(pptx, { title, ctx, accent, logo }, tr);
+  cover(pptx, { title, ctx, logo }, tr);
   if (outline.withSummary)
-    summary(pptx, outline.items, { tracker: tr('export.deliverable.summary'), accent }, ctx, logo, tr);
+    summary(pptx, outline.items, { tracker: tr('export.deliverable.summary') }, ctx, logo, tr);
   let current: XPage | null = null;
+  let fig = 0;
   for (const plan of plans) {
     const { sheet } = plan;
     if (outline.withDividers && plan.page !== current)
-      divider(pptx, { number: pages.indexOf(plan.page) + 1, title: plan.page.title, accent }, ctx, logo, tr);
+      divider(pptx, { number: pages.indexOf(plan.page) + 1, title: plan.page.title }, ctx, logo, tr);
     current = plan.page;
-    const slide = pptx.addSlide();
+    const slide = paperSlide(pptx);
+    if (plan.part === 1 && !sheet.continues) fig++;
     let unit: Unit;
-    if (sheet.chart) {
+    if (drawable(sheet.chart)) {
       unit = addChart(pptx, slide, sheet.chart, CONTENT, accent, names);
     } else {
       unit = tableUnitFor(moneyAmounts(sheet.rows));
-      addTable(slide, sheet, plan.rows, CONTENT, unit, accent);
+      if (sheet.header.length > 0) addTable(slide, sheet, plan.rows, CONTENT, unit);
     }
     heading(slide, {
       tracker: [
@@ -135,7 +137,9 @@ export async function writePptx(pages: XPage[], ctx: ExportContext, tr: Translat
       subtitle: sheet.subtitle,
       unit: tr('export.unitNote', { unit: tr(`units.${unit}`) }),
       source: sheet.source,
-      accent,
+      fig: [tr('export.pdf.figure', { n: String(fig) }), sheet.continues ? tr('export.continued') : '']
+        .filter(Boolean)
+        .join(' '),
     });
     footer(slide, ctx, logo, tr);
   }

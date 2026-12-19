@@ -15,6 +15,7 @@ const KEYS: [string, string[]][] = [
   ['export.pdf.contents', []],
   ['export.pdf.notes', []],
   ['export.pdf.page', ['n', 'total']],
+  ['export.pdf.figure', ['n']],
   ['export.unitNote', ['unit']],
   ['export.continued', []],
   ...UNITS.map((u): [string, string[]] => [`units.${u}`, []]),

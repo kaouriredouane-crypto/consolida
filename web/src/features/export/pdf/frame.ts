@@ -1,9 +1,9 @@
 import type { PDFDocument, PDFImage, PDFPage } from 'pdf-lib';
 import type { ExportContext } from '@/backend/generated/ExportContext';
 import type { XPage } from '../document';
-import { BORDER, INK, TEXT_2, TEXT_3 } from '../pptx/palette';
+import { BORDER, INK, KICKER, TEXT_2, TEXT_3 } from '../pptx/palette';
 import type { PdfExtras } from '../write-pdf';
-import { MARGIN, PAGE_H, PAGE_W, Painter, type Fonts } from './painter';
+import { MARGIN, PAGE_H, PAGE_W, Painter, kicker, paperPage, type Fonts } from './painter';
 
 type Translate = (key: string, values?: Record<string, string>) => string;
 
@@ -28,24 +28,22 @@ export function cover(
   pages: XPage[],
   ctx: ExportContext,
   extras: PdfExtras,
-  accent: string,
   logo: PDFImage | null,
   tr: Translate,
 ) {
-  const p = new Painter(doc.addPage([PAGE_W, PAGE_H]), fonts);
-  p.rect(0, 0, 10, PAGE_H, accent);
+  const p = paperPage(doc, fonts);
   if (logo) {
     const s = logo.scaleToFit(90, 60);
     p.page.drawImage(logo, { x: 70, y: PAGE_H - 70 - s.height, width: s.width, height: s.height });
   }
-  p.text(ctx.holdingName, 70, 170, PAGE_W - 140, { size: 13, color: TEXT_2 });
+  p.text(ctx.holdingName.toUpperCase(), 70, 170, PAGE_W - 140, { ...kicker(KICKER), size: 9, tracking: 1.4 });
   const used = p.paragraph(
     pages.map((pg) => pg.title).join(' · '),
     70,
     192,
     PAGE_W - 140,
-    { size: 30, color: INK, bold: true },
-    1.15,
+    { size: 32, color: INK, serif: true },
+    1.12,
     3,
   );
   const rows: [string, string][] = [];
@@ -60,27 +58,28 @@ export function cover(
     [tr('export.cover.currency'), ctx.currency],
   );
   let y = 192 + used + 40;
-  p.line(70, y - 14, PAGE_W - 70, y - 14, BORDER, 0.5);
+  p.line(70, y - 14, PAGE_W - 70, y - 14, INK, 1.2);
   for (const [k, v] of rows) {
-    p.text(k, 70, y, 150, { size: 9, color: TEXT_3 });
+    p.text(k.toUpperCase(), 70, y + 1, 150, { ...kicker(TEXT_3), size: 6.5 });
     p.text(v, 230, y, PAGE_W - 300, { size: 9, color: INK });
-    y += 17;
+    p.line(70, y + 13, PAGE_W - 70, y + 13, BORDER, 0.3);
+    y += 18;
   }
   if (ctx.maskNames) p.text(tr('export.cover.masked'), 70, y + 8, PAGE_W - 140, { size: 8, color: TEXT_3 });
 }
 
-export function contents(doc: PDFDocument, fonts: Fonts, entries: Entry[], accent: string, tr: Translate) {
-  const p = new Painter(doc.insertPage(1, [PAGE_W, PAGE_H]), fonts);
-  p.rect(MARGIN, 42, 3, 22, accent);
-  p.text(tr('export.pdf.contents'), MARGIN + 12, 44, W, { size: 15, color: INK, bold: true });
-  let y = 96;
+export function contents(doc: PDFDocument, fonts: Fonts, entries: Entry[], tr: Translate) {
+  const p = paperPage(doc, fonts, 1);
+  p.text(tr('export.pdf.contents'), MARGIN, 40, W, { size: 20, color: INK, serif: true });
+  p.line(MARGIN, 68, MARGIN + W, 68, INK, 1.2);
+  let y = 84;
   let group = '';
   for (const e of entries) {
     if (y > BOTTOM) break;
     if (e.group !== group) {
       group = e.group;
       y += 6;
-      p.text(group.toUpperCase(), MARGIN, y, W, { size: 7, color: TEXT_3, bold: true });
+      p.text(group.toUpperCase(), MARGIN, y, W, kicker(KICKER));
       y += 14;
     }
     p.text(e.title, MARGIN + 10, y, W - 60, { size: 9.5, color: INK });

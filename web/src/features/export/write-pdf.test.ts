@@ -12,7 +12,11 @@ import { inScope } from './pages/notes';
 import { writePdf } from './write-pdf';
 
 const font = (w: number) => readFileSync(`node_modules/@fontsource/inter/files/inter-latin-${w}-normal.woff`);
-const files = { regular: font(400), bold: font(600) };
+const files = {
+  regular: font(400),
+  bold: font(600),
+  title: readFileSync('node_modules/@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff'),
+};
 const tr = (k: string, v?: Record<string, string>) => `[${k}${v ? `:${Object.values(v).join(',')}` : ''}]`;
 const ctx: ExportContext = {
   holdingName: 'Groupe Atlas & Santé',

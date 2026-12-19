@@ -1,6 +1,6 @@
 import type PptxGenJS from 'pptxgenjs';
 import type { ExportContext } from '@/backend/generated/ExportContext';
-import { BORDER, FONT, INK, TEXT_2, TEXT_3, TITLE_FONT } from './palette';
+import { BORDER, FONT, INK, KICKER, PAPER, TEXT_2, TEXT_3, TITLE_FONT } from './palette';
 
 type Translate = (key: string, values?: Record<string, string>) => string;
 
@@ -19,37 +19,44 @@ export function titleSize(text: string, sizes: [number, number, number]): number
   return sizes[2];
 }
 
+/** A new slide on the paper of the application. */
+export function paperSlide(pptx: PptxGenJS): PptxGenJS.Slide {
+  const slide = pptx.addSlide();
+  slide.background = { color: PAPER };
+  return slide;
+}
+
 const day = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
 
 /**
- * Heading of a content slide (DESIGN §6.1 to §6.3): tracker in the accent
- * colour, message title in a serif, thin rule, subtitle and unit, source
- * at the foot of the content.
+ * Heading of a content slide, as the application heads a view (DESIGN §6.1
+ * to §6.3): kicker in small letter-spaced capitals (lie-de-vin), figure
+ * number, message title in the serif over an ink rule, subtitle and unit,
+ * source at the foot of the content.
  */
 export function heading(
   slide: PptxGenJS.Slide,
-  o: { tracker: string; title: string; subtitle: string; unit: string; source: string; accent: string },
+  o: { tracker: string; title: string; subtitle: string; unit: string; source: string; fig?: string },
 ) {
-  slide.addShape('rect', {
-    x: M,
-    y: 0.36,
-    w: 0.32,
-    h: 0.05,
-    fill: { color: o.accent },
-    line: { color: o.accent },
-  });
+  const kicker = { fontFace: FONT, fontSize: 9, bold: true, charSpacing: 1.5, valign: 'middle' as const };
   slide.addText(o.tracker.toUpperCase(), {
-    x: M + 0.42,
+    ...kicker,
+    x: M,
     y: 0.24,
-    w: W - 2 * M - 0.42,
+    w: W - 2 * M - 1.2,
     h: 0.28,
-    fontFace: FONT,
-    fontSize: 9,
-    bold: true,
-    color: o.accent,
-    charSpacing: 1.5,
-    valign: 'middle',
+    color: KICKER,
   });
+  if (o.fig)
+    slide.addText(o.fig.toUpperCase(), {
+      ...kicker,
+      x: W - M - 1.2,
+      y: 0.24,
+      w: 1.2,
+      h: 0.28,
+      color: TEXT_3,
+      align: 'right',
+    });
   slide.addText(o.title, {
     x: M,
     y: 0.58,
@@ -62,7 +69,7 @@ export function heading(
     fit: 'shrink',
     paraSpaceAfter: 0,
   });
-  slide.addShape('line', { x: M, y: 1.62, w: W - 2 * M, h: 0, line: { color: INK, width: 0.75 } });
+  slide.addShape('line', { x: M, y: 1.62, w: W - 2 * M, h: 0, line: { color: INK, width: 1.25 } });
   slide.addText(o.subtitle, {
     x: M,
     y: 1.7,
@@ -124,33 +131,23 @@ export function footer(slide: PptxGenJS.Slide, ctx: ExportContext, logo: string 
   };
 }
 
-/** Cover: full-bleed holding colour, serif title, details, mention. */
+/** Cover, on paper as the application's pages: kicker, serif title, ink rule, details, mention. */
 export function cover(
   pptx: PptxGenJS,
-  o: { title: string; ctx: ExportContext; accent: string; logo: string | null },
+  o: { title: string; ctx: ExportContext; logo: string | null },
   tr: Translate,
 ) {
   const { ctx } = o;
-  const slide = pptx.addSlide();
-  slide.background = { color: o.accent };
-  if (o.logo) {
-    slide.addShape('rect', {
-      x: W - M - 1.3,
-      y: 0.6,
-      w: 1.3,
-      h: 1.3,
-      fill: { color: 'FFFFFF' },
-      line: { color: 'FFFFFF' },
-    });
+  const slide = paperSlide(pptx);
+  if (o.logo)
     slide.addImage({
       data: o.logo,
-      x: W - M - 1.15,
-      y: 0.75,
-      w: 1,
-      h: 1,
-      sizing: { type: 'contain', w: 1, h: 1 },
+      x: W - M - 1.1,
+      y: 0.6,
+      w: 1.1,
+      h: 1.1,
+      sizing: { type: 'contain', w: 1.1, h: 1.1 },
     });
-  }
   slide.addText(ctx.holdingName.toUpperCase(), {
     x: 1,
     y: 1.9,
@@ -159,7 +156,7 @@ export function cover(
     fontFace: FONT,
     fontSize: 12,
     bold: true,
-    color: 'FFFFFF',
+    color: KICKER,
     charSpacing: 2,
   });
   slide.addText(o.title, {
@@ -169,11 +166,12 @@ export function cover(
     h: 2,
     fontFace: TITLE_FONT,
     fontSize: titleSize(o.title, [40, 32, 26]),
-    color: 'FFFFFF',
+    bold: true,
+    color: INK,
     valign: 'top',
     fit: 'shrink',
   });
-  slide.addShape('line', { x: 1, y: 4.6, w: 1.4, h: 0, line: { color: 'FFFFFF', width: 2 } });
+  slide.addShape('line', { x: 1, y: 4.6, w: W - 2, h: 0, line: { color: INK, width: 1.5 } });
   const lines = [
     tr('export.deliverable.generated', { date: day(ctx.generatedAt) }),
     `${tr('export.cover.author')} : ${ctx.author}  ·  ${tr('export.cover.currency')} : ${ctx.currency}`,
@@ -186,7 +184,7 @@ export function cover(
     h: 1,
     fontFace: FONT,
     fontSize: 12,
-    color: 'FFFFFF',
+    color: TEXT_2,
     valign: 'top',
     lineSpacingMultiple: 1.3,
   });
@@ -200,7 +198,7 @@ export function cover(
       fontFace: FONT,
       fontSize: 9,
       bold: true,
-      color: 'FFFFFF',
+      color: TEXT_3,
       charSpacing: 1.5,
     },
   );

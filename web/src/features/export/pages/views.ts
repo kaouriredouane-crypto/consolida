@@ -47,6 +47,15 @@ export function viewsPage(
         ],
         labelCols: dims.length,
         bold: [r.rows.length],
+        calc: [
+          {
+            op: 'sum',
+            row: r.rows.length,
+            of: r.rows.map((_, i) => i),
+            // Rates are not summed.
+            cols: r.columns.flatMap((c, i) => (c.measure === 'VARIANCE_PCT' ? [] : [dims.length + i])),
+          },
+        ],
       },
     ],
   };

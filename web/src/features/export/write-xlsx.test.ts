@@ -3,10 +3,11 @@ import * as XLSX from 'xlsx';
 import type { ExportContext } from '@/backend/generated/ExportContext';
 import { bps, money, neutralise, text, type XPage } from './document';
 import { fileName, paneXml, sheetName, writeXlsx } from './write-xlsx';
+import { SCHEMA, topLevel } from './ooxml-check';
 
 const tr = (k: string) => `[${k}]`;
 const ctx: ExportContext = {
-  holdingName: 'Groupe Atlas',
+  holdingName: 'Groupe Atlas & Cie',
   currency: 'MAD',
   accent: null,
   logo: null,
@@ -45,6 +46,7 @@ describe('xlsx export', () => {
     expect(sheetName('Écarts: budget / réalisé [cumul]', used)).toBe('Écarts budget réalisé cumul');
     expect(sheetName('x'.repeat(40), used)).toHaveLength(31);
     expect(sheetName('x'.repeat(40), used)).toBe(`${'x'.repeat(29)} 2`);
+    expect(sheetName("'Atlas'", used)).toBe('Atlas');
   });
 
   it('names the file after the holding, the page and the date', () => {
@@ -58,7 +60,7 @@ describe('xlsx export', () => {
     expect(wb.SheetNames).toEqual(['export.deliverable.agenda', 'Compte de résultat']);
     const ws = wb.Sheets['Compte de résultat'];
     // Column A is a margin; title block, then the table from row 6.
-    expect(ws?.['B1']?.v).toBe('GROUPE ATLAS · COMPTE DE RÉSULTAT');
+    expect(ws?.['B1']?.v).toBe('GROUPE ATLAS & CIE · COMPTE DE RÉSULTAT');
     expect(ws?.['B2']?.v).toBe('Le résultat dépasse le budget');
     expect(ws?.['B3']?.v).toBe('Montants, MAD');
     expect(ws?.['B6']?.v).toBe('Poste');
@@ -92,7 +94,7 @@ describe('xlsx export', () => {
     expect(xml).toContain('orientation="landscape"');
     expect(xml).toContain('fitToWidth="1"');
     expect(xml).toContain('<tabColor rgb="FF1F3A5C"/>');
-    expect(xml).toContain('&amp;C[export.deliverable.confidential]');
+    expect(xml).toContain('&amp;LGroupe Atlas &amp;&amp; Cie&amp;C[export.deliverable.confidential]');
     // Worksheet parts in the order of the schema.
     const order = [
       '<sheetPr',
@@ -108,6 +110,15 @@ describe('xlsx export', () => {
     const at = order.map((t) => xml.indexOf(t));
     expect(at.every((v) => v >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
+    // Every part of every sheet follows the schema sequence: Excel refuses
+    // the workbook otherwise (LibreOffice does not mind).
+    for (const n of [1, 2]) {
+      const parts = topLevel(file(`/xl/worksheets/sheet${n}.xml`));
+      const rank = parts.map((t) => SCHEMA.indexOf(t));
+      expect(rank.every((r) => r >= 0)).toBe(true);
+      expect([...rank].sort((a, b) => a - b)).toEqual(rank);
+    }
+    expect(xml.indexOf('<headerFooter')).toBeLessThan(xml.indexOf('<ignoredErrors'));
     // Header cells filled with the holding colour, in white bold Arial.
     const styles = file('/xl/styles.xml');
     const head = /<c r="B6" s="(\d+)"/.exec(xml)?.[1];

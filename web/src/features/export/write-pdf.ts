@@ -1,12 +1,13 @@
+import { drawable } from './pptx/chart';
 import type { PDFDocument, PDFImage } from 'pdf-lib';
 import type { ExportContext } from '@/backend/generated/ExportContext';
 import type { XPage, XSheet } from './document';
 import { drawChart } from './pdf/chart';
-import { MARGIN, PAGE_H, PAGE_W, Painter, type Fonts } from './pdf/painter';
+import { MARGIN, PAGE_H, PAGE_W, Painter, kicker, paperPage, type Fonts } from './pdf/painter';
 import { drawTable, paginate } from './pdf/table';
 import { woffToSfnt } from './pdf/woff';
 import { contents, cover, footers, type Entry } from './pdf/frame';
-import { INK, TEXT_2, TEXT_3, hex } from './pptx/palette';
+import { INK, KICKER, TEXT_2, TEXT_3, hex } from './pptx/palette';
 import { moneyAmounts, tableUnitFor } from './pptx/units';
 
 type Translate = (key: string, values?: Record<string, string>) => string;
@@ -15,6 +16,8 @@ type Translate = (key: string, values?: Record<string, string>) => string;
 export interface FontFiles {
   regular: Uint8Array;
   bold: Uint8Array;
+  /** Source Serif 4 semibold, for the message titles. */
+  title: Uint8Array;
 }
 
 /** What the report says about itself on its cover (EX-E01). */
@@ -42,12 +45,16 @@ const W = PAGE_W - 2 * MARGIN;
 const VISUAL_Y = 112;
 const VISUAL_BOTTOM = 528;
 
-/** Breadcrumb, message title and subtitle; returns nothing, the layout is fixed. */
-function header(p: Painter, group: string, sheet: XSheet, accent: string, title: string) {
-  p.text(group.toUpperCase(), MARGIN, 26, W, { size: 7, color: TEXT_3, bold: true });
-  p.rect(MARGIN, 42, 3, 34, accent);
-  p.paragraph(title, MARGIN + 12, 41, W - 12, { size: 15, color: INK, bold: true }, 1.2, 2);
-  p.text(sheet.subtitle, MARGIN, 84, W, { size: 8.5, color: TEXT_2 });
+/**
+ * Header of a page, as the application shows a view: kicker (page title and
+ * figure number), message title in the serif, ink rule, subtitle.
+ */
+function header(p: Painter, group: string, sheet: XSheet, fig: string, title: string) {
+  p.text(group.toUpperCase(), MARGIN, 26, W - 80, kicker(KICKER));
+  p.text(fig.toUpperCase(), MARGIN, 26, W, kicker(TEXT_3, 'right'));
+  const h = p.paragraph(title, MARGIN, 40, W, { size: 16, color: INK, serif: true }, 1.15, 2);
+  p.line(MARGIN, 44 + h, MARGIN + W, 44 + h, INK, 1.2);
+  p.text(sheet.subtitle, MARGIN, 50 + h, W - 150, { size: 8.5, color: TEXT_2 });
 }
 
 function unitNote(p: Painter, text: string) {
@@ -65,13 +72,14 @@ function sheetPages(
   group: string,
   sheet: XSheet,
   accent: string,
+  fig: string,
   tr: Translate,
 ): number {
   const first = doc.getPageCount() + 2; // + cover and contents
-  const page = () => new Painter(doc.addPage([PAGE_W, PAGE_H]), fonts);
-  if (sheet.chart) {
+  const page = () => paperPage(doc, fonts);
+  if (drawable(sheet.chart)) {
     const p = page();
-    header(p, group, sheet, accent, sheet.title);
+    header(p, group, sheet, fig, sheet.title);
     const unit = drawChart(
       p,
       sheet.chart,
@@ -89,9 +97,9 @@ function sheetPages(
   doc.removePage(doc.getPageCount() - 1);
   chunks.forEach((rows, i) => {
     const p = page();
-    header(p, group, sheet, accent, i > 0 ? `${sheet.title} ${tr('export.continued')}` : sheet.title);
+    header(p, group, sheet, fig, i > 0 ? `${sheet.title} ${tr('export.continued')}` : sheet.title);
     unitNote(p, tr('export.unitNote', { unit: tr(`units.${unit}`) }));
-    const h = drawTable(p, sheet, rows, { x: MARGIN, y: VISUAL_Y, w: W, h: 0 }, unit, accent);
+    const h = drawTable(p, sheet, rows, { x: MARGIN, y: VISUAL_Y, w: W, h: 0 }, unit);
     source(p, sheet.source, VISUAL_Y + h);
   });
   return first;
@@ -125,11 +133,13 @@ export async function writePdf(
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   // Whole fonts: subsetting with fontkit drops glyphs of some lines. No
-  // contextual alternates: Inter's turn « (+ » into glyphs PDF viewers lose.
-  const options = { subset: false, features: { calt: false } };
+  // contextual alternates nor ligatures: Inter's turn « (+ » and Source
+  // Serif's « ff », « fi » into glyphs PDF viewers lose.
+  const options = { subset: false, features: { calt: false, liga: false } };
   const fonts: Fonts = {
     regular: await doc.embedFont(woffToSfnt(files.regular), options),
     bold: await doc.embedFont(woffToSfnt(files.bold), options),
+    title: await doc.embedFont(woffToSfnt(files.title), options),
     rgb,
   };
   const title = pages.map((p) => p.title).join(' · ');
@@ -140,24 +150,30 @@ export async function writePdf(
   doc.setCreationDate(new Date(ctx.generatedAt));
   const accent = hex(ctx.accent);
   const logo = await embedLogo(doc, ctx.logo);
-  cover(doc, fonts, pages, ctx, extras, accent, logo, tr);
+  cover(doc, fonts, pages, ctx, extras, logo, tr);
   const entries: Entry[] = [];
+  let n = 0;
+  const figure = (continues = false) => {
+    if (!continues) n++;
+    const fig = tr('export.pdf.figure', { n: String(n) });
+    return continues ? `${fig} ${tr('export.continued')}` : fig;
+  };
   for (const page of pages)
     for (const sheet of page.sheets)
       entries.push({
         title: sheet.title,
         group: page.title,
-        page: sheetPages(doc, fonts, page.title, sheet, accent, tr),
+        page: sheetPages(doc, fonts, page.title, sheet, accent, figure(sheet.continues), tr),
       });
   if (extras.notes && extras.notes.rows.length > 0) {
     const group = tr('export.pdf.notes');
     entries.push({
       title: extras.notes.title,
       group,
-      page: sheetPages(doc, fonts, group, extras.notes, accent, tr),
+      page: sheetPages(doc, fonts, group, extras.notes, accent, figure(), tr),
     });
   }
-  contents(doc, fonts, entries, accent, tr);
+  contents(doc, fonts, entries, tr);
   footers(doc, fonts, ctx, logo, tr);
   return doc.save();
 }
