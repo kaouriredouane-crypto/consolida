@@ -283,7 +283,7 @@ impl ProjectService {
         let picked = |e: &str| scope.contains(e) && req.entity.as_deref().is_none_or(|x| x == e);
         let closing = g.period.as_deref().and_then(assets::month_end);
         let ledgers: HashMap<String, Ledger> = self
-            .ledgers()?
+            .customer_ledgers()?
             .into_iter()
             .filter(|l| picked(&l.entity))
             .map(|l| (l.entity.clone(), l))

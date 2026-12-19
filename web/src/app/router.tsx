@@ -55,6 +55,7 @@ import { TreasuryPage } from '@/features/treasury/treasury-page';
 import { TreasuryPlanPage } from '@/features/treasury-plan/plan-page';
 import { AssetsPage } from '@/features/assets/assets-page';
 import { ReceivablesPage } from '@/features/receivables/receivables-page';
+import { BillingPage } from '@/features/billing/billing-page';
 import { InvestmentsPage } from '@/features/investments/investments-page';
 import { fromSearch, useFilters } from '@/stores/filters';
 
@@ -113,6 +114,7 @@ const routes = [
   createRoute({ getParentRoute, path: '/treasury-plan', component: TreasuryPlanPage }),
   createRoute({ getParentRoute, path: '/assets', component: AssetsPage }),
   createRoute({ getParentRoute, path: '/receivables', component: ReceivablesPage }),
+  createRoute({ getParentRoute, path: '/billing', component: BillingPage }),
   createRoute({ getParentRoute, path: '/pedagogy', component: PedagogyPage }),
   createRoute({ getParentRoute, path: '/structure', component: StructurePage }),
   createRoute({ getParentRoute, path: '/styleguide', component: StyleguidePage }),

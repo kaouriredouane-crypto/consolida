@@ -930,6 +930,7 @@ impl ProjectService {
 mod analytic_ops;
 mod assets_ops;
 mod balance_ops;
+mod billing_ops;
 mod comment_ops;
 mod consolidation_ops;
 mod controls_ops;
@@ -973,6 +974,10 @@ pub use assets_ops::{
 pub use balance_ops::{
     BalanceDrillRequest, BalanceEntity, BalanceRequest, BalanceRow, BalanceSource, BalanceView,
     BalanceWarning,
+};
+pub use billing_ops::{
+    BillingKey, BillingRequest, BillingView, CustomerRow, CustomerSaveRequest, DocumentRow,
+    DocumentSaveRequest, PaymentRow, PaymentSaveRequest,
 };
 pub use controls_ops::{ControlCheck, ControlsReport, ImportAnomaly};
 pub use dashboard_cgnc_ops::{CgncContribution, CgncDashboardView, CgncFigure, CgncIndicator, CgncStep};

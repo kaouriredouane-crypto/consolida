@@ -783,6 +783,37 @@ gomme l'efface. Un client est signalé **« Relance en retard »** tant que la d
 niveau proposé. Chaque enregistrement est journalisé. Dans l'export, les commentaires sont retirés si les noms
 sont masqués.
 
+### Facturation clients
+
+**Métiers › Facturation clients** suit, pour chaque entité, les clients, les factures et avoirs **émis par votre
+logiciel comptable**, et les encaissements. Consolida n'émet pas de factures officielles : il sert au suivi et au
+recouvrement. Tout ce qui est saisi ici alimente directement **Comptes clients** (balance âgée, DSO, provisions et
+relances), en plus des grands livres importés.
+
+La page a trois rubriques :
+
+1. **Factures et avoirs** : recopiez la pièce en **brouillon** (numéro du logiciel comptable, lignes, quantité,
+   prix unitaire hors taxes, remise, taux de TVA 20 %, 10 % ou exonéré, compte de produit), puis **Valider**. Le
+   numéro du logiciel comptable est gardé tel quel et ne peut être saisi qu'une fois par entité ; laissé vide,
+   Consolida donne un numéro interne (`FA-2027-00001`, `AV-…`), sans trou. Une pièce validée ne se modifie plus
+   et ne se supprime plus : on l'annule par un **avoir**. Le panneau **Écriture** montre l'écriture CGNC
+   correspondante (3421 au débit, 712x et 4455 au crédit), pour contrôler celle de votre logiciel.
+2. **Encaissements** : virement, chèque, espèces, effet ou carte. Le montant est affecté aux factures du client,
+   automatiquement (la plus ancienne d'abord) ou à la main. Ce qui n'est affecté à aucune facture reste une
+   **avance** (compte 4421).
+3. **Clients** : code, nom, particulier ou entreprise, ICE, IF, RC, adresse, e-mail, délai de paiement et taux de
+   TVA par défaut. Pour une **entreprise**, le délai ne peut pas dépasser **120 jours** (loi 69-21) ; sans
+   précision, il est de 60 jours.
+
+Bon à savoir :
+
+- Le bandeau donne l'encours, l'échu, les avances et le nombre de factures validées. Un trou dans la suite des
+  numéros internes est signalé.
+- Il faut le droit de **saisie des données** de l'entité pour créer ou valider. La direction et l'auditeur
+  consultent la page en lecture seule, avec les **codes clients** à la place des noms.
+- Les écritures affichées ne sont **jamais passées** dans la comptabilité : elles servent de contrôle.
+- Chaque création, validation, encaissement et suppression est inscrit au journal.
+
 ### Remonter jusqu'à la source
 
 Sur le compte de résultat et la consolidation, **cliquez sur un montant** : Consolida affiche les lignes qui

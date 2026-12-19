@@ -35,6 +35,7 @@ import {
   CalendarRange,
   Factory,
   HardHat,
+  ReceiptText,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -67,6 +68,7 @@ export type RoutePath =
   | '/treasury-plan'
   | '/assets'
   | '/receivables'
+  | '/billing'
   | '/structure'
   | '/settings'
   | '/styleguide'
@@ -102,6 +104,7 @@ export interface NavItem {
     | 'treasuryPlan'
     | 'assets'
     | 'receivables'
+    | 'billing'
     | 'structure'
     | 'settings'
     | 'styleguide'
@@ -164,6 +167,7 @@ export const NAV: NavGroup[] = [
     items: [
       { key: 'globalBudget', to: '/global-budget', icon: Calculator },
       { key: 'investments', to: '/investments', icon: HardHat },
+      { key: 'billing', to: '/billing', icon: ReceiptText, requires: 'VIEW_DASHBOARDS' },
       { key: 'analytic', to: '/analytic', icon: Split },
       { key: 'pedagogy', to: '/pedagogy', icon: GraduationCap },
       { key: 'share', to: '/shares', icon: Share2, requires: 'SHARE_EXPORT' },
